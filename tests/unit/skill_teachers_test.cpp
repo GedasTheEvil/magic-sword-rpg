@@ -44,7 +44,7 @@ Talker talker(const char* id) {
 }
 
 std::vector<TalkOption> options(const char* id, const Party& p, int selected) {
-	return talkOptions(talker(id), p, shipped().tables, shipped().party, selected);
+	return talkOptions(talker(id), p, shipped().tables, shipped().party, selected, TalkMenu::Learn);
 }
 
 // The ids of the skill tiles member `selected` sees at `id`'s.
@@ -115,7 +115,7 @@ TEST_CASE("skill teachers: a shop without `learn` lines teaches the skills of it
 TEST_CASE("skill teachers: Laumkiemis's, a tile per skill the selected one's class can learn") {
 	Party p = party(1000);
 	CHECK(tiles("tautvydas", p, 0) == Strings{"mace", "dagger"}); // not all he sells (the user, 2026-12-21)
-	CHECK(tiles("tautvydas", p, 3) == Strings{"dagger"}); // a Sorcerer learns no mace
+	CHECK(tiles("tautvydas", p, 3).empty()); // a Sorcerer learns no mace, and knows Dagger (plan building-screen)
 	CHECK(tiles("zieda", p, 0).empty()); // a Fighter brews nothing
 	CHECK(tiles("zieda", p, 3) == Strings{"alchemy"});
 	CHECK(tiles("eitvilas", p, 0) == Strings{"perception", "identify_monster", "bow"});
@@ -123,9 +123,9 @@ TEST_CASE("skill teachers: Laumkiemis's, a tile per skill the selected one's cla
 	CHECK(tiles("rimgaile", p, 1).empty());
 
 	// A guild: members only, the whole talk; then its school and Meditation, by class.
-	CHECK(options("ugne", p, 3).size() == 1);
+	CHECK(talkOptions(talker("ugne"), p, shipped().tables, shipped().party, 3).size() == 1);
 	p.members[3].awards.emplace_back("guild_fire");
-	CHECK(tiles("ugne", p, 3) == Strings{"fire", "meditation"}); // fire she knows already: listed
+	CHECK(tiles("ugne", p, 3) == Strings{"meditation"}); // fire she knows already
 	CHECK(tiles("ugne", p, 0).empty());
 	CHECK(tiles("ugne", p, 2) == Strings{"meditation"});
 	const std::vector<TalkOption> shown = options("ugne", p, 3);

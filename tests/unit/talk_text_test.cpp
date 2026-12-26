@@ -1,5 +1,6 @@
 // The talk's text in its field (plan house-text-overflow): only whole lines inside it, a paragraph's gap above all but
-// the top one, the scroll clamped and its end showing the last line; in the building screen and the walker's talk box.
+// the top one, the scroll clamped and its end showing the last line; in a building's text box and the walker's talk
+// box.
 
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/dialog_layout.h"
@@ -27,11 +28,18 @@ void checkInside(const ui::Rect& field, bool heading, const ui::TalkTextView& v)
 	}
 }
 
+// Both layouts, a building's with its text box at its largest.
+std::vector<ui::TalkLayout> layouts() {
+	const std::vector<ui::TalkTitle> titles(8, {5.f, 0.f}); // two rows of tiles: the talk box's field at its lowest
+	ui::TalkLayout building = ui::buildingLayout(ui::screenArea(1920, 1080), 1, titles);
+	building.text = ui::textBox(building, true, 200.f, text(40));
+	return {building, ui::talkBoxLayout(titles)};
+}
+
 } // namespace
 
 TEST_CASE("house-text-overflow: no line of the talk's text lies outside its field, in both layouts") {
-	const std::vector<ui::TalkTitle> titles(8, {5.f, 0.f}); // two rows of tiles: the field at its lowest
-	for (const ui::TalkLayout& l : {ui::buildingLayout(1, titles), ui::talkBoxLayout(titles)}) {
+	for (const ui::TalkLayout& l : layouts()) {
 		for (const bool heading : {true, false}) {
 			// The most lines that fit: the first count that leaves one out, less one.
 			int fit = 0;
@@ -53,8 +61,7 @@ TEST_CASE("house-text-overflow: no line of the talk's text lies outside its fiel
 }
 
 TEST_CASE("house-text-overflow: the scroll clamps at both ends, its last position shows the last line") {
-	const std::vector<ui::TalkTitle> titles(8, {5.f, 0.f});
-	for (const ui::TalkLayout& l : {ui::buildingLayout(1, titles), ui::talkBoxLayout(titles)}) {
+	for (const ui::TalkLayout& l : layouts()) {
 		const std::vector<bool> lines = text(40);
 		const int end = ui::talkTextView(l.text, true, lines, 0).lastFirst;
 		CHECK(ui::talkTextView(l.text, true, lines, -3).first == 0);

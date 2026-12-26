@@ -55,6 +55,10 @@ enum class TalkAccess : std::uint8_t { Open, Foreign, Barred };
 // offers (learnOffer, a line each), a master's (trainOffer) and a hired helper's (hireOffer).
 [[nodiscard]] std::string
 talkGreeting(const Talker& talker, const Party& party, const PartyTables& tables, unsigned pick);
+// Whether that shows by itself on entering their building (plan building-screen): the refusals, and the greeting of one
+// who has several (the rulers and the duke's steward: it follows what the party did). The others' shows on a click on
+// their portrait.
+[[nodiscard]] bool greetsFirst(const Talker& talker, const Party& party);
 
 // A tile under the greeting; `id` the topic's, the quest's, the knowledge's, the skill's, the coach's stable or the
 // rank lesson's (rankId; empty for the others). Its icon (plan talk-tile-icons): the scroll on a quest, whatever its
@@ -78,6 +82,8 @@ struct TalkOption {
 		Food,
 		Bed,
 		Coach,
+		LearnMenu, // "Learn skills": opens the submenu (TalkMenu::Learn)
+		Back, // closes it
 		Leave
 	};
 	Kind kind = Kind::Leave;
@@ -89,24 +95,30 @@ struct TalkOption {
 	std::size_t redFrom = std::string::npos;
 	bool operator==(const TalkOption&) const = default;
 };
-// The tiles, in one order for everyone (plan talk-tiles-order), what the party came for on the first page:
-// 1. the quests they give, the finished ones aside;
-// 2. the services: Trade (a shop that sells, buys or identifies), Buy food (a shop with a meal price), Rent a room (one
-//    with a bed: plan tavern-bed), a herb woman's Cure (afflictions.h), a church's or temple's Heal and Donate (the
-//    building's prices, temple.h), a bathhouse's steam bath (bathhouse.h), the Learn tiles (knowledge, then the skills
-//    taught that the class of `selected` can learn, at its price: plan skill-teachers; then their ranks: plan
-//    rank-trainers), a training hall master's Train tile (plan training-hall), Hire (plan hirelings); a stable's coach
-//    after them (addCoach);
-// 3. the topics whose gates hold, in the talk file's order;
-// 4. the finished quests; Leave last.
-// Without a shared tongue: Trade to steam bath only. Barred, or no talk file: Leave alone. A lesson says whether
+// Which of a person's lists shows: all but the lessons, or the lessons ("Learn skills").
+enum class TalkMenu : std::uint8_t { Main, Learn };
+// What one says in the Learn menu with no lesson left for `selected`.
+constexpr const char* NOTHING_TO_TEACH = "I have nothing more to teach you.";
+// The tiles, in one order for everyone (plan building-screen):
+// 1. the paid services: Buy food (a shop with a meal price), Rent a room (one with a bed: plan tavern-bed), Trade (a
+//    shop that sells, buys or identifies), a herb woman's Cure (afflictions.h), a church's or temple's Heal and Donate
+//    (the building's prices, temple.h), a bathhouse's steam bath (bathhouse.h), a training hall master's Train tile
+//    (plan training-hall), the ranks they train (plan rank-trainers), a guild's membership (knowledge.h), Hire (plan
+//    hirelings); a stable's coach after them (addCoach);
+// 2. "Learn skills", never greyed, where they teach a skill or a knowledge;
+// 3. the quests they give, the finished ones last;
+// 4. the topics whose gates hold, in the talk file's order; Leave last.
+// The Learn menu: the knowledge, then the skills taught (at the price of `selected`: plan skill-teachers) that
+// `selected` does not have and their class can learn; Back, Leave.
+// Without a shared tongue: food to steam bath only. Barred, or no talk file: Leave alone. A lesson says whether
 // `selected` can take it (plan talk-tile-icons).
 [[nodiscard]] std::vector<TalkOption> talkOptions(
 	const Talker& talker,
 	const Party& party,
 	const Tables& tables,
 	const PartyTables& partyTables,
-	int selected = 0
+	int selected = 0,
+	TalkMenu menu = TalkMenu::Main
 );
 
 // A Learn or rank tile's info box (a right-click; plan weapon-armour-ranks): the skill and what its ranks do
@@ -117,13 +129,13 @@ struct TalkOption {
 // is short. The building's, not a person's: taking it is the view's (coachTrip, links.h).
 [[nodiscard]] TalkOption coachOption(const CoachRoute& route, const std::string& place, const Party& party);
 
-// Puts a stable's coach among the tiles: the last service, before the topics.
-void addCoach(std::vector<TalkOption>& options, TalkOption coach, const Party& party);
+// Puts a stable's coach among the tiles: the last service, before "Learn skills".
+void addCoach(std::vector<TalkOption>& options, TalkOption coach);
 
 // What taking a tile did, for the view: Show (a topic, a quest's step) shows `said` with the tile picked; Trade opens
 // the shop's page; Leave closes; Stay keeps what is shown. `message` for the message line (empty: none).
 struct TalkAct {
-	enum class Then : std::uint8_t { Stay, Show, Trade, Leave };
+	enum class Then : std::uint8_t { Stay, Show, Trade, Learn, Back, Leave }; // Learn, Back: the submenu opened, closed
 	Then then = Then::Stay;
 	std::string said;
 	std::string message;

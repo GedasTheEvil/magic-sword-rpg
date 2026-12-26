@@ -526,7 +526,7 @@ void PartyHud::banner(const Rect& message, const std::string& text, int steps) {
 void PartyHud::messageLine(const Rect& r, int now) {
 	const ui::Toast& m = ui::messageLine();
 	const float alpha = m.Alpha(now);
-	if (alpha <= 0.f)
+	if (alpha <= 0.f || m.text.empty())
 		return;
 	// Its lines (plan traps-secret-doors: a trap's, then the chest's), the last one lowest.
 	std::vector<std::string> lines;

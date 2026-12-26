@@ -2,19 +2,20 @@
 #define LINK_SCREENS_H
 
 // The screens a link or a person opens (plans map-links, village-npcs, village-walkers): a building's screen behind
-// its door (its name, its people's portraits; a click on one shows their greeting and topics, a topic's tile its
-// text), the talk box of a walker in the street (their portrait, name, greeting and topics, a box over the view) and
-// the travel prompt at a region's edge ("Travel to X? It takes N days.", Yes, No). A quest giver (plan village-quests)
-// has a tile per quest after the topics; taking it goes the quest a step on (src/rules/quests.h). A teacher (plan
-// knowledge) offers their knowledge under the greeting and a "Learn X" tile; taking it learns it (the message line says
-// so, or why not). A shopkeeper (plan village-shops, src/rules/shops.h) has a Trade tile: the shop's page (its wares
-// on the shelf, or the selected character's pack to sell from or have identified; 1 to 4 and the party bar's
-// portraits pick who; shop_page.h) and a Buy food tile with a meal price. Which tiles show and what taking one does is
-// the rules' (src/rules/talk_options.h, plan talk-options): this draws the list and passes the picked tile on. Tiles
-// that do not fit two rows go on pages (plan talk-tiles-fit): More or the wheel over the tiles turns them; the page
-// stays while its tiles are taken, a new talk or another person starts at the first. A quest's tile has the scroll, a
-// tile that takes gold the coin (plan talk-tile-icons); one the selected character cannot take now is greyed, its title
-// says why, a price the purse is short of in red.
+// its door (plan building-screen, drawn by building_view.cpp: the picture of its inside, right of it the action bar
+// with its name, its people's portraits and the buttons, what is said in a box over the picture), the talk box of a
+// walker in the street (their portrait, name, greeting and tiles, a box over the view) and the travel prompt at a
+// region's edge
+// ("Travel to X? It takes N days.", Yes, No). In a building the first person is picked and says nothing by themselves,
+// but for a few (greetsFirst); a click on a portrait picks them and shows their greeting. Which tiles show, in which
+// order, and what taking one does is the rules' (src/rules/talk_options.h, plan talk-options): this draws the list and
+// passes the picked tile on. "Learn skills" opens the lessons, Trade the shop's page (shop_page.h, plan village-shops:
+// its wares on the shelf, or the selected character's pack to sell from or have identified): submenus with Back above
+// Leave; Escape and the use keys go back from them, else leave. 1 to 4 and the party bar's portraits pick who learns or
+// trades. Tiles that do not fit go on pages (plan talk-tiles-fit): More or the wheel over the tiles turns them; the
+// page stays while its tiles are taken, a new talk or another person starts at the first. A quest's tile has the
+// scroll, a tile that takes gold the coin (plan talk-tile-icons); one the selected character cannot take now is greyed,
+// its title says why, a price the purse is short of in red.
 // A stable (plan coach) has a tile for the coach of the clock's weekday (plan coach-schedules), whoever is picked;
 // taking it gives its trip. On a day with none its text is "No coach leaves today.".
 // All hold the party still. The layouts are GL-free (src/core/dialog_layout.h); this draws them with the ui parts
@@ -111,6 +112,8 @@ class LinkScreens : public Screen {
 	// their page, over the text scrolls it; the right button holds the info of what is under the pointer. A trip when
 	// the prompt's Yes or a coach is taken goes to the context.
 	bool handle(const SDL_Event& event, ScreenContext& c) override;
+	// A building's: the picture of its inside (plan building-screen).
+	void drawGround(const ScreenContext& c) override;
 	// Over the frame; the pointer (for the hover) from the context.
 	void draw(const ScreenContext& c) override;
 	[[nodiscard]] bool needsPointer() const override { return true; }
@@ -134,7 +137,9 @@ class LinkScreens : public Screen {
 	const BuildingRow* building_ = nullptr; // the screen's, for its coaches (plan coach); null: none
 	std::vector<const NpcRow*> people_;
 	int picked_ = -1; // in people_
+	TalkMenu menu_ = TalkMenu::Main; // or behind "Learn skills"
 	std::string greeting_;
+	bool greeted_ = false; // it shows: a walker's always, in a building after a click on them (or greetsFirst)
 	std::vector<TalkOption> choices_; // the talk's tiles (talkOptions), Leave last
 	std::optional<TalkOption> shown_; // the topic or quest shown, its text said_; none: the greeting
 	std::string said_;
@@ -147,6 +152,8 @@ class LinkScreens : public Screen {
 	Font titleFont_, heading_, body_, small_;
 	int fontGeneration_ = -1;
 	std::map<std::string, Texture> portraits_; // by portrait id
+	Texture picture_; // the open building's, kept till another one's
+	std::string pictureName_;
 	IconTextures icons_{MEDIA_DIR "textures/ui/icons"}; // the tiles' (plan talk-tile-icons)
 
 	[[nodiscard]] const Talk* talkOf(const NpcRow& person) const;
@@ -164,10 +171,13 @@ class LinkScreens : public Screen {
 		std::vector<std::string> lines;
 		std::vector<bool> paragraph;
 	};
-	[[nodiscard]] TextLines textLines(const ui::Rect& field) const;
+	[[nodiscard]] const std::string& shownText() const; // empty: none
+	[[nodiscard]] TextLines textLines(float width) const;
+	[[nodiscard]] float textWidth(const ui::TalkLayout& l) const; // what its lines wrap at
+	[[nodiscard]] std::string textHeading() const; // who says it, or empty
 	[[nodiscard]] ui::TalkTextView textView(const ui::Rect& field, const TextLines& text) const;
 	void scrollText(const ui::TalkLayout& l, float wheel);
-	void drawText(const ui::Rect& field);
+	void drawText(const ui::TalkLayout& l);
 	std::optional<Trip> chooseTalk(int option);
 	std::optional<Trip> take(const SDL_Event& event, const ScreenContext& c);
 	[[nodiscard]] int member() const;
@@ -176,15 +186,21 @@ class LinkScreens : public Screen {
 	int portrait(const std::string& id);
 	void loadFonts();
 	// The talk's or the shop page's layout; the talk's page kept in range (a page gone: the last).
-	[[nodiscard]] ui::TalkLayout talkLayout();
+	[[nodiscard]] ui::TalkLayout talkLayout(int resX, int resY);
+	[[nodiscard]] ui::TalkLayout buildingLayout(const ui::Rect& area);
+	[[nodiscard]] bool inSubmenu() const; // a shop's page or the lessons: Back stands before Leave
+	[[nodiscard]] const NpcRow& cardPerson(size_t card) const; // whose portrait card `card` shows
 	[[nodiscard]] std::string tileTitle(const ui::TalkLayout& l, size_t tile) const;
-	// The talk's option a tile takes; null: More.
+	// The talk's option a tile takes; null: More, a shop page's.
 	[[nodiscard]] const TalkOption* tileOption(const ui::TalkLayout& l, size_t tile) const;
 	void drawTileIcon(const ui::Rect& tile, const TalkOption& option);
 	void drawTileTitle(const ui::Rect& tile, const std::string& title, const TalkOption* option, bool shown);
 	[[nodiscard]] ui::DialogLayout promptLayout() const;
 	void drawPrompt(const ui::DialogLayout& l, int hovered);
-	void drawPeople(const ui::TalkLayout& l, int hoveredPerson, int hoveredOption);
+	void drawFaces(const ui::TalkLayout& l, int hoveredPerson);
+	void drawTiles(const ui::TalkLayout& l, int hoveredOption);
+	void drawTalkBox(const ui::TalkLayout& l, int hoveredPerson, int hoveredOption);
+	void drawBuilding(const ui::TalkLayout& l, int hoveredPerson, int hoveredOption, ui::Point pointer);
 };
 
 #endif

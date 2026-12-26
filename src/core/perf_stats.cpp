@@ -222,14 +222,14 @@ OverlayText overlayText(const LastSecond& last, Level level) {
 	return text;
 }
 
-OverlayLayout overlayLayout(const OverlayText& text, float canvasW, float canvasH) {
+OverlayLayout overlayLayout(const OverlayText& text, float canvasW, float canvasH, bool left) {
 	constexpr float EDGE = 1.f, PAD = 1.2f, FPS_H = 4.f, LINE_H = 3.f;
 	constexpr float NARROW = 26.f, WIDE = 64.f;
 	constexpr std::array<float, 5> COLUMNS = {0.f, 32.f, 42.f, 50.f, 61.6f};
 	OverlayLayout l;
 	const float w = text.rows.empty() ? NARROW : WIDE;
 	const float h = FPS_H + LINE_H * static_cast<float>(1 + text.rows.size()) + 2 * PAD;
-	l.panel = {canvasW - EDGE - w, canvasH - EDGE - h, w, h};
+	l.panel = {left ? EDGE : canvasW - EDGE - w, canvasH - EDGE - h, w, h};
 	const float x = l.panel.x + PAD, inner = w - 2 * PAD;
 	float y = l.panel.y + h - PAD - FPS_H;
 	l.fps = {x, y, inner, FPS_H};

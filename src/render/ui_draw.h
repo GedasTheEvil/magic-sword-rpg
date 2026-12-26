@@ -149,6 +149,8 @@ void panel(const Rect& r, float alpha, float frameAlpha = 1.f);
 // the 160 x 100 canvas. Drawn in place of the 3D view, before the bar (its message line goes on it) and the screen's
 // content.
 void screenGround(int resX, int resY);
+// The band standing upright, along a panel's left edge (plan building-screen).
+void ornamentBandUp(const Rect& r);
 // The skin's panel ground alone (panel.png, PANEL_TILE units a side): birch's bark.
 void panelFill(const Rect& r, float alpha);
 // The skin's field (field.png, FIELD_TILE units a side) times `tint`: birch's linen, under dark text.

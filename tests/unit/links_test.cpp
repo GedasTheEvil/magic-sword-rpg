@@ -328,46 +328,10 @@ TEST_CASE("links: the dialog layout keeps its parts on the page, apart") {
 		}
 }
 
-TEST_CASE("village-npcs: the building screen and the talk box keep their parts apart, on the page") {
-	auto check = [](const ui::TalkLayout& l) {
-		std::vector<ui::Rect> parts = {l.title, l.band, l.text};
-		for (const ui::PersonCard& c : l.people) {
-			parts.push_back(c.face);
-			parts.push_back(c.label);
-		}
-		parts.insert(parts.end(), l.options.begin(), l.options.end());
-		for (size_t a = 0; a < parts.size(); a++) {
-			CHECK(parts[a].within(l.page));
-			for (size_t b = a + 1; b < parts.size(); b++)
-				CHECK_FALSE(parts[a].overlaps(parts[b]));
-		}
-		CHECK(l.text.h > 25.f); // room for a topic's text
-		CHECK(l.page.y >= ui::SCREEN_BOTTOM); // the party bar never covered
-		for (size_t i = 0; i < l.options.size(); i++)
-			CHECK(ui::talkOptionAt(l, l.options[i].cx(), l.options[i].cy()) == static_cast<int>(i));
-		for (size_t i = 0; i < l.people.size(); i++)
-			CHECK(ui::talkPersonAt(l, l.people[i].face.cx(), l.people[i].face.cy()) == static_cast<int>(i));
-		CHECK(ui::talkPersonAt(l, l.text.cx(), l.text.cy()) == -1);
-	};
-	for (int options = 1; options <= 8; options++) {
+TEST_CASE("village-npcs: the talk box keeps its parts apart, on the page") {
+	for (int options = 1; options <= 6; options++) {
 		CAPTURE(options);
-		for (int people = 0; people <= 4; people++) {
-			CAPTURE(people);
-			check(ui::buildingLayout(people, std::vector<ui::TalkTitle>(static_cast<size_t>(options))));
-		}
-		if (options <= 6) {
-			const ui::TalkLayout box = ui::talkBoxLayout(std::vector<ui::TalkTitle>(static_cast<size_t>(options)));
-			check(box);
-			CHECK(box.people.size() == 1);
-			CHECK(box.page.w < ui::CANVAS_W); // a box over the view
-		}
-	}
-}
-
-TEST_CASE("village-shops: the shop page keeps its parts apart; the shelf and a pack share a cell size in the field") {
-	for (int options = 1; options <= 5; options++) {
-		CAPTURE(options);
-		const ui::TalkLayout l = ui::shopLayout(options);
+		const ui::TalkLayout l = ui::talkBoxLayout(std::vector<ui::TalkTitle>(static_cast<size_t>(options)));
 		REQUIRE(l.people.size() == 1);
 		std::vector<ui::Rect> parts = {l.title, l.band, l.text, l.people[0].face, l.people[0].label};
 		parts.insert(parts.end(), l.options.begin(), l.options.end());
@@ -376,24 +340,13 @@ TEST_CASE("village-shops: the shop page keeps its parts apart; the shelf and a p
 			for (size_t b = a + 1; b < parts.size(); b++)
 				CHECK_FALSE(parts[a].overlaps(parts[b]));
 		}
-		CHECK(l.people[0].face.w > 15.f);
+		CHECK(l.text.h > 25.f); // room for a topic's text
+		CHECK(l.page.y >= ui::SCREEN_BOTTOM); // the party bar never covered
+		CHECK(l.page.w < ui::CANVAS_W); // a box over the view
 		for (size_t i = 0; i < l.options.size(); i++)
 			CHECK(ui::talkOptionAt(l, l.options[i].cx(), l.options[i].cy()) == static_cast<int>(i));
-	}
-	const ui::TalkLayout l = ui::shopLayout(4);
-	const ui::FieldGrid shelf = ui::fieldGrid(l.text, 16, 9, 16), pack = ui::fieldGrid(l.text, 14, 9, 16);
-	CHECK(shelf.cell == doctest::Approx(pack.cell));
-	CHECK(shelf.cell > 4.5f); // about the character screen's cells
-	for (const ui::FieldGrid& g : {shelf, pack}) {
-		CHECK(g.grid.within(l.text));
-		CHECK(g.heading.within(l.text));
-		CHECK_FALSE(g.grid.overlaps(g.heading));
-		const ui::Rect corner = ui::fieldCells(g, g.cols - 1, g.rows - 1, 1, 1); // the bottom right cell
-		CHECK(ui::fieldCellAt(g, corner.cx(), corner.cy()) == std::pair{g.cols - 1, g.rows - 1});
-		const ui::Rect first = ui::fieldCells(g, 0, 0, 2, 3); // a 2 x 3 item at the top left
-		CHECK(first.y + first.h == doctest::Approx(g.grid.y + g.grid.h));
-		CHECK(ui::fieldCellAt(g, first.x + 0.1f, first.y + 0.1f) == std::pair{0, 2});
-		CHECK_FALSE(ui::fieldCellAt(g, g.heading.cx(), g.heading.cy()));
+		CHECK(ui::talkPersonAt(l, l.people[0].face.cx(), l.people[0].face.cy()) == 0);
+		CHECK(ui::talkPersonAt(l, l.text.cx(), l.text.cy()) == -1);
 	}
 }
 
@@ -474,16 +427,4 @@ TEST_CASE("links: the test region's mine door, in reach from the standing stones
 TEST_CASE("village-npcs: no screen page reaches down over the party bar and its message line") {
 	for (const ui::Rect& page : {ui::SPELLBOOK_PAGE, ui::DIALOG_PAGE, ui::QUESTION_PAGE})
 		CHECK(page.y >= ui::SCREEN_BOTTOM);
-	for (int people = 0; people <= 4; people++)
-		for (int options = 1; options <= 8; options++) {
-			const ui::TalkLayout l = ui::buildingLayout(
-				people,
-				std::vector<ui::TalkTitle>(static_cast<size_t>(options))
-			);
-			CHECK(l.text.y >= ui::SCREEN_BOTTOM);
-			for (const ui::Rect& tile : l.options)
-				CHECK(tile.y >= ui::SCREEN_BOTTOM);
-			for (const ui::PersonCard& c : l.people)
-				CHECK(c.label.y >= ui::SCREEN_BOTTOM);
-		}
 }

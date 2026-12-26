@@ -29,10 +29,8 @@ struct DialogLayout {
 // The option under a canvas point; -1 for none.
 [[nodiscard]] int dialogOptionAt(const DialogLayout& layout, float x, float y);
 
-// A building's screen with its people (plan village-npcs, MM's): on the full screen's 160 x 100 canvas, the title
-// over its band; left the people, a card each (a portrait over a name label), two to a row from the top; right the
-// text field, under it the option tiles (topics, Leave), four slots to a row. The walker's talk box (plan
-// village-walkers): the same parts in a box over the view, its one person's portrait left of the text. GL-free.
+// The walker's talk box (plan village-walkers): a box over the view, its one person's portrait left of the text, the
+// option tiles under it, four slots to a row. A building's screen has the same parts in another place (below). GL-free.
 struct PersonCard {
 	Rect face; // the portrait
 	Rect label; // the name under it
@@ -45,6 +43,7 @@ struct TalkLayout {
 	std::vector<Rect> options; // the tiles shown
 	std::vector<int> taken; // per tile: the option it takes (its index in the titles), or TALK_MORE
 	Rect tiles; // the tiles' area (the wheel pages over it)
+	Rect picture, bar; // a building's: its inside's picture and the action bar right of it; the talk box: none
 	int tilePage = 0, tilePages = 1; // the tiles' page shown (0: the first) of how many
 };
 
@@ -61,10 +60,12 @@ constexpr float TALK_TILE_PAD = 1.5f; // a tile's edge to its title, each side
 constexpr float TALK_ICON = 2.4f;
 constexpr float TALK_ICON_INSET = (DIALOG_TILE_H - TALK_ICON) / 2;
 constexpr float TALK_ICON_WELL = TALK_ICON_INSET + TALK_ICON;
-// A tile's title, its widths on the canvas: the text, and its icon's well (plan talk-tile-icons; 0: none).
+// A tile's title, its widths on the canvas: the text, and its icon's well (plan talk-tile-icons; 0: none); the lines it
+// takes on a building's button (wrapped at buttonTextW).
 struct TalkTitle {
 	float text = 0.f;
 	float icon = 0.f;
+	int lines = 1;
 };
 // A tile on a page: the option (TALK_MORE: More), its row (0 the top) and slot, the slots it spans.
 struct TalkSlot {
@@ -77,7 +78,6 @@ struct TalkSlot {
 // ending in More and Leave. The order kept.
 [[nodiscard]] std::vector<std::vector<TalkSlot>> talkPages(const std::vector<int>& spans);
 // The titles (Leave last) on page `page` (clamped to the pages: a page gone shows the last).
-[[nodiscard]] TalkLayout buildingLayout(int people, const std::vector<TalkTitle>& titles, int page = 0);
 [[nodiscard]] TalkLayout talkBoxLayout(const std::vector<TalkTitle>& titles, int page = 0);
 // The person (their card) or the tile under a canvas point (its index in `options`); -1 for none.
 [[nodiscard]] int talkPersonAt(const TalkLayout& layout, float x, float y);
@@ -104,10 +104,38 @@ struct TalkTextView {
 [[nodiscard]] TalkTextView
 talkTextView(const Rect& field, bool heading, const std::vector<bool>& paragraph, int scroll);
 
-// A shop's page (plan village-shops, MM's): the building screen's title and band; left the keeper's card (smaller to
-// make room) with the option tiles two to a row under it (Buy, Sell, Identify, Back); right the field across the rest,
-// from the band down to the bottom, for a grid. GL-free.
-[[nodiscard]] TalkLayout shopLayout(int options);
+// A building's screen (plan building-screen), in the window's part above the party bar (`area`: ui::screenArea): left
+// the picture of its inside, right the action bar behind a band: the building's name, its people side by side, the
+// options one below the other, and at the bottom the last `fixed` of them (Back, Leave), there on every page. Too many
+// options: the buttons get slimmer (BUTTON_H to BUTTON_MIN_H), then go on pages, "More" the last of each. Nothing
+// stands on the party bar's message line, which reaches MESSAGE_HALF_W either side of the window's middle. GL-free.
+constexpr float ACTION_BAR_W = 39.5f, ACTION_BAND_W = 2.4f;
+constexpr float BUTTON_H = 7.f, BUTTON_MIN_H = 5.f;
+constexpr float BUTTON_LINE = 2.9f; // a line of a two-line title, on a button BUTTON_H high
+constexpr float MESSAGE_HALF_W = 45.f;
+constexpr float BUILDING_TITLE_H = 9.f; // the name's label: a line of the title font, or two of the body's
+[[nodiscard]] float actionBarInnerW(); // the name's, the buttons' width
+[[nodiscard]] float buttonTextW(float icon); // a button's title gets this, its icon's well `icon` wide
+// `labelLines`: the lines a person's name takes under the portrait (wrapped at the label's width: personLabelW).
+[[nodiscard]] float personLabelW(int people);
+[[nodiscard]] TalkLayout buildingLayout(
+	const Rect& area,
+	int people,
+	const std::vector<TalkTitle>& titles,
+	int fixed = 1,
+	int page = 0,
+	int labelLines = 1
+);
+// Its text's box over the picture, at the bottom left: as large as the text (`textW` the widest line or the name above
+// it, `paragraph` a line each as talkTextView's) and its padding, at most TEXT_BOX_W of the picture's width and
+// TEXT_BOX_H of its height (then it scrolls). The lines wrap at textBoxWrap.
+constexpr float TEXT_BOX_W = 0.6f, TEXT_BOX_H = 0.5f;
+[[nodiscard]] float textBoxWrap(const Rect& picture);
+[[nodiscard]] Rect textBox(const TalkLayout& l, bool heading, float textW, const std::vector<bool>& paragraph);
+
+// A shop's page (plan village-shops) on the same screen: the field (`text`) over the picture, for a grid.
+[[nodiscard]] TalkLayout
+shopLayout(const Rect& area, const std::vector<TalkTitle>& titles, int fixed = 2, int labelLines = 1);
 // A grid of cols x rows cells in a field: a heading line on top, the grid centred under it, its cells square and as
 // large as `widest` columns and the rows allow (the shelf and a character's pack share one cell size). Cells count
 // from the top left, x right and y down (the inventory's).

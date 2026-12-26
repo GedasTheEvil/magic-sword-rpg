@@ -114,7 +114,7 @@ TEST_CASE("church-temple: a donation takes its price, not from a short purse") {
 TEST_CASE("church-temple: the heal and donate cells of buildings.tsv") {
 	MapErrors errors("b");
 	const std::vector<BuildingRow> rows = parseBuildings(
-		"id\tname\ttext\theal\tdonate\nchurch\tC\tt\t40\t20\nhouse\tH\tt\t\t\n",
+		"id\tname\tpicture\theal\tdonate\nchurch\tC\tt\t40\t20\nhouse\tH\tt\t\t\n",
 		errors
 	);
 	REQUIRE(errors.all().empty());
@@ -123,7 +123,7 @@ TEST_CASE("church-temple: the heal and donate cells of buildings.tsv") {
 	CHECK(rows[0].donate == 20);
 	CHECK(rows[1].heal == 0);
 	CHECK(rows[1].donate == 0);
-	(void)parseBuildings("id\tname\ttext\theal\nchurch\tC\tt\t-1\n", errors);
+	(void)parseBuildings("id\tname\tpicture\theal\nchurch\tC\tt\t-1\n", errors);
 	CHECK(errors.all().size() == 1);
 }
 

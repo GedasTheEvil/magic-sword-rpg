@@ -1466,7 +1466,7 @@ float Exploration::drawView(int w, int h, const Daylight& day, const Clouds& clo
 	if (screens_.fullScreen()) {
 		glViewport(0, 0, w, h);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-		ui::screenGround(w, h);
+		screens_.drawGround(screenContext());
 		return 0.f;
 	}
 	// The glare: the view turned to a sun in the open, what the clouds leave of it; none at night, none indoors.

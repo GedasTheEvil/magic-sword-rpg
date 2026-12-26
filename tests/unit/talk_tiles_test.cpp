@@ -79,12 +79,9 @@ TEST_CASE("talk-tiles-fit: more than two rows go on pages, More and Leave last o
 	}
 }
 
-TEST_CASE("talk-tiles-fit: the building screen and the talk box lay out a page; the page clamped") {
-	for (const bool box : {false, true}) {
-		CAPTURE(box);
-		const auto layout = [box](const std::vector<ui::TalkTitle>& t, int page) {
-			return box ? ui::talkBoxLayout(t, page) : ui::buildingLayout(2, t, page);
-		};
+TEST_CASE("talk-tiles-fit: the talk box lays out a page; the page clamped") {
+	{
+		const auto layout = [](const std::vector<ui::TalkTitle>& t, int page) { return ui::talkBoxLayout(t, page); };
 		SUBCASE("few short tiles: one page, as before") {
 			const ui::TalkLayout l = layout(shortTitles(3), 0);
 			CHECK(l.tilePages == 1);

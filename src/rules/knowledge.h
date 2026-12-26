@@ -19,6 +19,9 @@
 // Whether a conscious member (conscious, character.h) knows it: talk and maps (plan knowledge-per-person).
 [[nodiscard]] bool knows(const Party& party, std::string_view id);
 
+// Whether `id` is a guild's membership (plan magic-guilds): joined, not learned.
+[[nodiscard]] bool isGuild(const PartyTables& tables, std::string_view id);
+
 enum class LearnCheck : std::uint8_t { Ok, NotKnowledge, Unable, Known, Gold };
 // Whether character `member` can learn `id` now: a knowledge row, the character conscious (plan talk-tile-icons), not
 // known to it yet, its price in the purse. Checked in that order.

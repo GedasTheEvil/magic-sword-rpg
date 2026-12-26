@@ -70,7 +70,6 @@ int dialogOptionAt(const DialogLayout& layout, float x, float y) {
 
 namespace {
 
-constexpr float SCREEN_MARGIN = 6.f; // the full screen's canvas edge to its parts
 constexpr float CARD_FACE = 26.f; // a person's portrait, a side
 constexpr float CARD_LABEL_H = 5.f;
 constexpr float CARD_GAP = 2.f;
@@ -166,62 +165,144 @@ std::vector<std::vector<TalkSlot>> talkPages(const std::vector<int>& spans) {
 	return pages;
 }
 
-TalkLayout buildingLayout(int people, const std::vector<TalkTitle>& titles, int page) {
-	TalkLayout l;
-	// Above the party bar and its message line, never over them (SCREEN_BOTTOM).
-	l.page = {0.f, SCREEN_BOTTOM, CANVAS_W, CANVAS_H - SCREEN_BOTTOM};
-	const float m = SCREEN_MARGIN, bottom = SCREEN_BOTTOM;
-	l.title = {m, CANVAS_H - m - TITLE_H, CANVAS_W - 2 * m, TITLE_H};
-	l.band = {m, l.title.y - 1.f - BAND_H, CANVAS_W - 2 * m, BAND_H};
-	const float top = l.band.y - GAP;
-	// The cards two a row, smaller when their rows would not fit down to the bottom.
-	const float rows = std::ceil(static_cast<float>(people) / 2.f);
-	const float face = rows > 0.f ? std::min(CARD_FACE, (top - bottom + CARD_GAP) / rows - CARD_LABEL_H - CARD_GAP)
-								  : CARD_FACE;
-	const float peopleW = 2 * CARD_FACE + CARD_GAP;
-	for (int i = 0; i < people; i++) {
-		const int r = i / 2, c = i % 2;
-		const auto row = static_cast<float>(r), col = static_cast<float>(c);
-		const float x = m + col * (face + CARD_GAP);
-		const float y = top - (row + 1.f) * (face + CARD_LABEL_H + CARD_GAP) + CARD_GAP;
-		l.people.push_back({{x, y + CARD_LABEL_H, face, face}, {x, y, face, CARD_LABEL_H}});
+namespace {
+
+constexpr float BAR_PAD = 1.5f; // the action bar's edges to its parts
+constexpr float BUTTON_GAP = 1.6f, BUTTON_MIN_GAP = 1.f;
+constexpr float FIXED_W = 22.f; // Back and Leave
+constexpr float FIXED_GAP = 2.5f; // the list to them
+constexpr float PERSON_FACE = 13.f;
+constexpr float PERSON_LINE = 2.9f; // a line of the name under it
+constexpr float PERSON_LABEL_PAD = 0.6f;
+constexpr float BOX_BOTTOM_PAD = 2.f; // below a text box's last line, over TALK_TEXT_BOTTOM
+
+// The lowest y for a part from x0 to x1: above the message line when it reaches there.
+float bottomFor(const Rect& area, float x0, float x1) {
+	const bool byMessage = x1 > area.cx() - MESSAGE_HALF_W && x0 < area.cx() + MESSAGE_HALF_W;
+	return std::max(area.y + BAR_PAD, byMessage ? SCREEN_BOTTOM : 0.f);
+}
+
+float buttonHeight(const TalkTitle& t, float h) { return t.lines > 1 ? std::max(h, BUTTON_H) : h; }
+
+float buttonGap(float h) {
+	return BUTTON_MIN_GAP + (h - BUTTON_MIN_H) / (BUTTON_H - BUTTON_MIN_H) * (BUTTON_GAP - BUTTON_MIN_GAP);
+}
+
+// The options from `first` that fit in `room`, h high each: how many.
+int fitting(const std::vector<TalkTitle>& titles, int first, int count, float h, float room) {
+	float y = 0.f;
+	int n = 0;
+	for (int i = first; i < count; i++, n++) {
+		y += buttonHeight(titles[static_cast<size_t>(i)], h) + (n > 0 ? buttonGap(h) : 0.f);
+		if (y > room)
+			break;
 	}
-	const float x = m + peopleW + 2 * GAP, w = CANVAS_W - m - x;
-	const float tilesH = tilesHeight(rowsOf(titles, w));
-	placeTiles(l, {x, bottom, w, tilesH}, titles, page);
-	const float textY = bottom + (tilesH > 0.f ? tilesH + GAP : 0.f);
-	l.text = {x, textY, w, top - textY};
+	return n;
+}
+
+// The list's buttons (the first `count` titles) from the top of `area` down: slimmer ones, then pages.
+void placeList(TalkLayout& l, const Rect& area, const std::vector<TalkTitle>& titles, int count, int page) {
+	float h = BUTTON_H;
+	while (h > BUTTON_MIN_H && fitting(titles, 0, count, h, area.h) < count)
+		h = std::max(BUTTON_MIN_H, h - 0.25f);
+	std::vector<int> starts = {0};
+	const bool paged = fitting(titles, 0, count, h, area.h) < count;
+	if (paged)
+		for (int at = 0; at < count;) {
+			at += std::max(1, fitting(titles, at, count, h, area.h - h - buttonGap(h))); // room for More
+			if (at < count)
+				starts.push_back(at);
+		}
+	l.tilePages = static_cast<int>(starts.size());
+	l.tilePage = std::clamp(page, 0, l.tilePages - 1);
+	const auto shown = static_cast<size_t>(l.tilePage);
+	const int end = shown + 1 < starts.size() ? starts[shown + 1] : count;
+	float y = area.y + area.h;
+	const auto place = [&](int option, float height) {
+		y -= height;
+		l.options.push_back({area.x, y, area.w, height});
+		l.taken.push_back(option);
+		y -= buttonGap(h);
+	};
+	for (int i = starts[shown]; i < end; i++)
+		place(i, buttonHeight(titles[static_cast<size_t>(i)], h));
+	if (paged)
+		place(TALK_MORE, h);
+}
+
+} // namespace
+
+float actionBarInnerW() { return ACTION_BAR_W - ACTION_BAND_W - 2 * BAR_PAD; }
+
+float buttonTextW(float icon) { return actionBarInnerW() - icon - 2 * TALK_TILE_PAD; }
+
+float personLabelW(int people) {
+	const auto n = static_cast<float>(std::max(people, 2));
+	return (actionBarInnerW() - (n - 1.f) * PERSON_LABEL_PAD) / n;
+}
+
+TalkLayout buildingLayout(
+	const Rect& area,
+	int people,
+	const std::vector<TalkTitle>& titles,
+	int fixed,
+	int page,
+	int labelLines
+) {
+	TalkLayout l;
+	l.page = area;
+	l.bar = {area.x + area.w - ACTION_BAR_W, area.y, ACTION_BAR_W, area.h};
+	l.picture = {area.x, area.y, area.w - ACTION_BAR_W, area.h};
+	l.band = {l.bar.x, l.bar.y, ACTION_BAND_W, l.bar.h};
+	l.tiles = l.bar;
+	const float x = l.bar.x + ACTION_BAND_W + BAR_PAD, w = actionBarInnerW();
+	float top = area.y + area.h - BAR_PAD - BUILDING_TITLE_H;
+	l.title = {x, top, w, BUILDING_TITLE_H};
+	top -= BAR_PAD;
+	if (people > 0) {
+		const float slot = personLabelW(people), face = std::min(PERSON_FACE, slot);
+		const float label = PERSON_LINE * static_cast<float>(labelLines) + PERSON_LABEL_PAD;
+		const auto n = static_cast<float>(people);
+		float px = x + (w - n * slot - (n - 1.f) * PERSON_LABEL_PAD) / 2;
+		for (int i = 0; i < people; i++) {
+			l.people.push_back(
+				{{px + (slot - face) / 2, top - face, face, face}, {px, top - face - label, slot, label}}
+			);
+			px += slot + PERSON_LABEL_PAD;
+		}
+		top -= face + label + BAR_PAD;
+	}
+	const int total = static_cast<int>(titles.size()), pinned = std::min(fixed, total);
+	const Rect low = {x + (w - FIXED_W) / 2, bottomFor(area, l.bar.x, l.bar.x + l.bar.w), FIXED_W, BUTTON_H};
+	const float listFoot = low.y + static_cast<float>(pinned) * (BUTTON_H + BUTTON_GAP) - BUTTON_GAP + FIXED_GAP;
+	placeList(l, {x, listFoot, w, top - listFoot}, titles, total - pinned, page);
+	for (int i = 0; i < pinned; i++) { // the last at the bottom
+		const auto up = static_cast<float>(pinned - 1 - i);
+		l.options.push_back({low.x, low.y + up * (BUTTON_H + BUTTON_GAP), low.w, low.h});
+		l.taken.push_back(total - pinned + i);
+	}
 	return l;
 }
 
-TalkLayout shopLayout(int options) {
-	TalkLayout l;
-	l.page = {0.f, SCREEN_BOTTOM, CANVAS_W, CANVAS_H - SCREEN_BOTTOM};
-	const float m = SCREEN_MARGIN, bottom = SCREEN_BOTTOM;
-	l.title = {m, CANVAS_H - m - TITLE_H, CANVAS_W - 2 * m, TITLE_H};
-	l.band = {m, l.title.y - 1.f - BAND_H, CANVAS_W - 2 * m, BAND_H};
-	const float top = l.band.y - GAP;
-	const float columnW = 2 * CARD_FACE + CARD_GAP;
-	const int rows = (options + 1) / 2;
-	const float tileW = (columnW - DIALOG_TILE_GAP) / 2;
-	const float tilesH = rows > 0 ? static_cast<float>(rows) * (DIALOG_TILE_H + DIALOG_TILE_GAP) - DIALOG_TILE_GAP
-								  : 0.f;
-	const float face = std::min(CARD_FACE, top - bottom - tilesH - GAP - CARD_LABEL_H);
-	const float x = m + (columnW - face) / 2;
-	l.people.push_back({{x, top - face, face, face}, {x, top - face - CARD_LABEL_H, face, CARD_LABEL_H}});
-	for (int i = 0; i < options; i++) {
-		const int r = i / 2; // two a row
-		const auto row = static_cast<float>(r), col = static_cast<float>(i % 2);
-		l.options.push_back(
-			{m + col * (tileW + DIALOG_TILE_GAP),
-			 bottom + tilesH - DIALOG_TILE_H - row * (DIALOG_TILE_H + DIALOG_TILE_GAP),
-			 tileW,
-			 DIALOG_TILE_H}
-		);
-		l.taken.push_back(i);
-	}
-	const float fx = m + columnW + 2 * GAP;
-	l.text = {fx, bottom, CANVAS_W - m - fx, top - bottom};
+float textBoxWrap(const Rect& picture) { return picture.w * TEXT_BOX_W - 2 * TALK_TEXT_PAD - TALK_TEXT_MARK_W; }
+
+Rect textBox(const TalkLayout& l, bool heading, float textW, const std::vector<bool>& paragraph) {
+	if (paragraph.empty())
+		return {l.picture.x, l.picture.y, 0.f, 0.f};
+	float lines = 0.f;
+	for (size_t i = 1; i < paragraph.size(); i++)
+		lines += TALK_TEXT_LINE + (paragraph[i] ? TALK_TEXT_GAP : 0.f);
+	const float w = std::min(textW, textBoxWrap(l.picture)) + 2 * TALK_TEXT_PAD + TALK_TEXT_MARK_W;
+	const float x = l.picture.x + BAR_PAD, y = bottomFor(l.page, x, x + w);
+	const float h = (heading ? TALK_HEADED_Y : TALK_HEADING_Y) + lines + TALK_TEXT_BOTTOM + BOX_BOTTOM_PAD;
+	return {x, y, w, std::min(h, l.picture.h * TEXT_BOX_H)};
+}
+
+TalkLayout shopLayout(const Rect& area, const std::vector<TalkTitle>& titles, int fixed, int labelLines) {
+	TalkLayout l = buildingLayout(area, 1, titles, fixed, 0, labelLines);
+	const Rect& p = l.picture;
+	const float foot = bottomFor(area, p.x, p.x + p.w);
+	l.text = {p.x + BAR_PAD, foot, p.w - 2 * BAR_PAD, p.y + p.h - BAR_PAD - foot};
 	return l;
 }
 

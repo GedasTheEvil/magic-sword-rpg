@@ -30,7 +30,7 @@ Trip onFoot(int days) {
 
 const CoachRoute RIDE = {"there", "stable_there", 1, 30};
 
-const std::string BUILDINGS_HEAD = "id\tname\ttext\tcoach\n";
+const std::string BUILDINGS_HEAD = "id\tname\tpicture\tcoach\n";
 
 std::vector<std::string> buildingErrors(const std::string& rows) {
 	MapErrors errors("b");

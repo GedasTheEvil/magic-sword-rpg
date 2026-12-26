@@ -234,7 +234,8 @@ Pick a tile by `tile`, never by its place: the next quest, lesson or person move
 (`tile Buy`, `tile The errand`; ASCII case ignored) or, better where the title has a price, the id:
 
 * a topic's, a quest's, a knowledge's, a skill's or a rank lesson's id: `tile herb_woman`, `tile medium_armour`;
-* a service: `trade`, `food`, `bed`, `cure`, `heal`, `donate`, `steam`, `train`, `hire`, `coach`; `leave`, `more`;
+* a service: `trade`, `food`, `bed`, `cure`, `heal`, `donate`, `steam`, `train`, `hire`, `coach`; `learn` (Learn skills: the lessons are in it), `back`,
+  `leave`, `more`;
 * a person: their npcs.tsv id: `tile konrad`; the travel prompt: `yes`, `no`.
 
 A tile on another page is reached with the wheel first, a frame a page. No such tile: the line fails and lists the
@@ -292,7 +293,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `npc` | text: the person talked to (npcs.tsv's id; plans village-npcs, village-walkers), `none` |
 | `topic` | text: the topic shown (its id in the person's talk file), `none` for the greeting; a shop's page (plan village-shops): `buy`, `sell` or `identify` |
 | `talk_page` | the talk's tile page shown, 1 to `talk_pages` (plan talk-tiles-fit); 0 with no talk open or on a shop's page |
-| `talk_pages` | the talk's tile pages: 1 when the tiles fit two rows; 0 with no talk open |
+| `talk_pages` | the talk's tile pages: 1 when the tiles fit; 0 with no talk open |
 | `talk_scroll` | the lines the talk's text is scrolled by (plan house-text-overflow): 0 at its top, and with no talk open or on a shop's page |
 | `clock` | the clock's minutes since midnight, 0 to 1440 (plan time-of-day; 17:30 is 1050) |
 | `day` | the clock's day, 1 a new game's first (plan calendar: a rest over midnight moves it on) |

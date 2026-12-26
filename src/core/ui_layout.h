@@ -166,7 +166,8 @@ struct PartyBarLayout {
 [[nodiscard]] int hirelingAt(const PartyBarLayout& layout, float x, float y);
 
 // The message line: one line of text above the bar for an event ("Too far to jump", a pickup); a new message replaces
-// the old one, it fades after a few seconds. Any system calls message(); the bar draws messageLine(). GameClock time.
+// the old one (an empty one clears it), it fades after a few seconds. Any system calls message(); the bar draws
+// messageLine(). GameClock time.
 constexpr int MESSAGE_MS = 4000;
 constexpr int MESSAGE_FADE_MS = 1000;
 void message(const std::string& text);

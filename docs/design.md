@@ -1245,14 +1245,13 @@ marks and their doors are saved. So that nobody is ever shut in, load errors: a 
 ceiling with trigger `switch`, a key, `return`, a switch's too), a spell no scroll casts. The checker strikes every mark a
 place reached has in line within 20 m; one it never does is an error, the spells needed are a note (`-v`).
 
-**Links.** A door's target is a building screen (`screen <building-id>`: a still or animated picture with menu and text
-options; houses, shops, temples, guilds, taverns have no 3D interior, MM's way) or an indoor map (`map <name>
+**Links.** A door's target is a building screen (`screen <building-id>`: a picture of its inside with buttons and text; houses, shops, temples, guilds, taverns have no 3D interior, MM's way) or an indoor map (`map <name>
 entrance <id>`). Indoor maps have named entrances, and their exits lead back. A region names its neighbour on each edge
 and the travel days; walking off the edge asks to travel. Stables and boats are building-screen services (in the
 building data, not the map).
 
 **Church and temple** (the user, 2026-12-20; plan [church-temple](plan/solved/church-temple.feature.md)): both faiths
-alike, a building screen with two paid tiles before the keeper's topics, each at the building's fixed price
+alike, a building screen with two paid tiles, each at the building's fixed price
 (`buildings.tsv` `heal`, `donate`; no haggle, no membership, no shared tongue needed). Heal: the whole party back to full
 health with no condition, the dead and the stoned too (MM's temple; the agent's choice), mana not; greyed when nobody
 needs it. Donate: 20 to 100 gold, a thanks; it raises the party's
@@ -1555,21 +1554,41 @@ otherwise, turns the party away).
 A door in reach names its building on the message line: "The prince's terem: Space to enter" (plan
 [door-prompt-names](plan/solved/door-prompt-names.bug.md)); the held right-click too: "Door to the prince's terem".
 
-**The building screen** (full screen, MM's): the building's name; its people's portraits two to a row on the left,
-their names under them; the text field right, the option tiles under it. One person inside greets the party at once;
-with more, a click on a portrait picks who talks. A person's text: their name and role, then the greeting. Their tiles
-(the shown one red) are in one order for everyone (plan [talk-tiles-order](plan/solved/talk-tiles-order.bug.md)): quests, then services
-(trade, food, a room, cure, heal, donate, a steam bath, lessons, training, hire, a coach), then topics, then the finished quests, then Leave. Escape, Space, Enter or F leave. A right-click on a portrait: who
-they are. The tiles fit (plan talk-tiles-fit): four slots to a row, a title too long for one takes two (to the next
-row when its row has one left); at most two rows. When a person has more, they go on pages: Leave stays in the last
-slot, "More (1/2)" before it turns the page (the last back to the first), the mouse wheel over the tiles too. The page
-stays while its tiles are taken; another person or a new talk starts at the first. The walker's talk box the same.
+**The building screen** (full screen; the user, 2026-12-26; plan [building-screen](plan/building-screen.feature.md)). Left a rendered
+picture of the building's inside (`buildings.tsv` `picture`), from the window's edge to the action bar and down to the
+party bar; nobody is in it, the portraits say who is there. Right the action bar behind an iron band: the building's name, its people's
+portraits side by side, their names under them, the buttons one below the other, Leave always at the bottom.
+
+The first person inside is picked, and nobody speaks by themselves, but for a refusal ("You don't understand Baltic.",
+"Members only.") and those with more than one greeting in their talk file (the rulers and the duke's steward: it tells
+what follows from what the party did). A click on a portrait picks that person and shows their greeting. What is said stands in a box
+over the picture at its bottom left, as large as the text needs, at most 60 % of its width and half its height, then the
+wheel scrolls it. Nobody inside: "Nobody seems to be home."; a stable with no ride today: "No coach leaves today."; the
+Laumkiemis granary has a text of its own. A right-click on a portrait: who they are.
+
+The buttons, in one order for everyone:
+
+1. the paid services: food, a room, Trade, cure, heal, donate, a steam bath, training, ranks, a guild's membership,
+   hire, a coach;
+2. **Learn skills**, where a skill, a tongue or a knowledge is taught: a submenu with the lessons the selected character
+   does not have and their class can learn. Never greyed: with none left the person says "I have nothing more to teach you.";
+3. quests, the finished ones last;
+4. topics; then Leave.
+
+A submenu (Learn skills, Trade) shows its own buttons alone, Back right above Leave. Escape, Space, Enter or F: Back in a submenu,
+else Leave. Too many buttons get slimmer, then go on pages: "More (1/2)" under the list turns the page (the last back to
+the first), the wheel over the bar too; Back and Leave are on every page. The page stays while its buttons are taken;
+another person starts at the first.
+
+The walker's talk box keeps its own layout, with the same buttons in the same order: four slots to a row, a title too long for one takes
+two (to the next row when its row has one left), at most two rows, then pages (plan talk-tiles-fit).
+
 Icons (the user, 2026-12-20; plan [talk-tile-icons](plan/solved/talk-tile-icons.feature.md)): a quest's tile has a
 sealed scroll, the same at every step, done too; a tile that takes gold on the click (Learn, Join, a rank, Train, Buy
 food) a gold coin and its price ("Learn Cartography for 500"). A paid tile follows the selected character and can be clicked
 only when it can be paid now; else it is greyed and does nothing: short of gold alone, the coin stays and the price is
-red; for any other reason no coin, and the title is the reason ("Egle knows Cartography", "Egle is a member", "Egle is
-not a member", "Egle cannot learn now"). Topics, Trade, Leave, More and a shop page's tiles have no icon.
+red; for any other reason no coin, and the title is the reason ("Egle is a member", "Egle is not a member", "Egle cannot
+learn now"). Topics, Learn skills, Trade, Back, Leave, More and a shop page's tiles have no icon.
 
 Kernavė's Baltic district (plan kernave-shops; names the agent's choice): the innkeeper Aldona, the trader Saulius,
 the smith Kęstas; in the lanes Ramunė, the boatman Tauras and old Jūratė.
@@ -1729,9 +1748,9 @@ when it moves: "Reputation with the Balts falls: Unfriendly".
 Plan [village-shops](plan/solved/village-shops.feature.md) (2026-12-17; the agent's choices, open to change).
 `content/tables/shops.tsv`: a row per shop, its keeper (an npcs.tsv person, one shop each), its stock (`ITEM N...`, whole
 again each First Day: Restocking, below), the item kinds it buys and identifies (the files of items/), its identify fee and
-its meal price. On the building screen the keeper shows a **Trade** tile after their quests; it
-opens the shop's page (MM's): the keeper's portrait and the tiles Buy, Sell, Identify (with a fee), Back left; the field
-right holds a grid in the inventory's cells. Buy: the wares on the shelf (16 x 9 cells; more than fit lie on a next shelf: Buy again or the wheel, the heading says so), one picture per item with its
+its meal price. On the building screen the keeper has a **Trade** button; it opens the shop's page (plan building-screen):
+the action bar shows Buy, Sell, Identify (with a fee), Repair, those the shop has, Back and Leave; a field over the picture
+holds a grid in the inventory's cells. Buy: the wares on the shelf (16 x 9 cells; more than fit lie on a next shelf: Buy again or the wheel, the heading says so), one picture per item with its
 count, the pointed one's price and stock in the heading; a click buys one into the selected character's grid
 (identified: the keeper says what it is), refused without the gold, the room or the stock. Sell and Identify: the
 selected character's pack (14 x 9, the doll's items stay on); what the shop does not buy (or cannot identify) is dim; a

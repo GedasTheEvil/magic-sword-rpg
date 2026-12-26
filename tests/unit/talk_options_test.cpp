@@ -96,6 +96,10 @@ Talk parsed(const std::string& text, std::vector<std::string>& errors) {
 
 using Kind = TalkOption::Kind;
 
+std::vector<TalkOption> learnMenu(const Talker& who, const Party& p, int selected) {
+	return talkOptions(who, p, tables(), partyTables(), selected, TalkMenu::Learn);
+}
+
 // Their first tile of the kind.
 TalkOption tileOf(const Talker& who, const Party& p, Kind kind) {
 	const std::vector<TalkOption> options = talkOptions(who, p, tables(), partyTables());
@@ -106,21 +110,22 @@ TalkOption tileOf(const Talker& who, const Party& p, Kind kind) {
 
 } // namespace
 
-TEST_CASE("talk-tiles-order: everyone's quests, the services, the topics, the finished quests, Leave last") {
+TEST_CASE("building-screen: everyone's services, Learn skills, quests, the finished ones, topics, Leave last") {
 	Party p = party(1000);
 	for (size_t i = 0; i < partyTables().quests.size(); i += 2) // every other quest is finished
 		p.quests[partyTables().quests[i].id] = {.given = true, .met = true, .done = true};
 	const auto group = [&p](const TalkOption& o) {
-		return o.kind == Kind::Quest   ? (questDone(p, o.id) ? 3 : 0)
-			   : o.kind == Kind::Leave ? 4
-			   : o.kind == Kind::Topic ? 2
-									   : 1;
+		return o.kind == Kind::LearnMenu ? 1
+			   : o.kind == Kind::Quest	 ? (questDone(p, o.id) ? 3 : 2)
+			   : o.kind == Kind::Topic	 ? 4
+			   : o.kind == Kind::Leave	 ? 5
+										 : 0;
 	};
 	for (Character& c : p.members) // a member of every guild, who speaks every tongue
 		for (const AwardRow& a : partyTables().awards)
 			if (a.kind == AwardKind::Guild || a.kind == AwardKind::Knowledge)
 				c.awards.push_back(a.id);
-	int mixed = 0, finished = 0; // people with all of the first three; with topics and a finished quest
+	int mixed = 0, finished = 0; // people with a service, a lesson and a quest; with topics and a finished quest
 	for (const NpcRow& row : tables().npcs) {
 		CAPTURE(row.id);
 		if (!shippedTalk().contains(row.talk))
@@ -131,11 +136,11 @@ TEST_CASE("talk-tiles-order: everyone's quests, the services, the topics, the fi
 		CHECK(std::ranges::is_sorted(options, {}, group));
 		CHECK(options.back().kind == Kind::Leave);
 		mixed += std::ranges::contains(options, 0, group) && std::ranges::contains(options, 1, group) &&
-						 std::ranges::contains(options, 2, group)
+						 (std::ranges::contains(options, 2, group) || std::ranges::contains(options, 3, group))
 					 ? 1
 					 : 0;
-		finished += std::ranges::contains(options, 2, group) && std::ranges::contains(options, 3, group) ? 1 : 0;
-		addCoach(options, {Kind::Coach, "stable", "A coach"}, p);
+		finished += std::ranges::contains(options, 4, group) && std::ranges::contains(options, 3, group) ? 1 : 0;
+		addCoach(options, {Kind::Coach, "stable", "A coach"});
 		CHECK(std::ranges::is_sorted(options, {}, group));
 	}
 	CHECK(mixed > 0);
@@ -147,23 +152,30 @@ TEST_CASE("talk-tiles-order: the duke's errand comes before his answered call") 
 	p.quests["answer_call"] = {.given = true, .met = true, .done = true};
 	const std::vector<TalkOption> options = talkOptions(talker("vytenis"), p, tables(), partyTables());
 	REQUIRE(options.size() >= 3);
-	CHECK(options.front().id == "dukes_errand");
-	CHECK(options[options.size() - 2].id == "answer_call");
+	const std::vector<std::string> all = ids(options);
+	const auto errand = std::ranges::find(all, "dukes_errand"), call = std::ranges::find(all, "answer_call");
+	REQUIRE(errand != all.end());
+	REQUIRE(call != all.end());
+	CHECK(errand < call);
 	CHECK(options.back().kind == Kind::Leave);
 }
 
-TEST_CASE("talk options: quests, Trade, Learn tiles, topics and Leave in that order (Žieda at her shop)") {
+TEST_CASE("talk options: Trade, Learn skills, quests, topics and Leave in that order (Žieda at her shop)") {
 	const Party p = party(0);
 	const std::vector<TalkOption> options = talkOptions(talker("zieda"), p, tables(), partyTables());
 	CHECK(
 		kinds(options) ==
-		std::vector<Kind>{Kind::Quest, Kind::Trade, Kind::Learn, Kind::Topic, Kind::Topic, Kind::Topic, Kind::Leave}
+		std::vector<Kind>{Kind::Trade, Kind::LearnMenu, Kind::Quest, Kind::Topic, Kind::Topic, Kind::Topic, Kind::Leave}
 	);
-	CHECK(ids(options) == std::vector<std::string>{"herb_woman", "", "foraging", "herbs", "mushrooms", "sickness", ""});
+	CHECK(ids(options) == std::vector<std::string>{"", "", "herb_woman", "herbs", "mushrooms", "sickness", ""});
 	CHECK(options[3].title == "Herbs");
-	CHECK(options[0].title == partyTables().quest("herb_woman")->title);
-	CHECK(options[2].title == learnTitle(partyTables(), p, 0, "foraging", LearnCheck::Gold));
-	CHECK(options[1].title == "Trade");
+	CHECK(options[2].title == partyTables().quest("herb_woman")->title);
+	CHECK(options[1].title == "Learn skills");
+	CHECK(options[0].title == "Trade");
+	const std::vector<TalkOption> lessons = learnMenu(talker("zieda"), p, 0);
+	CHECK(kinds(lessons) == std::vector<Kind>{Kind::Learn, Kind::Back, Kind::Leave});
+	CHECK(lessons[0].id == "foraging");
+	CHECK(lessons[0].title == learnTitle(partyTables(), p, 0, "foraging", LearnCheck::Gold));
 	CHECK(options.back().title == "Leave");
 	// Met in the street: no shop, no Trade.
 	CHECK(kinds(talkOptions(talker("zieda", false), p, tables(), partyTables())).back() == Kind::Leave);
@@ -188,6 +200,42 @@ TEST_CASE("talk options: a tavern's Buy food tile; no talk file, nobody to talk 
 	const Talker silent{&npc("zieda"), nullptr, shopOf(partyTables(), "zieda")};
 	CHECK(talkOptions(silent, p, tables(), partyTables()) == std::vector<TalkOption>{{Kind::Leave, {}, "Leave"}});
 	CHECK(talkGreeting(silent, p, partyTables(), 0) == "...");
+}
+
+TEST_CASE("building-screen: Learn skills is never greyed; what the member knows or cannot learn is left out") {
+	Party p = party(0); // an empty purse
+	const Talker zieda = talker("zieda");
+	CHECK(tileOf(zieda, p, Kind::LearnMenu).enabled);
+	p.members[1].awards.emplace_back("foraging");
+	CHECK(kinds(learnMenu(zieda, p, 0)) == std::vector<Kind>{Kind::Learn, Kind::Back, Kind::Leave});
+	CHECK(kinds(learnMenu(zieda, p, 1)) == std::vector<Kind>{Kind::Back, Kind::Leave}); // NOTHING_TO_TEACH
+	const std::vector<TalkOption> main = talkOptions(zieda, p, tables(), partyTables(), 1);
+	const auto menu = std::ranges::find(main, Kind::LearnMenu, &TalkOption::kind);
+	REQUIRE(menu != main.end());
+	CHECK(menu->enabled);
+	CHECK(menu->title == "Learn skills");
+}
+
+TEST_CASE("building-screen: the words show by themselves for a refusal and for who has several greetings") {
+	Party p = party(0);
+	std::vector<std::string> first;
+	for (const NpcRow& row : tables().npcs) {
+		if (row.building.empty() || !shippedTalk().contains(row.talk))
+			continue;
+		const Talker who = talker(row.id.c_str());
+		for (Character& c : p.members)
+			for (const AwardRow& a : partyTables().awards)
+				if (a.kind == AwardKind::Guild || a.kind == AwardKind::Knowledge)
+					c.awards.push_back(a.id);
+		if (greetsFirst(who, p))
+			first.push_back(row.id);
+	}
+	std::ranges::sort(first);
+	CHECK(first == std::vector<std::string>{"daugirdas", "konrad", "mstislav", "skirmantas", "vytenis"});
+	CHECK(greetsFirst(talker("ugne"), party(0))); // "Members only."
+	NpcRow prince = npc("zieda");
+	prince.speaks = {"slavic"};
+	CHECK(greetsFirst({&prince, &shippedTalk().at("zieda"), nullptr}, party(0))); // no shared tongue
 }
 
 TEST_CASE("talk gates: no shared tongue, trade only and the refusal's words; a guild's door, Leave only") {
@@ -227,17 +275,20 @@ TEST_CASE("act: a topic says its text, a quest goes a step on, Learn teaches, Tr
 	CHECK(topic.said == shippedTalk().at("zieda").topics[0].text);
 	CHECK(topic.message.empty());
 
-	const TalkAct quest = take(options[0], zieda, p);
+	const TalkAct quest = take(options[2], zieda, p);
 	CHECK(quest.then == TalkAct::Then::Show);
 	CHECK(quest.said == partyTables().quest("herb_woman")->offer);
 	CHECK(questStep(p, *partyTables().quest("herb_woman")) == QuestStep::Waiting);
 
-	const TalkAct learned = take(options[2], zieda, p, 2);
+	CHECK(take(options[1], zieda, p).then == TalkAct::Then::Learn);
+	const std::vector<TalkOption> lessons = learnMenu(zieda, p, 2);
+	CHECK(take(lessons[lessons.size() - 2], zieda, p).then == TalkAct::Then::Back);
+	const TalkAct learned = take(lessons[0], zieda, p, 2);
 	CHECK(learned.then == TalkAct::Then::Stay);
 	CHECK(knows(p.members[2], "foraging"));
 	CHECK(learned.message == learnText(partyTables(), p, 2, "foraging", LearnCheck::Ok));
 
-	CHECK(take(options[1], zieda, p).then == TalkAct::Then::Trade);
+	CHECK(take(options[0], zieda, p).then == TalkAct::Then::Trade);
 	CHECK(take(options.back(), zieda, p).then == TalkAct::Then::Leave);
 
 	const Talker tavern = talker("rimgaile");

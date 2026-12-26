@@ -33,14 +33,10 @@ struct ShopDeal {
 	int reputation = 0; // its faction's percent (reputationPrice, plan reputation)
 };
 
-// What the page is drawn with: the screen's fonts, its title and the keeper's portrait (a texture; 0: none).
+// What the page is drawn with: the screen's fonts.
 struct ShopLook {
-	Font* title = nullptr;
 	Font* heading = nullptr;
-	Font* body = nullptr;
 	Font* small = nullptr;
-	std::string screenTitle;
-	int portrait = 0;
 };
 
 class ShopPage {
@@ -51,10 +47,11 @@ class ShopPage {
 	[[nodiscard]] bool isOpen() const { return page_ != Page::None; }
 	// Trade taken: its first tile's page.
 	void openFirst();
-	// The tiles' titles, Back last.
+	// The tiles' titles, then Back and Leave (the screen's: it closes itself).
 	[[nodiscard]] std::vector<std::string> options() const;
 	// A tile taken: its page; Back (the last, or past it) closes the page.
 	void choose(int option);
+	[[nodiscard]] int shownOption() const; // the page shown's, in options()
 	// The page shown, for the scenarios: "buy", "sell", "identify", "repair"; empty: closed.
 	[[nodiscard]] std::string topic() const;
 	// A click at (x, y) on the canvas: a ware bought, an item sold or identified (the message line says so). False: it
@@ -62,8 +59,8 @@ class ShopPage {
 	bool click(const ui::TalkLayout& l, float x, float y, const ShopDeal& deal);
 	// The wheel over the grid (plan magic-expert-effects): the next shelf of wares (down below 0). False: not over it.
 	bool wheel(const ui::TalkLayout& l, float x, float y, float notches, const ShopDeal& deal);
-	// The page, the pointer at (x, y) on the canvas.
-	void draw(const ui::TalkLayout& l, int hoveredOption, float x, float y, const ShopDeal& deal, const ShopLook& look);
+	// The field over the picture with its grid, the pointer at (x, y) on the canvas; the bar is the screen's.
+	void draw(const ui::TalkLayout& l, float x, float y, const ShopDeal& deal, const ShopLook& look);
 
   private:
 	enum class Page : std::uint8_t { None, Buy, Sell, Identify, Repair };

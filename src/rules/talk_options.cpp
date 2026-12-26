@@ -74,6 +74,10 @@ std::string talkGreeting(const Talker& talker, const Party& party, const PartyTa
 	return said;
 }
 
+bool greetsFirst(const Talker& talker, const Party& party) {
+	return talkAccess(talker, party) != TalkAccess::Open || (talker.talk != nullptr && !talker.talk->gated.empty());
+}
+
 namespace {
 
 // Whether the shop's page has a tile: it sells, buys or identifies.
@@ -193,10 +197,8 @@ void addQuests(
 			options.push_back({TalkOption::Kind::Quest, q->id, q->title, TalkOption::Icon::Quest});
 }
 
-// The shop's: Trade, Buy food, a room (plan tavern-bed).
+// The shop's: Buy food, a room (plan tavern-bed), Trade.
 void addTrade(std::vector<TalkOption>& options, const ShopRow& shop, const Party& party) {
-	if (hasShopPage(shop))
-		options.push_back({TalkOption::Kind::Trade, {}, "Trade"});
 	if (shop.meal > 0) {
 		const bool payable = party.gold >= foodPrice(shop, party);
 		options.push_back(paidTile(TalkOption::Kind::Food, {}, foodTitle(shop, party), payable, !payable));
@@ -205,9 +207,37 @@ void addTrade(std::vector<TalkOption>& options, const ShopRow& shop, const Party
 		const bool payable = party.gold >= shop.bed;
 		options.push_back(paidTile(TalkOption::Kind::Bed, {}, bedTitle(shop), payable, !payable));
 	}
+	if (hasShopPage(shop))
+		options.push_back({TalkOption::Kind::Trade, {}, "Trade"});
 }
 
-// What the talk file teaches `member`: knowledge, skills, ranks, a level; then Hire (plan hirelings).
+// What the talk file has `member` pay for: a level, ranks, a guild's membership; then Hire (plan hirelings).
+void addPaidLessons(
+	std::vector<TalkOption>& options,
+	const Talker& talker,
+	const Party& party,
+	const PartyTables& partyTables,
+	int member
+) {
+	const Talk& talk = *talker.talk;
+	if (talk.trains > 0)
+		options.push_back(trainTile(party, member, talk.trains));
+	for (const RankTeaching& r : ranksOffered(partyTables, party.members[static_cast<size_t>(member)], &talk))
+		options.push_back(rankTile(partyTables, party, member, r, talker.shop));
+	for (const Teaching& t : talk.teaches)
+		if (isGuild(partyTables, t.id))
+			options.push_back(learnTile(partyTables, party, member, t.id));
+	if (const HirelingRow* work = partyTables.hireling(talk.hire))
+		options.push_back(hireTile(party, *work));
+}
+
+// Whether "Learn skills" shows: they teach a skill, or a knowledge that is no membership.
+bool teachesSkills(const Talker& talker, const Tables& tables, const PartyTables& partyTables) {
+	return std::ranges::any_of(talker.talk->teaches, [&](const Teaching& t) { return !isGuild(partyTables, t.id); }) ||
+		   !skillsTaught(tables, talker.talk, talker.shop).empty();
+}
+
+// The Learn menu's lessons: what `member` does not have yet and their class can learn.
 void addLessons(
 	std::vector<TalkOption>& options,
 	const Talker& talker,
@@ -216,18 +246,13 @@ void addLessons(
 	const PartyTables& partyTables,
 	int member
 ) {
-	const Talk& talk = *talker.talk;
-	for (const Teaching& t : talk.teaches)
-		options.push_back(learnTile(partyTables, party, member, t.id));
 	const Character& learner = party.members[static_cast<size_t>(member)];
-	for (const Skill s : skillsOffered(partyTables, learner, skillsTaught(tables, &talk, talker.shop)))
-		options.push_back(skillTile(partyTables, party, member, s, talker));
-	for (const RankTeaching& r : ranksOffered(partyTables, learner, &talk))
-		options.push_back(rankTile(partyTables, party, member, r, talker.shop));
-	if (talk.trains > 0)
-		options.push_back(trainTile(party, member, talk.trains));
-	if (const HirelingRow* work = partyTables.hireling(talk.hire))
-		options.push_back(hireTile(party, *work));
+	for (const Teaching& t : talker.talk->teaches)
+		if (!isGuild(partyTables, t.id) && !knows(learner, t.id))
+			options.push_back(learnTile(partyTables, party, member, t.id));
+	for (const Skill s : skillsOffered(partyTables, learner, skillsTaught(tables, talker.talk, talker.shop)))
+		if (learner.skill(s).level == 0)
+			options.push_back(skillTile(partyTables, party, member, s, talker));
 }
 
 } // namespace
@@ -237,36 +262,42 @@ std::vector<TalkOption> talkOptions(
 	const Party& party,
 	const Tables& tables,
 	const PartyTables& partyTables,
-	int selected
+	int selected,
+	TalkMenu menu
 ) {
 	using Kind = TalkOption::Kind;
 	std::vector<TalkOption> options;
 	const TalkAccess access = talkAccess(talker, party);
-	if (talker.talk != nullptr && access != TalkAccess::Barred) {
-		// What the party came for first (plan talk-tiles-order): the quests, the services, then the topics.
-		const bool open = access == TalkAccess::Open;
+	const bool open = talker.talk != nullptr && access == TalkAccess::Open;
+	const int member = std::clamp(selected, 0, PARTY_SIZE - 1);
+	if (menu == TalkMenu::Learn) {
 		if (open)
-			addQuests(options, talker, party, partyTables, false);
+			addLessons(options, talker, party, tables, partyTables, member);
+		options.push_back({Kind::Back, {}, "Back"});
+	} else if (talker.talk != nullptr && access != TalkAccess::Barred) {
 		if (talker.shop != nullptr)
 			addTrade(options, *talker.shop, party);
 		if (talker.building != nullptr)
 			addServices(options, *talker.building, party);
 		if (open) {
-			addLessons(options, talker, party, tables, partyTables, std::clamp(selected, 0, PARTY_SIZE - 1));
+			addPaidLessons(options, talker, party, partyTables, member);
+			if (teachesSkills(talker, tables, partyTables))
+				options.push_back({Kind::LearnMenu, {}, "Learn skills"});
+			addQuests(options, talker, party, partyTables, false);
+			addQuests(options, talker, party, partyTables, true); // nothing left to do there
 			for (const Topic& t : talker.talk->topics)
 				if (holds(t.needs, party))
 					options.push_back({Kind::Topic, t.id, t.title});
-			addQuests(options, talker, party, partyTables, true); // nothing left to do there
 		}
 	}
 	options.push_back({Kind::Leave, {}, "Leave"});
 	return options;
 }
 
-void addCoach(std::vector<TalkOption>& options, TalkOption coach, const Party& party) {
-	const auto after = std::ranges::find_if(options, [&party](const TalkOption& o) {
-		return o.kind == TalkOption::Kind::Topic || o.kind == TalkOption::Kind::Leave ||
-			   (o.kind == TalkOption::Kind::Quest && questDone(party, o.id));
+void addCoach(std::vector<TalkOption>& options, TalkOption coach) {
+	using Kind = TalkOption::Kind;
+	const auto after = std::ranges::find_if(options, [](const TalkOption& o) {
+		return o.kind == Kind::LearnMenu || o.kind == Kind::Quest || o.kind == Kind::Topic || o.kind == Kind::Leave;
 	});
 	options.insert(after, std::move(coach));
 }
@@ -399,6 +430,10 @@ act(const TalkOption& option,
 	}
 	case TalkOption::Kind::Coach: // the building's (coachOption), no person's
 		return {};
+	case TalkOption::Kind::LearnMenu:
+		return {Then::Learn, {}, {}};
+	case TalkOption::Kind::Back:
+		return {Then::Back, {}, {}};
 	case TalkOption::Kind::Leave:
 		break;
 	}

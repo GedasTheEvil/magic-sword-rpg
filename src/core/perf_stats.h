@@ -84,14 +84,14 @@ struct OverlayText {
 };
 [[nodiscard]] OverlayText overlayText(const LastSecond& last, Level level);
 
-// On the HUD's square canvas (y up), in the top right corner.
+// On the HUD's square canvas (y up), in the top right corner, or the left one (a building's screen has its name right).
 struct OverlayLayout {
 	ui::Rect panel{};
 	ui::Rect fps{}, frame{};
 	std::vector<ui::Rect> rows;
 	std::array<float, 5> columns{}; // the first: the names' left edge; the others: the numbers' right edges
 };
-[[nodiscard]] OverlayLayout overlayLayout(const OverlayText& text, float canvasW, float canvasH);
+[[nodiscard]] OverlayLayout overlayLayout(const OverlayText& text, float canvasW, float canvasH, bool left = false);
 
 // ---- a benchmark run ----
 struct Summary {

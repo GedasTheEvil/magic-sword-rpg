@@ -26,7 +26,7 @@ const std::string NPC_HEAD = "id\tname\trole\tinfo\tbuilding\tmodel\tsize\n";
 
 std::vector<BuildingRow> buildings() {
 	MapErrors errors("b.tsv");
-	return parseBuildings("id\tname\ttext\nelder\tThe elder's house\tA house.\n", errors);
+	return parseBuildings("id\tname\tpicture\nelder\tThe elder's house\thouse\n", errors);
 }
 
 Talk talk(const std::string& text, std::vector<std::string>& errors) {

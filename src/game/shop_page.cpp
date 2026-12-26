@@ -46,10 +46,11 @@ void ShopPage::openFirst() {
 
 std::vector<std::string> ShopPage::options() const {
 	std::vector<std::string> options;
-	options.reserve(tiles_.size() + 1);
+	options.reserve(tiles_.size() + 2);
 	for (const Page p : tiles_)
 		options.emplace_back(pageTitle(static_cast<int>(p)));
 	options.emplace_back("Back");
+	options.emplace_back("Leave");
 	return options;
 }
 
@@ -58,6 +59,8 @@ void ShopPage::choose(int option) {
 	page_ = option >= static_cast<int>(tiles_.size()) ? Page::None : tiles_[static_cast<size_t>(option)];
 	shelf_ = page_ == Page::Buy && before == Page::Buy ? shelf_ + 1 : 0; // Buy again: the next shelf
 }
+
+int ShopPage::shownOption() const { return static_cast<int>(std::ranges::find(tiles_, page_) - tiles_.begin()); }
 
 std::string ShopPage::topic() const {
 	if (page_ == Page::None)
@@ -136,29 +139,11 @@ void drawGrid(const ui::FieldGrid& g, bool setts) {
 
 } // namespace
 
-void ShopPage::draw(
-	const ui::TalkLayout& l,
-	int hoveredOption,
-	float x,
-	float y,
-	const ShopDeal& deal,
-	const ShopLook& look
-) {
+void ShopPage::draw(const ui::TalkLayout& l, float x, float y, const ShopDeal& deal, const ShopLook& look) {
 	const Character& c = deal.party->members[static_cast<size_t>(deal.member)];
 	const NpcRow& keeper = *deal.keeper;
 	const Tables& tables = *deal.tables;
 	const bool understood = deal.tongue == Tongue::Shared;
-	ui::ornamentBand(l.band);
-	const ui::Rect label = titleLabel(*look.title, l.title, look.screenTitle);
-	ui::field(label, 1.f);
-	ui::strokeRect(label, ui::WOOD, 1.f, 1.5f);
-	const ui::PersonCard& card = l.people[0];
-	if (look.portrait != 0)
-		ui::texturedRect(card.face, look.portrait, {1.f, 1.f, 1.f});
-	else
-		ui::field(card.face, 1.f);
-	ui::strokeRect(card.face, ui::WOOD, 1.f, 1.5f);
-	ui::field(card.label, 1.f);
 	ui::field(l.text, 1.f);
 	ui::strokeRect(l.text, ui::WOOD_LIGHT, 1.f, 1.f);
 	const ui::FieldGrid g = grid(l);
@@ -253,32 +238,10 @@ void ShopPage::draw(
 			);
 	}
 	ui::strokeRect(g.grid, ui::WOOD, 1.f, 1.5f);
-	const std::vector<std::string> titles = options();
-	std::vector<ui::Rect> tiles;
-	tiles.reserve(titles.size());
-	const auto shown = static_cast<int>(std::ranges::find(tiles_, page_) - tiles_.begin());
-	for (size_t i = 0; i < titles.size(); i++)
-		tiles.push_back(
-			ui::tile(
-				l.options[i],
-				static_cast<int>(i) == shown ? ui::TileStyle::Red : ui::TileStyle::Linen,
-				static_cast<int>(i) == hoveredOption,
-				false
-			)
-		);
 	ui::beginText();
-	ui::textCenteredIn(*look.title, label, look.screenTitle.c_str(), ui::palette().ink);
-	ui::textCenteredIn(*look.small, card.label, keeper.name.c_str(), ui::palette().ink);
 	ui::text(*look.heading, g.heading.x, g.heading.y + 1.2f, heading.c_str(), ui::palette().inkDim);
 	for (const auto& [r, n] : counts)
 		ui::text(*look.small, r.x + 0.4f, r.y + 0.6f, n.c_str(), ui::palette().ink);
-	for (size_t i = 0; i < tiles.size(); i++)
-		ui::textCenteredIn(
-			*look.small,
-			tiles[i],
-			titles[i].c_str(),
-			static_cast<int>(i) == shown ? ui::ORNAMENT_WHITE : ui::palette().ink
-		);
 	ui::beginShapes();
 	if (pointed)
 		drawItemInfo(

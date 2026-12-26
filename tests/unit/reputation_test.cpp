@@ -217,19 +217,21 @@ TEST_CASE("reputation: a new skill's fee follows it, a rank trainer's does not")
 				m.awards.emplace_back(know);
 		for (int member = 0; member < PARTY_SIZE; member++) {
 			const Talker who{&*npc, &talk, nullptr, nullptr, "baltic"};
-			p.standing.clear();
-			const std::vector<TalkOption> neutral = talkOptions(who, p, shipped().tables, t, member);
-			p.standing["baltic"].points = -30;
-			const std::vector<TalkOption> hatedBy = talkOptions(who, p, shipped().tables, t, member);
-			REQUIRE(neutral.size() == hatedBy.size());
-			for (size_t i = 0; i < neutral.size(); i++)
-				if (neutral[i].kind == TalkOption::Kind::Skill && neutral[i].title.starts_with("Learn")) {
-					CHECK(neutral[i].title != hatedBy[i].title);
-					skills++;
-				} else {
-					CHECK(neutral[i].title == hatedBy[i].title);
-					ranks += neutral[i].kind == TalkOption::Kind::Rank ? 1 : 0;
-				}
+			for (const TalkMenu menu : {TalkMenu::Main, TalkMenu::Learn}) {
+				p.standing.clear();
+				const std::vector<TalkOption> neutral = talkOptions(who, p, shipped().tables, t, member, menu);
+				p.standing["baltic"].points = -30;
+				const std::vector<TalkOption> hatedBy = talkOptions(who, p, shipped().tables, t, member, menu);
+				REQUIRE(neutral.size() == hatedBy.size());
+				for (size_t i = 0; i < neutral.size(); i++)
+					if (neutral[i].kind == TalkOption::Kind::Skill && neutral[i].title.starts_with("Learn")) {
+						CHECK(neutral[i].title != hatedBy[i].title);
+						skills++;
+					} else {
+						CHECK(neutral[i].title == hatedBy[i].title);
+						ranks += neutral[i].kind == TalkOption::Kind::Rank ? 1 : 0;
+					}
+			}
 		}
 	}
 	CHECK(skills > 0);

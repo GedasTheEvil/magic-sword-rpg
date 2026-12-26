@@ -58,7 +58,8 @@ line; only the main menu and the party's creation hide it. On the 160 x 100 canv
 take the whole window above the bar, MM's way: the 3D view is not drawn while one is open, `ui::screenGround` paints a
 panel (frame and rivets at the window's edges and the bar's top) over `ui::screenArea` before the bar, the bar's
 message line goes on it, and the screen's 160 x 100 content draws centred on it at its scale, without a frame of its
-own (wide or tall windows: more ground, never stretched content). Small prompts (the travel prompt, info boxes) stay
+own (wide or tall windows: more ground, never stretched content). A screen can paint its own ground (`Screen::drawGround`):
+a building's is the picture of its inside and the action bar, below. Small prompts (the travel prompt, info boxes) stay
 boxes over the view.
 The character's screen (plan [inventory-screen](plan/solved/inventory-screen.feature.md); `src/game/character_view.*`) is
 a 160 x 100 one on the full screen's ground, drawn after the bar, MM7's layout: the inventory grid left (the skin's `grid.png`, wood-iron's granite setts, a stone a cell; else its field with lines; the item
@@ -100,7 +101,7 @@ consequence on a field, Yes and No. Credits (plan credits; text `content/credits
 lone text centred; name, author, licence in columns), `^` / `v` when there is more, a Back tile. The keyboard focus and the pointer's hover are one (`MainMenu::focus`).
 
 The FPS overlay (plan perf-tools; `src/game/fps_overlay.*`, texts and layout `src/core/perf_stats.h`) is a field in the
-view's top right corner on the HUD's square canvas (so it follows the UI scale), over every screen: two lines, or (not over
+view's top right corner (over a building's screen the top left: its name is right) on the HUD's square canvas (so it follows the UI scale), over every screen: two lines, or (not over
 the main menu) a table of the frame's passes, the costliest in `inkRed`. The Options page's Graphics tab is full with its row (7).
 
 The monster info box (plan [monster-info](plan/solved/monster-info.feature.md); `src/game/monster_info_view.*`,
@@ -118,12 +119,24 @@ state word after it. The width is fixed (`ITEM_INFO_W`, at most 2.4 times the he
 that makes it taller than `ITEM_INFO_TALL` takes `ITEM_INFO_WIDE`. The box has its own fonts (`ItemInfoFonts`), smaller than
 the screens' body and small text, so that it hides little of the inventory. The other info boxes stay `ui::info`'s small labels.
 
-Talk text (the same two; plan house-text-overflow, `ui::talkTextView`): the person's name in the heading font, under it
+The building screen (plan [building-screen](plan/building-screen.feature.md); `src/game/building_view.cpp`, layout `ui::buildingLayout`,
+tests `tests/unit/building_screen_test.cpp`) fills `ui::screenArea`. Right the action bar, `ACTION_BAR_W` wide: a
+panel, `ui::ornamentBandUp` at its left edge, the name on a field label (the title font, smaller or on two lines when long),
+the portraits, tiles as buttons (a long title on two lines), Back and Leave narrower at the foot (`fixed`). Buttons shrink from `BUTTON_H` to `BUTTON_MIN_H`
+before they go on pages. Left the picture, cut to the space's shape round its middle, never stretched (a 4:3 window
+loses its sides, 21:9 its top and bottom); it is drawn as the screen's ground, so the message line lies on it. The text's
+box (`ui::textBox`) is a field over it, only with a text. Nothing stands on the message line (`MESSAGE_HALF_W` either side of the window's middle). A shop's
+page (`ui::shopLayout`): the field over the picture, the same bar.
+The pictures: `media/textures/interiors/<name>.png`, 1920 x 1080, rendered by `python3 tools/interiors.py` from the scenes of
+`tools/blender/models/interiors.py`; what matters lies in the middle 65 % of the width and 70 % of the height, off the
+bottom left.
+
+Talk text (the building screen's and the talk box's; plan house-text-overflow, `ui::talkTextView`): the person's name in the heading font, under it
 the text in the small font, only whole lines inside its field. What does not fit: the wheel over the field scrolls it a
 line, clamped at both ends; a `^` / `v` mark at the field's right edge when there is more. Another text starts at the
 top. The name does not scroll.
 
-Talk tiles (the building screen, the walker's talk box; plan
+Talk tiles in the walker's talk box (plan
 [talk-tiles-fit](plan/solved/talk-tiles-fit.feature.md), `ui::talkPages` in `src/core/dialog_layout.h`): four
 slots to a row, a title (and its icon's well) wider than a slot takes two; at most two rows, the text field above
 keeps its place. More tiles go on pages: Leave in the last slot, a "More (page/pages)" tile before it; a click on it

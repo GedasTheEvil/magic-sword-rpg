@@ -13,8 +13,8 @@ void show(bool on);
 // F3: the next level; true while it shows (the setting follows it).
 bool step();
 // Once a frame, over everything; nothing while off. `brief`: the first level's lines alone (over the main menu, whose
-// rows the passes would cover).
-void draw(int resX, int resY, bool brief = false);
+// rows the passes would cover); `left`: in the left corner (over a building's screen).
+void draw(int resX, int resY, bool brief = false, bool left = false);
 // Its fonts, before the GL context goes.
 void release();
 } // namespace FpsOverlay

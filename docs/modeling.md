@@ -91,6 +91,8 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
 * `tools/paper_doll.py` - the paper doll's pictures: runs `paper_doll.py` headless (Cycles, CPU), files the room, the
   figures and fists (`media/textures/doll/`) and the worn items' pictures (cropped to cells, their `doll_offset`
   written to the item tables); `--only sword,figure_3`, `--sheet tmp/doll.png` a contact sheet.
+* `tools/interiors.py` - the buildings' insides behind the building screen: runs `interiors.py` headless (Cycles, CPU) into
+  `media/textures/interiors/`; `--only home_baltic`, `--draft DIR` a small quick one (a full one takes 10 to 20 minutes).
 * MPFB2 (MakeHuman for Blender, extension `bl_ext.blender_org.mpfb`, CC0 base mesh and targets; installed in
   Blender 5's user extensions, logs in `~/.config/blender/5.2/mpfb`) builds human bodies headless:
   `HumanService.create_human(macro_detail_dict=...)` (the keyword: a positional dict is taken for another argument
@@ -251,6 +253,7 @@ Start from the one closest to the new model. Details per model: its docstring an
 | `kremlin.py` | the Slavic kremlin (plan slavic-kremlin): `kremlin_wall`, `kremlin_tower`, `kremlin_gate`, `kremlin_terem`, `kremlin_church` in `decor/` | `village.py`'s materials, log parts, bake and export on its own models; a rampart in stretches that butt end to end, corners on a round mound of the same profile (its docstring: how the pieces join); tent roofs, `barrel` (bochka), `onion` |
 | `outbuildings.py` | the Germanic and Slavic towns' outbuildings and second houses (plan peoples-outbuildings): `stable_germanic`, `barn_germanic`, `storehouse_germanic`, `timber_frame_cottage`, `merchant_house`, `stable_slavic`, `ambar`, `izba_long` in `decor/buildings/` | `village.py`'s and `order_church.py`'s materials and parts, bake and export on its own models; walls as single faces (`panel`), a bay to look into (`stalls`), a gable across a roof (`cross_gable`), a `hoist` |
 | `order_castle.py` | the Order's red-brick castle (plan order-castle): `order_wall`, `order_wall_short`, `order_tower`, `order_gate`, `order_convent` in `decor/`; how the pieces join: its docstring | `village.py`'s helpers; real brick courses by pattern uvs in the model's metres (`metric`), the diaper of burnt headers (`brick_material`), blind arches (`niche`), stepped gables, corbels, the Order's mark on a shield; textures of 2048 for the big ones (`TEX_SIZE`) |
+| `interiors.py` | the buildings' insides (plan building-screen): a scene a function (`SCENES`), log walls, hearth, table, herbs, light through the window; `tools/interiors.py` runs it | not exported: a picture rendered in Cycles, 1920 x 1080 |
 | `ui_icons.py` | the UI's icons (plan talk-tile-icons): the gold coin, the sealed scroll; `tools/ui_icons.py` runs it and finishes the pictures | not exported: a small scene rendered orthographic in Cycles on a transparent background |
 | `ladder.py` | ladder pieces | stackable pieces in tile units |
 | `mechanism.py` | key, gate, lever, rock, crack, dart trap (pressure plate, dart holes), wall spikes and their slots, fire vent, sun disc, mirror (stand, mirror, pointer), ring platform, its housing and ring | static, one texture per lock colour |

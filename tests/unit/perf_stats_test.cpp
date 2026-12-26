@@ -115,6 +115,13 @@ TEST_CASE("perf: the overlay's text and its place in the corner at every window 
 				for (const ui::Rect& r : l.rows)
 					CHECK(r.within(l.panel));
 				CHECK(std::ranges::is_sorted(l.columns));
+				// Plan building-screen: at the left, clear of a building's action bar.
+				const Perf::OverlayLayout left = Perf::overlayLayout(text, w, h, true);
+				CHECK(left.panel.within({0.f, 0.f, w / 2, h}));
+				CHECK(left.panel.w == doctest::Approx(l.panel.w));
+				CHECK(left.fps.within(left.panel));
+				for (const ui::Rect& r : left.rows)
+					CHECK(r.within(left.panel));
 			}
 }
 

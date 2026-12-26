@@ -22,7 +22,8 @@ struct CoachRoute {
 // picked (MM's building screens).
 struct BuildingRow {
 	std::string id, name;
-	std::string text; // the screen's text before a person is picked; with nobody inside, all it shows
+	std::string text; // with nobody inside, what shows instead of "Nobody seems to be home" (the granary's); or empty
+	std::string picture; // its inside (plan building-screen): media/textures/interiors/<picture>.png
 	std::vector<CoachRoute> coaches; // `coach`: REGION STABLE DAYS GOLD WEEKDAYS, several apart by `;`
 	int cure = 0; // the herb woman's price to cure the party's ills (plan party-conditions); 0: not offered
 	int heal = 0, donate = 0; // a church's or temple's prices in gold (plan church-temple); 0: not offered

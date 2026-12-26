@@ -288,6 +288,24 @@ void ornamentBand(const Rect& r, float alpha) {
 	texturedRect(r, picture(Picture::Band), {1.f, 1.f, 1.f}, 0.f, 0.f, r.w / (r.h * ASPECT), 1.f, alpha);
 }
 
+void ornamentBandUp(const Rect& r) {
+	constexpr float ASPECT = 4.f; // as ornamentBand's
+	const float along = r.h / (r.w * ASPECT);
+	glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(picture(Picture::Band)));
+	Batch& b = batch(DefaultShader::Kind::Texture);
+	b.colour(1.f, 1.f, 1.f, 1.f);
+	b.begin(Primitive::Quads);
+	b.texCoord(0.f, 1.f); // the band's top edge left, its length upwards
+	b.vertex(r.x, r.y);
+	b.texCoord(0.f, 0.f);
+	b.vertex(r.x + r.w, r.y);
+	b.texCoord(along, 0.f);
+	b.vertex(r.x + r.w, r.y + r.h);
+	b.texCoord(along, 1.f);
+	b.vertex(r.x, r.y + r.h);
+	b.end();
+}
+
 float beginSquareCanvas(float height, int resX, int resY, float depth) {
 	const float width = height * static_cast<float>(resX) / static_cast<float>(resY);
 	beginOrtho({0.f, 0.f, width, height}, depth);

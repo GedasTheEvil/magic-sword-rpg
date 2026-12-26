@@ -43,6 +43,12 @@ void ScreenStack::update(float seconds) const {
 			s->update(seconds);
 }
 
+void ScreenStack::drawGround(const ScreenContext& c) const {
+	const auto it = std::ranges::find_if(screens_, [](const Screen* s) { return s->isOpen() && s->fullScreen(); });
+	if (it != screens_.end())
+		(*it)->drawGround(c);
+}
+
 void ScreenStack::draw(const ScreenContext& c) const {
 	for (Screen* s : std::views::reverse(screens_))
 		if (s->isOpen())

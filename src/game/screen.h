@@ -52,6 +52,8 @@ class Screen {
 	virtual bool handle(const SDL_Event& event, ScreenContext& c) = 0;
 	// Each frame while open.
 	virtual void update(float /*seconds*/) {}
+	// Each frame while open and a full screen, before the party bar: what stands behind it all (no 3D view does).
+	virtual void drawGround(const ScreenContext& c) { ui::screenGround(c.resX, c.resY); }
 	// Each frame while open, after the party bar.
 	virtual void draw(const ScreenContext& /*c*/) {}
 	// The party and the world stand still while it is open.
@@ -75,6 +77,8 @@ class ScreenStack {
 	[[nodiscard]] bool needsPointer() const;
 	[[nodiscard]] bool ownsInfo() const;
 	void update(float seconds) const;
+	// The ground of the topmost open full screen.
+	void drawGround(const ScreenContext& c) const;
 	// The open ones, the lowest first.
 	void draw(const ScreenContext& c) const;
 

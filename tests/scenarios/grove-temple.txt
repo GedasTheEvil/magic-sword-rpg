@@ -23,7 +23,9 @@ tile donate
 wait 2
 expect gold == 340
 shot donated
-expect talk_page == 1
+tile learn
+wait 2
+shot lessons
 tile merchant
 wait 2
 expect gold == 140

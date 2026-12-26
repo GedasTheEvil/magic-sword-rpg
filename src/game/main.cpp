@@ -453,7 +453,7 @@ Play(const Session& s, GameState& game, std::unique_ptr<World> world, int& statu
 		int w = 0, h = 0;
 		window.pixelSize(w, h);
 		exploration->draw(w, h);
-		FpsOverlay::draw(w, h, exploration->menuOpen());
+		FpsOverlay::draw(w, h, exploration->menuOpen(), exploration->buildingOpen());
 		Brightness::apply(w, h); // plan main-menu: Options' brightness
 		if (ShotTaken(o.shotPath, o.shotFrames, frame, w, h, status) || Scenario::afterDraw(w, h))
 			break;

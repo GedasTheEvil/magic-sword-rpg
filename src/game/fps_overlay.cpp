@@ -59,7 +59,7 @@ bool FpsOverlay::step() {
 	return gOverlay.level != Perf::Level::Off;
 }
 
-void FpsOverlay::draw(int resX, int resY, bool brief) {
+void FpsOverlay::draw(int resX, int resY, bool brief, bool left) {
 	Overlay& o = gOverlay;
 	if (o.level == Perf::Level::Off)
 		return;
@@ -82,7 +82,7 @@ void FpsOverlay::draw(int resX, int resY, bool brief) {
 	glViewport(0, 0, resX, resY);
 	glDisable(GL_DEPTH_TEST);
 	const float canvasW = ui::beginSquareCanvas(ui::hudCanvasH(), resX, resY);
-	const Perf::OverlayLayout l = Perf::overlayLayout(o.text, canvasW, ui::hudCanvasH());
+	const Perf::OverlayLayout l = Perf::overlayLayout(o.text, canvasW, ui::hudCanvasH(), left);
 	const ui::Palette& inks = ui::palette();
 	ui::beginShapes();
 	ui::field(l.panel, 0.9f);

@@ -13,50 +13,7 @@
 #include <format>
 #include <string_view>
 
-namespace {
-
 using ui::Rect;
-
-// The building's picture until it has its own (plan map-links: a stub): a house under the sky, drawn with the parts.
-void housePicture(const Rect& r) {
-	const ui::Color sky = {0.55f, 0.70f, 0.86f}, skyLow = {0.82f, 0.86f, 0.84f};
-	const ui::Color grass = {0.36f, 0.50f, 0.22f}, grassLow = {0.26f, 0.38f, 0.16f};
-	const ui::Color wall = {0.80f, 0.70f, 0.52f}, wallLow = {0.66f, 0.56f, 0.40f};
-	const ui::Color roof = {0.45f, 0.20f, 0.14f};
-	const float groundH = r.h * 0.3f;
-	ui::fillRect({r.x, r.y + groundH, r.w, r.h - groundH}, sky, skyLow, 1.f);
-	ui::fillRect({r.x, r.y, r.w, groundH}, grass, grassLow, 1.f);
-	const Rect house = {r.cx() - r.w * 0.25f, r.y + groundH * 0.6f, r.w * 0.5f, r.h * 0.36f};
-	ui::fillRect(house, wall, wallLow, 1.f);
-	const float top = house.y + house.h;
-	ui::triangle(
-		house.x - r.w * 0.05f,
-		top,
-		house.x + house.w + r.w * 0.05f,
-		top,
-		house.cx(),
-		top + r.h * 0.24f,
-		roof,
-		1.f
-	);
-	const Rect door = {house.cx() - house.w * 0.1f, house.y, house.w * 0.2f, house.h * 0.55f};
-	ui::fillRect(door, ui::WOOD, ui::WOOD, 1.f);
-	ui::fillRect(
-		{house.x + house.w * 0.12f, house.y + house.h * 0.45f, house.w * 0.18f, house.h * 0.25f},
-		ui::INK,
-		ui::INK,
-		0.8f
-	);
-	ui::fillRect(
-		{house.x + house.w * 0.7f, house.y + house.h * 0.45f, house.w * 0.18f, house.h * 0.25f},
-		ui::INK,
-		ui::INK,
-		0.8f
-	);
-	ui::strokeRect(r, ui::WOOD, 1.f, 1.5f);
-}
-
-} // namespace
 
 void LinkScreens::setPeople(const Tables* tables, const std::map<std::string, Talk>* talk) {
 	tables_ = tables;
@@ -94,10 +51,10 @@ Talker LinkScreens::talker() const {
 
 void LinkScreens::openBuilding(const std::string& id) {
 	kind_ = Kind::Building;
+	ui::message({}); // the door's "Space to enter": they are inside
 	const BuildingRow* row = tables_ != nullptr ? tables_->building(id) : nullptr;
 	building_ = row;
 	title_ = tables_ != nullptr ? buildingName(*tables_, id) : displayName(id);
-	text_ = row != nullptr ? row->text : "Nobody answers the door.";
 	people_ = tables_ != nullptr ? tables_->peopleIn(id) : std::vector<const NpcRow*>{};
 	// Behind a door keeper (plan kernave-duke): only those who let the party in.
 	if (party_ != nullptr)
@@ -107,13 +64,20 @@ void LinkScreens::openBuilding(const std::string& id) {
 	picked_ = -1;
 	page_ = 0;
 	scroll_ = 0;
+	menu_ = TalkMenu::Main;
 	shown_.reset();
 	shop_.setShop(nullptr);
-	// A stable with no ride today says so, and no more (plan coach-schedules): not when, nor where to.
-	if (row != nullptr && !row->coaches.empty() && todaysCoach() == nullptr)
+	text_.clear(); // a stable with a ride today: its button says it
+	if (row != nullptr && !row->text.empty())
+		text_ = row->text;
+	else if (row == nullptr || row->coaches.empty())
+		text_ = "Nobody seems to be home.";
+	else if (todaysCoach() == nullptr) // it says so, and no more (plan coach-schedules): not when, nor where to
 		text_ = "No coach leaves today.";
-	if (people_.size() == 1) // one inside: they greet the party at once (MM's)
+	if (!people_.empty()) { // the first one; no greeting by itself, but a few (plan building-screen)
 		pick(0);
+		greeted_ = greetsFirst(talker(), *party_);
+	}
 	setOptions();
 }
 
@@ -162,6 +126,8 @@ void LinkScreens::askWhich(
 void LinkScreens::pick(int person) {
 	picked_ = person;
 	page_ = 0; // another person: their first page (plan talk-tiles-fit)
+	menu_ = TalkMenu::Main;
+	greeted_ = true;
 	scroll_ = 0; // and their greeting's top
 	shown_.reset();
 	// A shop on the building screen only: its page takes the full screen (plan village-shops).
@@ -189,10 +155,11 @@ void LinkScreens::setOptions() {
 		return;
 	}
 	if (picked_ >= 0 && ready())
-		choices_ = talkOptions(talker(), *party_, *tables_, *partyTables_, member());
+		choices_ = talkOptions(talker(), *party_, *tables_, *partyTables_, member(), menu_);
 	else // nobody picked yet: Leave alone
 		choices_.assign(1, TalkOption{TalkOption::Kind::Leave, {}, "Leave"});
-	addCoaches();
+	if (menu_ == TalkMenu::Main)
+		addCoaches();
 	options_.clear();
 	for (const TalkOption& o : choices_)
 		options_.push_back(o.title);
@@ -208,7 +175,7 @@ const CoachRoute* LinkScreens::todaysCoach() const {
 
 void LinkScreens::addCoaches() {
 	if (const CoachRoute* c = todaysCoach())
-		addCoach(choices_, coachOption(*c, mapTitle(Paths::findDir(CONTENT_DIR "maps", c->region)), *party_), *party_);
+		addCoach(choices_, coachOption(*c, mapTitle(Paths::findDir(CONTENT_DIR "maps", c->region)), *party_));
 }
 
 const char* LinkScreens::shown() const {
@@ -250,18 +217,17 @@ int LinkScreens::talkScroll() const { return talkPage() > 0 ? scroll_ : 0; }
 
 void LinkScreens::loadFonts() { ui::ensureScreenFonts(titleFont_, heading_, body_, small_, 8.f, fontGeneration_); }
 
-ui::TalkLayout LinkScreens::talkLayout() {
-	if (shop_.isOpen())
-		return ui::shopLayout(static_cast<int>(options_.size()));
+ui::TalkLayout LinkScreens::talkLayout(int resX, int resY) {
 	loadFonts(); // the titles measured in the tiles' font
+	if (kind_ == Kind::Building)
+		return buildingLayout(ui::screenArea(resX, resY));
 	std::vector<ui::TalkTitle> titles;
 	titles.reserve(options_.size());
 	for (const TalkOption& o : choices_)
 		titles.push_back(
 			{small_.TextWidth(o.title.c_str()), o.icon != TalkOption::Icon::None ? ui::TALK_ICON_WELL : 0.f}
 		);
-	const ui::TalkLayout l = kind_ == Kind::Talk ? ui::talkBoxLayout(titles, page_)
-												 : ui::buildingLayout(static_cast<int>(people_.size()), titles, page_);
+	const ui::TalkLayout l = ui::talkBoxLayout(titles, page_);
 	page_ = l.tilePage;
 	pages_ = l.tilePages;
 	return l;
@@ -275,7 +241,7 @@ std::string LinkScreens::tileTitle(const ui::TalkLayout& l, size_t tile) const {
 
 const TalkOption* LinkScreens::tileOption(const ui::TalkLayout& l, size_t tile) const {
 	const int option = l.taken[tile];
-	return option == ui::TALK_MORE ? nullptr : &choices_[static_cast<size_t>(option)];
+	return option == ui::TALK_MORE || shop_.isOpen() ? nullptr : &choices_[static_cast<size_t>(option)];
 }
 
 namespace {
@@ -321,6 +287,10 @@ std::vector<std::string> tileNames(const TalkOption& option) {
 		return service("bed");
 	case Kind::Coach:
 		return service("coach");
+	case Kind::LearnMenu:
+		return {"learn"};
+	case Kind::Back:
+		return {"back"};
 	case Kind::Leave:
 		return {"leave"};
 	}
@@ -351,7 +321,7 @@ std::vector<script::Tile> LinkScreens::tiles(int windowW, int windowH) {
 			add(options_[i], {i + 1 == options_.size() ? "no" : "yes"}, l.options[i]);
 		return out;
 	}
-	const ui::TalkLayout l = talkLayout();
+	const ui::TalkLayout l = talkLayout(windowW, windowH);
 	if (shop_.isOpen()) {
 		for (size_t i = 0; i < options_.size(); i++)
 			add(options_[i], {options_[i], "page:" + options_[i]}, l.options[i]);
@@ -369,6 +339,10 @@ std::vector<script::Tile> LinkScreens::tiles(int windowW, int windowH) {
 	for (size_t i = 0; i < choices_.size(); i++)
 		if (!std::ranges::contains(l.taken, static_cast<int>(i)))
 			out.push_back({choices_[i].title, tileNames(choices_[i]), false});
+	if (menu_ == TalkMenu::Main && picked_ >= 0 && ready()) // the lessons behind "Learn skills"
+		for (const TalkOption& o : talkOptions(talker(), *party_, *tables_, *partyTables_, member(), TalkMenu::Learn))
+			if (o.kind != TalkOption::Kind::Back && o.kind != TalkOption::Kind::Leave)
+				out.push_back({o.title, tileNames(o), false});
 	return out;
 }
 
@@ -388,7 +362,11 @@ std::optional<Trip> LinkScreens::choose(int option) {
 			return trip_;
 		return std::nullopt;
 	}
-	if (shop_.isOpen()) { // a shop's page: Back to the talk, else that page
+	if (shop_.isOpen()) { // a shop's page: Leave, Back to the talk, else that page
+		if (option == static_cast<int>(options_.size()) - 1) {
+			kind_ = Kind::None;
+			return std::nullopt;
+		}
 		shop_.choose(option);
 		setOptions();
 		return std::nullopt;
@@ -428,6 +406,14 @@ std::optional<Trip> LinkScreens::chooseTalk(int option) {
 	case TalkAct::Then::Trade:
 		shop_.openFirst();
 		break;
+	case TalkAct::Then::Learn:
+	case TalkAct::Then::Back:
+		menu_ = done.then == TalkAct::Then::Learn ? TalkMenu::Learn : TalkMenu::Main;
+		shown_.reset();
+		greeted_ = false;
+		page_ = 0;
+		scroll_ = 0;
+		break;
 	case TalkAct::Then::Leave:
 		kind_ = Kind::None;
 		return std::nullopt;
@@ -437,6 +423,8 @@ std::optional<Trip> LinkScreens::chooseTalk(int option) {
 	setOptions();
 	return std::nullopt;
 }
+
+bool LinkScreens::inSubmenu() const { return shop_.isOpen() || menu_ == TalkMenu::Learn; }
 
 int LinkScreens::member() const { return selected_ != nullptr ? std::max(*selected_, 0) : 0; }
 
@@ -449,7 +437,8 @@ ShopDeal LinkScreens::deal() const {
 
 std::optional<Trip> LinkScreens::take(const SDL_Event& event, const ScreenContext& c) {
 	if (event.type == SDL_EVENT_KEY_DOWN && !event.key.repeat) {
-		const auto leave = static_cast<int>(options_.size()) - 1; // Leave, No, a shop page's Back
+		// Leave, No; in a submenu the Back before it (plan building-screen)
+		const auto leave = static_cast<int>(options_.size()) - (inSubmenu() ? 2 : 1);
 		const SDL_Scancode key = event.key.scancode;
 		if (key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_4 && kind_ != Kind::Travel && select_) {
 			select_(static_cast<int>(key - SDL_SCANCODE_1)); // who trades (plan village-shops)
@@ -480,11 +469,11 @@ std::optional<Trip> LinkScreens::take(const SDL_Event& event, const ScreenContex
 	}
 	if (event.type == SDL_EVENT_MOUSE_WHEEL && shop_.isOpen()) { // plan magic-expert-effects: the next shelf
 		const ui::Point p = c.screenPoint(event.wheel.mouse_x, event.wheel.mouse_y);
-		static_cast<void>(shop_.wheel(talkLayout(), p.x, p.y, event.wheel.y, deal()));
+		static_cast<void>(shop_.wheel(talkLayout(c.resX, c.resY), p.x, p.y, event.wheel.y, deal()));
 		return std::nullopt;
 	}
 	if (event.type == SDL_EVENT_MOUSE_WHEEL && kind_ != Kind::Travel) {
-		const ui::TalkLayout l = talkLayout();
+		const ui::TalkLayout l = talkLayout(c.resX, c.resY);
 		const ui::Point p = c.screenPoint(event.wheel.mouse_x, event.wheel.mouse_y);
 		if (event.wheel.y == 0.f)
 			return std::nullopt;
@@ -511,7 +500,7 @@ std::optional<Trip> LinkScreens::take(const SDL_Event& event, const ScreenContex
 			return choose(option);
 		return std::nullopt;
 	}
-	const ui::TalkLayout l = talkLayout();
+	const ui::TalkLayout l = talkLayout(c.resX, c.resY);
 	if (const int tile = ui::talkOptionAt(l, p.x, p.y);
 		tile >= 0 && l.taken[static_cast<size_t>(tile)] == ui::TALK_MORE) {
 		page_ = (l.tilePage + 1) % l.tilePages; // the next page, the last back to the first (plan talk-tiles-fit)
@@ -542,10 +531,22 @@ int LinkScreens::portrait(const std::string& id) {
 	return t.ID();
 }
 
-LinkScreens::TextLines LinkScreens::textLines(const Rect& field) const {
-	const std::string& text = person() == nullptr ? text_ : shown_ ? said_ : greeting_;
-	const float width = field.w - 2 * ui::TALK_TEXT_PAD - ui::TALK_TEXT_MARK_W;
+const std::string& LinkScreens::shownText() const {
+	static const std::string NO_TEXT, NOTHING_LEFT = NOTHING_TO_TEACH;
+	if (person() == nullptr)
+		return text_;
+	if (shown_)
+		return said_;
+	if (menu_ == TalkMenu::Learn) // Back and Leave alone: every lesson learned, or not for their class
+		return choices_.size() <= 2 ? NOTHING_LEFT : NO_TEXT;
+	return greeted_ ? greeting_ : NO_TEXT;
+}
+
+LinkScreens::TextLines LinkScreens::textLines(float width) const {
+	const std::string& text = shownText();
 	TextLines out;
+	if (text.empty())
+		return out;
 	bool paragraph = false;
 	size_t at = 0;
 	while (at <= text.size()) { // a paragraph a '\n'
@@ -561,24 +562,34 @@ LinkScreens::TextLines LinkScreens::textLines(const Rect& field) const {
 	return out;
 }
 
+float LinkScreens::textWidth(const ui::TalkLayout& l) const {
+	return kind_ == Kind::Building ? ui::textBoxWrap(l.picture)
+								   : l.text.w - 2 * ui::TALK_TEXT_PAD - ui::TALK_TEXT_MARK_W;
+}
+
+std::string LinkScreens::textHeading() const {
+	const NpcRow* p = person();
+	return p != nullptr ? p->name + ", " + p->role : std::string{};
+}
+
 ui::TalkTextView LinkScreens::textView(const Rect& field, const TextLines& text) const {
 	return ui::talkTextView(field, person() != nullptr, text.paragraph, scroll_);
 }
 
 // A line a turn of the wheel, down below 0, clamped at both ends.
 void LinkScreens::scrollText(const ui::TalkLayout& l, float wheel) {
-	const ui::TalkTextView view = textView(l.text, textLines(l.text));
+	const ui::TalkTextView view = textView(l.text, textLines(textWidth(l)));
 	scroll_ = std::clamp(view.first + (wheel < 0.f ? 1 : -1), 0, view.lastFirst);
 }
 
-void LinkScreens::drawText(const Rect& field) {
+void LinkScreens::drawText(const ui::TalkLayout& l) {
+	const Rect& field = l.text;
 	const ui::Color ink = ui::palette().ink, dim = ui::palette().inkDim;
 	const float x = field.x + ui::TALK_TEXT_PAD;
-	if (const NpcRow* p = person()) { // the name does not scroll
-		const std::string heading = p->name + ", " + p->role;
+	if (const std::string heading = textHeading(); !heading.empty()) { // the name does not scroll
 		ui::text(heading_, x, field.y + field.h - ui::TALK_HEADING_Y, heading.c_str(), dim);
 	}
-	const TextLines text = textLines(field);
+	const TextLines text = textLines(textWidth(l));
 	const ui::TalkTextView view = textView(field, text);
 	scroll_ = view.first; // the field grew or the text shrank: not past its end
 	for (size_t i = 0; i < view.ys.size(); i++)
@@ -629,10 +640,15 @@ void LinkScreens::drawTileIcon(const Rect& tile, const TalkOption& option) {
 		return;
 	const char* name = option.icon == TalkOption::Icon::Quest ? "quest" : "coin";
 	if (const int id = icons_.texture(name, !option.enabled); id != 0)
-		ui::texturedRect(ui::iconWell(tile, ui::TALK_ICON_INSET), id, {1.f, 1.f, 1.f});
+		ui::texturedRect( // as large in a slimmer button
+			{tile.x + ui::TALK_ICON_INSET, tile.cy() - ui::TALK_ICON / 2, ui::TALK_ICON, ui::TALK_ICON},
+			id,
+			{1.f, 1.f, 1.f}
+		);
 }
 
-// Centred beside the icon; what a purse too short cannot pay in red (TalkOption::redFrom).
+// Centred beside the icon, on a building's button in two lines when it is long; what a purse too short cannot pay in
+// red (TalkOption::redFrom).
 void LinkScreens::drawTileTitle(const Rect& tile, const std::string& title, const TalkOption* option, bool shown) {
 	const ui::Palette& palette = ui::palette();
 	const bool enabled = option == nullptr || option->enabled;
@@ -640,38 +656,33 @@ void LinkScreens::drawTileTitle(const Rect& tile, const std::string& title, cons
 	const float well = option != nullptr && option->icon != TalkOption::Icon::None ? ui::TALK_ICON_WELL : 0.f;
 	const Rect rest = {tile.x + well, tile.y, tile.w - well, tile.h};
 	const size_t red = option != nullptr ? std::min(option->redFrom, title.size()) : title.size();
-	const std::string plain = title.substr(0, red);
-	const float x = rest.cx() - small_.TextWidth(title.c_str()) / 2;
-	ui::textMiddle(small_, x, rest.cy(), plain.c_str(), ink);
-	if (red < title.size())
-		ui::textMiddle(
-			small_,
-			x + small_.TextWidth(plain.c_str()),
-			rest.cy(),
-			title.substr(red).c_str(),
-			palette.inkRed
-		);
+	const std::vector<std::string> lines = kind_ == Kind::Building
+											   ? ui::wrap(small_, title, rest.w - 2 * ui::TALK_TILE_PAD)
+											   : std::vector<std::string>{title};
+	float y = rest.cy() + ui::BUTTON_LINE * static_cast<float>(lines.size() - 1) / 2;
+	size_t from = 0; // the line's first letter in the title
+	for (const std::string& line : lines) {
+		from = std::min(title.find(line, from), title.size());
+		const size_t split = std::clamp(red, from, from + line.size()) - from;
+		const std::string plain = line.substr(0, split);
+		const float x = rest.cx() - small_.TextWidth(line.c_str()) / 2;
+		ui::textMiddle(small_, x, y, plain.c_str(), ink);
+		if (split < line.size())
+			ui::textMiddle(small_, x + small_.TextWidth(plain.c_str()), y, line.substr(split).c_str(), palette.inkRed);
+		from += line.size();
+		y -= ui::BUTTON_LINE;
+	}
 }
 
-void LinkScreens::drawPeople(const ui::TalkLayout& l, int hoveredPerson, int hoveredOption) {
-	if (kind_ == Kind::Talk) { // a box over the view
-		ui::fillRect({l.page.x + 1.f, l.page.y - 1.2f, l.page.w, l.page.h}, ui::BLACK, ui::BLACK, 0.4f);
-		ui::panel(l.page, 1.f);
-	}
-	ui::ornamentBand(l.band);
-	const Rect label = titleLabel(titleFont_, l.title, title_);
-	ui::field(label, 1.f);
-	ui::strokeRect(label, ui::WOOD, 1.f, 1.5f);
-	if (people_.empty()) // nobody inside: the building's picture where the people would stand
-		housePicture({l.page.x + 6.f, l.text.y + l.text.h - 40.f, 54.f, 40.f});
+void LinkScreens::drawFaces(const ui::TalkLayout& l, int hoveredPerson) {
 	for (size_t i = 0; i < l.people.size(); i++) {
 		const ui::PersonCard& card = l.people[i];
-		const NpcRow& p = *people_[i];
+		const NpcRow& p = cardPerson(i);
 		if (const int id = portrait(p.portrait); id != 0)
 			ui::texturedRect(card.face, id, {1.f, 1.f, 1.f});
 		else
 			ui::field(card.face, 1.f);
-		const bool picked = static_cast<int>(i) == picked_ && kind_ == Kind::Building;
+		const bool picked = &p == person() && kind_ == Kind::Building;
 		ui::strokeRect(card.face, picked ? ui::ORNAMENT_RED : ui::WOOD, 1.f, picked ? 2.f : 1.5f);
 		ui::field(card.label, 1.f);
 		if (static_cast<int>(i) == hoveredPerson) {
@@ -679,32 +690,51 @@ void LinkScreens::drawPeople(const ui::TalkLayout& l, int hoveredPerson, int hov
 			ui::info(card.face, p.info);
 		}
 	}
-	ui::field(l.text, 1.f);
-	ui::strokeRect(l.text, ui::WOOD_LIGHT, 1.f, 1.f);
+}
+
+void LinkScreens::drawTiles(const ui::TalkLayout& l, int hoveredOption) {
+	const int shown = shop_.isOpen() ? shop_.shownOption() : shownOption();
 	std::vector<Rect> tiles;
 	tiles.reserve(l.options.size());
-	const int shown = shownOption();
 	for (size_t i = 0; i < l.options.size(); i++) {
 		const TalkOption* option = tileOption(l, i);
 		const ui::TileStyle style = option != nullptr && !option->enabled ? ui::TileStyle::Disabled
 									: shown >= 0 && l.taken[i] == shown	  ? ui::TileStyle::Red
 																		  : ui::TileStyle::Linen;
 		tiles.push_back(ui::tile(l.options[i], style, static_cast<int>(i) == hoveredOption, false));
-		if (option != nullptr)
-			drawTileIcon(tiles.back(), *option);
-		if (option != nullptr && static_cast<int>(i) == hoveredOption && party_ != nullptr)
+		if (option == nullptr)
+			continue;
+		drawTileIcon(tiles.back(), *option);
+		if (static_cast<int>(i) == hoveredOption && party_ != nullptr)
 			if (const std::string info =
 					lessonInfo(*partyTables_, party_->members[static_cast<size_t>(member())], *option);
 				!info.empty())
 				ui::info(l.options[i], info);
 	}
 	ui::beginText();
+	for (size_t i = 0; i < tiles.size(); i++)
+		drawTileTitle(tiles[i], tileTitle(l, i), tileOption(l, i), shown >= 0 && l.taken[i] == shown);
+	ui::beginShapes();
+}
+
+// The walker's talk box: over the view.
+void LinkScreens::drawTalkBox(const ui::TalkLayout& l, int hoveredPerson, int hoveredOption) {
+	ui::fillRect({l.page.x + 1.f, l.page.y - 1.2f, l.page.w, l.page.h}, ui::BLACK, ui::BLACK, 0.4f);
+	ui::panel(l.page, 1.f);
+	ui::ornamentBand(l.band);
+	const Rect label = titleLabel(titleFont_, l.title, title_);
+	ui::field(label, 1.f);
+	ui::strokeRect(label, ui::WOOD, 1.f, 1.5f);
+	drawFaces(l, hoveredPerson);
+	ui::field(l.text, 1.f);
+	ui::strokeRect(l.text, ui::WOOD_LIGHT, 1.f, 1.f);
+	ui::beginText();
 	ui::textCenteredIn(titleFont_, label, title_.c_str(), ui::palette().ink);
 	for (size_t i = 0; i < l.people.size(); i++)
 		ui::textCenteredIn(small_, l.people[i].label, people_[i]->name.c_str(), ui::palette().ink);
-	drawText(l.text);
-	for (size_t i = 0; i < tiles.size(); i++)
-		drawTileTitle(tiles[i], tileTitle(l, i), tileOption(l, i), shown >= 0 && l.taken[i] == shown);
+	drawText(l);
+	ui::beginShapes();
+	drawTiles(l, hoveredOption);
 }
 
 void LinkScreens::draw(const ScreenContext& c) {
@@ -724,17 +754,14 @@ void LinkScreens::draw(const ScreenContext& c) {
 		ui::fillRect(ui::screenArea(c.resX, c.resY), ui::BLACK, ui::BLACK, kind_ == Kind::Travel ? 0.45f : 0.3f);
 	if (kind_ == Kind::Travel)
 		drawPrompt(promptLayout(), ui::dialogOptionAt(promptLayout(), x, y));
-	else if (const ui::TalkLayout l = talkLayout(); shop_.isOpen() && party_ != nullptr && picked_ >= 0)
-		shop_.draw(
-			l,
-			ui::talkOptionAt(l, x, y),
-			x,
-			y,
-			deal(),
-			{&titleFont_, &heading_, &body_, &small_, title_, portrait(people_[static_cast<size_t>(picked_)]->portrait)}
-		);
-	else
-		drawPeople(l, ui::talkPersonAt(l, x, y), ui::talkOptionAt(l, x, y));
+	else {
+		const ui::TalkLayout l = talkLayout(c.resX, c.resY);
+		const int hoveredPerson = ui::talkPersonAt(l, x, y), hoveredOption = ui::talkOptionAt(l, x, y);
+		if (kind_ == Kind::Talk)
+			drawTalkBox(l, hoveredPerson, hoveredOption);
+		else
+			drawBuilding(l, hoveredPerson, hoveredOption, {x, y});
+	}
 	ui::beginShapes();
 	ui::drawInfo(small_);
 	ui::endScreen();

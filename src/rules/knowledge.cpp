@@ -23,13 +23,12 @@ std::string shortName(const PartyTables& tables, std::string_view id) {
 	return name;
 }
 
-// A guild's membership (plan magic-guilds): joined, not learned.
+} // namespace
+
 bool isGuild(const PartyTables& tables, std::string_view id) {
 	const AwardRow* row = tables.award(id);
 	return row != nullptr && row->kind == AwardKind::Guild;
 }
-
-} // namespace
 
 bool knows(const Character& c, std::string_view id) { return std::ranges::contains(c.awards, id); }
 

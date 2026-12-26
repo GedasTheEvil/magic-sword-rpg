@@ -429,7 +429,7 @@ constexpr TsvColumn TRAP_COLUMNS[] = // plan traps-secret-doors
 	{{"id", true}, {"name", true}, {"in_chest", true}, {"type", true}, {"damage", true}, {"hits", true}, {"condition"}};
 constexpr const char* WEEKDAY_IDS[] = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"};
 constexpr TsvColumn BUILDING_COLUMNS[] =
-	{{"id", true}, {"name", true}, {"text", true}, {"coach"}, {"heal"}, {"donate"}, {"cure"}, {"steam"}};
+	{{"id", true}, {"name", true}, {"picture", true}, {"text"}, {"coach"}, {"heal"}, {"donate"}, {"cure"}, {"steam"}};
 constexpr TsvColumn NPC_COLUMNS[] = {
 	{"id", true},
 	{"name", true},
@@ -1032,6 +1032,7 @@ std::vector<BuildingRow> parseBuildings(std::string_view text, MapErrors& errors
 		b.line = row.line;
 		b.id = r.id("id");
 		b.name = r.text("name");
+		b.picture = r.id("picture");
 		b.text = r.text("text");
 		b.coaches = readCoaches(r);
 		b.cure = r.integer("cure", 0, 10000, 0);
@@ -1404,6 +1405,10 @@ void checkTableFiles(
 		needFile(textures, t.line, "picture", Paths::find(mediaDir + "textures", t.picture + "_n.png"));
 	}
 	keep(errors, textures);
+	MapErrors buildings(tablesDir + "/buildings.tsv"); // plan building-screen
+	for (const BuildingRow& b : tables.buildings)
+		needFile(buildings, b.line, "picture", mediaDir + "textures/interiors/" + b.picture + ".png");
+	keep(errors, buildings);
 	MapErrors npcs(tablesDir + "/npcs.tsv");
 	for (const NpcRow& n : tables.npcs) {
 		if (tables.monster(n.fights) == nullptr) // plan village-guards

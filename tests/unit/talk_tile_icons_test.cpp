@@ -10,6 +10,7 @@
 #include "../../src/world/people_row.h"
 #include "../../src/world/rule_names.h"
 #include <algorithm>
+#include <iterator>
 #include <map>
 #include <optional>
 #include <string>
@@ -53,9 +54,24 @@ Talker talker(const char* id) {
 	return {row, &shipped().talk.at(row->talk), shopOf(shipped().party, id)};
 }
 
+// Both their menus' tiles.
+std::vector<TalkOption> allTiles(const char* who, const Party& p, int selected) {
+	std::vector<TalkOption> all = talkOptions(talker(who), p, shipped().tables, shipped().party, selected);
+	std::ranges::copy(
+		talkOptions(talker(who), p, shipped().tables, shipped().party, selected, TalkMenu::Learn),
+		std::back_inserter(all)
+	);
+	return all;
+}
+
+// Whether they offer a lesson of `id` to member `selected` (plan building-screen: not one who has it).
+bool offers(const char* who, const Party& p, int selected, const std::string& id) {
+	return std::ranges::contains(allTiles(who, p, selected), id, &TalkOption::id);
+}
+
 // The one tile of `kind` (and `id`, if given) that member `selected` sees at `who`'s.
 TalkOption tile(const char* who, const Party& p, int selected, Kind kind, const std::string& id = {}) {
-	const std::vector<TalkOption> all = talkOptions(talker(who), p, shipped().tables, shipped().party, selected);
+	std::vector<TalkOption> all = allTiles(who, p, selected);
 	const auto it = std::ranges::find_if(all, [&](const TalkOption& o) {
 		return o.kind == kind && (id.empty() || o.id == id);
 	});
@@ -129,14 +145,14 @@ TEST_CASE("talk-tile-icons: Train says the next level's price, the experience mi
 	checkRefused(tile("gedgaudas", p, 0, Kind::Train), c.name + " cannot train now");
 }
 
-TEST_CASE("talk-tile-icons: Learn a knowledge says its price, who knows it, who cannot") {
+TEST_CASE("talk-tile-icons: Learn a knowledge says its price, who cannot; not to who knows it") {
 	Party p = party(500);
 	const auto cartography = [&](int member) { return tile("eitvilas", p, member, Kind::Learn, "cartography"); };
 	checkPayable(cartography(3), "Learn Cartography for 500");
 	p.gold = 499;
 	checkGoldShort(cartography(3), "Learn Cartography for 500", "500");
 	p.members[3].awards.emplace_back("cartography");
-	checkRefused(cartography(3), p.members[3].name + " knows Cartography");
+	CHECK_FALSE(offers("eitvilas", p, 3, "cartography"));
 	checkGoldShort(cartography(0), "Learn Cartography for 500", "500"); // each character's own
 	knockOut(p.members[0]);
 	checkRefused(cartography(0), p.members[0].name + " cannot learn now");
@@ -166,7 +182,8 @@ TEST_CASE("talk-tile-icons: a skill teacher's tile (plan skill-teachers) as a kn
 	p.members[0].skills[static_cast<size_t>(Skill::Merchant)] = {10, Rank::Normal}; // haggles 10 percent off
 	checkPayable(mace(0), "Learn Mace for 90");
 	p.members[0].skills[static_cast<size_t>(Skill::Mace)] = {1, Rank::Normal};
-	checkRefused(mace(0), p.members[0].name + " knows Mace");
+	CHECK_FALSE(offers("tautvydas", p, 0, "mace"));
+	p.members[0].skills[static_cast<size_t>(Skill::Mace)] = {};
 	knockOut(p.members[0]);
 	checkRefused(mace(0), p.members[0].name + " cannot learn now");
 

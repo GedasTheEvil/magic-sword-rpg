@@ -1,6 +1,6 @@
 # The building screen: a picture of the inside, an action bar on the right
 
-Status: draft 2026-12-26, size L, needs nothing first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size L, needs nothing first.
 
 ## Idea
 

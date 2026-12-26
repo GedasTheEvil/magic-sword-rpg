@@ -84,7 +84,7 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   (`textures/terrain.py`), the indoor textures (`textures/surfaces.py`), the UI pictures
   (`textures/ui.py`, first painting only), the spell pictures (`textures/spells.py`), the letters (`textures/letters.py`), the furs (`textures/fur.py`), the wax and honey (`textures/wares.py`), the rune signs (`textures/runes.py`), the duke's sign (`textures/duke_sign.py`),
   the title still (`textures/title.sh`), the world map (`textures/world_map.py`), the sounds (`audio/footsteps.py`, `audio/weather.py`, `audio/actions.py`, `audio/bog_dead.py`, `audio/nature.py`, `audio/animals.py`), the portraits and the
-  paper doll (`portraits.py`, its tests `portraits_test.py`; `paper_doll.py`), the UI's icons (`ui_icons.py`), the scenario runs (`run_scenarios.sh`),
+  paper doll (`portraits.py`, its tests `portraits_test.py`; `paper_doll.py`), the buildings' insides (`interiors.py`), the UI's icons (`ui_icons.py`), the scenario runs (`run_scenarios.sh`),
   the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`, its tests `load_gate_test.sh`), headless Blender (`render.sh`: one at a time, niced), `friction_report.py` (what the
   checks and rules cost agents, from the Claude Code transcripts), `where.py` (the rows of
   [where-is-x.md](where-is-x.md) for a term), `gl_legacy.py` (the legacy-GL ban), `code_map.py` (includes between
@@ -326,6 +326,7 @@ a regroup is a `git mv` and nothing else. The rules (`tools/media_check.py`, run
 | `content/maps` | the map's kind | `regions`, `dungeons`, `test` (the maps the tests play) |
 
 Not grouped (their sub-folders are not groups, or they hold few things of one kind): `textures/ui` (skins; `icons/`: a picture per icon, plan talk-tile-icons),
+`textures/interiors` (a picture per building's inside, plan building-screen),
 `textures/runes` (`signs/`: a picture per rune sign, plans letters-runes, baltic-folk-signs),
 `textures/doll` and `textures/portraits` (by portrait number), `textures/fonts`, `textures/terrain`,
 `textures/indoor` (one picture per surface), `sounds/steps`, `sounds/music`, `sounds/nature`, `sounds/ui`, `sounds/weather`, `content/tables` (one
