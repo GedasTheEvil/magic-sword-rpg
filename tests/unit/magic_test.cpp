@@ -4,6 +4,7 @@
 // caster. The spells on monsters: fight_state_test.cpp.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
+#include "../../src/rules/loot.h"
 #include "../../src/rules/afflictions.h"
 #include "../../src/rules/character.h"
 #include "../../src/rules/character_stats.h"
@@ -709,6 +710,63 @@ TEST_CASE("monster-conditions: the info box's words; which spells may bring a co
 	CHECK(errors("afflict\tturned\t5:1") > 0); // Turn Undead's own
 	CHECK(errors("afflict\tstunned\t-") > 0); // how long?
 	CHECK(errors("light\tslowed\t5:0") > 0);
+}
+
+TEST_CASE("magic-master: each spell has a scroll and a stick at level 7, no book yet; Soften Stone sold and found nowhere") {
+	const Tables& t = shipped().tables;
+	int master = 0;
+	for (const SpellRow& s : t.spells) {
+		if (s.rank != Rank::Master)
+			continue;
+		CAPTURE(s.id);
+		master++;
+		CHECK(teacherOf(t, s.id) == nullptr); // plan magic-master-teachers
+		const std::string school = SKILL_NAMES[static_cast<size_t>(s.school)];
+		const ItemRow* scroll = t.item("scroll_" + s.id);
+		const ItemRow* stick = t.item("rune_stick_" + s.id);
+		REQUIRE(scroll != nullptr);
+		REQUIRE(stick != nullptr);
+		for (const ItemRow* item : {scroll, stick}) {
+			CHECK(item->castLevel == 7);
+			CHECK(item->castRank == Rank::Master);
+			CHECK(item->picture.ends_with(school + "_master"));
+			CHECK((treasureLevel(*item) == 0) == (s.id == "soften_stone"));
+		}
+		CHECK(scroll->value >= 13 * s.mana - 5);
+		CHECK(stick->value < scroll->value);
+		for (const ShopRow& shop : shipped().party.shops)
+			for (const auto& [ware, count] : shop.stock)
+				if (ware == scroll->id || ware == stick->id) {
+					CHECK(count == 1);
+					CHECK(s.id != "soften_stone");
+				}
+	}
+	CHECK(master == 9);
+}
+
+TEST_CASE("magic-master: the info box's words; Soften Stone: a day a level at master, any age at grandmaster") {
+	const PartyTables& pt = shipped().party;
+	const auto line = [&](const char* id, size_t rank) { return spellInfoBox(pt, spell(id)).ranks[rank]; };
+	CHECK(line("falling_fire", 1) == "Expert: -");
+	CHECK(line("falling_fire", 2) == "Master: 8 + 1 a level damage each, 12 balls");
+	CHECK(line("sea_of_flames", 2) == "Master: 12 + 1 a level damage, reach 30 m");
+	CHECK(line("burning_cloak", 2) == "Master: 4 + 1 a level damage every 3 seconds, radius 3 m, lasts 3 minutes a level");
+	CHECK(line("crushing_air", 3) == "Grandmaster: 12 + 1d10 a level damage, ready again after 2 seconds");
+	CHECK(line("unseen", 2) == "Master: lasts 10 minutes a level");
+	CHECK(line("way_home", 2) == "Master: -");
+	Party p = party();
+	Rng rng(1);
+	const auto stoned = static_cast<size_t>(Condition::Stoned);
+	const auto soften = [&](double since, SkillLevel known) {
+		p.members[0].conditions.set(stoned);
+		p.members[0].conditionSince[stoned] = since;
+		return castOnParty(shipped().tables, pt, p, 3, 0, spell("soften_stone"), 20000.0, rng, known);
+	};
+	CHECK_FALSE(soften(20000.0 - 7 * 1440 - 1, {7, Rank::Master}).worked);
+	CHECK(p.members[0].conditions.test(stoned));
+	CHECK(soften(20000.0 - 7 * 1440 + 1, {7, Rank::Master}).worked);
+	CHECK_FALSE(p.members[0].conditions.test(stoned));
+	CHECK(soften(0.0, {10, Rank::Grandmaster}).worked);
 }
 
 TEST_CASE("the spellbook's schools and slots; the quick spell on the Stats page") {

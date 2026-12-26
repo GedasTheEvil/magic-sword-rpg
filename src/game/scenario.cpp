@@ -16,6 +16,9 @@
 #include "../rules/item.h"
 #include "../world/calendar.h"
 #include "../world/daylight.h"
+#include "../world/links.h"
+#include "../world/map_state.h"
+#include "../world/region.h"
 #include "../world/weather.h"
 #include "../../external/stb/stb_image_write.h"
 #include <SDL3/SDL_keyboard.h>
@@ -582,7 +585,7 @@ void foldSetup() {
 			break;
 		}
 		default: // give, without, wear, spell, quick: giveItems; award, know, forget, quest, gold, food, health, hire,
-				 // follow: grantAwards
+				 // follow: grantAwards; visited: markVisited
 			break;
 		}
 	}
@@ -731,6 +734,13 @@ void giveItems(const Tables& tables, Party& party, std::vector<std::string>& err
 			std::format("{} line {}: {}: {}", gRun.path, c.line, c.text, item ? "no room in the grid" : why)
 		);
 	}
+}
+
+void markVisited(const Tables& tables, GameState& game, std::vector<std::string>& errors) {
+	for (size_t i = 0; i < gRun.script.setupEnd; i++)
+		if (const Command& c = gRun.script.commands[i]; c.cmd == Cmd::Visited)
+			if (const std::optional<Region> region = loadRegion(siblingMap(game.mapDir, c.word), tables, errors))
+				enterExplored(game.maps[c.word], *region);
 }
 
 void grantAwards(

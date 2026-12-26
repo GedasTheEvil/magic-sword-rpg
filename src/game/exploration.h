@@ -144,6 +144,8 @@ class Exploration {
 	void readScroll(int member, const ItemRow& scroll); // plan spell-scrolls: cast or aimed as a picked spell
 	// Cast at once, or aimed where the spell at `rank` needs a target.
 	void startSpell(int member, const SpellRow& spell, Rank rank, const ItemRow* scroll);
+	// Way Home (plan magic-master): which town, then the cast and the trip.
+	void askHome(int member, const SpellRow& spell, const ItemRow* scroll);
 	bool castSpell(
 		int member,
 		const SpellRow& spell,

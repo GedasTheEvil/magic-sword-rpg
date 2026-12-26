@@ -40,6 +40,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Food, "food", "N", true, false},
 	CommandDef{Cmd::Hire, "hire", "NPC", true, false},
 	CommandDef{Cmd::Follow, "follow", "NPC", true, false},
+	CommandDef{Cmd::Visited, "visited", "MAP", true, false},
 	CommandDef{Cmd::Time, "time", "HH:MM", true, false},
 	CommandDef{Cmd::Date, "date", "DAY MONTH YEAR", true, false},
 	CommandDef{Cmd::Day, "day", "N", true, false},
@@ -286,6 +287,7 @@ std::string parseSetupArgs(Command& c) {
 	case Cmd::Forget:
 	case Cmd::Hire:
 	case Cmd::Follow:
+	case Cmd::Visited:
 		if (w.size() != 1)
 			return "one word";
 		c.word = w[0];

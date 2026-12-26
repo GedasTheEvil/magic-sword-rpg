@@ -309,6 +309,57 @@ def sign(d, effect, x0, y0, size, colour, width, hole=INK, shine=WHITE):
             for u in (0.35, 0.65):
                 d.arc([*p(u - 0.1, 0.38), *p(u + 0.1, 0.56)], 10, 170, fill=hole, width=int(width * 0.7))
             d.arc([*p(0.36, 0.5), *p(0.64, 0.76)], 30, 150, fill=hole, width=int(width * 0.7))
+    elif effect == "rain":  # balls falling aslant, their tails behind them
+        for u, v, r, n in ((0.3, 0.42, 0.1, 0.3), (0.72, 0.36, 0.1, 0.28), (0.5, 0.78, 0.14, 0.44)):
+            poly([(u - r, v - r * 0.3), (u + r * 0.3, v - r), (u + n * 0.55, v - n)])
+            disc(u, v, r)
+        poly([(0.8, 0.94), (0.92, 0.7), (0.84, 0.66), (0.98, 0.42), (0.7, 0.72), (0.78, 0.76)])
+    elif effect == "sight":  # flames in a row out of the floor
+        d.rectangle([*p(0.04, 0.84), *p(0.96, 0.95)], fill=colour)
+        for u, h in ((0.2, 0.46), (0.5, 0.74), (0.8, 0.46)):
+            poly([(u - 0.13, 0.8), (u - 0.14, 0.8 - h * 0.45), (u - 0.05, 0.8 - h * 0.35), (u + 0.02, 0.8 - h), (u + 0.13, 0.8 - h * 0.45), (u + 0.13, 0.8)])
+    elif effect == "cloak":  # a cloak on its clasp, its hem in flames
+        poly([(0.38, 0.12), (0.62, 0.12), (0.76, 0.3), (0.9, 0.8), (0.78, 0.7), (0.7, 0.96), (0.6, 0.74), (0.5, 0.98), (0.4, 0.74), (0.3, 0.96), (0.22, 0.7), (0.1, 0.8), (0.24, 0.3)])
+        disc(0.5, 0.2, 0.055, fill=hole)
+        d.line([p(0.5, 0.28), p(0.5, 0.68)], fill=hole, width=int(width * 0.6))
+    elif effect == "strike":  # four arrows pressing in on a ball
+        disc(0.5, 0.5, 0.13)
+        for k in range(4):
+            a = k * math.pi / 2 + math.pi / 4
+
+            def out(r, side, a=a):
+                return (0.5 + r * math.cos(a) - side * math.sin(a), 0.5 + r * math.sin(a) + side * math.cos(a))
+            poly([out(0.2, 0), out(0.4, 0.17), out(0.4, 0.07), out(0.62, 0.07), out(0.62, -0.07), out(0.4, -0.07), out(0.4, -0.17)])
+    elif effect == "unseen":  # an eye struck through
+        d.chord([*p(0.08, 0.25), *p(0.92, 0.95)], 200, 340, fill=colour)
+        d.chord([*p(0.08, 0.05), *p(0.92, 0.75)], 20, 160, fill=colour)
+        disc(0.5, 0.5, 0.12, fill=hole)
+        d.line([p(0.1, 0.9), p(0.9, 0.1)], fill=hole, width=int(width * 2.6))
+        line([(0.12, 0.88), (0.88, 0.12)], width)
+    elif effect == "way_home":  # a house, a road running to its door
+        poly([(0.5, 0.04), (0.9, 0.38), (0.8, 0.38), (0.8, 0.66), (0.2, 0.66), (0.2, 0.38), (0.1, 0.38)])
+        d.rectangle([*p(0.42, 0.42), *p(0.58, 0.66)], fill=hole)
+        poly([(0.42, 0.72), (0.58, 0.72), (0.66, 0.97), (0.22, 0.97)])
+    elif effect == "ice_burst":  # shards of ice flying apart
+        for k in range(8):
+            a = k * math.pi / 4 + 0.2
+            near, far, side = 0.13, 0.47 if k % 2 == 0 else 0.36, 0.085
+            poly([(0.5 + near * math.cos(a), 0.5 + near * math.sin(a)),
+                  (0.5 + far * 0.62 * math.cos(a) - side * math.sin(a), 0.5 + far * 0.62 * math.sin(a) + side * math.cos(a)),
+                  (0.5 + far * math.cos(a), 0.5 + far * math.sin(a)),
+                  (0.5 + far * 0.62 * math.cos(a) + side * math.sin(a), 0.5 + far * 0.62 * math.sin(a) - side * math.cos(a))])
+        disc(0.5, 0.5, 0.07)
+    elif effect == "stone_rain":  # a broken rock, its pieces falling
+        poly([(0.2, 0.2), (0.42, 0.05), (0.5, 0.2), (0.44, 0.44), (0.22, 0.46), (0.1, 0.34)])
+        poly([(0.56, 0.18), (0.76, 0.06), (0.92, 0.24), (0.86, 0.42), (0.6, 0.46), (0.52, 0.34)])
+        for u, v, r in ((0.2, 0.68, 0.09), (0.5, 0.64, 0.11), (0.78, 0.66, 0.09), (0.34, 0.9, 0.08), (0.66, 0.9, 0.09)):
+            poly([(u - r, v), (u - r * 0.3, v - r), (u + r, v - r * 0.4), (u + r * 0.7, v + r * 0.8), (u - r * 0.5, v + r * 0.8)])
+    elif effect == "cure_stoned":  # a face, half of it still rough stone
+        d.chord([*p(0.2, 0.08), *p(0.8, 0.92)], 270, 90, fill=colour)
+        poly([(0.46, 0.08), (0.28, 0.12), (0.3, 0.24), (0.14, 0.34), (0.22, 0.5), (0.12, 0.62), (0.28, 0.76), (0.26, 0.88), (0.46, 0.92)])
+        disc(0.63, 0.42, 0.06, fill=hole)
+        d.line([p(0.54, 0.7), p(0.7, 0.66)], fill=hole, width=int(width * 0.6))
+        d.line([p(0.24, 0.42), p(0.4, 0.5), p(0.3, 0.66)], fill=hole, width=int(width * 0.5))
     else:  # a burst (mind_blast and anything new)
         pts = []
         for k in range(14):
@@ -366,7 +417,7 @@ def school_sign(d, school, x0, y0, size, colour, width, hole=INK):
                0.5 + (0.45 if k % 2 == 0 else 0.15) * math.sin(k * math.pi / 4 - math.pi / 2)) for k in range(8)])
 
 
-OWN_SIGN = {"thunderbolt", "ice_spear", "flying_stone", "blight"}  # not their effect's: a school has two bolts
+OWN_SIGN = {"thunderbolt", "ice_spear", "flying_stone", "blight", "ice_burst", "stone_rain"}  # not their effect's: a school has two bolts
 
 
 def effect_of(spell):
@@ -543,8 +594,12 @@ def rune(school, rank):
     return pic
 
 
-def scroll(school):
-    """128 x 64 (2 x 1 cells): a rolled parchment tied with a ribbon in the school's colour, its sign on a seal."""
+MARK_GOLD, MARK_DARK = (236, 198, 96), (112, 76, 22)
+
+
+def scroll(school, rank="normal"):
+    """128 x 64 (2 x 1 cells): a rolled parchment tied with a ribbon in the school's colour, its sign on a seal; from
+    master up (plan magic-master) gilt rods in the roll, a gilt seal and the rank's gilt bands."""
     pic = Image.new("RGBA", (128 * SS, 64 * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(pic)
     fill, rim = SCHOOLS[school]
@@ -561,25 +616,45 @@ def scroll(school):
     d.rectangle([58 * SS, 14 * SS, 70 * SS, 50 * SS], fill=fill, outline=rim, width=SS)  # the ribbon
     d.ellipse([46 * SS, 14 * SS, 82 * SS, 50 * SS], fill=rim)  # the seal
     d.ellipse([48 * SS, 16 * SS, 80 * SS, 48 * SS], fill=fill)
+    if RANK_MARKS[rank] >= 3:
+        for x, out in ((13, -1), (115, 1)):  # the rods' knobs
+            d.rounded_rectangle([(x - 7) * SS, 11 * SS, (x + 7) * SS, 53 * SS], radius=4 * SS, fill=MARK_GOLD, outline=MARK_DARK, width=int(1.5 * SS))
+            knob = x + out * 8
+            d.ellipse([(knob - 5) * SS, 27 * SS, (knob + 5) * SS, 37 * SS], fill=MARK_GOLD, outline=MARK_DARK, width=int(1.5 * SS))
+        for k in range(RANK_MARKS[rank]):
+            for x in (26 + k * 6, 98 - k * 6):
+                d.rectangle([x * SS, 16 * SS, (x + 3) * SS, 48 * SS], fill=MARK_GOLD, outline=MARK_DARK, width=SS // 2)
+        d.ellipse([44 * SS, 12 * SS, 84 * SS, 52 * SS], fill=MARK_GOLD, outline=MARK_DARK, width=int(1.5 * SS))
+        d.ellipse([48 * SS, 16 * SS, 80 * SS, 48 * SS], fill=fill, outline=MARK_DARK, width=SS)
     school_sign(d, school, 53 * SS, 21 * SS, 22 * SS, WHITE, 3 * SS, rim)
     return pic
 
 
-def rune_stick(school):
-    """64 x 128 (1 x 2 cells): a peeled branch, its bark left at the ends, notches and the school's sign cut in it."""
+def rune_stick(school, rank="normal"):
+    """64 x 128 (1 x 2 cells): a peeled branch, its bark left at the ends, notches and the school's sign cut in it; from
+    master up (plan magic-master) dark old wood, the rank's gilt rings at both ends."""
     pic = Image.new("RGBA", (64 * SS, 128 * SS), (0, 0, 0, 0))
     d = ImageDraw.Draw(pic)
     fill, rim = SCHOOLS[school]
     wood, light, bark = (186, 148, 96), (212, 178, 126), (84, 60, 38)
+    high = RANK_MARKS[rank] >= 3
+    if high:
+        wood, light, bark = (104, 74, 50), (134, 100, 70), (48, 32, 20)
     d.rounded_rectangle([17 * SS, 5 * SS, 47 * SS, 123 * SS], radius=8 * SS, fill=bark)
     d.rectangle([19 * SS, 18 * SS, 45 * SS, 110 * SS], fill=wood)
     d.rectangle([22 * SS, 18 * SS, 29 * SS, 110 * SS], fill=light)
     d.ellipse([20 * SS, 6 * SS, 44 * SS, 14 * SS], fill=light, outline=bark, width=SS)  # the cut end
-    for y in (25, 31, 97, 103):  # the notches
+    for y in () if high else (25, 31, 97, 103):  # the notches
         d.line([(20 * SS, y * SS), (44 * SS, (y + 3) * SS)], fill=bark, width=2 * SS)
+    for k in range(RANK_MARKS[rank]) if high else ():
+        for y in (16 + k * 7, 108 - k * 7):
+            d.rounded_rectangle([15 * SS, y * SS, 49 * SS, (y + 4) * SS], radius=2 * SS, fill=MARK_GOLD, outline=MARK_DARK, width=SS)
+    if high:  # the sign on a pale scar, or it drowns in the dark wood
+        d.rounded_rectangle([17 * SS, 48 * SS, 47 * SS, 80 * SS], radius=6 * SS, fill=(214, 184, 134), outline=bark, width=SS)
+        wood = (214, 184, 134)
     school_sign(d, school, 19 * SS, 51 * SS, 26 * SS, rim, 5 * SS, wood)
     school_sign(d, school, 20 * SS, 52 * SS, 24 * SS, fill, 3 * SS, wood)
-    for y0, y1 in ((38, 46), (82, 90)):  # a small rune above and below the sign
+    for y0, y1 in () if high else ((38, 46), (82, 90)):  # a small rune above and below the sign
         d.line([(26 * SS, y1 * SS), (32 * SS, y0 * SS), (38 * SS, y1 * SS)], fill=rim, width=2 * SS, joint="curve")
     return pic
 
@@ -619,7 +694,8 @@ def main(args):
                 continue
             done.add(picture)
             draw = rune_stick if picture.startswith("rune_stick_") else scroll
-            pic = draw(spells[item["spell"]]["school"])
+            rank = picture.rsplit("_", 1)[1]  # a look of its own from master up: scroll_fire_master
+            pic = draw(spells[item["spell"]]["school"], rank if rank in RANK_MARKS else "normal")
             path = media_paths.placed(os.path.join(ITEMS_OUT, picture + ".png"))
             pic.resize((pic.width // SS, pic.height // SS), Image.LANCZOS).save(path)
             print("wrote", os.path.relpath(path, ROOT))

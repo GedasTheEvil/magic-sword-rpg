@@ -66,6 +66,14 @@ class LinkScreens : public Screen {
 	void ask(std::string title, std::string question, std::function<void()> yes);
 	// Passes minutes on the clock: a rented room's night (plan tavern-bed), a steam bath (plan pirtis).
 	void setPassTime(std::function<void(double)> passTime) { passTime_ = std::move(passTime); }
+	// Which of the options, over the view, `none` the last tile (plan magic-master: where to?): `pick` gets its number.
+	void askWhich(
+		std::string title,
+		std::string question,
+		std::vector<std::string> options,
+		std::string none,
+		std::function<void(int)> pick
+	);
 	void openBuilding(const std::string& id);
 	// A walker's talk box (plan village-walkers).
 	void openTalk(const NpcRow& person);
@@ -121,7 +129,7 @@ class LinkScreens : public Screen {
 	const GameTime* time_ = nullptr;
 	const std::string* faction_ = nullptr;
 	const std::string* mapDir_ = nullptr;
-	std::function<void()> yes_; // the prompt's Yes when it is no journey (ask)
+	std::function<void(int)> answer_; // the prompt's options but the last, when it is no journey (ask, askWhich)
 	std::string title_, text_;
 	const BuildingRow* building_ = nullptr; // the screen's, for its coaches (plan coach); null: none
 	std::vector<const NpcRow*> people_;

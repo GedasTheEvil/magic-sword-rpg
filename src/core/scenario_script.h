@@ -45,6 +45,7 @@ enum class Cmd : std::uint8_t {
 	Food,
 	Hire,
 	Follow,
+	Visited,
 	Time,
 	Date,
 	Day,

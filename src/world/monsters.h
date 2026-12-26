@@ -194,6 +194,7 @@ struct Monster {
 struct PartySpot {
 	float x = 0.f, feet = 0.f, z = 0.f;
 	float eye = 0.f;
+	bool unseen = false; // plan magic-master: no monster notices it, one after it forgets it
 };
 
 // What a monster did in one update, for the game: a bite to roll, a sound to play.

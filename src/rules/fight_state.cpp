@@ -231,7 +231,15 @@ bool FightState::sees(const FightParty& p, float x, float y, float z) const {
 	return world_.empty() || world_.clear(party.x, party.eye, party.z, x, y, z);
 }
 
-PartySpot FightState::spot(const FightParty& p) const { return {p.body->x, p.body->feet, p.body->z, p.body->eye()}; }
+PartySpot FightState::spot(const FightParty& p) const {
+	return {
+		p.body->x,
+		p.body->feet,
+		p.body->z,
+		p.body->eye(),
+		partyBuff(*p.party, SpellEffect::Unseen) != nullptr // plan magic-master
+	};
+}
 
 float FightState::recovering(int member) const {
 	const auto m = static_cast<size_t>(member);
@@ -266,6 +274,11 @@ void FightState::update(const Ground& ground, const FightParty& p, float seconds
 		} else if (e.kind == MonsterEvent::Kind::Wasted)
 			died(p, e.monster);
 	flyMissiles(p, seconds);
+	cloakIn_ -= seconds; // plan magic-master; in turn mode burnNear once a round
+	if (bites && cloakIn_ <= 0.f) {
+		burnNear(p);
+		cloakIn_ = CLOAK_SECONDS;
+	}
 }
 
 void FightState::readyAll() { ready_ = {}; }
@@ -457,6 +470,7 @@ void FightState::strike(
 ) {
 	Monster& m = monsters_.all[static_cast<size_t>(target)];
 	const MonsterRow& row = *m.row;
+	expose(p); // plan magic-master: a spark left lying, a cloak's burn too
 	int taken = resistedDamage(row, type, damage);
 	const int percent = row.resist[static_cast<size_t>(type)];
 	std::string line;
@@ -674,6 +688,7 @@ void FightState::spend(const FightParty& p, int actor, Blow blow, int now) {
 	recovery_[who] = ready_[who] = recoverySeconds(*p.tables, *p.partyTables, p.party->members[who], blow);
 	acted_ = actor;
 	actedAt_ = now;
+	expose(p); // plan magic-master
 }
 
 // --- The free shot (plan free-shot) ---

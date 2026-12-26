@@ -128,7 +128,7 @@ void LinkScreens::openTalk(const NpcRow& person) {
 
 void LinkScreens::askTravel(const Trip& trip, const std::string& place) {
 	kind_ = Kind::Travel;
-	yes_ = nullptr;
+	answer_ = nullptr;
 	trip_ = trip;
 	title_ = "Travel";
 	text_ = travelQuestion(party_ != nullptr ? *party_ : Party{}, place, trip.days);
@@ -140,10 +140,22 @@ void LinkScreens::askTravel(const Trip& trip, const std::string& place) {
 }
 
 void LinkScreens::ask(std::string title, std::string question, std::function<void()> yes) {
+	askWhich(std::move(title), std::move(question), {"Yes"}, "No", [yes = std::move(yes)](int) { yes(); });
+}
+
+void LinkScreens::askWhich(
+	std::string title,
+	std::string question,
+	std::vector<std::string> options,
+	std::string none,
+	std::function<void(int)> pick
+) {
 	askTravel({}, {});
 	title_ = std::move(title);
 	text_ = std::move(question);
-	yes_ = std::move(yes);
+	options_ = std::move(options);
+	options_.push_back(std::move(none));
+	answer_ = std::move(pick);
 }
 
 void LinkScreens::pick(int person) {
@@ -205,7 +217,7 @@ const char* LinkScreens::shown() const {
 	case Kind::Talk:
 		return "talk";
 	case Kind::Travel:
-		return yes_ ? "ask" : "travel";
+		return answer_ ? "ask" : "travel";
 	case Kind::None:
 		break;
 	}
@@ -335,7 +347,7 @@ std::vector<script::Tile> LinkScreens::tiles(int windowW, int windowH) {
 	if (kind_ == Kind::Travel) {
 		const ui::DialogLayout l = promptLayout();
 		for (size_t i = 0; i < options_.size(); i++)
-			add(options_[i], {i == 0 ? "yes" : "no"}, l.options[i]);
+			add(options_[i], {i + 1 == options_.size() ? "no" : "yes"}, l.options[i]);
 		return out;
 	}
 	const ui::TalkLayout l = talkLayout();
@@ -366,9 +378,9 @@ ui::DialogLayout LinkScreens::promptLayout() const {
 std::optional<Trip> LinkScreens::choose(int option) {
 	if (kind_ == Kind::Travel) {
 		kind_ = Kind::None;
-		if (const std::function<void()> yes = std::exchange(yes_, nullptr)) {
-			if (option == 0)
-				yes();
+		if (const std::function<void(int)> answer = std::exchange(answer_, nullptr)) {
+			if (option >= 0 && option < static_cast<int>(options_.size()) - 1)
+				answer(option);
 			return std::nullopt;
 		}
 		if (option == 0)

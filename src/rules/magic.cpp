@@ -268,6 +268,22 @@ PartyCast castPartyBuff(const PartySpell& s) {
 	return {true, std::format("{} casts {} on the party, for {}", s.caster.name, s.spell.name, s.lasting())};
 }
 
+// Burning Cloak (plan magic-master): its number rolled once, halved by a weak caster as any damage.
+PartyCast castCloak(const PartySpell& s) {
+	const int amount = dealtDamage(s.caster, rollAmount(s.spell, s.known, 0, s.rng));
+	addBuff(s.party.buffs, s.buff(amount));
+	return {
+		true,
+		std::format(
+			"{} casts {}: {} damage to every enemy near, for {}",
+			s.caster.name,
+			s.spell.name,
+			amount,
+			s.lasting()
+		)
+	};
+}
+
 // What a buff of `amount` does, for the message line: "+3", "missiles do 50 % less".
 std::string buffPhrase(SpellEffect effect, int amount) {
 	switch (effect) { // plan magic-expert-effects
@@ -438,7 +454,10 @@ PartyCast castOnParty(
 	case SpellEffect::FeatherFall:
 	case SpellEffect::SeeLife:
 	case SpellEffect::WaterWalk:
+	case SpellEffect::Unseen:
 		return castPartyBuff(s);
+	case SpellEffect::Cloak:
+		return castCloak(s);
 	case SpellEffect::Resist:
 	case SpellEffect::MaxHealth:
 	case SpellEffect::StoneSkin:
@@ -466,6 +485,10 @@ PartyCast castOnParty(
 	case SpellEffect::Burst:
 	case SpellEffect::Cone:
 	case SpellEffect::Afflict:
+	case SpellEffect::Rain:
+	case SpellEffect::Sight:
+	case SpellEffect::Strike:
+	case SpellEffect::WayHome:
 		break; // the fight's (fight_spells.cpp)
 	}
 	return {false, {}};
@@ -507,7 +530,15 @@ std::string rankPhrase(const SpellRow& s, size_t k) {
 		case SpellEffect::Ring:
 		case SpellEffect::Burst:
 		case SpellEffect::Cone:
+		case SpellEffect::Sight:
+		case SpellEffect::Strike:
 			parts.push_back(what + " damage");
+			break;
+		case SpellEffect::Rain:
+			parts.push_back(what + " damage each");
+			break;
+		case SpellEffect::Cloak:
+			parts.push_back(what + " damage every 3 seconds");
 			break;
 		case SpellEffect::Coat:
 			parts.push_back(
@@ -560,7 +591,12 @@ std::string rankPhrase(const SpellRow& s, size_t k) {
 		case SpellEffect::Sparks:
 			parts.push_back(std::format("{} sparks", n));
 			break;
+		case SpellEffect::Rain:
+			parts.push_back(std::format("{} balls", n));
+			break;
 		case SpellEffect::Cone:
+		case SpellEffect::Sight:
+		case SpellEffect::Strike:
 			parts.push_back(std::format("reach {} m", n));
 			break;
 		case SpellEffect::Cure:

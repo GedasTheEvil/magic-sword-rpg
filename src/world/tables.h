@@ -667,13 +667,20 @@ enum class SpellEffect : std::uint8_t {
 	// Plan monster-conditions: a bolt without damage that brings its `condition` (SpellRow::afflicts) for its length; a
 	// slow's divisor is the size.
 	Afflict,
-	RegenMana // mana back every REGEN_MINUTES: amount (a potion's, plan alchemy-grey; no spell has it yet)
+	RegenMana, // mana back every REGEN_MINUTES: amount (a potion's, plan alchemy-grey; no spell has it yet)
+	// Plan magic-master:
+	Rain, // balls out of the open sky round the target: amount each one's damage, size the balls
+	Sight, // every monster in sight ahead, under a roof alone: amount the damage, size the reach, metres
+	Cloak, // every hostile monster near is hurt again and again: amount the damage, size the radius
+	Strike, // lands at once on a target in sight, nothing flies: amount the damage, size the reach (none: a shot's)
+	Unseen, // no monster notices the party, until it harms one or opens a chest
+	WayHome // to a town the party has been to (homeTowns, travel.h)
 };
-constexpr std::array<const char*, 28> SPELL_EFFECT_NAMES = {
-	"light",		 "resist", "bolt",		"far_sight", "feather_fall", "sparks",	"max_health",
-	"stone_skin",	 "tremor", "see_life",	"bless",	 "turn_undead",	 "cure",	"max_mana",
-	"heal",			 "might",  "damage",	"ring",		 "burst",		 "coat",	"haste",
-	"missile_guard", "cone",   "hold_soul", "regen",	 "water_walk",	 "afflict", "regen_mana"
+constexpr std::array<const char*, 34> SPELL_EFFECT_NAMES = {
+	"light",		 "resist", "bolt",		"far_sight", "feather_fall", "sparks", "max_health",
+	"stone_skin",	 "tremor", "see_life",	"bless",	 "turn_undead",	 "cure",   "max_mana",
+	"heal",			 "might",  "damage",	"ring",		 "burst",		 "coat",   "haste",
+	"missile_guard", "cone",   "hold_soul", "regen",	 "water_walk",	 "afflict", "regen_mana", "rain", "sight", "cloak", "strike", "unseen", "way_home"
 };
 // A spell's number at one rank: base + perLevel rolled once per skill level (MM's "per level"), + percent of the
 // target's maximum health. `set` false: the spell has none at that rank.

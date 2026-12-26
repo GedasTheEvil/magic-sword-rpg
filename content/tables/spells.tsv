@@ -21,24 +21,33 @@ bursting_flame	Bursting Flame	fire	expert	9	3 3 2.5 0.75	monster		burst		- 0:1d6
 circle_of_flames	Circle of Flames	fire	expert	8	3	none		ring		- 4:1d4 4:1d5 4:1d6	- 6 8 10	-	A ring of fire runs out from the party: every monster near is burnt, flyers too, through any wall. The party is not hurt.
 burning_blade	Burning Blade	fire	expert	4	2	character		coat		- 3 5 8	-	- 0:60 0:60 0:60	Every weapon one character wears burns: each hit does fire damage too, for a while. It takes the place of an oil.
 quickening	Quickening	fire	expert	6	2	party		haste		- 10 10 15	-	- 60:1 60:3 60:4	The party's blood runs hot: every blow, shot and spell is ready again sooner. When it ends, everyone is weak until a rest or a cure.
+falling_fire	Falling Fire	fire	master	20	3 3 3 2.5	monster		rain		- - 8:1 8:1	- - 12 16	-	Balls of fire fall out of the sky round one monster for some seconds, each burning everyone near where it falls. Only under the open sky; a roof takes the ball. The party is not hurt.
+sea_of_flames	Sea of Flames	fire	master	25	3 3 3 2	none		sight		- - 12:1 12:1	- - 30 30	-	The floor burns under every monster in sight ahead of the party. Only inside, between walls.
+burning_cloak	Burning Cloak	fire	master	15	3	party		cloak		- - 4:1 4:1	- - 3 3	- - 0:3 0:10	A cloak of flame round the party for a short while: every 3 seconds it burns each enemy that stands close. In turn mode once a round.
 far_sight	Far Sight	air	normal	1	2	party		far_sight		-	-	0:60	Monsters show on the minimap; more by rank; lasts an hour a level.
 feather_fall	Feather Fall	air	normal	2	2	party		feather_fall		-	-	0:60 0:120 0:180 0:300	The party falls without harm; longer by rank.
 sparks	Sparks	air	normal	4	2.5	none		sparks		2:1	3 5 7 9	-	A fan of small lightning balls that bounce and then lie on the ground for 4 minutes; each goes off on the first monster that comes near.
 air_resistance	Air Resistance	air	expert	2	2	party		resist		- 0:2 0:3 0:5	-	0:60	Air resistance for every character, by level and rank: lightning hurts less; lasts an hour a level.
 thunderbolt	Thunderbolt	air	expert	10	2.5 2.5 2 0.625	monster		bolt		- 0:1d8 0:1d8+1 0:1d8+1	-	-	Lightning called down on one monster: it never misses and its caster is soon ready again; only a wall or a tree in the way stops it.
 wind_wall	Wind Wall	air	expert	6	2	party		missile_guard		- 50 50 50	-	- 60:5 60:15 1440:60	A wind round the party that takes half the force out of every arrow. Beside a shield that does the same, only the better counts.
+crushing_air	Crushing Air	air	master	20	3 3 3 2	monster		strike		- - 12:1d10 12:1d10	-	-	The air closes round one monster in sight like a fist: it lands at once, nothing flies that a tree could stop.
+unseen	Unseen	air	master	15	3	party		unseen		-	-	- - 0:10 0:60	No monster notices the party, until it strikes, shoots, casts at one or opens a chest. Not while one is after the party already. It hides nobody from a trap.
 water_resistance	Water Resistance	water	normal	2	2	party		resist		0:1 0:2 0:3 0:5	-	0:60	Water resistance for every character, by level and rank; lasts an hour a level.
 water_jet	Water Jet	water	normal	4	2.5 2.5 2.5 0.625	monster		bolt		4:1 6:1d3 8:1d3+1 8:1d3+1	-	-	A jet of water that never misses; only a wall or a tree in the way stops it.
 life_water	Life Water	water	normal	5	2	character	expert	max_health		0:1 0:1 0:4 0:8	-	0:60	Maximum health up for a while; the whole party from expert.
 ice_spear	Ice Spear	water	expert	8	3 3 2.5 0.75	monster		bolt	slowed	- 4:1d6 4:1d6+1 4:1d6+1	-	- 5:0 5:0 5:0	A spear of ice that never misses: harder than a Water Jet, slower too, and it slows its target; only a wall or a tree in the way stops it.
 icy_breath	Icy Breath	water	expert	7	3	none		cone	slowed	- 2:1d3 2:1d4 2:1d5	- 8 10 12	- 5:0 5:0 5:0	A breath of frost ahead of the party: every monster in sight in front takes the cold and is slowed.
 water_walk	Water Walk	water	expert	5	2	party		water_walk		-	-	- 0:10 0:60 0:60	The party walks over deep water as over land. If it ends out there, the water carries everyone back to the shore, a little hurt.
+ice_burst	Ice Burst	water	master	22	3 3 3 2	monster		burst	slowed	- - 12:1d4 12:1d4	- - 5 6	- - 5:0 5:0	A ball of ice that flies to pieces where it hits: every monster near is cut and slowed, unless something stands between. The party is not hurt.
+way_home	Way Home	water	master	20	3	party		way_home		-	-	-	Takes the party at once to the coach stop of a town it has been to, out of a cave too. Not with enemies near.
 stone_skin	Stone Skin	earth	normal	3	2	character	expert	stone_skin		0:1 0:1 0:2 0:3	-	0:60	Armour class up for a while; the whole party from expert.
 tremor	Tremor	earth	normal	5	2.5	none		tremor		2:1	4 6 8 10	-	The ground shakes round the party: every monster on it near takes earth damage; flyers do not.
 earth_resistance	Earth Resistance	earth	expert	2	2	party		resist		- 0:2 0:3 0:5	-	0:60	Earth resistance for every character, by level and rank; lasts an hour a level.
 flying_stone	Flying Stone	earth	expert	9	3 3 2.5 0.75	monster		bolt		- 0:1d9 0:1d9+1 0:1d9+1	-	-	A stone torn out of the ground and thrown: it never misses, flyers neither; only a wall or a tree in the way stops it.
 heavy_feet	Heavy Feet	earth	expert	3	2	monster		afflict	slowed	-	- 2 4 8	- 0:10 0:15 0:20	The earth holds on to a monster's feet: it walks slowly and waits twice as long between two blows. It never misses, flyers neither.
 knock_down	Knock Down	earth	expert	5	2.5	monster		afflict	stunned	-	-	- 3:0 4:0 5:0	The ground strikes up under a monster and stuns it: it neither moves nor hits back. Each further one on the same monster lasts half as long, until it has been free of it for an hour.
+stone_rain	Stone Rain	earth	master	25	3 3 3 2	monster		burst		- - 20:1 20:2	- - 5 6	-	A rock that breaks where it hits and rains its pieces on every monster near, unless something stands between. The party is not hurt.
+soften_stone	Soften Stone	earth	master	10	3	character		cure	stoned	-	- - 1440 -	-	Turns one back who became stone not too long ago; at grandmaster any.
 see_life	See Life	spirit	normal	1	2	party		see_life		-	-	60:5 60:15 60:30 1440:60	A monster's info shows its health; from expert its states too.
 bless	Bless	spirit	normal	2	2	character	expert	bless		1:1 1:1 1:2 1:3	-	60:5 60:15 60:30 1440:60	Attack up for a while; the whole party from expert.
 turn_undead	Turn Undead	spirit	normal	4	2.5	none		turn_undead		- - 5:1 10:2	-	60:5 60:15 60:30 1440:60	The undead in sight flee without attacking; from master they burn first.

@@ -22,6 +22,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 // The party as a fight sees it this frame.
@@ -127,8 +128,9 @@ class FightState {
 		int attack = 0;
 		int pierce = 0; // percent of the monster's armour class that does not count (plan weapon-armour-ranks)
 		float speed = 0.f; // metres a second
+		float wait = 0.f; // seconds until it starts: a rain's balls one after another (plan magic-master)
 		// A spell, the party's or a monster's (plan monster-spells): drawn as a glowing ball of its type's colour.
-		[[nodiscard]] bool glows() const { return spell != nullptr || type != DamageType::Physical; }
+		[[nodiscard]] bool glows() const { return wait <= 0.f && (spell != nullptr || type != DamageType::Physical); }
 	};
 	// A glow of a spell that works round or before the party, for the eye alone (plan magic-expert-effects): it flies
 	// `left` seconds at its speed over the ground, gone at a wall.
@@ -147,6 +149,10 @@ class FightState {
 	static constexpr float STUCK_SECONDS = 5.f; // a free arrow sticks in a wall or the ground this long
 	static constexpr float CONE_HALF_DEG = 30.f; // Icy Breath: the monsters within this of the look (and in sight)
 	static constexpr float TURN_HALF_DEG = 60.f; // Turn Undead: the undead within this of the look (and in sight)
+	// Plan magic-master. Falling Fire: its balls fall within RAIN_SPREAD metres of the target, denser in the middle, one
+	// after another within RAIN_SECONDS, from RAIN_HEIGHT over the ground; each harms all within RAIN_BLAST.
+	static constexpr float RAIN_SPREAD = 8.f, RAIN_SECONDS = 4.f, RAIN_HEIGHT = 25.f, RAIN_BLAST = 2.f;
+	static constexpr float CLOAK_SECONDS = 3.f; // Burning Cloak: from one burn to the next (in turns: once a round)
 
 	explicit FightState(std::uint64_t seed = 1) : rng_(seed) {}
 
@@ -223,6 +229,14 @@ class FightState {
 		const ItemRow* scroll = nullptr,
 		int mark = -1
 	);
+	// Why `spell` cannot be cast here and now (plan magic-master): no open sky, no roof, an enemy near; empty: it can.
+	[[nodiscard]] std::string placeRefusal(const FightParty& p, const SpellRow& spell) const;
+	// Way Home was cast since the last call: the game takes the party to the town picked.
+	[[nodiscard]] bool takeHomeward() { return std::exchange(homeward_, false); }
+	// The party gave itself away (a blow, a shot, a spell at a monster, a chest opened): Unseen ends.
+	void expose(const FightParty& p);
+	// Burning Cloak's burn of all near (turn mode: at the start of the party's attack phase).
+	void burnNear(const FightParty& p);
 	// The unstruck spell mark the ray hits first, in sight and in a shot's range (plan fire-proving-grounds); -1: none.
 	[[nodiscard]] int pickMark(const FightParty& p, const ViewRay& ray) const;
 	// The closest unstruck mark within `range` metres, in line and in view (VIEW_HALF_DEG) that `spell` strikes (null:
@@ -388,13 +402,23 @@ class FightState {
 	// the point: `struck` (-1: none) and every monster near with a clear line from there.
 	void castRing(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
 	void castCone(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
-	void burst(const FightParty& p, const Missile& m, int struck);
+	void burst(const FightParty& p, const Missile& m, int struck, float radius);
+	[[nodiscard]] static float burstRadius(const Missile& m);
 	[[nodiscard]] bool wayOpen(float ax, float ay, float az, float bx, float by, float bz) const;
 	void flyFlares(float seconds);
 	// `count` flares from the point over an arc of `arcDeg` round `yawDeg`, `reach` metres in `seconds`.
 	void
 	flare(float x, float y, float z, float yawDeg, float arcDeg, float reach, float seconds, int count, Skill school);
 	void castTurnUndead(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
+	// Plan magic-master: the balls over the target; every monster in sight ahead; one struck at once.
+	void castRain(const FightParty& p, int member, const SpellRow& spell, SkillLevel known, int monster);
+	void castSight(const FightParty& p, int member, const SpellRow& spell, SkillLevel known);
+	void castStrike(const FightParty& p, int member, const SpellRow& spell, SkillLevel known, int monster);
+	// Why a Strike cannot reach the monster: too far, out of sight; empty: it can.
+	[[nodiscard]] std::string
+	strikeRefusal(const PartySpot& party, const SpellRow& spell, Rank rank, int monster) const;
+	// Living monster i stands (not hidden in the mud) in sight within `range` metres and TURN_HALF_DEG of the look.
+	[[nodiscard]] bool inSight(const FightParty& p, int i, float range) const;
 	void say(std::string text);
 	void sound(FightEvent::Kind kind, int monster = -1);
 	[[nodiscard]] PartySpot spot(const FightParty& p) const;
@@ -423,6 +447,8 @@ class FightState {
 	bool down_ = false;
 	std::vector<FightEvent> events_;
 	std::vector<Prey> prey_;
+	bool homeward_ = false;
+	float cloakIn_ = 0.f; // seconds to Burning Cloak's next burn; not saved
 };
 
 #endif

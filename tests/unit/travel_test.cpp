@@ -279,3 +279,37 @@ TEST_CASE(
 	CHECK_FALSE(arrivalIn(*kernave.region, nowhere, error));
 	CHECK(error.find("has no door to stable_there") != std::string::npos);
 }
+
+TEST_CASE("magic-master: Way Home's towns: the coach stops of the regions the party has been to, each once, for nothing") {
+	Paths::enterRootDir();
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables);
+	MapStates maps;
+	const std::string cave = Paths::findDir(MAPS_DIR, "bog-cave");
+	CHECK(homeTowns(*tables, maps, cave).empty());
+	for (const char* region : {"pagirys", "kernave"}) {
+		const std::optional<Region> r = loadRegion(siblingMap(cave, region), *tables, errors);
+		REQUIRE(r);
+		enterExplored(maps[region], *r);
+	}
+	maps["medvegalis"]; // heard of, never entered
+	const std::vector<HomeTown> towns = homeTowns(*tables, maps, cave); // out of a cave too
+	REQUIRE(towns.size() == 2);
+	for (const HomeTown& t : towns) {
+		CAPTURE(t.place);
+		CHECK((t.place == "Pagirys" || t.place == "Kernavė"));
+		CHECK(t.trip.days == 0);
+		CHECK(t.trip.fare == 0);
+		const std::optional<Region> r = loadRegion(siblingMap(cave, t.trip.map), *tables, errors);
+		std::string error;
+		CHECK_MESSAGE(arrivalIn(*r, t.trip, error).has_value(), error);
+		Party p;
+		p.gold = 7;
+		GameTime time;
+		const double before = time.minutes;
+		makeJourney(p, time, t.trip);
+		CHECK(time.minutes == before);
+		CHECK(p.gold == 7);
+	}
+}

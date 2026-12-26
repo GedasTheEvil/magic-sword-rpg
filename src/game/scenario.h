@@ -68,6 +68,9 @@ void grantAwards(
 	Party& party,
 	std::vector<std::string>& errors
 );
+// Its `visited MAP` lines (plan magic-master): the region is one the party has been to, nothing of it seen. One that does
+// not load is an error.
+void markVisited(const Tables& tables, GameState& game, std::vector<std::string>& errors);
 // The setup's `class N CLASS [LEVEL]` lines (plan tier3-perks): the character at that level (with its experience), then
 // of that classes.tsv row, whole. An unknown row is an error.
 void changeClasses(const PartyTables& tables, Party& party, std::vector<std::string>& errors);

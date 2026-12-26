@@ -338,7 +338,9 @@ GameState NewGameState(const Session& s, Party party, const Camera& start) {
 	n.camera.pitchDeg = o.pitchDeg;
 	n.fixed = run || !o.shotPath.empty(); // the fixed day's hour, a clear sky
 	n.seed = run ? 1U : SDL_GetTicksNS(); // the fight (plan monster-combat): a run's random stream the same every time
-	return newGameState(s.partyTables, std::move(party), n);
+	GameState game = newGameState(s.partyTables, std::move(party), n);
+	Scenario::markVisited(s.tables, game, s.errors);
+	return game;
 }
 
 // How a game ended: the window closed, Exit, a shot taken or the script over (Quit); the main menu's New game; a saved

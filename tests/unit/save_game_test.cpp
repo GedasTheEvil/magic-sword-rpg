@@ -667,6 +667,26 @@ TEST_CASE("alchemy-grey: a slow healing and a deep well save and load, and go on
 	CHECK(b.mana == 10 * 2);
 }
 
+TEST_CASE("magic-master: Unseen and Burning Cloak on the party save and load") {
+	GameState g = playedGame();
+	g.time.minutes = 1005.0;
+	g.party.buffs = {
+		{"unseen", SpellEffect::Unseen, Skill::Air, Rank::Master, 0, 1075.0},
+		{"burning_cloak", SpellEffect::Cloak, Skill::Fire, Rank::Master, 11, 1026.0},
+	};
+	std::vector<std::string> warnings;
+	std::string error;
+	SaveHead head;
+	const std::unique_ptr<GameState> back = readSave(writeSave(g, headOf(g)), saveTables(), head, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(warnings.empty());
+	REQUIRE(back->party.buffs.size() == 2);
+	CHECK(back->party.buffs[0].effect == SpellEffect::Unseen);
+	CHECK(back->party.buffs[1].effect == SpellEffect::Cloak);
+	CHECK(back->party.buffs[1].amount == 11);
+	CHECK(back->party.buffs[1].until == 1026.0);
+}
+
 TEST_CASE("water-walk: the shore kept saves and loads; an older save has none") {
 	GameState g = playedGame();
 	g.shore = GameState::Shore{"belozersk", 100.25f, 210.5f};

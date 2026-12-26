@@ -281,6 +281,8 @@ void Exploration::openChest(int chest) {
 			 return itemCellsOf(item, MEDIA_DIR);
 		 }}
 	);
+	if (done.opened)
+		p_.fight.state().expose(fightParty()); // plan magic-master
 	if (done.took)
 		p_.fight.playCoins();
 	ui::message(sprung + done.text);
@@ -569,7 +571,9 @@ void Exploration::readScroll(int member, const ItemRow& scroll) {
 
 void Exploration::startSpell(int member, const SpellRow& spell, Rank rank, const ItemRow* scroll) {
 	aim_.reset();
-	if (spell.target == SpellTarget::Monster) {
+	if (spell.effect == SpellEffect::WayHome)
+		askHome(member, spell, scroll);
+	else if (spell.target == SpellTarget::Monster) {
 		aim_ = Aim{&spell, member, scroll};
 		ui::message(spell.name + ": click a monster, Q the closest (Escape: no spell)");
 	} else if (spell.target == SpellTarget::Character && !wholeParty(spell, rank)) {
@@ -577,6 +581,33 @@ void Exploration::startSpell(int member, const SpellRow& spell, Rank rank, const
 		ui::message(spell.name + ": on whom? A portrait or 1 to 4 (Escape: no spell)");
 	} else
 		castSpell(member, spell, -1, -1, scroll);
+}
+
+void Exploration::askHome(int member, const SpellRow& spell, const ItemRow* scroll) {
+	GameState& g = p_.game;
+	std::string why = p_.fight.state().placeRefusal(fightParty(), spell);
+	std::vector<HomeTown> towns = homeTowns(p_.tables, g.maps, g.mapDir);
+	if (why.empty() && towns.empty())
+		why = spell.name + ": the party has been to no town yet";
+	if (!why.empty()) {
+		ui::message(why);
+		actions_.play({ActionEvent::Kind::CastRefused});
+		return;
+	}
+	std::vector<std::string> places;
+	places.reserve(towns.size());
+	for (const HomeTown& t : towns)
+		places.push_back(t.place);
+	p_.links.askWhich(
+		spell.name,
+		"To the coach stop of which town?",
+		std::move(places),
+		"Stay",
+		[this, member, &spell, scroll, towns = std::move(towns)](int town) {
+			if (castSpell(member, spell, -1, -1, scroll) && p_.fight.state().takeHomeward()) // not a cursed one's
+				trip_ = towns[static_cast<size_t>(town)].trip;
+		}
+	);
 }
 
 void Exploration::aimAt(int monster, int character, int mark) {
@@ -605,6 +636,11 @@ void Exploration::quickSpell() {
 	const SpellRow* spell = p_.tables.spell(c.quickSpell);
 	if (spell == nullptr) {
 		ui::message(c.name + " has no quick spell: set one in the spellbook (C)");
+		return;
+	}
+	if (spell->effect == SpellEffect::WayHome) { // plan magic-master
+		g.selected = actor;
+		pickSpell(*spell);
 		return;
 	}
 	// A character spell on the caster itself; a monster spell at the closest in view.
@@ -1016,6 +1052,7 @@ float Exploration::turnSeconds(float seconds) {
 	else if (!roundSeen_) { // a new round: every character may act
 		roundSeen_ = true;
 		fight.readyAll();
+		fight.burnNear(fightParty()); // plan magic-master
 	}
 	if (p_.game.turn.phase() == TurnPhase::PartyAttack) {
 		std::array<bool, TurnMode::MEMBERS> able{};

@@ -2120,3 +2120,215 @@ TEST_CASE("monster-conditions: no one is kept out of a fight without end, whatev
 	CHECK(keep("bear_old", 1, {"knock_down"}, 100000).share < 0.1f);
 	CHECK(keep("wolf", 5, {"calm", "dread", "knock_down"}, 84).firstBite < 10.f);
 }
+
+// --- The master spells (plan magic-master) ---
+
+namespace {
+
+constexpr SkillLevel MASTER = {7, Rank::Master}; // a scroll's
+
+// The world's seconds pass, the party standing.
+void pass(Field& f, float seconds) {
+	const OutdoorGround ground(f.region);
+	const ObstacleGround on(ground, f.decor);
+	for (float t = 0.f; t < seconds; t += 1.f / 30.f)
+		f.fight.update(on, f.who(), 1.f / 30.f);
+}
+
+int lost(const Field& f, size_t monster) {
+	return f.fight.monsters()[monster].row->hp - f.fight.monsters()[monster].health;
+}
+
+} // namespace
+
+TEST_CASE("magic-master: Falling Fire: 12 balls of 15 round the target, none on the party; a roof takes them") {
+	Field f;
+	teach(f, "falling_fire", MASTER);
+	rats(f, {{0.f, -15.f}, {1.5f, -15.f}, {0.f, -28.f}});
+	f.enter("field");
+	const int health = f.party.members[0].health;
+	REQUIRE(f.fight.cast(f.who(), 3, shippedSpell("falling_fire"), 0, -1, 0));
+	CHECK(f.fight.missiles().size() == 12);
+	flySpells(f, 1.5f);
+	CHECK_FALSE(f.fight.missiles().empty()); // they fall one after another
+	flySpells(f, 5.f);
+	CHECK(f.fight.missiles().empty());
+	CHECK(lost(f, 0) >= 15);
+	CHECK(lost(f, 0) <= 12 * 15);
+	CHECK(lost(f, 0) % 15 == 0);
+	CHECK(lost(f, 2) == 0); // 13 m from the middle
+	CHECK(f.party.members[0].health == health);
+
+	Field roofed;
+	teach(roofed, "falling_fire", MASTER);
+	rats(roofed, {{0.f, -15.f}});
+	Obstacle roof;
+	roof.box = {.halfX = 12.f, .halfZ = 12.f, .height = 0.5f};
+	roof.x = 64.f;
+	roof.z = 49.f;
+	roof.y = 5.f;
+	roofed.decor.push_back(roof);
+	roofed.enter("field");
+	REQUIRE(roofed.fight.cast(roofed.who(), 3, shippedSpell("falling_fire"), 0, -1, 0));
+	flySpells(roofed, 7.f);
+	CHECK(lost(roofed, 0) == 0);
+	CHECK(roofed.fight.missiles().empty());
+}
+
+TEST_CASE("magic-master: Falling Fire only under the sky, Sea of Flames only between walls: no mana spent") {
+	Walled in;
+	Character& egle = in.party.members[3];
+	egle.spells = {"falling_fire", "sea_of_flames"};
+	egle.skills[static_cast<size_t>(Skill::Fire)] = MASTER;
+	egle.mana = egle.manaMax = 200;
+	CHECK_FALSE(in.fight.cast(in.who(), 3, spellRow(in.tables, "falling_fire"), 0, -1, 0));
+	CHECK(says(in.fight.takeEvents(), "Falling Fire needs the open sky"));
+	CHECK(egle.mana == 200);
+	REQUIRE(in.fight.cast(in.who(), 3, spellRow(in.tables, "sea_of_flames"), -1, -1, 0));
+	CHECK(in.fight.monsters()[0].health == 100); // behind the wall: not in sight
+	CHECK(egle.mana == 175);
+
+	Field out;
+	const Character& c = teach(out, "sea_of_flames", MASTER);
+	out.enter("field");
+	CHECK_FALSE(out.fight.cast(out.who(), 3, shippedSpell("sea_of_flames"), -1, -1, 0));
+	CHECK(says(out.fight.takeEvents(), "needs walls and a roof"));
+	CHECK(c.mana == 200);
+	CHECK(out.fight.recovering(3) == 0.f);
+}
+
+TEST_CASE("magic-master: Burning Cloak: every 3 seconds each enemy within 3 m; no beast that means no harm") {
+	Field f;
+	teach(f, "burning_cloak", MASTER);
+	rats(f, {{0.f, -2.f}, {0.f, 40.f}});
+	f.tables.monsters[0].temper = Temper::Hostile;
+	f.tables.monsters[0].speed = 0.f;
+	f.tables.monsters[0].damage = {};
+	f.tables.monsters[0].attack = -100;
+	f.enter("field");
+	REQUIRE(f.fight.cast(f.who(), 3, shippedSpell("burning_cloak"), -1, -1, 0));
+	REQUIRE(partyBuff(f.party, SpellEffect::Cloak) != nullptr);
+	CHECK(partyBuff(f.party, SpellEffect::Cloak)->until - f.who().minutes == doctest::Approx(21.0));
+	pass(f, 0.1f);
+	CHECK(lost(f, 0) == 11); // 4 + 1 a level
+	pass(f, 6.2f);
+	CHECK(lost(f, 0) == 33);
+	CHECK(lost(f, 1) == 0);
+	f.fight.burnNear(f.who()); // a round of the turn mode
+	CHECK(lost(f, 0) == 44);
+	f.party.buffs.clear();
+	pass(f, 4.f);
+	CHECK(lost(f, 0) == 44);
+
+	Field calm;
+	teach(calm, "burning_cloak", MASTER);
+	rats(calm, {{0.f, -2.f}});
+	calm.enter("field"); // a peaceful rat
+	REQUIRE(calm.fight.cast(calm.who(), 3, shippedSpell("burning_cloak"), -1, -1, 0));
+	pass(calm, 1.f);
+	CHECK(lost(calm, 0) == 0);
+	CHECK_FALSE(calm.fight.monsters()[0].hostile);
+}
+
+TEST_CASE("magic-master: Crushing Air lands at once, past a tree; not on one out of sight or range") {
+	Field f;
+	Character& egle = teach(f, "crushing_air", MASTER);
+	rats(f, {{0.f, -10.f}, {0.f, -60.f}});
+	wall(f, 64.f, 59.f, 1.f, 0.3f); // a tree's box: a bolt would stop at it
+	f.enter("field");
+	CHECK_FALSE(f.fight.cast(f.who(), 3, shippedSpell("crushing_air"), 1, -1, 0));
+	CHECK(says(f.fight.takeEvents(), "too far"));
+	CHECK(egle.mana == 200);
+	REQUIRE(f.fight.cast(f.who(), 3, shippedSpell("crushing_air"), 0, -1, 0));
+	CHECK(f.fight.missiles().empty());
+	CHECK(lost(f, 0) >= 12 + 7);
+	CHECK(lost(f, 0) <= 12 + 70);
+	Walled in;
+	in.party.members[3].spells = {"crushing_air"};
+	in.party.members[3].mana = 200;
+	CHECK_FALSE(in.fight.cast(in.who(), 3, spellRow(in.tables, "crushing_air"), 0, -1, 0));
+	CHECK(says(in.fight.takeEvents(), "out of sight"));
+}
+
+TEST_CASE("magic-master: Ice Burst slows those near where it hits, Stone Rain batters them") {
+	for (const auto& [id, least, most] : {std::tuple{"ice_burst", 19, 40}, {"stone_rain", 27, 27}}) {
+		CAPTURE(id);
+		Field f;
+		teach(f, id, MASTER);
+		rats(f, {{0.f, -12.f}, {4.5f, -12.f}, {0.f, -20.f}});
+		f.enter("field");
+		REQUIRE(f.fight.cast(f.who(), 3, shippedSpell(id), 0, -1, 0));
+		flySpells(f, 2.f);
+		for (const size_t i : {0U, 1U}) {
+			CHECK(lost(f, i) >= least);
+			CHECK(lost(f, i) <= most);
+			CHECK(hasCondition(f.fight.monsters()[i], MonsterCondition::Slowed) == (std::string(id) == "ice_burst"));
+		}
+		CHECK(lost(f, 2) == 0);
+	}
+}
+
+TEST_CASE("magic-master: Unseen: a hostile one does not come; a blow, a shot, a spell at one ends it") {
+	const auto unseen = [](Field& f) {
+		teach(f, "unseen", MASTER);
+		f.tables.monsters[0].temper = Temper::Hostile;
+		f.enter("field");
+		REQUIRE(f.fight.cast(f.who(), 3, shippedSpell("unseen"), -1, -1, 0));
+		CHECK(partyBuff(f.party, SpellEffect::Unseen)->until == doctest::Approx(70.0));
+		f.fight.readyAll();
+	};
+	Field f;
+	rats(f, {{0.f, -6.f}});
+	unseen(f);
+	pass(f, 5.f);
+	CHECK(f.fight.hostile() == 0);
+	int selected = 0;
+	REQUIRE(f.fight.attack(f.who(), selected, 0, 0)); // whoever has a bow, or can reach
+	CHECK(partyBuff(f.party, SpellEffect::Unseen) == nullptr);
+	CHECK(says(f.fight.takeEvents(), "gives itself away"));
+	pass(f, 1.f);
+	CHECK(f.fight.hostile() == 1);
+
+	// One after the party: refused; were it on all the same (a map entered), that one forgets the party.
+	f.fight.readyAll();
+	f.party.members[3].mana = 200;
+	CHECK_FALSE(f.fight.cast(f.who(), 3, shippedSpell("unseen"), -1, -1, 0));
+	CHECK(says(f.fight.takeEvents(), "they have seen the party"));
+	CHECK(f.party.members[3].mana == 200);
+	addBuff(f.party.buffs, {"unseen", SpellEffect::Unseen, Skill::Air, Rank::Master, 0, 1000.0});
+	pass(f, 0.5f);
+	CHECK(f.fight.hostile() == 0);
+
+	Field spell;
+	rats(spell, {{0.f, -6.f}});
+	teach(spell, "calm", {4, Rank::Expert});
+	unseen(spell);
+	REQUIRE(spell.fight.cast(spell.who(), 3, shippedSpell("calm"), 0, -1, 0));
+	CHECK(partyBuff(spell.party, SpellEffect::Unseen) == nullptr);
+
+	Field bless; // a spell on the party alone keeps it
+	rats(bless, {{0.f, -6.f}});
+	teach(bless, "bless", {4, Rank::Expert});
+	unseen(bless);
+	REQUIRE(bless.fight.cast(bless.who(), 3, shippedSpell("bless"), -1, -1, 0));
+	CHECK(partyBuff(bless.party, SpellEffect::Unseen) != nullptr);
+}
+
+TEST_CASE("magic-master: Way Home: the fight tells the game once; refused with an enemy within 30 m") {
+	Field f;
+	const Character& egle = teach(f, "way_home", MASTER);
+	rats(f, {{0.f, -25.f}});
+	f.tables.monsters[0].sight = 5.f;
+	f.enter("field");
+	REQUIRE(f.fight.cast(f.who(), 3, shippedSpell("way_home"), -1, -1, 0)); // a peaceful rat
+	CHECK(f.fight.takeHomeward());
+	CHECK_FALSE(f.fight.takeHomeward());
+	CHECK(egle.mana == 180);
+	f.tables.monsters[0].temper = Temper::Hostile;
+	f.enter("other");
+	f.fight.readyAll();
+	CHECK_FALSE(f.fight.cast(f.who(), 3, shippedSpell("way_home"), -1, -1, 0));
+	CHECK(says(f.fight.takeEvents(), "there are enemies nearby"));
+	CHECK_FALSE(f.fight.takeHomeward());
+	CHECK(egle.mana == 180);
+}

@@ -539,7 +539,7 @@ void Monsters::think(
 ) {
 	const MonsterRow& row = *m.row;
 	const float toParty = distanceTo(party, i);
-	const bool seen = sees(world, i, party.x, party.eye, party.z);
+	const bool seen = !party.unseen && sees(world, i, party.x, party.eye, party.z);
 	if (m.state == MonsterState::Lie) { // hidden until the party comes near (plan bog-dead)
 		if (m.hostile && seen && toParty <= row.rise && !flees(m)) {
 			m.state = MonsterState::Rise;
@@ -564,7 +564,7 @@ void Monsters::think(
 			m.forgetWay();
 		}
 		m.strayed = true;
-	} else if (calmed(m)) { // plan monster-conditions: home, the party forgotten
+	} else if (calmed(m) || (party.unseen && after())) { // home, the party forgotten (plans monster-conditions, magic-master)
 		if (after() || m.state == MonsterState::Flee) {
 			m.state = MonsterState::Home;
 			m.forgetWay();
@@ -585,7 +585,7 @@ void Monsters::think(
 			m.forgetWay();
 		}
 	} else if (calm) {
-		const bool territorial = row.temper == Temper::Territorial && toParty <= row.reach * 2.f;
+		const bool territorial = row.temper == Temper::Territorial && toParty <= row.reach * 2.f && !party.unseen;
 		if ((m.hostile && seen) || territorial) {
 			m.state = flees(row.nerve, m.health, row.hp) ? MonsterState::Flee : MonsterState::Chase;
 			m.lost = 0.f;
