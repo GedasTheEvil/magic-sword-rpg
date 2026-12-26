@@ -1,0 +1,15 @@
+# Benchmark spot (plan morning-mist: Belozersk at dawn in autumn, the mist on the lake and the low ground); by name only.
+map belozersk
+at 207 273.5
+face 270
+date 14 9 1250
+time 06:50
+weather mist
+size 1920x1080
+wait 60
+hold Left 376
+hold W 200
+hold Left 188
+hold W 100
+hold Right 376
+wait 200
