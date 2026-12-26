@@ -1,6 +1,6 @@
 # The path choice: the party's Christian or Pagan path and what it gates
 
-Status: draft 2026-12-20, size M, needs [promotion-quests](promotion-quests.feature.md) first.
+Status: draft 2026-12-20, size M, needs [promotion-quests](solved/promotion-quests.feature.md) first.
 
 ## Idea
 
@@ -18,7 +18,7 @@ which the user drafts over time.
   [rank-trainers](solved/rank-trainers.feature.md) reads it); grandmaster of elemental schools Pagan only, self
   schools Christian only; Light or Dark after the third promotion by the path.
 * Third promotion: a quest reward `promote` reads the path for the tier-3 row (Paladin or Leitis, ...). Its givers:
-  below; the mechanism here (plan [promotion-quests](promotion-quests.feature.md) builds the
+  below; the mechanism here (plan [promotion-quests](solved/promotion-quests.feature.md) builds the
   `promote` reward).
 * Who gives the third promotion (the user, 2026-12-23): someone on the side of the chosen path, in the Order's town
   (Ritterburg) or in the Baltic town (Medvėgalis), not the main quest's giver. Where the second tier's giver is on that

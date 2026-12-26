@@ -8,7 +8,7 @@ user.
 ## Problem
 
 Scenarios pick a talk tile by its place in percent of the window: `click 53.8 69`
-(`tests/scenarios/promotion-quests-sorcerer.txt:15`). The 41 kept scenarios have 68 such clicks in 28 files, most of
+(`tests/scenarios/solved/promotion-quests-sorcerer.txt:15`). The 41 kept scenarios have 68 such clicks in 28 files, most of
 them on talk tiles; nothing in the script says which tile is meant. A tile more, another order or a second page moves
 them. errand-gifts, alchemy-master and coach-schedules each had to correct a click in a scenario of another plan, and
 the queue asks for a new order (quests and services first, `tmp/queue-notes.md`), which moves most of them at once. A

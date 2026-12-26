@@ -1624,7 +1624,7 @@ needs is an error). `advance N`: that much gold to the purse when the quest is t
 advance)").
 
 **Stages** (the user, 2026-12-23; a rule for every long quest, promotion quests included). A quest of several steps is
-built, paid and tested step by step (plan [promotion-quests](plan/promotion-quests.feature.md)). In `quests.tsv`:
+built, paid and tested step by step (plan [promotion-quests](plan/solved/promotion-quests.feature.md)). In `quests.tsv`:
 parts are rows tied by `needs`; pieces are one row with a goal `pieces NAME WHAT | NAME WHAT...` (the forms in the
 table's header; `later` for a piece the game does not have), its `part` text said when one is taken.
 * Why: the player gets something early, not only at the end; and a stage can be built and play-tested before the others
