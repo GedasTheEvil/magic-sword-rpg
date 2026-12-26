@@ -26,6 +26,8 @@ ModelState clipOf(const Monster& m, const ModelInfo& info) {
 		return ModelState::Fly;
 	if (helpless(m) && m.alive() && m.state != MonsterState::Lie && m.state != MonsterState::Rise)
 		return ModelState::Idle; // stunned or held (plan monster-conditions)
+	if (m.halted && m.alive()) // no way on (plan creatures-fences)
+		return ModelState::Idle;
 	switch (m.state) {
 	case MonsterState::Idle:
 		return ModelState::Idle;

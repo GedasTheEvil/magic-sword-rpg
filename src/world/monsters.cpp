@@ -6,7 +6,6 @@
 #include <limits>
 #include <map>
 #include <numbers>
-#include <queue>
 #include <string>
 
 namespace {
@@ -18,8 +17,9 @@ constexpr float MAX_SECONDS = 0.1f;
 constexpr float EDGE = 2.f; // metres a monster keeps from the region's edge
 constexpr float LOS_STEP = 1.f; // metres between the samples of a line of sight
 constexpr float INDOOR_LOS_STEP = 0.25f; // indoors (plan bat-cave): finer, a corner's wall is thin
-constexpr float INDOOR_CELL = 0.5f; // metres: an indoor walk grid's cell (as the map checker's grid)
-constexpr float INDOOR_ROOM = 1.f; // metres: the least room over an indoor floor a monster walks
+constexpr float WAY_REACHED = 0.5f; // metres from a point of its way it goes on to the next
+constexpr int FLEE_WAYS = 16; // the directions a cornered one tries
+constexpr float SHOVE_SECONDS = 0.1f; // a push apart is one update of the movement
 constexpr float STANDOFF = 0.9f; // a chaser stops at this share of its reach from the party
 constexpr float STUCK_SPEED = 0.05f; // a wander slower than this share of its pace has hit something: it stops
 
@@ -124,187 +124,6 @@ void MonsterGround::keepIn(float& x, float& z) const {
 	z = std::clamp(z, EDGE, region_->sizeZ() - EDGE);
 }
 
-// --- WalkGrid ---
-
-PlanPoint WalkGrid::middle(int i, int j) const {
-	return {originX + (static_cast<float>(i) + 0.5f) * cell, originZ + (static_cast<float>(j) + 0.5f) * cell};
-}
-
-WalkGrid::WalkGrid(const IndoorMap& map, const std::vector<Obstacle>& decor) : cell(INDOOR_CELL) {
-	float minX = std::numeric_limits<float>::max(), minZ = minX, maxX = -minX, maxZ = -minX;
-	for (const Sector& s : map.sectors)
-		for (const PlanPoint& p : s.points) {
-			minX = std::min(minX, p.x);
-			maxX = std::max(maxX, p.x);
-			minZ = std::min(minZ, p.z);
-			maxZ = std::max(maxZ, p.z);
-		}
-	if (minX > maxX)
-		return;
-	originX = minX;
-	originZ = minZ;
-	width = static_cast<int>(std::ceil((maxX - minX) / cell));
-	depth = static_cast<int>(std::ceil((maxZ - minZ) / cell));
-	stepUp = BodyTuning::STEP;
-	open.assign(static_cast<size_t>(width) * static_cast<size_t>(depth), 0);
-	heights.assign(static_cast<size_t>(width) * static_cast<size_t>(depth), 0.f);
-	for (int j = 0; j < depth; j++)
-		for (int i = 0; i < width; i++) {
-			const PlanPoint p = middle(i, j);
-			const size_t at = (static_cast<size_t>(j) * static_cast<size_t>(width)) + static_cast<size_t>(i);
-			std::optional<float> lowest;
-			for (const Sector& s : map.sectors) {
-				if (s.points.size() < 3 || !s.contains(p.x, p.z))
-					continue;
-				const float floor = s.floorAt(p.x, p.z);
-				if (s.ceilingAt(p.x, p.z) - floor >= INDOOR_ROOM && (!lowest || floor < *lowest))
-					lowest = floor;
-			}
-			open[at] = lowest ? 1 : 0;
-			heights[at] = lowest.value_or(0.f);
-		}
-	block(decor);
-}
-
-WalkGrid::WalkGrid(const Region& region, const std::vector<Obstacle>& decor)
-	: width(region.width), depth(region.depth), open(static_cast<size_t>(width * depth), 0),
-	  heights(static_cast<size_t>(width * depth), 0.f) {
-	for (int j = 0; j < depth; j++)
-		for (int i = 0; i < width; i++) {
-			const float x = (static_cast<float>(i) + 0.5f) * CELL_METRES;
-			const float z = (static_cast<float>(j) + 0.5f) * CELL_METRES;
-			const float h = region.heightAt(x, z);
-			const size_t at = (static_cast<size_t>(j) * static_cast<size_t>(width)) + static_cast<size_t>(i);
-			heights[at] = h;
-			const bool dry = !region.text.water || *region.text.water - h <= BodyTuning::WADE_DEPTH;
-			const bool inside = i > 0 && j > 0 && i < width - 1 && j < depth - 1;
-			open[at] = dry && inside ? 1 : 0;
-		}
-	block(decor);
-}
-
-void WalkGrid::block(const std::vector<Obstacle>& decor) {
-	// Plan fast-loading: each blocking box clears the cells inside it, visiting only those in its rotated footprint's
-	// bounding box (not every cell against every box).
-	constexpr float SLACK = 1e-3f; // metres: the bounding box is never tighter than `contains`
-	for (const Obstacle& o : decor) {
-		if (!o.blocks)
-			continue;
-		const Obstacle::Turn t = o.turn();
-		float minX = o.x, maxX = o.x, minZ = o.z, maxZ = o.z;
-		for (const float sx : {-1.f, 1.f})
-			for (const float sz : {-1.f, 1.f}) {
-				const PlanPoint w = o.world({sx * o.box.halfX, sz * o.box.halfZ});
-				minX = std::min(minX, w.x);
-				maxX = std::max(maxX, w.x);
-				minZ = std::min(minZ, w.z);
-				maxZ = std::max(maxZ, w.z);
-			}
-		// Cell i has its centre at originX + (i + 0.5) * cell.
-		const int i0 = std::max(0, static_cast<int>(std::floor((minX - originX - SLACK) / cell - 0.5f)));
-		const int i1 = std::min(width - 1, static_cast<int>(std::ceil((maxX - originX + SLACK) / cell - 0.5f)));
-		const int j0 = std::max(0, static_cast<int>(std::floor((minZ - originZ - SLACK) / cell - 0.5f)));
-		const int j1 = std::min(depth - 1, static_cast<int>(std::ceil((maxZ - originZ + SLACK) / cell - 0.5f)));
-		for (int j = j0; j <= j1; j++)
-			for (int i = i0; i <= i1; i++) {
-				const size_t at = (static_cast<size_t>(j) * static_cast<size_t>(width)) + static_cast<size_t>(i);
-				const PlanPoint p = middle(i, j);
-				if (open[at] != 0 && o.contains(p.x, p.z, t))
-					open[at] = 0;
-			}
-	}
-}
-
-int WalkGrid::cellAt(float x, float z) const {
-	const int i = static_cast<int>(std::floor((x - originX) / cell));
-	const int j = static_cast<int>(std::floor((z - originZ) / cell));
-	return i < 0 || j < 0 || i >= width || j >= depth ? -1 : j * width + i;
-}
-
-bool WalkGrid::walkable(float x, float z) const {
-	const int c = cellAt(x, z);
-	return c >= 0 && open[static_cast<size_t>(c)] != 0;
-}
-
-bool WalkGrid::passes(int a, int b) const {
-	if (open[static_cast<size_t>(a)] == 0 || open[static_cast<size_t>(b)] == 0)
-		return false;
-	const int di = std::abs(a % width - b % width), dj = std::abs(a / width - b / width);
-	const float across = cell * (di + dj == 2 ? std::numbers::sqrt2_v<float> : 1.f);
-	return std::abs(heights[static_cast<size_t>(a)] - heights[static_cast<size_t>(b)]) <=
-		   std::max(stepUp, BodyTuning::maxGradient() * across);
-}
-
-bool WalkGrid::straight(float ax, float az, float bx, float bz) const {
-	const float d = planDistance(ax, az, bx, bz);
-	const int steps = std::max(1, static_cast<int>(d / (cell * 0.5f)));
-	int last = cellAt(ax, az);
-	if (last < 0)
-		return false;
-	for (int s = 1; s <= steps; s++) {
-		const float t = static_cast<float>(s) / static_cast<float>(steps);
-		const int c = cellAt(ax + (bx - ax) * t, az + (bz - az) * t);
-		if (c < 0)
-			return false;
-		if (c != last && !passes(last, c))
-			return false;
-		last = c;
-	}
-	return true;
-}
-
-std::vector<PlanPoint> WalkGrid::path(float fromX, float fromZ, float toX, float toZ) const {
-	const int start = cellAt(fromX, fromZ), goal = cellAt(toX, toZ);
-	if (start < 0 || goal < 0)
-		return {};
-	const auto middleOf = [&](int c) { return middle(c % width, c / width); };
-	const auto guess = [&](int c) {
-		const PlanPoint p = middleOf(c);
-		return planDistance(p.x, p.z, toX, toZ);
-	};
-	std::vector<float> cost(open.size(), -1.f);
-	std::vector<int> from(open.size(), -1);
-	using Node = std::pair<float, int>;
-	std::priority_queue<Node, std::vector<Node>, std::greater<>> todo;
-	cost[static_cast<size_t>(start)] = 0.f;
-	todo.emplace(guess(start), start);
-	int best = start;
-	for (int nodes = 0; !todo.empty() && nodes < PATH_NODES; nodes++) {
-		const int c = todo.top().second;
-		todo.pop();
-		if (c == goal) {
-			best = c;
-			break;
-		}
-		if (guess(c) < guess(best))
-			best = c;
-		const int ci = c % width, cj = c / width;
-		for (int dj = -1; dj <= 1; dj++)
-			for (int di = -1; di <= 1; di++) {
-				const int ni = ci + di, nj = cj + dj;
-				if ((di == 0 && dj == 0) || ni < 0 || nj < 0 || ni >= width || nj >= depth)
-					continue;
-				const int n = nj * width + ni;
-				// A diagonal step needs both cells beside it: it does not cut a blocked corner.
-				if (!passes(c, n) ||
-					(di != 0 && dj != 0 && (!passes(c, cj * width + ni) || !passes(c, nj * width + ci))))
-					continue;
-				const float step = cell * (di != 0 && dj != 0 ? std::numbers::sqrt2_v<float> : 1.f);
-				const float total = cost[static_cast<size_t>(c)] + step;
-				float& known = cost[static_cast<size_t>(n)];
-				if (known >= 0.f && known <= total)
-					continue;
-				known = total;
-				from[static_cast<size_t>(n)] = c;
-				todo.emplace(total + guess(n), n);
-			}
-	}
-	std::vector<PlanPoint> way;
-	for (int c = best; c != start && c >= 0; c = from[static_cast<size_t>(c)])
-		way.push_back(c == goal ? PlanPoint{toX, toZ} : middleOf(c));
-	return way;
-}
-
 // --- Monsters ---
 
 void Monsters::findWays(const MonsterGround& world, const std::vector<Obstacle>& decor) {
@@ -313,7 +132,7 @@ void Monsters::findWays(const MonsterGround& world, const std::vector<Obstacle>&
 	else if (world.indoor() != nullptr)
 		grid = WalkGrid(*world.indoor(), decor);
 	for (Monster& m : all)
-		m.path.clear();
+		m.forgetWay();
 }
 
 Monsters::Monsters(
@@ -414,7 +233,7 @@ void Monsters::callPack(const Monster& caller) {
 			continue;
 		if (length(o.x - caller.x, o.z - caller.z) > PACK_CALL)
 			continue;
-		o.path.clear();
+		o.forgetWay();
 		turnOn(o);
 	}
 }
@@ -430,7 +249,7 @@ void Monsters::turnOn(Monster& m) {
 	}
 	if (m.row->temper == Temper::Timid) { // it never fights: it runs (plan village-animals)
 		m.state = MonsterState::Flee;
-		m.path.clear();
+		m.forgetWay();
 		return;
 	}
 	m.hostile = true;
@@ -558,7 +377,7 @@ void Monsters::kill(int i) {
 	m.health = std::min(m.health, 0);
 	m.state = MonsterState::Dead;
 	m.timer = DIE_SECONDS;
-	m.path.clear();
+	m.forgetWay();
 }
 
 void Monsters::walk(
@@ -597,6 +416,72 @@ void Monsters::walk(
 		m.y = body.feet;
 }
 
+void Monsters::walkRound(
+	const MonsterGround& world,
+	const Ground& ground,
+	Monster& m,
+	PlanPoint to,
+	float speed,
+	float seconds
+) const {
+	if (m.path.empty() && m.pathAge <= 0.f) {
+		m.path = grid.path(m.x, m.z, to.x, to.z);
+		m.pathAge = WalkGrid::reaches(m.path, to) ? PATH_AGE : NO_WAY_AGE;
+	}
+	if (!m.path.empty() && planDistance(m.x, m.z, m.path.back().x, m.path.back().z) < WAY_REACHED)
+		m.path.pop_back();
+	m.halted = m.path.empty();
+	if (!m.halted)
+		walk(world, ground, m, m.path.back().x, m.path.back().z, speed, seconds);
+}
+
+void Monsters::flee(
+	const MonsterGround& world,
+	const Ground& ground,
+	Monster& m,
+	const PartySpot& party,
+	float seconds
+) const {
+	const float dx = m.x - party.x, dz = m.z - party.z, d = std::max(length(dx, dz), 0.01f);
+	const PlanPoint away{m.x + dx / d * FLEE_STEP, m.z + dz / d * FLEE_STEP};
+	if ((m.aloft && world.openSky()) || grid.straight(m.x, m.z, away.x, away.z)) {
+		m.pathAge = 0.f;
+		walk(world, ground, m, away.x, away.z, m.row->speed, seconds);
+		return;
+	}
+	m.pathAge -= seconds;
+	if (m.pathAge <= 0.f || planDistance(m.x, m.z, m.goalX, m.goalZ) < WAY_REACHED) {
+		const PlanPoint out = wayOut(m, party).value_or(PlanPoint{m.x, m.z});
+		m.goalX = out.x;
+		m.goalZ = out.z;
+		m.pathAge = FLEE_KEEP;
+	}
+	m.halted = planDistance(m.x, m.z, m.goalX, m.goalZ) < WAY_REACHED;
+	if (!m.halted)
+		walk(world, ground, m, m.goalX, m.goalZ, m.row->speed, seconds);
+}
+
+std::optional<PlanPoint> Monsters::wayOut(const Monster& m, const PartySpot& party) const {
+	const float now = planDistance(m.x, m.z, party.x, party.z);
+	std::optional<PlanPoint> best;
+	float farthest = now + FLEE_GAIN;
+	for (int k = 0; k < FLEE_WAYS; k++) {
+		const float a = 2.f * std::numbers::pi_v<float> * static_cast<float>(k) / FLEE_WAYS;
+		for (const float metres : {FLEE_STEP, FLEE_STEP / 2.f, FLEE_STEP / 4.f}) {
+			const PlanPoint to{m.x + std::cos(a) * metres, m.z + std::sin(a) * metres};
+			// Not towards the party: it would run past it, under its blows.
+			const bool towards = std::cos(a) * (party.x - m.x) + std::sin(a) * (party.z - m.z) > now * 0.5f;
+			const float there = planDistance(to.x, to.z, party.x, party.z);
+			if (towards || there <= farthest || !grid.straight(m.x, m.z, to.x, to.z))
+				continue;
+			best = to;
+			farthest = there;
+			break;
+		}
+	}
+	return best;
+}
+
 void Monsters::think(
 	const MonsterGround& world,
 	Monster& m,
@@ -620,7 +505,7 @@ void Monsters::think(
 		if (m.risen >= 1.f) {
 			m.state = flees(m) ? MonsterState::Flee : MonsterState::Chase;
 			m.lost = 0.f;
-			m.path.clear();
+			m.forgetWay();
 		}
 		return;
 	}
@@ -651,14 +536,14 @@ void Monsters::think(
 	if (calm && row.temper == Temper::Timid) {
 		if (row.shy > 0.f && seen && toParty <= row.shy) {
 			m.state = MonsterState::Flee;
-			m.path.clear();
+			m.forgetWay();
 		}
 	} else if (calm) {
 		const bool territorial = row.temper == Temper::Territorial && toParty <= row.reach * 2.f;
 		if ((m.hostile && seen) || territorial) {
 			m.state = flees(row.nerve, m.health, row.hp) ? MonsterState::Flee : MonsterState::Chase;
 			m.lost = 0.f;
-			m.path.clear();
+			m.forgetWay();
 			events.push_back({MonsterEvent::Kind::Noticed, i});
 		}
 	}
@@ -673,7 +558,7 @@ void Monsters::think(
 			m.state = MonsterState::Flee;
 		else if (m.lost > GIVE_UP || strayed) {
 			m.state = MonsterState::Home;
-			m.path.clear();
+			m.forgetWay();
 		} else if (toParty <= row.reach)
 			m.state = MonsterState::Attack;
 		else if (m.state == MonsterState::Shoot && m.timer > 0.f)
@@ -685,7 +570,7 @@ void Monsters::think(
 				m.state = MonsterState::Shoot;
 				m.timer = SHOT_SECONDS;
 				m.ready = SHOT_SECONDS + m.recovery * recoveryFactor(m);
-				m.path.clear();
+				m.forgetWay();
 			}
 		}
 		break;
@@ -694,7 +579,7 @@ void Monsters::think(
 		if (row.temper == Temper::Timid && !row.flies) {
 			if (planDistance(m.x, m.z, party.x, party.z) > std::max(row.sight, row.shy * 2.f)) {
 				m.state = MonsterState::Home; // a farm animal goes back to its yard
-				m.path.clear();
+				m.forgetWay();
 			}
 		} else if (row.temper == Temper::Timid) { // a bird lands where it lost the party, on open ground
 			if (planDistance(m.x, m.z, party.x, party.z) > std::max(row.sight, row.shy * 2.f) &&
@@ -706,7 +591,7 @@ void Monsters::think(
 			}
 		} else if (row.rise > 0.f && planDistance(m.x, m.z, party.x, party.z) > row.sight) {
 			m.state = MonsterState::Home; // back to its bed (plan bog-dead)
-			m.path.clear();
+			m.forgetWay();
 		} else if (flees(m)) { // it waits out its fear past the party's sight; its place stays its place
 			if (planDistance(m.x, m.z, party.x, party.z) > row.sight) {
 				m.state = MonsterState::Idle;
@@ -741,9 +626,11 @@ void Monsters::think(
 			m.state = MonsterState::Idle;
 		break;
 	case MonsterState::Home:
-		if (planDistance(m.x, m.z, m.homeX, m.homeZ) < HOME_SLACK) {
+		// Not with a fence between (plan creatures-fences), unless it can come no nearer.
+		if (planDistance(m.x, m.z, m.homeX, m.homeZ) < HOME_SLACK &&
+			((m.aloft && world.openSky()) || m.halted || grid.clearLine(m.x, m.z, m.homeX, m.homeZ))) {
 			m.state = row.rise > 0.f ? MonsterState::Lie : MonsterState::Idle;
-			m.path.clear();
+			m.forgetWay();
 		}
 		break;
 	case MonsterState::Lie:
@@ -757,6 +644,25 @@ namespace {
 
 // One with a `yaw` in its place, not on its way (plan town-horses): it is not pushed about.
 bool standsFast(const Monster& m) { return m.standYaw && m.state == MonsterState::Idle; }
+
+// Pushed by (dx, dz), as far as the walls let it (plan creatures-fences): the party presses none through a fence.
+void shove(const Ground& ground, Monster& m, float dx, float dz) {
+	const float d = length(dx, dz);
+	if (d < 1e-4f)
+		return;
+	Body body;
+	body.x = m.x;
+	body.z = m.z;
+	body.feet = m.y;
+	MoveInput in;
+	in.forward = 1.f;
+	in.yawDeg = yawToward(0.f, 0.f, dx, dz);
+	in.speed = d / SHOVE_SECONDS;
+	moveBody(ground, body, in, SHOVE_SECONDS);
+	m.x = body.x;
+	m.z = body.z;
+	m.y = body.feet;
+}
 
 // The last steps back to its exact place, and the turn to look its way.
 void settle(Monster& m, float standYaw, float seconds) {
@@ -818,6 +724,7 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 		const bool bird = row.flies && row.temper == Temper::Timid;
 		if (bird) // on the wing while it flees, until it lands
 			m.aloft = m.state == MonsterState::Flee || m.y - ground0 > 0.05f;
+		m.halted = false;
 		const bool free = m.aloft && world.openSky(); // it flies straight, over everything
 		float aimHeight = bird ? (m.state == MonsterState::Flee ? TAKE_WING : 0.f) : cruiseHeight(world, row, ground0);
 		if (m.state == MonsterState::Lie || m.state == MonsterState::Rise)
@@ -829,24 +736,21 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 		switch (m.state) {
 		case MonsterState::Chase:
 			m.pathAge -= seconds;
-			if (grid.straight(m.x, m.z, party.x, party.z) || free) {
+			if (free || grid.straight(m.x, m.z, party.x, party.z)) {
 				// It stops short of the party, inside its reach: in front of the view, not under it.
 				const float dx = m.x - party.x, dz = m.z - party.z, d = std::max(length(dx, dz), 0.01f);
 				const float stop = m.radius + BodyTuning::RADIUS + row.reach * STANDOFF;
-				m.path.clear();
+				m.forgetWay();
 				if (d > stop)
 					walk(world, ground, m, party.x + dx / d * stop, party.z + dz / d * stop, row.speed, seconds);
 				else
 					m.yawDeg = yawToward(m.x, m.z, party.x, party.z);
 			} else {
-				if (m.pathAge <= 0.f || m.path.empty()) {
-					m.path = grid.path(m.x, m.z, party.x, party.z);
-					m.pathAge = PATH_AGE;
-				}
-				if (!m.path.empty() && planDistance(m.x, m.z, m.path.back().x, m.path.back().z) < 0.5f)
-					m.path.pop_back();
-				if (!m.path.empty())
-					walk(world, ground, m, m.path.back().x, m.path.back().z, row.speed, seconds);
+				if (m.pathAge <= 0.f)
+					m.path.clear(); // the party has moved on
+				walkRound(world, ground, m, {party.x, party.z}, row.speed, seconds);
+				if (m.halted)
+					m.yawDeg = yawToward(m.x, m.z, party.x, party.z);
 			}
 			if (m.aloft && row.hover <= 0.f && distanceTo(party, i) < row.reach * 3.f && m.ready <= 0.f)
 				aimHeight = party.feet - ground0 + SWOOP_HEIGHT;
@@ -871,16 +775,9 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 				events.push_back({MonsterEvent::Kind::Shot, i});
 			break;
 		}
-		case MonsterState::Flee: {
-			const float dx = m.x - party.x, dz = m.z - party.z, d = std::max(length(dx, dz), 0.01f);
-			float gx = m.x + dx / d * FLEE_STEP, gz = m.z + dz / d * FLEE_STEP;
-			if (!free && !grid.straight(m.x, m.z, gx, gz)) { // cornered: sideways
-				gx = m.x - dz / d * FLEE_STEP;
-				gz = m.z + dx / d * FLEE_STEP;
-			}
-			walk(world, ground, m, gx, gz, row.speed, seconds);
+		case MonsterState::Flee:
+			flee(world, ground, m, party, seconds);
 			break;
-		}
 		case MonsterState::Wander: {
 			const float x0 = m.x, z0 = m.z, pace = row.speed * (bird && !m.aloft ? BIRD_WALK : WANDER_PACE);
 			walk(world, ground, m, m.goalX, m.goalZ, pace, seconds);
@@ -893,16 +790,10 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 			// town-horses).
 			const float homePace = row.speed * WANDER_PACE * (row.temper == Temper::Timid ? 1.f : 1.5f);
 			m.pathAge -= seconds;
-			if (m.path.empty() && !free && !grid.straight(m.x, m.z, m.homeX, m.homeZ) && m.pathAge <= 0.f) {
-				m.path = grid.path(m.x, m.z, m.homeX, m.homeZ);
-				m.pathAge = PATH_AGE * 4.f;
-			}
-			if (!m.path.empty() && planDistance(m.x, m.z, m.path.back().x, m.path.back().z) < 0.5f)
-				m.path.pop_back();
-			if (!m.path.empty())
-				walk(world, ground, m, m.path.back().x, m.path.back().z, homePace, seconds);
-			else
+			if (free || (m.path.empty() && grid.straight(m.x, m.z, m.homeX, m.homeZ)))
 				walk(world, ground, m, m.homeX, m.homeZ, homePace, seconds);
+			else
+				walkRound(world, ground, m, {m.homeX, m.homeZ}, homePace, seconds);
 			break;
 		}
 		case MonsterState::Lie:
@@ -939,8 +830,7 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 		const float apart = m.radius + BodyTuning::RADIUS;
 		const bool stands = standsFast(m);
 		if (d < apart && d > 0.001f && !stands) { // one that stands blocks with its box alone
-			m.x = party.x + dx / d * apart;
-			m.z = party.z + dz / d * apart;
+			shove(ground, m, dx / d * (apart - d), dz / d * (apart - d));
 		}
 		for (size_t b = a + 1; b < all.size(); b++) {
 			Monster& o = all[b];
@@ -951,10 +841,8 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 				// One that stands stays, the other goes all the way; two that stand were placed so.
 				const float mine = stands ? 0.f : (want - e) * (standsFast(o) ? 1.f : 0.5f);
 				const float theirs = standsFast(o) ? 0.f : (want - e) * (stands ? 1.f : 0.5f);
-				m.x -= ex / e * mine;
-				m.z -= ez / e * mine;
-				o.x += ex / e * theirs;
-				o.z += ez / e * theirs;
+				shove(ground, m, -ex / e * mine, -ez / e * mine);
+				shove(ground, o, ex / e * theirs, ez / e * theirs);
 			}
 		}
 	}

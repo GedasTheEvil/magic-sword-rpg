@@ -24,6 +24,7 @@ constexpr float PAUSE = 4.f; // seconds it stands at a goal (a random part of it
 constexpr float RADIUS = 0.3f; // metres round its middle: its footprint
 constexpr float KEEP_OFF = 0.6f; // metres it keeps between its edge and the party's, or another walker's
 constexpr float WAIT_LIMIT = 3.f; // seconds it waits for its way to clear, then it picks another goal
+constexpr float STUCK_LIMIT = 1.f; // seconds it pushes at something in its way (plan creatures-fences), then it stands
 constexpr float TURN_SPEED = 360.f; // degrees a second it turns towards where it walks
 constexpr float ARRIVED = 0.3f; // metres from a point it counts as there
 constexpr float TALK_REACH = 2.5f; // metres from the party to a walker's edge for talking (as a door's reach)
@@ -45,6 +46,7 @@ struct Walker {
 	int step = 1; // ...and which way it goes along the path
 	WalkerState state = WalkerState::Stand;
 	float timer = 0.f; // seconds left standing; waited so far
+	float stuck = 0.f; // seconds it has walked without coming on
 	float goalX = 0.f, goalZ = 0.f;
 	std::vector<PlanPoint> route; // the cells' middles to the goal, the next last
 	bool settled = false; // a follower who stays here (plan hirelings), not at a `walker` line's place

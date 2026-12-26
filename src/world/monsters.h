@@ -7,6 +7,7 @@
 #include "region.h"
 #include "spell_marks.h"
 #include "tables.h"
+#include "walk_grid.h"
 #include "../core/rng.h"
 #include <array>
 #include <cstdint>
@@ -32,7 +33,7 @@ constexpr float SETTLE_TURN = 90.f; // ...degrees a second it turns to look its 
 constexpr float WANDER_PAUSE = 3.f; // seconds it stands between two wanders (a random part of it more)
 constexpr float WANDER_PACE = 0.4f; // a wander walks at this share of its speed
 constexpr float PATH_AGE = 0.5f; // seconds between two path searches while it chases
-constexpr int PATH_NODES = 4000; // a path search gives up after this many cells
+constexpr float NO_WAY_AGE = 1.5f; // ...where there was no way to the goal (plan creatures-fences)
 constexpr float FLY_HEIGHT = 2.5f; // metres a flyer cruises over the ground...
 constexpr float SWOOP_HEIGHT = 1.2f; // ...and swoops down to, its feet over the party's, to bite
 constexpr float CLIMB_SPEED = 2.5f; // metres a second a flyer rises or swoops
@@ -42,6 +43,8 @@ constexpr float HURT_SECONDS = 0.3f; // the hurt flash after a blow
 constexpr float FLEE_WARY = 0.25f; // a wary one flees below this share of its health...
 constexpr float FLEE_COWARD = 0.5f; // ...a coward below this
 constexpr float FLEE_STEP = 10.f; // metres a fleeing one aims away from the party
+constexpr float FLEE_KEEP = 0.8f; // seconds it keeps to a way out it chose, straight away being shut
+constexpr float FLEE_GAIN = 0.5f; // metres farther from the party a way out must lead, or it stands cornered
 constexpr float BIRD_WALK = 0.12f; // a bird on the ground walks at this share of its (flying) speed
 constexpr float TAKE_WING = 4.f; // metres over the ground a bird flees at (plan village-animals)
 constexpr float CORPSE_DRAFT = 0.16f; // metres a floating corpse lies under the water's face (plan bog-dead)
@@ -159,7 +162,14 @@ struct Monster {
 	bool skipsRound = false; // turn mode: slowed, it struck this round and lets the next one pass
 	int waste = 0; // the health a tick of its drain takes (MonsterCondition::Wasting; plan alchemy-elements)
 	std::vector<PlanPoint> path; // the cells' middles to the goal, the next last
-	float pathAge = 0.f;
+	float pathAge = 0.f; // seconds until it searches its way anew
+	bool halted = false; // no way on (a fence, a corner; plan creatures-fences): it stands, whatever its state
+
+	// Its way found anew at the next step.
+	void forgetWay() {
+		path.clear();
+		pathAge = 0.f;
+	}
 
 	void setCondition(MonsterCondition c, float seconds) { timers[static_cast<size_t>(c)] = seconds; }
 
@@ -175,38 +185,6 @@ struct Monster {
 	[[nodiscard]] bool alive() const { return state != MonsterState::Dead; }
 	// Its death clip is over: it lies as a corpse, clicked to loot.
 	[[nodiscard]] bool corpse() const { return state == MonsterState::Dead && timer <= 0.f; }
-};
-
-// Which cells of a region a monster walks (the region's 2 m cells): dry or wading water, not under a decor box, not
-// at the region's edge; and whether it goes from one to its neighbour (the slope between them walkable). Indoors
-// (plan bat-cave) half-metre cells over the map, open over a floor with room above it (the lowest floor where rooms
-// overlap: one level), a step up or a walkable slope between two.
-class WalkGrid {
-  public:
-	WalkGrid() = default;
-	WalkGrid(const Region& region, const std::vector<Obstacle>& decor);
-	WalkGrid(const IndoorMap& map, const std::vector<Obstacle>& decor);
-	[[nodiscard]] bool walkable(float x, float z) const;
-	// The cells' middles from (fromX, fromZ) to (toX, toZ), the last first, the start's cell left out: none when there
-	// is no way within PATH_NODES cells. A goal on a blocked cell: the way to the nearest reached.
-	[[nodiscard]] std::vector<PlanPoint> path(float fromX, float fromZ, float toX, float toZ) const;
-	// Whether the straight line between the two points stays on walkable cells.
-	[[nodiscard]] bool straight(float ax, float az, float bx, float bz) const;
-	// By cell, row by row (the unit tests compare grids): 1 open, and the ground at its middle.
-	[[nodiscard]] const std::vector<std::uint8_t>& cellsOpen() const { return open; }
-	[[nodiscard]] const std::vector<float>& cellHeights() const { return heights; }
-
-  private:
-	[[nodiscard]] bool passes(int a, int b) const; // neighbouring cells a and b
-	[[nodiscard]] int cellAt(float x, float z) const; // -1 outside
-	[[nodiscard]] PlanPoint middle(int i, int j) const;
-	void block(const std::vector<Obstacle>& decor); // the cells under the blocking boxes closed
-	int width = 0, depth = 0;
-	float originX = 0.f, originZ = 0.f; // the first cell's north-west corner
-	float cell = CELL_METRES; // its side
-	float stepUp = 0.f; // a rise always passable between two cells (indoors a step), past the slope's
-	std::vector<std::uint8_t> open; // by cell, row by row
-	std::vector<float> heights; // the ground at each cell's middle
 };
 
 // Where the party is, as the monsters see it.
@@ -278,6 +256,13 @@ class Monsters {
 		float speed,
 		float seconds
 	) const;
+	// A step of its way to (x, z), round what stands between; no way there: to the nearest place, where it halts.
+	void
+	walkRound(const MonsterGround& world, const Ground& ground, Monster& m, PlanPoint to, float speed, float seconds) const;
+	void
+	flee(const MonsterGround& world, const Ground& ground, Monster& m, const PartySpot& party, float seconds) const;
+	// Where it flees to when straight away is shut: the way that brings it farthest; none: cornered.
+	[[nodiscard]] std::optional<PlanPoint> wayOut(const Monster& m, const PartySpot& party) const;
 	static void turnOn(Monster& m);
 	// The calm ones of its family near the pack monster that just noticed the party come along (plan wolves).
 	void callPack(const Monster& caller);

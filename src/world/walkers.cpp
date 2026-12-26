@@ -13,6 +13,7 @@ namespace {
 
 constexpr float MAX_SECONDS = 0.1f;
 constexpr float EDGE = 2.f; // metres a walker keeps from the region's edge
+constexpr float STUCK_SHARE = 0.1f; // a step shorter than this share of the one it wanted: it pushes at something
 constexpr float DEG = std::numbers::pi_v<float> / 180.f;
 
 float planDistance(float ax, float az, float bx, float bz) { return std::hypot(bx - ax, bz - az); }
@@ -131,7 +132,16 @@ void Walkers::pickGoal(Walker& w) {
 		w.route = grid.path(w.x, w.z, w.goalX, w.goalZ);
 		if (w.route.empty())
 			return; // no way there: it stands and picks again
+		if (!WalkGrid::reaches(w.route, {w.goalX, w.goalZ})) { // plan creatures-fences: shut off by a fence
+			if (w.points.empty()) {
+				w.route.clear();
+				return;
+			}
+			w.goalX = w.route.front().x; // along its path: as near as it comes
+			w.goalZ = w.route.front().z;
+		}
 	}
+	w.stuck = 0.f;
 	w.state = WalkerState::Walk;
 }
 
@@ -204,6 +214,14 @@ void Walkers::update(const Region& region, const Ground& ground, const PartySpot
 		in.yawDeg = want;
 		in.speed = w.row->speed;
 		moveBody(ground, body, in, seconds);
+		w.stuck = planDistance(w.x, w.z, body.x, body.z) < in.forward * in.speed * seconds * STUCK_SHARE
+					  ? w.stuck + seconds
+					  : 0.f;
+		if (w.stuck > STUCK_LIMIT) {
+			w.state = WalkerState::Stand;
+			w.timer = PAUSE;
+			w.route.clear();
+		}
 		w.x = std::clamp(body.x, EDGE, region.sizeX() - EDGE);
 		w.z = std::clamp(body.z, EDGE, region.sizeZ() - EDGE);
 		w.y = body.feet;
