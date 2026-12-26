@@ -76,6 +76,7 @@ monster dog_laika 308 199 wander 5
 monster donkey 290.5 279.5 wander 0
 monster sparrow 299 270 count 5 radius 3 wander 4
 monster cow 190 320 count 4 radius 5 wander 5
+monster bull 194 324 wander 5 # plan bull
 monster goat 214 304 count 3 radius 3 wander 4
 monster crow 360 380 count 4 radius 7 wander 8
 monster crow 250 376 count 3 radius 6 wander 8

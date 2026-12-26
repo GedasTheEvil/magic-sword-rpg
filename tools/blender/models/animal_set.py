@@ -71,6 +71,14 @@ SPECS = {
         puff=[("Torso", -1, 0.03), ("FrontLowerLeg", 0, 0.004)], udder=(-0.36, 0.63),
         cards=[("Tail6", 16, 0.2, 0.06, 0.12, 0), ("Tail7", 26, 0.22, 0.07, 0.15, 0), ("poll", 18, 0.08, 0.06, 0.3, 0)],
         clips={"": ("Walk", None), "_run": ("Gallop", None), "_att": ("Attack_Headbutt", 1.3), "_die": ("Death", 1.9), "_idle": (("Idle", "Eating"), 10.0)}),
+    # The cow's cage, broader (plan bull): the crest over neck and shoulders, the deep chest and the dewlap are ours.
+    "bull": dict(
+        blend="Bull", height=(1.34, 4.0), size=1024, speed=2.2, eye=0.027,
+        mats={"Muzzle": "nose", "Hooves": "hoof", "Horns": "horn", "Eye_Black": "eye", "Eye_White": "eye", "Main_Light": "light"},
+        puff=[("Torso", -1, 0.02), ("Torso3", 1, 0.07), ("Neck1", 1, 0.12), ("Neck2", 1, 0.11), ("Neck3", 1, 0.075), ("Neck1", 0, 0.04), ("Neck2", 0, 0.05), ("Neck3", 0, 0.025), ("Head", 0, 0.01),
+              ("Torso3", -1, 0.05), ("Neck1", -1, 0.08), ("Neck2", -1, 0.07), ("FrontShoulder", 0, 0.03), ("FrontUpperLeg", 0, 0.015), ("FrontLowerLeg", 0, 0.006)],
+        cards=[("Tail6", 16, 0.2, 0.06, 0.12, 0), ("Tail7", 26, 0.22, 0.07, 0.15, 0), ("poll", 40, 0.09, 0.07, 0.35, 0)],
+        clips={"": ("Walk", None), "_run": ("Gallop", None), "_att": ("Attack_Headbutt", 1.3), "_die": ("Death", 1.9), "_idle": (("Idle", "Eating"), 10.0)}),
     "dog_laika": dict(
         blend="Husky", height=(0.56, 2.1), size=1024, speed=4.5, eye=0.0115,
         mats={"Material.006": "nose", "Material.001": "light", "Material.002": "eye", "Material.003": "eye", "Material.004": "eye"},

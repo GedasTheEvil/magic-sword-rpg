@@ -1,0 +1,7 @@
+# Plan bull: in Pagirys' pen, the bull among the cows and the goats. Q attacks the closest: struck, it comes at you; below
+# half its health it runs.
+map pagirys
+at 187 256.5
+face 45
+time 11:00
+weather clear

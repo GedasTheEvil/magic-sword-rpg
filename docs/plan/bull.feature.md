@@ -1,6 +1,6 @@
 # A bull beside the cows
 
-Status: draft 2026-12-26, size S, prio low, needs [animals-fight-back](solved/animals-fight-back.feature.md), [cows-from-set](solved/cows-from-set.feature.md) first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size S, prio low, needs [animals-fight-back](solved/animals-fight-back.feature.md), [cows-from-set](solved/cows-from-set.feature.md) first.
 
 ## Idea
 

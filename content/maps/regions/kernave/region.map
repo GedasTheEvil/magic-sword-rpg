@@ -253,6 +253,7 @@ monster dog 262 300 wander 8
 monster donkey 302.2 258.6 yaw 216
 monster sparrow 314 314 count 4 radius 3 wander 4
 monster cow 170 280 count 3 radius 4 wander 4
+monster bull 174 283 wander 4 # plan bull
 monster goat 182 342 count 2 radius 2 wander 3.5
 monster crow 140 330 count 3 radius 6 wander 8
 

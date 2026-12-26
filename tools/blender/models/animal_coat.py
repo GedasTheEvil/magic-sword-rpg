@@ -94,6 +94,19 @@ def coat_cow(S):
     return mix(c, rgb(62, 32, 22), S["tail"] * step(0.75, 0.5, p[:, 2]))
 
 
+def coat_bull(S):
+    """The old red cattle's bull: dark chestnut, near black on head, neck, shoulders and lower legs, no white star."""
+    p, n = S["pos"], noise(S["pos"], 0.3, 2)
+    c = base(S, rgb(92, 50, 34))
+    c = mix(c, rgb(72, 38, 28), step(0.35, 0.75, n))
+    c = mix(c, rgb(106, 62, 42), step(0.3, 1.0, up(S)) * step(0.15, -0.3, p[:, 1]) * 0.5)
+    front = step(0.1, 0.62, p[:, 1] + 0.16 * (n - 0.5))
+    c = mix(c, rgb(58, 39, 32), np.clip(np.maximum(S["head"], S["neck"]) * 0.9 + front * 0.8 + S["leg"] * step(0.8, 0.45, p[:, 2]) * 0.9, 0, 0.92))
+    c = mix(c, rgb(124, 96, 78), S["snout"] * (1 - S["nose"]) * step(0.86, 0.98, S["snout"]) * 0.5)  # the pale ring of the muzzle
+    c = mix(c, rgb(74, 50, 40), S["earin"] * 0.7)
+    return mix(c, rgb(30, 21, 18), S["tail"] * step(0.85, 0.55, p[:, 2]))
+
+
 def coat_laika(S):
     """A northern hunting spitz (laika), wolf-grey: no mask, the grey of the back runs into a cream chest and legs."""
     n = noise(S["pos"], 0.06, 3)
@@ -178,6 +191,7 @@ def coat_horse_dark(S):
 COATS = {
     "wolf": dict(coat=coat_wolf, hair=(0.055, 0.016, 0.018), vary=0.2, clump=0.16, guard=0.22, iris=rgb(178, 128, 48), pupil=0.4, nose=rgb(30, 27, 27), hoof=rgb(52, 47, 42)),
     "cow": dict(coat=coat_cow, hair=(0.028, 0.018, 0.018), vary=0.13, clump=0.1, guard=0.0, iris=rgb(42, 26, 18), pupil=0.6, nose=rgb(132, 96, 86), hoof=rgb(58, 48, 40)),
+    "bull": dict(coat=coat_bull, hair=(0.03, 0.022, 0.018), vary=0.14, clump=0.12, guard=0.0, iris=rgb(36, 22, 16), pupil=0.6, nose=rgb(46, 38, 36), hoof=rgb(44, 37, 32)),
     "dog_laika": dict(coat=coat_laika, hair=(0.045, 0.012, 0.014), vary=0.2, clump=0.14, guard=0.15, iris=rgb(84, 52, 26), pupil=0.55, nose=rgb(28, 25, 25), hoof=rgb(48, 44, 40)),
     "dog_spitz": dict(coat=coat_spitz, hair=(0.045, 0.01, 0.012), vary=0.17, clump=0.13, guard=0.06, iris=rgb(62, 36, 20), pupil=0.55, nose=rgb(34, 27, 25), hoof=rgb(50, 40, 34)),
     "donkey": dict(coat=coat_donkey, hair=(0.032, 0.016, 0.018), vary=0.13, clump=0.12, guard=0.0, iris=rgb(40, 28, 20), pupil=0.6, nose=rgb(70, 62, 58), hoof=rgb(56, 50, 45)),

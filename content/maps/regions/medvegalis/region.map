@@ -361,6 +361,7 @@ monster sparrow 316 302 count 4 radius 3 wander 4
 monster cow 235 346 count 3 radius 3 wander 4
 monster goat 236 298 count 3 radius 3 wander 4
 monster cow 160 298 count 3 radius 5 wander 5
+monster bull 164 301 wander 5 # plan bull
 monster crow 398 372 count 3 radius 6 wander 8
 monster crow 130 392 count 2 radius 5 wander 8
 monster sparrow 440 284 count 4 radius 3 wander 4

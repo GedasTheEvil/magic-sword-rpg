@@ -27,6 +27,7 @@ start 64 78 yaw 0
 # The animals made from the ready-made set (plan animal-models, tools/blender/models/animal_set.py) the cow among them (plan
 # cows-from-set): a row to walk along, the people for the size; the wolf waits in the north, it attacks who comes near.
 monster cow 57 70 wander 0
+monster bull 53 70 wander 0 # plan bull
 walker villager 60.5 70 radius 0
 monster donkey 64 70 wander 0
 monster dog 67.5 70.5 wander 0

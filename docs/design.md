@@ -1491,11 +1491,11 @@ baboon (its king), the water lily. A family's boss texture is its third tier. Th
 furniture and expedition people) went (the user, 2026-12-20; plan
 [dungeon-crawl-cleanup](plan/solved/dungeon-crawl-cleanup.tooling.md)).
 
-**Animals** (plan village-animals, 2026-12-17; the agent's choices, open to change): the village's cows, goats, dogs and
+**Animals** (plan village-animals, 2026-12-17; the agent's choices, open to change): the village's cows, a bull, goats, dogs and
 hens, hooded crows and sparrows are monsters of temper `timid` (monsters.tsv; models `farm_animals.py`, `birds.py`,
 `animal_set.py` (the cow from the ready-made set since plan cows-from-set), clip set `animal`: walk, idle, die, a bird's fly, `run` when it flees, `att`). They never start a fight and never turn
 hostile. **Struck, an animal fights back while it has half its health or more left** (the user, 2026-12-26, plan
-animals-fight-back): it comes at the party and butts, bites or pecks, weakly (1 to 6 damage); below half it flees and does not turn
+animals-fight-back): it comes at the party and butts, bites or pecks, weakly (1 to 6 damage; the bull 2 to 8); below half it flees and does not turn
 to fight again until it is calm at its place. Only the one struck fights: its kind that sees it flees. It gives up and goes home when it
 loses the party. A crow or a sparrow fights on the wing. (A farm animal that fled goes home, its `monster` line's `wander R` its home area: a yard, a
 meadow, a pen). A click on one (free look's crosshair too) does not attack it: the message line says "Cow can't talk"; Q
@@ -1512,7 +1512,9 @@ wings), of a flock only one. Wolves howl far off at night, minutes apart, heard 
 column `voice` of monsters.tsv. Cows and donkeys have no cry of flight.
 Two kinds of dog (plan animal-models, the user 2026-12-23), alike but for looks: the red-brown **village spitz** (`dog`)
 and the bigger wolf-grey **laika** (`dog_laika`), a northern hunting dog; mixed in every town, more laikas in the Slavic
-north. No husky masks, no Shiba white: dogs of this land. **Donkeys** are rare here: one by a carter's cart in Kernavė,
+north. No husky masks, no Shiba white: dogs of this land. A **bull** (`bull`, plan bull; the user, 2026-12-26: just a flavour)
+grazes with one herd of each of the five regions: dark chestnut, near black in front, a crest over the shoulders; the strongest of the
+farm animals. **Donkeys** are rare here: one by a carter's cart in Kernavė,
 one by the traders' carts in Belozersk.
 
 **Horses and coaches** (plan town-horses, the user 2026-12-23; the agent's choices, open to change): the forest horse of

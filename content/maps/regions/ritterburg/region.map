@@ -241,6 +241,7 @@ monster hen 430 280 count 4 radius 2 wander 5
 monster crow 262 176 count 3 radius 5 wander 8
 monster crow 352 358 count 3 radius 6 wander 8
 monster cow 478 262 count 3 radius 4 wander 5
+monster bull 482 265 wander 5 # plan bull
 monster goat 398 300 count 3 radius 3 wander 4
 
 # ---- the quarters (plan ritterburg-quarters): the market, the craftsmen's lane, the gardens, the tithe yard, the south-east

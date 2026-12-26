@@ -847,14 +847,28 @@ TEST_CASE("animals-fight-back: every shipped animal bites, weakly, and is timid"
 		animals++;
 		CHECK(row.animal);
 		CHECK(row.damage.max() >= 1);
-		CHECK(row.damage.max() <= 6);
+		CHECK(row.damage.max() <= 8); // the bull's and the stag's 2d4 the hardest
 	}
 	CHECK(animals >= 9);
 }
 
+TEST_CASE("bull: a timid animal like the cow, the strongest of the farm animals") {
+	const Tables& tables = shipped().tables;
+	const MonsterRow* bull = tables.monster("bull");
+	REQUIRE(bull != nullptr);
+	CHECK(bull->temper == Temper::Timid);
+	CHECK(bull->speed == tables.monster("cow")->speed);
+	for (const char* id : {"cow", "donkey", "horse", "goat"}) {
+		CAPTURE(id);
+		CHECK(bull->hp > tables.monster(id)->hp);
+		CHECK(bull->attack > tables.monster(id)->attack);
+		CHECK(bull->damage.max() > tables.monster(id)->damage.max());
+	}
+}
+
 TEST_CASE("animal-click-no-attack: a click refuses a timid monster alone, naming it") {
 	const Tables& tables = shipped().tables;
-	for (const char* id : {"cow", "goat", "dog", "dog_laika", "donkey", "horse", "hen", "crow", "sparrow"}) {
+	for (const char* id : {"cow", "bull", "goat", "dog", "dog_laika", "donkey", "horse", "hen", "crow", "sparrow"}) {
 		CAPTURE(id);
 		const MonsterRow* row = tables.monster(id);
 		REQUIRE(row != nullptr);
