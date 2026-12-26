@@ -1,6 +1,6 @@
 # Ambient nature sounds: wind, birdsong, water, night, by place and hour
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-19, size M, prio low, needs [soundscape](solved/soundscape.tooling.md), [map-common](solved/map-common.tooling.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-19, size M, prio low, needs [soundscape](soundscape.tooling.md), [map-common](map-common.tooling.md) first.
 
 ## Idea
 
