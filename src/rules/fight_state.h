@@ -196,7 +196,8 @@ class FightState {
 	// plan turn-mode: every character ready (a new round's attack phase); the living monsters close enough to strike,
 	// in order; monster i strikes once.
 	void readyAll();
-	[[nodiscard]] std::vector<int> strikers(const FightParty& p) const;
+	// Asked once a round: a slowed one that struck in the last round lets this one pass (plan monster-conditions).
+	[[nodiscard]] std::vector<int> strikers(const FightParty& p);
 	void strike(const FightParty& p, int i);
 	// The selected character, if ready and able to make the blow, else the next one after it in party order (wrapping
 	// round) that is (plan q-skips-archers), acts on monster `target` (-1: the closest in view): a blow in reach, else
@@ -307,6 +308,16 @@ class FightState {
 	void land(const FightParty& p, const Missile& m);
 	void shoot(const FightParty& p, int i); // monster i's arrow or spell at one of the party (plan village-guards)
 	void landOnCharacter(const FightParty& p, const Missile& m); // a monster's missile (plan fight-damage-paths)
+	// What a hit or a spell brings on a monster beside its damage (plan monster-conditions).
+	struct Affliction {
+		MonsterCondition condition = MonsterCondition::Slowed;
+		float seconds = 0.f; // before the monster's resistance to the type
+		float slow = 1.f; // Slowed: the speed's divisor
+		DamageType type = DamageType::Physical;
+	};
+	[[nodiscard]] static std::optional<Affliction> afflictionOf(const SpellRow& spell, SkillLevel known);
+	// The mace's and the staff's stun, rolled for a blow that landed; none: no such weapon, or no luck.
+	[[nodiscard]] std::optional<Affliction> weaponStun(const FightParty& p, const Character& c);
 	// A landed blow, shot or spell of the party's (blows and shots physical, a spell its school's): the damage less the
 	// monster's resistance, the message line ("Ana hits Rat for 4", "... for 2 (50 % resisted)", "Ooze is immune to
 	// physical damage"), its death. `extra`: the weapons' damage enchantments (plan enchant-weapon-damage), each part
@@ -319,8 +330,14 @@ class FightState {
 		const char* verb,
 		int damage,
 		DamageType type = DamageType::Physical,
-		const std::vector<DamagePart>& extra = {}
+		const std::vector<DamagePart>& extra = {},
+		const Affliction* affliction = nullptr
 	);
+	// The condition on a living monster, its length cut by the resistance to its type. The message's end: "; it is
+	// stunned", empty when it did not take or was only renewed.
+	static std::string afflict(Monster& m, const Affliction& a);
+	// An Afflict spell lands on monster `target` (Heavy Feet, Dread ...): it angers as a hit does, a calm aside.
+	void landAffliction(int target, const std::string& who, const Affliction& a);
 	// The wasting oils' drains of a landed hit, on a monster that outlives it: cut by the resistance to its type, but
 	// at least 1 a tick; none on an immune one. The message line's end: "; it wastes away" (a new drain), "; it is
 	// immune to the wasting", empty (a renewed one).

@@ -257,7 +257,7 @@ struct ModelInfo {
 	[[nodiscard]] ClipPlayback SpawnPlayback(Rng& rng) const;
 	// Enters state: a one-shot clip (die, jump) plays from the start.
 	void Enter(ModelState& current, ModelState state, ClipPlayback& playback) const;
-	void Advance(ModelState state, ClipPlayback& playback) const;
+	void Advance(ModelState state, ClipPlayback& playback, float share = 1.f) const; // at this share of its speed
 	// Advance with the rise clip run in riseMs (rounded up to FRAME_STEP_MS steps); riseMs 0: CLIP_SPEED. The walk
 	// clip (Move) plays at walkSpeed (WalkSpeed).
 	void Advance(ModelState state, ClipPlayback& playback, int riseMs, float walkSpeed = CLIP_SPEED) const;

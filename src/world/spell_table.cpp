@@ -70,6 +70,35 @@ std::optional<float> real(std::string_view text) {
 	return value;
 }
 
+// Whether a spell of this effect may bring a monster condition beside its damage (plan monster-conditions): those that
+// roll their damage monster by monster, or fly at one.
+bool mayAfflict(SpellEffect effect) {
+	return effect == SpellEffect::Afflict || effect == SpellEffect::Bolt || effect == SpellEffect::Burst ||
+		   effect == SpellEffect::Ring || effect == SpellEffect::Cone || effect == SpellEffect::Tremor;
+}
+
+// The cell `condition`: a cure's the character's condition it cures (plan fight-damage-paths); an affliction's or a
+// damage spell's the monster's condition it brings (plan monster-conditions).
+void readCondition(TsvReader& r, SpellRow& s) {
+	if (mayAfflict(s.effect)) {
+		const int brings = r.choice("condition", MONSTER_CONDITION_IDS, -1);
+		if (brings >= static_cast<int>(MonsterCondition::Slowed))
+			s.afflicts = static_cast<MonsterCondition>(brings);
+		else if (brings >= 0)
+			r.error("condition", "no spell brings this one");
+		else if (s.effect == SpellEffect::Afflict)
+			r.error("condition", "an affliction needs the monster condition it brings");
+		return;
+	}
+	const int condition = r.choice("condition", CONDITION_NAMES, -1);
+	if (s.effect == SpellEffect::Cure && condition <= 0)
+		r.error("condition", "a cure needs the condition it cures (not good)");
+	else if (s.effect != SpellEffect::Cure && condition >= 0)
+		r.error("condition", "only for a cure, or a spell that hurts monsters");
+	else if (condition > 0)
+		s.condition = static_cast<Condition>(condition);
+}
+
 constexpr const char* RANK_CELL = "four values apart by spaces (normal expert master grandmaster), or one for all";
 
 } // namespace
@@ -150,14 +179,7 @@ std::vector<SpellRow> parseSpells(std::string_view text, MapErrors& errors) {
 				r.error("party_from", "only for a character spell");
 		}
 		s.effect = static_cast<SpellEffect>(r.choice("effect", SPELL_EFFECT_NAMES, 0));
-		// plan fight-damage-paths: a cure names the condition it cures; nothing else has one
-		const int condition = r.choice("condition", CONDITION_NAMES, -1);
-		if (s.effect == SpellEffect::Cure && condition <= 0)
-			r.error("condition", "a cure needs the condition it cures (not good)");
-		else if (s.effect != SpellEffect::Cure && condition >= 0)
-			r.error("condition", "only for a cure");
-		else if (condition > 0)
-			s.condition = static_cast<Condition>(condition);
+		readCondition(r, s);
 		if (r.has("amount")) {
 			const std::vector<std::string> words = rankWords(r.cell("amount"));
 			if (words.empty())
@@ -191,6 +213,10 @@ std::vector<SpellRow> parseSpells(std::string_view text, MapErrors& errors) {
 				else
 					r.error("length", "'" + words[k] + "' is not MINUTES:PER_LEVEL (game minutes) or -");
 		}
+		if (s.afflicts) // plan monster-conditions: how long, at every rank it is cast at
+			for (size_t k = static_cast<size_t>(s.rank); k < s.length.size(); k++)
+				if (!s.length[k].set)
+					r.error("length", "a spell that brings a condition needs its length from its rank up");
 		s.text = r.text("text");
 		s.icon = r.id("icon", s.id);
 		if (!r.rowOk())

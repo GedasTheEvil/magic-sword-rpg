@@ -63,6 +63,10 @@ canCast(const PartyTables& partyTables, const Character& c, const SpellRow& spel
 [[nodiscard]] std::pair<int, int> amountRange(const SpellAmount& amount, int level);
 // Game minutes it lasts at `known`; 0: it does not last.
 [[nodiscard]] double lengthMinutes(const SpellRow& spell, SkillLevel known);
+// What a slowing spell divides a monster's speed by (plan monster-conditions): an Afflict's size, a damage spell's
+// SLOW_DIVISOR; 1 for a spell that does not slow.
+constexpr float SLOW_DIVISOR = 2.f;
+[[nodiscard]] float slowDivisor(const SpellRow& spell, Rank rank);
 // Seconds the caster waits after it: `rank`'s recovery less the speed bonus, as a weapon's (combat.h).
 [[nodiscard]] float spellRecovery(
 	const Tables& tables,

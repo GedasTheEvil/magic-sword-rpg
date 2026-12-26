@@ -270,12 +270,12 @@ void FightState::update(const Ground& ground, const FightParty& p, float seconds
 
 void FightState::readyAll() { ready_ = {}; }
 
-std::vector<int> FightState::strikers(const FightParty& p) const {
+std::vector<int> FightState::strikers(const FightParty& p) {
 	const PartySpot party = spot(p);
 	std::vector<int> out;
 	for (size_t i = 0; i < monsters_.all.size(); i++) {
-		const Monster& m = monsters_.all[i];
-		if (!m.alive() || gone_[i])
+		Monster& m = monsters_.all[i];
+		if (!m.alive() || gone_[i] || std::exchange(m.skipsRound, false))
 			continue;
 		if ((m.state == MonsterState::Attack && canAct(m)) || monsters_.mayShoot(world_, static_cast<int>(i), party))
 			out.push_back(static_cast<int>(i));
@@ -286,6 +286,10 @@ std::vector<int> FightState::strikers(const FightParty& p) const {
 void FightState::strike(const FightParty& p, int i) {
 	if (i < 0 || static_cast<size_t>(i) >= monsters_.all.size() || !monsters_.all[static_cast<size_t>(i)].alive())
 		return;
+	Monster& m = monsters_.all[static_cast<size_t>(i)];
+	if (!canAct(m)) // a stun landed after the round's strikers were named
+		return;
+	m.skipsRound = hasCondition(m, MonsterCondition::Slowed);
 	if (monsters_.mayShoot(world_, i, spot(p)))
 		shoot(p, i);
 	else
@@ -448,7 +452,8 @@ void FightState::strike(
 	const char* verb,
 	int damage,
 	DamageType type,
-	const std::vector<DamagePart>& extra
+	const std::vector<DamagePart>& extra,
+	const Affliction* affliction
 ) {
 	Monster& m = monsters_.all[static_cast<size_t>(target)];
 	const MonsterRow& row = *m.row;
@@ -489,11 +494,33 @@ void FightState::strike(
 		);
 	else
 		line = std::format("{} {} {} for {}", who, verb, row.name, taken);
-	if (taken < m.health)
+	// The blow first: it ends a fright or a calm, what comes with it does not.
+	const bool dead = monsters_.hit(world_, target, taken);
+	if (!dead) {
 		line += startDrain(m, extra);
+		if (affliction != nullptr)
+			line += afflict(m, *affliction);
+	}
 	say(std::move(line));
-	if (monsters_.hit(world_, target, taken))
+	if (dead)
 		died(p, target);
+}
+
+std::string FightState::afflict(Monster& m, const Affliction& a) {
+	const bool fresh = !hasCondition(m, a.condition);
+	const int percent = m.row->resist[static_cast<size_t>(a.type)];
+	const float seconds = a.seconds * static_cast<float>(std::max(0, IMMUNE - percent)) / static_cast<float>(IMMUNE);
+	if (!m.suffer(a.condition, seconds, a.slow) || !fresh)
+		return {};
+	return std::format("; it is {}", MONSTER_CONDITION_IDS[static_cast<size_t>(a.condition)]);
+}
+
+std::optional<FightState::Affliction> FightState::weaponStun(const FightParty& p, const Character& c) {
+	const Attack a = meleeAttack(*p.tables, *p.partyTables, c);
+	if (a.stun <= 0 || rng_.below(100) >= a.stun)
+		return std::nullopt;
+	return a.holds ? Affliction{MonsterCondition::Held, HOLD_SECONDS}
+				   : Affliction{MonsterCondition::Stunned, STUN_SECONDS};
 }
 
 std::string FightState::startDrain(Monster& m, const std::vector<DamagePart>& extra) {
@@ -581,7 +608,8 @@ bool FightState::attack(const FightParty& p, int& selected, int target, int now)
 	const int damage = rollBlowDamage(*p.tables, pt, c, blow, rng_);
 	const std::vector<DamagePart> extra = rollEnchantmentDamage(*p.tables, c, blow, rng_);
 	sound(FightEvent::Kind::Hit);
-	strike(p, target, c.name, "hits", damage, DamageType::Physical, extra);
+	const std::optional<Affliction> stun = weaponStun(p, c); // plan monster-conditions
+	strike(p, target, c.name, "hits", damage, DamageType::Physical, extra, stun ? &*stun : nullptr);
 	return true;
 }
 

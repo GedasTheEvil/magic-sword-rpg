@@ -411,7 +411,7 @@ void Exploration::drawMonsterInfo(int w, int h) {
 			for (size_t k = 0; k < MONSTER_CONDITIONS; k++)
 				if (hasCondition(m, static_cast<MonsterCondition>(k)))
 					effects.emplace_back(MONSTER_CONDITION_NAMES[k]);
-			if (m.state == MonsterState::Flee && !hasCondition(m, MonsterCondition::Turned))
+			if (m.state == MonsterState::Flee && !flees(m))
 				effects.emplace_back("Afraid");
 		}
 		MonsterInfo info = monsterInfo(*m.row, m.row->name, m.alive() ? m.health : 0, std::move(effects));

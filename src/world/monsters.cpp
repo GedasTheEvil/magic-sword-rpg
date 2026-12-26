@@ -442,11 +442,45 @@ void Monsters::turnOn(Monster& m) {
 
 bool hasCondition(const Monster& m, MonsterCondition c) { return m.timers[static_cast<size_t>(c)] > 0.f; }
 
-bool canAct(const Monster& m) { return !hasCondition(m, MonsterCondition::Turned); }
+bool canAct(const Monster& m) { return !flees(m) && !helpless(m) && !calmed(m); }
 
-float speedFactor(const Monster&) { return 1.f; }
+bool helpless(const Monster& m) {
+	return hasCondition(m, MonsterCondition::Stunned) || hasCondition(m, MonsterCondition::Held);
+}
 
-bool flees(const Monster& m) { return hasCondition(m, MonsterCondition::Turned); }
+float speedFactor(const Monster& m) {
+	if (helpless(m))
+		return 0.f;
+	return hasCondition(m, MonsterCondition::Slowed) ? 1.f / std::max(m.slow, 1.f) : 1.f;
+}
+
+float recoveryFactor(const Monster& m) { return hasCondition(m, MonsterCondition::Slowed) ? SLOWED_RECOVERY : 1.f; }
+
+bool flees(const Monster& m) {
+	return hasCondition(m, MonsterCondition::Turned) || hasCondition(m, MonsterCondition::Frightened);
+}
+
+bool calmed(const Monster& m) { return hasCondition(m, MonsterCondition::Calmed); }
+
+bool Monster::suffer(MonsterCondition c, float seconds, float divisor) {
+	const auto k = static_cast<size_t>(c);
+	Hardened& h = hardened[k];
+	if (c != MonsterCondition::Slowed)
+		seconds = std::ldexp(seconds, -h.times);
+	if (seconds < CONDITION_LEAST)
+		return false;
+	if (c == MonsterCondition::Slowed)
+		slow = hasCondition(*this, c) ? std::max(slow, divisor) : divisor;
+	else if (c == MonsterCondition::Calmed) {
+		setCondition(MonsterCondition::Turned, 0.f);
+		setCondition(MonsterCondition::Frightened, 0.f);
+	} else if (c == MonsterCondition::Frightened)
+		setCondition(MonsterCondition::Calmed, 0.f);
+	timers[k] = std::max(timers[k], seconds);
+	h.times++;
+	h.left = timers[k] + HARDENED_SECONDS;
+	return true;
+}
 
 bool Monster::startWasting(int amount) {
 	const float left = timers[static_cast<size_t>(MonsterCondition::Wasting)];
@@ -480,7 +514,10 @@ bool Monsters::hit(const MonsterGround& world, int i, int damage) {
 	m.health -= std::max(damage, 0);
 	if (damage > 0) {
 		m.hurt = HURT_SECONDS;
-		m.setCondition(MonsterCondition::Turned, 0.f); // a hit ends Turn Undead on it (plan magic-normal-spells)
+		// A hit ends Turn Undead on it (plan magic-normal-spells), a fright and a calm (plan monster-conditions).
+		for (const MonsterCondition c :
+			 {MonsterCondition::Turned, MonsterCondition::Frightened, MonsterCondition::Calmed})
+			m.setCondition(c, 0.f);
 	}
 	if (m.health <= 0) {
 		kill(i);
@@ -587,13 +624,30 @@ void Monsters::think(
 		}
 		return;
 	}
-	const bool calm = m.state == MonsterState::Idle || m.state == MonsterState::Wander || m.state == MonsterState::Home;
-	if (flees(m)) { // Turn Undead (plan magic-normal-spells): it flees while the party is in sight, never bites
-		if (m.state == MonsterState::Chase || m.state == MonsterState::Attack || m.state == MonsterState::Shoot)
+	const auto after = [&] {
+		return m.state == MonsterState::Chase || m.state == MonsterState::Attack || m.state == MonsterState::Shoot;
+	};
+	if (flees(m)) { // turned, frightened: it flees while the party is in sight, never bites
+		if (after() || (seen && m.state != MonsterState::Flee)) {
 			m.state = MonsterState::Flee;
-		if (calm)
-			return;
+			m.path.clear();
+		}
+		m.strayed = true;
+	} else if (calmed(m)) { // plan monster-conditions: home, the party forgotten
+		if (after() || m.state == MonsterState::Flee) {
+			m.state = MonsterState::Home;
+			m.path.clear();
+		}
+	} else if (m.strayed) { // no longer afraid: back to its place, or at the party again where it sees it (below)
+		if (!after()) {
+			m.state = MonsterState::Home;
+			m.path.clear();
+		}
+		m.strayed = false;
 	}
+	const bool calm = !flees(m) && !calmed(m) &&
+					  (m.state == MonsterState::Idle || m.state == MonsterState::Wander ||
+					   m.state == MonsterState::Home);
 	if (calm && row.temper == Temper::Timid) {
 		if (row.shy > 0.f && seen && toParty <= row.shy) {
 			m.state = MonsterState::Flee;
@@ -630,7 +684,7 @@ void Monsters::think(
 			if (m.ready <= 0.f && mayShoot(world, i, party)) {
 				m.state = MonsterState::Shoot;
 				m.timer = SHOT_SECONDS;
-				m.ready = SHOT_SECONDS + m.recovery;
+				m.ready = SHOT_SECONDS + m.recovery * recoveryFactor(m);
 				m.path.clear();
 			}
 		}
@@ -653,6 +707,11 @@ void Monsters::think(
 		} else if (row.rise > 0.f && planDistance(m.x, m.z, party.x, party.z) > row.sight) {
 			m.state = MonsterState::Home; // back to its bed (plan bog-dead)
 			m.path.clear();
+		} else if (flees(m)) { // it waits out its fear past the party's sight; its place stays its place
+			if (planDistance(m.x, m.z, party.x, party.z) > row.sight) {
+				m.state = MonsterState::Idle;
+				m.timer = WANDER_PAUSE;
+			}
 		} else if (planDistance(m.x, m.z, party.x, party.z) > row.sight) {
 			m.state = MonsterState::Wander;
 			m.homeX = m.x; // it wanders where it lost the party
@@ -740,7 +799,15 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 							: std::max(bed, m.y - CLIMB_SPEED * 2.f * seconds);
 			continue;
 		}
+		for (Monster::Hardened& h : m.hardened)
+			if (h.left > 0.f && (h.left -= seconds) <= 0.f)
+				h = {};
 		m.ready = std::max(0.f, m.ready - seconds);
+		if (helpless(m)) { // plan monster-conditions: it stands (a flyer hangs), a shot under way is spoilt
+			if (m.state == MonsterState::Shoot)
+				m.state = MonsterState::Chase;
+			continue;
+		}
 		const size_t before = events.size();
 		think(world, m, party, seconds, rng, i, events);
 		if (events.size() > before && m.row->pack)
@@ -790,7 +857,7 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 			const bool down = !m.aloft || row.hover > 0.f || std::abs(m.y - swoop) < 0.5f;
 			if (m.ready <= 0.f && down) {
 				events.push_back({MonsterEvent::Kind::Bite, i});
-				m.ready = m.recovery;
+				m.ready = m.recovery * recoveryFactor(m);
 			}
 			break;
 		}

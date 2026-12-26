@@ -142,6 +142,8 @@ void addSkill(Attack& a, Skill skill, const Character& c) {
 	a.rankSpeed = ranks.speed;
 	a.pierce = ranks.pierce;
 	a.arrows = ranks.arrows;
+	a.stun = ranks.stun;
+	a.holds = ranks.holds;
 }
 
 } // namespace
@@ -346,6 +348,13 @@ std::string rankText(const Attack& a) {
 		text += std::format("\nThe skill's rank: {}% of the target's armour does not count", a.pierce);
 	if (a.arrows > 1)
 		text += std::format("\nThe skill's rank: {} arrows a shot", a.arrows);
+	if (a.stun > 0)
+		text += std::format(
+			"\nThe skill's rank: {}% of the hits {} for {:g} seconds",
+			a.stun,
+			a.holds ? "hold the target" : "stun",
+			a.holds ? HOLD_SECONDS : STUN_SECONDS
+		);
 	return text;
 }
 

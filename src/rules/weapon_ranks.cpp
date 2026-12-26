@@ -41,9 +41,12 @@ WeaponRanks weaponRanks(Skill skill, SkillLevel known) {
 	case Skill::Mace:
 		out.damage = grandmaster ? 2 * level : expert ? level : 0;
 		out.pierce = master ? pierce : 0;
+		out.stun = master ? std::min(STUN_MOST, level) : 0;
+		out.holds = grandmaster;
 		break;
 	case Skill::Staff:
 		out.armour = expert ? level : 0;
+		out.stun = master ? std::min(STUN_MOST, level) : 0;
 		out.damage = grandmaster ? 2 * level : master ? level : 0;
 		break;
 	case Skill::Bow:

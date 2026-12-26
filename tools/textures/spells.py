@@ -278,6 +278,37 @@ def sign(d, effect, x0, y0, size, colour, width, hole=INK, shine=WHITE):
         poly([(0.3, 0.49), (0.7, 0.49), (0.5, 0.74)])
         d.arc([*p(0.07, 0.07), *p(0.93, 0.93)], 300, 210, fill=colour, width=int(width))
         poly([(0.58, 0.02), (0.84, 0.1), (0.66, 0.3)])
+    elif effect == "slowed":  # a snail
+        line([(0.06, 0.86), (0.94, 0.86)], width * 1.3)
+        poly([(0.62, 0.9), (0.74, 0.5), (0.86, 0.38), (0.98, 0.5), (0.94, 0.9)])
+        line([(0.84, 0.44), (0.76, 0.2)], width * 0.7)
+        line([(0.9, 0.44), (0.95, 0.2)], width * 0.7)
+        disc(0.76, 0.19, 0.05)
+        disc(0.95, 0.19, 0.05)
+        disc(0.39, 0.5, 0.34)
+        spiral = [(0.39 + r * math.cos(a), 0.5 + r * math.sin(a))
+                  for r, a in ((0.02 + 0.23 * k / 40, k * 3.6 * math.pi / 40) for k in range(41))]
+        d.line([p(u, v) for u, v in spiral], fill=hole, width=int(width * 0.7), joint="curve")
+    elif effect == "stunned":  # a head hanging, stars going round over it
+        disc(0.5, 0.7, 0.27)
+        for u in (0.4, 0.6):  # its eyes crossed out
+            for s in (-1, 1):
+                d.line([p(u - 0.06, 0.68 - 0.06 * s), p(u + 0.06, 0.68 + 0.06 * s)], fill=hole, width=int(width * 0.55))
+        for u, v, r in ((0.16, 0.36, 0.14), (0.5, 0.18, 0.18), (0.84, 0.36, 0.14)):
+            poly([(u + (r if k % 2 == 0 else r * 0.42) * math.cos(k * math.pi / 5 - math.pi / 2),
+                   v + (r if k % 2 == 0 else r * 0.42) * math.sin(k * math.pi / 5 - math.pi / 2)) for k in range(10)])
+    elif effect in ("frightened", "calmed"):  # a face screaming, its hair on end; a face asleep
+        disc(0.5, 0.54, 0.36)
+        if effect == "frightened":
+            for u in (0.2, 0.35, 0.5, 0.65, 0.8):
+                poly([(u - 0.08, 0.34), (u + (u - 0.5) * 0.3, 0.02), (u + 0.08, 0.34)])
+            disc(0.36, 0.46, 0.085, fill=hole)
+            disc(0.64, 0.46, 0.085, fill=hole)
+            d.ellipse([*p(0.4, 0.6), *p(0.6, 0.86)], fill=hole)
+        else:
+            for u in (0.35, 0.65):
+                d.arc([*p(u - 0.1, 0.38), *p(u + 0.1, 0.56)], 10, 170, fill=hole, width=int(width * 0.7))
+            d.arc([*p(0.36, 0.5), *p(0.64, 0.76)], 30, 150, fill=hole, width=int(width * 0.7))
     else:  # a burst (mind_blast and anything new)
         pts = []
         for k in range(14):
@@ -347,6 +378,8 @@ def effect_of(spell):
         return "burst"
     if spell["effect"] == "cure":
         return "cure_" + {"afraid": "fear"}.get(spell.get("condition", ""), spell.get("condition", ""))
+    if spell["effect"] == "afflict":  # by the condition it brings (plan monster-conditions)
+        return spell["condition"]
     return spell["effect"]
 
 

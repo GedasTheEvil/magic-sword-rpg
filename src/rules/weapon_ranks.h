@@ -16,7 +16,12 @@ struct WeaponRanks {
 	int speed = 0; // speed points off the recovery (CombatTuning::SPEED_POINT each)
 	int pierce = 0; // percent of the target's armour class that does not count
 	int arrows = 1; // a shot
+	// Plan monster-conditions: the percent of the hits that stun for STUN_SECONDS; `holds`: hold for HOLD_SECONDS instead.
+	int stun = 0;
+	bool holds = false;
 };
+constexpr int STUN_MOST = 30; // percent, one a level up to this
+constexpr float STUN_SECONDS = 2.f, HOLD_SECONDS = 5.f;
 constexpr int PIERCE_PER_LEVEL = 2; // percent...
 constexpr int PIERCE_MOST = 50; // ...up to this
 [[nodiscard]] WeaponRanks weaponRanks(Skill skill, SkillLevel known);

@@ -595,6 +595,37 @@ struct TrapRow {
 	int line = 0;
 };
 
+// --- Monster conditions ---
+
+// A timed condition on a monster (plans monster-condition-timers, monster-conditions), real seconds; Monsters::update
+// counts them down. A new one adds a value, its name, its phrase and its effect in the queries of monsters.h (canAct,
+// helpless, speedFactor, recoveryFactor, flees(m), calmed).
+// Turned: Turn Undead (plan magic-normal-spells). Wasting: a wasting oil's drain (plan alchemy-elements): it loses
+// Monster::waste health a WASTE_TICK. Slowed: walks at 1 / Monster::slow of its speed, twice as long between two blows.
+// Stunned, Held: it stands and does nothing. Frightened: it flees, a hit ends it. Calmed: it leaves the party alone and
+// goes home, a hit on it ends it.
+enum class MonsterCondition : std::uint8_t { Turned, Wasting, Slowed, Stunned, Held, Frightened, Calmed, Count };
+constexpr size_t MONSTER_CONDITIONS = static_cast<size_t>(MonsterCondition::Count);
+constexpr std::array<const char*, MONSTER_CONDITIONS> MONSTER_CONDITION_NAMES{
+	"Turned",
+	"Wasting",
+	"Slowed",
+	"Stunned",
+	"Held",
+	"Frightened",
+	"Calmed"
+};
+// The names spells.tsv's `condition` gives those a spell can bring; the others none.
+constexpr std::array<const char*, MONSTER_CONDITIONS> MONSTER_CONDITION_IDS{
+	"turned",
+	"wasting",
+	"slowed",
+	"stunned",
+	"held",
+	"frightened",
+	"calmed"
+};
+
 // --- Spells (plan magic-normal-spells, design.md Magic) ---
 
 // Whom a spell is cast on: one monster (aimed as an attack), the whole party, one character (a portrait's click), or
@@ -631,13 +662,16 @@ enum class SpellEffect : std::uint8_t {
 	Cone, // every monster in sight ahead: amount the damage, size the reach, metres
 	HoldSoul, // no blow kills: health stops above the death
 	Regen, // health back every REGEN_MINUTES (afflictions.h): amount
-	WaterWalk // the party walks over deep water (OutdoorGround, movement.h; plan water-walk)
+	WaterWalk, // the party walks over deep water (OutdoorGround, movement.h; plan water-walk)
+	// Plan monster-conditions: a bolt without damage that brings its `condition` (SpellRow::afflicts) for its length; a
+	// slow's divisor is the size.
+	Afflict
 };
-constexpr std::array<const char*, 26> SPELL_EFFECT_NAMES = {
+constexpr std::array<const char*, 27> SPELL_EFFECT_NAMES = {
 	"light",		 "resist", "bolt",		"far_sight", "feather_fall", "sparks", "max_health",
 	"stone_skin",	 "tremor", "see_life",	"bless",	 "turn_undead",	 "cure",   "max_mana",
 	"heal",			 "might",  "damage",	"ring",		 "burst",		 "coat",   "haste",
-	"missile_guard", "cone",   "hold_soul", "regen",	 "water_walk"
+	"missile_guard", "cone",   "hold_soul", "regen",	 "water_walk",	 "afflict"
 };
 // A spell's number at one rank: base + perLevel rolled once per skill level (MM's "per level"), + percent of the
 // target's maximum health. `set` false: the spell has none at that rank.
@@ -664,6 +698,9 @@ struct SpellRow {
 	std::optional<Rank> partyFrom; // a character spell that takes the whole party from this rank up
 	SpellEffect effect = SpellEffect::Light;
 	Condition condition = Condition::Good; // a Cure's: the condition it cures
+	// Plan monster-conditions: what an Afflict brings on its target, a damage spell on each monster it hurts, for the
+	// spell's length.
+	std::optional<MonsterCondition> afflicts;
 	std::array<SpellAmount, RANKS> amount{}; // by the caster's rank
 	std::array<std::optional<float>, RANKS> size{}; // radius, balls, minutes: by effect
 	std::array<SpellLength, RANKS> length{};

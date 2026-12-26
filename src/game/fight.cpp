@@ -24,6 +24,8 @@ float degrees(float radians) { return radians * 180.f / std::numbers::pi_v<float
 ModelState clipOf(const Monster& m, const ModelInfo& info) {
 	if (m.aloft && m.alive() && info.Clip(ModelState::Fly).present)
 		return ModelState::Fly;
+	if (helpless(m) && m.alive() && m.state != MonsterState::Lie && m.state != MonsterState::Rise)
+		return ModelState::Idle; // stunned or held (plan monster-conditions)
 	switch (m.state) {
 	case MonsterState::Idle:
 		return ModelState::Idle;
@@ -314,7 +316,7 @@ void Fight::pose() {
 			rise.frame = m.risen * static_cast<float>(info.Clip(info.Shown(ModelState::Rise)).frames - 1);
 			rise.step = 0.f;
 		} else if (!frozen_)
-			info.Advance(s.state, s.playback);
+			info.Advance(s.state, s.playback, m.alive() && !helpless(m) ? speedFactor(m) : 1.f); // slowed: slow legs
 	}
 }
 

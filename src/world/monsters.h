@@ -52,6 +52,12 @@ constexpr float SHOT_SECONDS = 1.2f; // a shot with the bow, drawn to lowered (p
 constexpr float SHOT_AFTER = 0.4f; // ...the arrow leaves this long before its end
 constexpr float PACK_CALL = 25.f; // metres round a pack's one that notices the party its kin come along (plan wolves)
 constexpr float RISE_SECONDS = 2.4f; // from lying in the mud to standing (plan bog-dead)
+// Plan monster-conditions.
+constexpr float SLOWED_RECOVERY = 2.f; // a slowed one waits this many times longer between two bites
+constexpr float CONDITION_LEAST = 1.f; // seconds: a condition shorter than this does not take
+// Each further stun, hold, fright or calm on the same monster lasts half the one before; one free of it this long, real
+// seconds, has forgotten them. So nothing is kept out of a fight without end.
+constexpr float HARDENED_SECONDS = 60.f;
 } // namespace MonsterTuning
 
 // The map the monsters live on (plan bat-cave): a region's ground or an indoor map's sectors; none: no monsters.
@@ -103,20 +109,15 @@ class MonsterGround {
 // Shoot (plan village-guards, MonsterRow::shotRange): standing, the bow drawn and loosed.
 enum class MonsterState : std::uint8_t { Idle, Wander, Chase, Attack, Flee, Home, Dead, Lie, Rise, Shoot };
 
-// A timed condition on a monster (plan monster-condition-timers), real seconds; Monsters::update counts them down. A
-// new one adds a value, its name and its effect in the queries below (canAct, speedFactor, flees(m)).
-// Turned: Turn Undead (plan magic-normal-spells). Wasting: a wasting oil's drain (plan alchemy-elements): it loses
-// Monster::waste health a WASTE_TICK.
-enum class MonsterCondition : std::uint8_t { Turned, Wasting, Count };
-constexpr size_t MONSTER_CONDITIONS = static_cast<size_t>(MonsterCondition::Count);
-constexpr std::array<std::string_view, MONSTER_CONDITIONS> MONSTER_CONDITION_NAMES{"Turned", "Wasting"};
-
 struct Monster;
 // The queries the AI, the fight and the info screen use, never the timers themselves.
 [[nodiscard]] bool hasCondition(const Monster& m, MonsterCondition c);
-[[nodiscard]] bool canAct(const Monster& m); // it may bite (turned: it bites no one)
+[[nodiscard]] bool canAct(const Monster& m); // it may bite or shoot (turned, stunned, calmed ...: it does not)
+[[nodiscard]] bool helpless(const Monster& m); // stunned or held: it stands where it is
 [[nodiscard]] float speedFactor(const Monster& m); // the share of its speed it walks at
-[[nodiscard]] bool flees(const Monster& m); // a condition makes it flee (turned: while the party is in sight)
+[[nodiscard]] float recoveryFactor(const Monster& m); // how much longer it waits between two bites
+[[nodiscard]] bool flees(const Monster& m); // turned or frightened: it flees while the party is in sight
+[[nodiscard]] bool calmed(const Monster& m); // it leaves the party alone and does not notice it
 
 struct Monster {
 	const MonsterRow* row = nullptr;
@@ -147,11 +148,25 @@ struct Monster {
 	bool aloft = false; // on the wing: a flyer always, a bird while it flees and until it lands (plan village-animals)
 	float hurt = 0.f; // seconds left of the hurt flash
 	std::array<float, MONSTER_CONDITIONS> timers{}; // seconds left of each MonsterCondition, 0: not under it
+	float slow = 1.f; // what its speed is divided by (MonsterCondition::Slowed)
+	// How often each condition took and the seconds until that is forgotten (HARDENED_SECONDS).
+	struct Hardened {
+		int times = 0;
+		float left = 0.f;
+	};
+	std::array<Hardened, MONSTER_CONDITIONS> hardened{};
+	bool strayed = false; // a condition drove it off: once that is over it goes home
+	bool skipsRound = false; // turn mode: slowed, it struck this round and lets the next one pass
 	int waste = 0; // the health a tick of its drain takes (MonsterCondition::Wasting; plan alchemy-elements)
 	std::vector<PlanPoint> path; // the cells' middles to the goal, the next last
 	float pathAge = 0.f;
 
 	void setCondition(MonsterCondition c, float seconds) { timers[static_cast<size_t>(c)] = seconds; }
+
+	// Plan monster-conditions: the condition for `seconds`, `divisor` a slow's; one already on it is renewed, never added
+	// to (the longer time, the larger divisor stay). Halved each time (HARDENED_SECONDS), a slow aside. A calm ends a
+	// fright and the other way round. False: too short (CONDITION_LEAST), it does not take.
+	bool suffer(MonsterCondition c, float seconds, float divisor = 1.f);
 
 	// A drain of `amount` health a tick for WASTE_SECONDS: one already on it is renewed, not added to (the stronger
 	// amount stays), its next tick when it was due. True when it had none.

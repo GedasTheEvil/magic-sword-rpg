@@ -3,7 +3,10 @@
 # the spell needs (default normal); mana: its cost; recovery: seconds the caster waits after it; target: monster (aimed
 # as an attack), party, character (a portrait's click) or none (round the party); party_from: a character spell that
 # takes the whole party from this rank up; effect: what it does (SPELL_EFFECT_NAMES, src/world/tables.h); condition:
-# the one a cure cures (CONDITION_NAMES: weak, afraid, ...; plan fight-damage-paths), a cure's alone and needed there.
+# the one a cure cures (CONDITION_NAMES: weak, afraid, ...; plan fight-damage-paths), needed there; or the one an
+# afflict spell brings on its target, or a damage spell on each monster it hurts, for its length (plan
+# monster-conditions: slowed, stunned, held, frightened, calmed); an afflict that slows: its size divides the speed, a
+# damage spell always halves it. No other spell has one.
 # The per-rank cells (recovery, amount, size, length): four values apart by spaces for the caster's rank in the school
 # (normal expert master grandmaster), one value for all, `-` none at that rank. amount: BASE:PER_LEVEL[:PERCENT],
 # dice; PER_LEVEL rolled once per skill level, PERCENT of the maximum health (Heal). size: the radius in metres (light,
@@ -27,13 +30,15 @@ wind_wall	Wind Wall	air	expert	6	2	party		missile_guard		- 50 50 50	-	- 60:5 60:
 water_resistance	Water Resistance	water	normal	2	2	party		resist		0:1 0:2 0:3 0:5	-	0:60	Water resistance for every character, by level and rank; lasts an hour a level.
 water_jet	Water Jet	water	normal	4	2.5 2.5 2.5 0.625	monster		bolt		4:1 6:1d3 8:1d3+1 8:1d3+1	-	-	A jet of water that never misses; only a wall or a tree in the way stops it.
 life_water	Life Water	water	normal	5	2	character	expert	max_health		0:1 0:1 0:4 0:8	-	0:60	Maximum health up for a while; the whole party from expert.
-ice_spear	Ice Spear	water	expert	8	3 3 2.5 0.75	monster		bolt		- 4:1d6 4:1d6+1 4:1d6+1	-	-	A spear of ice that never misses: harder than a Water Jet, and slower; only a wall or a tree in the way stops it.
-icy_breath	Icy Breath	water	expert	7	3	none		cone		- 2:1d3 2:1d4 2:1d5	- 8 10 12	-	A breath of frost ahead of the party: every monster in sight in front takes the cold.
+ice_spear	Ice Spear	water	expert	8	3 3 2.5 0.75	monster		bolt	slowed	- 4:1d6 4:1d6+1 4:1d6+1	-	- 5:0 5:0 5:0	A spear of ice that never misses: harder than a Water Jet, slower too, and it slows its target; only a wall or a tree in the way stops it.
+icy_breath	Icy Breath	water	expert	7	3	none		cone	slowed	- 2:1d3 2:1d4 2:1d5	- 8 10 12	- 5:0 5:0 5:0	A breath of frost ahead of the party: every monster in sight in front takes the cold and is slowed.
 water_walk	Water Walk	water	expert	5	2	party		water_walk		-	-	- 0:10 0:60 0:60	The party walks over deep water as over land. If it ends out there, the water carries everyone back to the shore, a little hurt.
 stone_skin	Stone Skin	earth	normal	3	2	character	expert	stone_skin		0:1 0:1 0:2 0:3	-	0:60	Armour class up for a while; the whole party from expert.
 tremor	Tremor	earth	normal	5	2.5	none		tremor		2:1	4 6 8 10	-	The ground shakes round the party: every monster on it near takes earth damage; flyers do not.
 earth_resistance	Earth Resistance	earth	expert	2	2	party		resist		- 0:2 0:3 0:5	-	0:60	Earth resistance for every character, by level and rank; lasts an hour a level.
 flying_stone	Flying Stone	earth	expert	9	3 3 2.5 0.75	monster		bolt		- 0:1d9 0:1d9+1 0:1d9+1	-	-	A stone torn out of the ground and thrown: it never misses, flyers neither; only a wall or a tree in the way stops it.
+heavy_feet	Heavy Feet	earth	expert	3	2	monster		afflict	slowed	-	- 2 4 8	- 0:10 0:15 0:20	The earth holds on to a monster's feet: it walks slowly and waits twice as long between two blows. It never misses, flyers neither.
+knock_down	Knock Down	earth	expert	5	2.5	monster		afflict	stunned	-	-	- 3:0 4:0 5:0	The ground strikes up under a monster and stuns it: it neither moves nor hits back. Each further one on the same monster lasts half as long, until it has been free of it for an hour.
 see_life	See Life	spirit	normal	1	2	party		see_life		-	-	60:5 60:15 60:30 1440:60	A monster's info shows its health; from expert its states too.
 bless	Bless	spirit	normal	2	2	character	expert	bless		1:1 1:1 1:2 1:3	-	60:5 60:15 60:30 1440:60	Attack up for a while; the whole party from expert.
 turn_undead	Turn Undead	spirit	normal	4	2.5	none		turn_undead		- - 5:1 10:2	-	60:5 60:15 60:30 1440:60	The undead in sight flee without attacking; from master they burn first.
@@ -44,6 +49,8 @@ steady_mind	Steady Mind	mind	normal	1	2	character	expert	cure	afraid	-	-	- - 60:
 mind_blast	Mind Blast	mind	normal	4	2.5 2.5 2.5 0.625	monster		bolt		4:1 6:1d3 8:1d3+1 8:1d3+1	-	-	A blow to a monster's mind that never misses.
 strong_mind	Strong Mind	mind	normal	5	2	character	expert	max_mana		0:1 0:1 0:4 0:8	-	0:60	Maximum mana up for a while; the whole party from expert.
 free_limbs	Free Limbs	mind	expert	8	2	character		cure	paralysed	-	- 60 1440 -	-	Frees one paralysed not too long ago; at grandmaster any.
+dread	Dread	mind	expert	5	2.5	monster		afflict	frightened	-	-	- 5:1 5:2 5:3	A monster sees what it fears most and runs, until the fright passes or a hit ends it. Each further one on the same monster lasts half as long, until it has been free of it for an hour.
+calm	Calm	mind	expert	6	2.5	monster		afflict	calmed	-	-	- 30:5 60:10 60:30	A monster forgets its anger and goes home, until a hit on it ends the calm. Each further one on the same monster lasts half as long, until it has been free of it for an hour.
 first_aid	First Aid	body	normal	1	2	character		heal		1d9+3 1d20+5 1d31+9 1d36+14	-	-	Heals a little, more by rank.
 cure_weakness	Cure Weakness	body	normal	2	2	character		cure	weak	-	15 60 1440 -	-	Cures weakness set in not too long ago; at grandmaster any.
 heal	Heal	body	normal	4	2	character		heal		5:2 10:3 15:4 15:4:20	-	-	Heals by level and rank; at grandmaster a fifth of the maximum more.

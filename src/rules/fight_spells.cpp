@@ -109,6 +109,7 @@ bool FightState::cast(
 	switch (spell.effect) {
 	case SpellEffect::Bolt:
 	case SpellEffect::Burst:
+	case SpellEffect::Afflict:
 		castBolt(p, member, spell, known, monster, mark);
 		break;
 	case SpellEffect::Sparks:
@@ -266,6 +267,7 @@ int FightState::strikeEach(
 ) {
 	const Character& caster = p.party->members[static_cast<size_t>(member)];
 	const std::string who = caster.name + "'s " + spell.name;
+	const std::optional<Affliction> brings = afflictionOf(spell, known);
 	int struck = 0;
 	for (size_t at = 0; at < monsters_.all.size(); at++) {
 		const auto i = static_cast<int>(at);
@@ -274,9 +276,41 @@ int FightState::strikeEach(
 		struck++;
 		sound(FightEvent::Kind::SpellHit);
 		const int damage = dealtDamage(caster, rollAmount(spell, known, 0, rng_));
-		strike(p, i, who, verb, damage, schoolDamage(spell.school));
+		strike(p, i, who, verb, damage, schoolDamage(spell.school), {}, brings ? &*brings : nullptr);
 	}
 	return struck;
+}
+
+std::optional<FightState::Affliction> FightState::afflictionOf(const SpellRow& spell, SkillLevel known) {
+	if (!spell.afflicts)
+		return std::nullopt;
+	Affliction a;
+	a.condition = *spell.afflicts;
+	a.seconds = static_cast<float>(lengthMinutes(spell, known)) / GAME_MINUTES_PER_REAL_SECOND;
+	a.slow = slowDivisor(spell, known.rank);
+	a.type = schoolDamage(spell.school);
+	return a;
+}
+
+void FightState::landAffliction(int target, const std::string& who, const Affliction& a) {
+	Monster& m = monsters_.all[static_cast<size_t>(target)];
+	const char* what = MONSTER_CONDITION_IDS[static_cast<size_t>(a.condition)];
+	if (a.condition != MonsterCondition::Calmed)
+		monsters_.hit(world_, target, 0);
+	const bool had = hasCondition(m, a.condition);
+	const bool hardened = m.hardened[static_cast<size_t>(a.condition)].times > 0;
+	const std::string took = afflict(m, a);
+	if (!took.empty())
+		say(std::format("{}: {} is {}", who, m.row->name, what));
+	else if (had)
+		say(std::format("{}: {} is {} already", who, m.row->name, what));
+	else if (immune(*m.row, a.type))
+		say(std::format("{} is immune to {} magic", m.row->name, DAMAGE_TYPE_NAMES[static_cast<size_t>(a.type)]));
+	else if (hardened)
+		say(std::format("{}: {} shakes it off", who, m.row->name));
+	else
+		say(std::format("{}: {} is not {}", who, m.row->name, what));
+	LOG_INFO("fight", std::format("{}: {} {} for {:.1f} s", who, m.row->name, what, m.timers[static_cast<size_t>(a.condition)]));
 }
 
 void FightState::castTremor(const FightParty& p, int member, const SpellRow& spell, SkillLevel known) {
@@ -461,7 +495,11 @@ bool FightState::flySpell(const FightParty& p, Missile& m, float seconds) {
 				return false;
 			}
 			sound(FightEvent::Kind::SpellHit);
-			strike(p, m.target, who, "hits", m.damage, m.type);
+			const std::optional<Affliction> brings = afflictionOf(spell, m.known); // plan monster-conditions
+			if (brings && spell.effect == SpellEffect::Afflict)
+				landAffliction(m.target, who, *brings);
+			else
+				strike(p, m.target, who, "hits", m.damage, m.type, {}, brings ? &*brings : nullptr);
 			return false;
 		}
 		if (m.left <= 0.f)

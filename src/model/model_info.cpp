@@ -76,9 +76,9 @@ void ModelInfo::Enter(ModelState& current, ModelState state, ClipPlayback& playb
 		playback[static_cast<int>(shown)].frame = 0.f;
 }
 
-void ModelInfo::Advance(ModelState state, ClipPlayback& playback) const {
+void ModelInfo::Advance(ModelState state, ClipPlayback& playback, float share) const {
 	const ModelState shown = Shown(state);
-	AdvancePlayback(playback[static_cast<int>(shown)], Clip(shown).frames, Clip(shown).loop, CLIP_SPEED);
+	AdvancePlayback(playback[static_cast<int>(shown)], Clip(shown).frames, Clip(shown).loop, CLIP_SPEED * share);
 }
 
 void ModelInfo::Advance(ModelState state, ClipPlayback& playback, int riseMs, float walkSpeed) const {

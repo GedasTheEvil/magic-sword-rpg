@@ -211,6 +211,13 @@ std::pair<int, int> amountRange(const SpellAmount& amount, int level) {
 	};
 }
 
+float slowDivisor(const SpellRow& spell, Rank rank) {
+	if (spell.afflicts != MonsterCondition::Slowed)
+		return 1.f;
+	return spell.effect == SpellEffect::Afflict ? spell.size[static_cast<size_t>(rank)].value_or(SLOW_DIVISOR)
+												: SLOW_DIVISOR;
+}
+
 double lengthMinutes(const SpellRow& spell, SkillLevel known) {
 	const SpellLength& l = spell.length[rankIndex(known.rank)];
 	return l.set ? static_cast<double>(l.minutes + l.perLevel * known.level) : 0.0;
@@ -455,6 +462,7 @@ PartyCast castOnParty(
 	case SpellEffect::Ring:
 	case SpellEffect::Burst:
 	case SpellEffect::Cone:
+	case SpellEffect::Afflict:
 		break; // the fight's (fight_spells.cpp)
 	}
 	return {false, {}};
@@ -540,7 +548,7 @@ std::string rankPhrase(const SpellRow& s, size_t k) {
 			parts.push_back(what);
 		}
 	}
-	if (const std::optional<float> size = s.size[k]) {
+	if (const std::optional<float> size = s.size[k]; size && s.effect != SpellEffect::Afflict) {
 		const auto n = static_cast<int>(std::lround(*size));
 		switch (s.effect) {
 		case SpellEffect::Sparks:
@@ -564,7 +572,18 @@ std::string rankPhrase(const SpellRow& s, size_t k) {
 	} else if (s.effect == SpellEffect::Cure &&
 			   std::ranges::any_of(s.size, [](const auto& z) { return z.has_value(); }))
 		parts.push_back(std::format("{} for any time", CONDITION_NAMES[static_cast<size_t>(s.condition)]));
-	if (const SpellLength& l = s.length[k]; l.set)
+	if (const SpellLength& l = s.length[k]; l.set && s.afflicts) // plan monster-conditions
+		parts.push_back(
+			std::format(
+				"{}{} for {}",
+				MONSTER_CONDITION_IDS[static_cast<size_t>(*s.afflicts)],
+				s.afflicts == MonsterCondition::Slowed
+					? std::format(" to 1/{:g} of its speed", slowDivisor(s, static_cast<Rank>(k)))
+					: "",
+				lengthPhrase(l)
+			)
+		);
+	else if (l.set)
 		parts.push_back("lasts " + lengthPhrase(l));
 	if (s.target == SpellTarget::Character)
 		parts.emplace_back(wholeParty(s, static_cast<Rank>(k)) ? "the whole party" : "one character");

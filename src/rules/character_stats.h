@@ -67,6 +67,8 @@ struct Attack {
 	int rankSpeed = 0; // ...in speed points off the recovery
 	int pierce = 0; // ...the percent of the target's armour class that does not count
 	int arrows = 1; // ...a shot's
+	int stun = 0; // ...the percent of the hits that stun (plan monster-conditions)...
+	bool holds = false; // ...or hold
 	int might = 0; // melee only: the current might's bonus on the damage
 	int damageMin = 0, damageMax = 0; // at least 1
 	// What the damage has on top of the dice.
