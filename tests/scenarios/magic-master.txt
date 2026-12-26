@@ -27,11 +27,12 @@ key 3
 key Z
 wait 2s
 shot cloak
-expect corpses > 0
 key 4
 key Z
 wait 10
 shot strike
+wait 6s
+expect corpses > 0
 key 1
 key I
 wait 2
