@@ -1,6 +1,6 @@
 # Animals, walkers and monsters pass fences or push at them
 
-Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size M, needs nothing first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size M, needs nothing first.
 
 Reported by several lanes, 2026-12: horses leave their paddock, hens walk through fences.
 

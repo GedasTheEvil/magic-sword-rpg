@@ -1,6 +1,0 @@
-# creatures-fences: in the duke's paddock at Kernavė, the horses before the party, the gap to the lane behind it.
-map kernave
-at 318 250
-face 75
-time 10:00
-weather clear
