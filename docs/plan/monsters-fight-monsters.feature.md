@@ -1,6 +1,6 @@
 # Monsters can attack other monsters
 
-Status: draft 2026-12-26, size L, needs [animals-fight-back](animals-fight-back.feature.md) first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size L, needs [animals-fight-back](animals-fight-back.feature.md) first.
 
 ## Idea
 
