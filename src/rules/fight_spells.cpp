@@ -445,9 +445,8 @@ bool FightState::wayOpen(float ax, float ay, float az, float bx, float by, float
 }
 
 float FightState::burstRadius(const Missile& m) {
-	return m.spell->effect == SpellEffect::Rain
-			   ? RAIN_BLAST
-			   : m.spell->size[static_cast<size_t>(m.known.rank)].value_or(3.f);
+	return m.spell->effect == SpellEffect::Rain ? RAIN_BLAST
+												: m.spell->size[static_cast<size_t>(m.known.rank)].value_or(3.f);
 }
 
 void FightState::burst(const FightParty& p, const Missile& m, int struck, float radius) {
@@ -546,7 +545,12 @@ void FightState::castRain(const FightParty& p, int member, const SpellRow& spell
 		ball.wait = RAIN_SECONDS * static_cast<float>(i) / static_cast<float>(balls);
 		launch(ball);
 	}
-	say(std::format("{} casts {} on {}", p.party->members[static_cast<size_t>(member)].name, spell.name, target.row->name));
+	say(std::format(
+		"{} casts {} on {}",
+		p.party->members[static_cast<size_t>(member)].name,
+		spell.name,
+		target.row->name
+	));
 }
 
 void FightState::castSight(const FightParty& p, int member, const SpellRow& spell, SkillLevel known) {
@@ -567,8 +571,7 @@ void FightState::castSight(const FightParty& p, int member, const SpellRow& spel
 		));
 }
 
-std::string
-FightState::strikeRefusal(const PartySpot& party, const SpellRow& spell, Rank rank, int monster) const {
+std::string FightState::strikeRefusal(const PartySpot& party, const SpellRow& spell, Rank rank, int monster) const {
 	if (spell.effect != SpellEffect::Strike)
 		return {};
 	const Monster& m = monsters_.all[static_cast<size_t>(monster)];

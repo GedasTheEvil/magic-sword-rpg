@@ -376,7 +376,8 @@ void Fight::drawSpells() const {
 		if (!m.glows())
 			continue;
 		const Rgb c = damageColour(m.type);
-		if (m.spell != nullptr && m.spell->effect == SpellEffect::Rain) { // plan magic-master: a big one, a tail behind it
+		if (m.spell != nullptr &&
+			m.spell->effect == SpellEffect::Rain) { // plan magic-master: a big one, a tail behind it
 			for (int k = 3; k >= 0; k--) {
 				const float back = 0.45f * static_cast<float>(k), size = 1.3f - 0.3f * static_cast<float>(k);
 				Fire::glow(m.x - m.dx * back, m.y - m.dy * back, m.z - m.dz * back, size, c.r, c.g, c.b, seed++, 0.5f);

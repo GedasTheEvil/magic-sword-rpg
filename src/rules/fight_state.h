@@ -149,8 +149,8 @@ class FightState {
 	static constexpr float STUCK_SECONDS = 5.f; // a free arrow sticks in a wall or the ground this long
 	static constexpr float CONE_HALF_DEG = 30.f; // Icy Breath: the monsters within this of the look (and in sight)
 	static constexpr float TURN_HALF_DEG = 60.f; // Turn Undead: the undead within this of the look (and in sight)
-	// Plan magic-master. Falling Fire: its balls fall within RAIN_SPREAD metres of the target, denser in the middle, one
-	// after another within RAIN_SECONDS, from RAIN_HEIGHT over the ground; each harms all within RAIN_BLAST.
+	// Plan magic-master. Falling Fire: its balls fall within RAIN_SPREAD metres of the target, denser in the middle,
+	// one after another within RAIN_SECONDS, from RAIN_HEIGHT over the ground; each harms all within RAIN_BLAST.
 	static constexpr float RAIN_SPREAD = 8.f, RAIN_SECONDS = 4.f, RAIN_HEIGHT = 25.f, RAIN_BLAST = 2.f;
 	static constexpr float CLOAK_SECONDS = 3.f; // Burning Cloak: from one burn to the next (in turns: once a round)
 

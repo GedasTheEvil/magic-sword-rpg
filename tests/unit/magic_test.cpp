@@ -712,7 +712,9 @@ TEST_CASE("monster-conditions: the info box's words; which spells may bring a co
 	CHECK(errors("light\tslowed\t5:0") > 0);
 }
 
-TEST_CASE("magic-master: each spell has a scroll and a stick at level 7, no book yet; Soften Stone sold and found nowhere") {
+TEST_CASE(
+	"magic-master: each spell has a scroll and a stick at level 7, no book yet; Soften Stone sold and found nowhere"
+) {
 	const Tables& t = shipped().tables;
 	int master = 0;
 	for (const SpellRow& s : t.spells) {
@@ -750,7 +752,9 @@ TEST_CASE("magic-master: the info box's words; Soften Stone: a day a level at ma
 	CHECK(line("falling_fire", 1) == "Expert: -");
 	CHECK(line("falling_fire", 2) == "Master: 8 + 1 a level damage each, 12 balls");
 	CHECK(line("sea_of_flames", 2) == "Master: 12 + 1 a level damage, reach 30 m");
-	CHECK(line("burning_cloak", 2) == "Master: 4 + 1 a level damage every 3 seconds, radius 3 m, lasts 3 minutes a level");
+	CHECK(
+		line("burning_cloak", 2) == "Master: 4 + 1 a level damage every 3 seconds, radius 3 m, lasts 3 minutes a level"
+	);
 	CHECK(line("crushing_air", 3) == "Grandmaster: 12 + 1d10 a level damage, 2 times faster");
 	CHECK(line("unseen", 2) == "Master: lasts 10 minutes a level");
 	CHECK(line("way_home", 2) == "Master: -");

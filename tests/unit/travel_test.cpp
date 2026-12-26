@@ -280,7 +280,9 @@ TEST_CASE(
 	CHECK(error.find("has no door to stable_there") != std::string::npos);
 }
 
-TEST_CASE("magic-master: Way Home's towns: the coach stops of the regions the party has been to, each once, for nothing") {
+TEST_CASE(
+	"magic-master: Way Home's towns: the coach stops of the regions the party has been to, each once, for nothing"
+) {
 	Paths::enterRootDir();
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);

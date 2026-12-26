@@ -564,7 +564,8 @@ void Monsters::think(
 			m.forgetWay();
 		}
 		m.strayed = true;
-	} else if (calmed(m) || (party.unseen && after())) { // home, the party forgotten (plans monster-conditions, magic-master)
+	} else if (calmed(m) ||
+			   (party.unseen && after())) { // home, the party forgotten (plans monster-conditions, magic-master)
 		if (after() || m.state == MonsterState::Flee) {
 			m.state = MonsterState::Home;
 			m.forgetWay();
