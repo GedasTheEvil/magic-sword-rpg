@@ -163,6 +163,6 @@ TEST_CASE("belozersk-town-life: the new horses come after the monsters an old sa
 	const auto bear = std::ranges::find(monsters, "bear_old", &PlacedMonster::id);
 	REQUIRE(bear != monsters.end());
 	CHECK(std::none_of(monsters.begin(), bear, [](const PlacedMonster& m) { return m.id.starts_with("horse"); }));
-	CHECK(std::all_of(bear + 1, monsters.end(), [](const PlacedMonster& m) { return m.id.starts_with("horse"); }));
-	CHECK(monsters.end() - bear == 6);
+	REQUIRE(monsters.end() - bear >= 6); // the forest's game after them (plan forest-wildlife)
+	CHECK(std::all_of(bear + 1, bear + 6, [](const PlacedMonster& m) { return m.id.starts_with("horse"); }));
 }

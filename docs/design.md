@@ -783,7 +783,8 @@ the walking dead may carry an item too, MM's way: monsters.tsv `treasure` is a c
 rolled at the kill and saved with the corpse: a weapon, an armour, a ring or amulet, a potion or a scroll of that level or
 the one below (by its value, or its own `treasure`; 0 never: the duke's Leitis gear), often enchanted (10 % and 10 % more
 a level; a ring or amulet always), then unidentified. Looting puts it into the selected member's pack, else the next with
-room; no room: the gold is taken and the item stays on the corpse. Animals and vermin carry no item. **Experience**
+room; no room: the gold is taken and the item stays on the corpse. Animals and vermin carry no item, but for a row's
+`carries` (a fox its fur, plan forest-wildlife). **Experience**
 (the user, 2026-12-26: "XP is NEVER divided"; plan kill-experience-minimum): each character able to act gets the monster's
 whole `xp`, the Learning bonus on top; unconscious, dead, stoned or paralysed ones get none. Every living thing gives at
 least 1. Killed monsters
@@ -1516,6 +1517,15 @@ north. No husky masks, no Shiba white: dogs of this land. A **bull** (`bull`, pl
 grazes with one herd of each of the five regions: dark chestnut, near black in front, a crest over the shoulders; the strongest of the
 farm animals. **Donkeys** are rare here: one by a carter's cart in Kernavė,
 one by the traders' carts in Belozersk.
+
+**The forest's game** (plan forest-wildlife, 2026-12-26; numbers, places and coats the agent's, open to change): in the
+woods of all five regions, away from roads, doors and wolves, one or two herds each, a **stag** (1.3 m at the withers, dark, a
+shaggy neck, antlers) with two to four **deer** (hinds, 1.1 m), and lone **foxes** (0.4 m). One herd lives in the sacred grove of
+Medvėgalis, where a kill costs the party its good name. Timid as the farm animals, with a wide `shy` (14, 10 and 9 m) and faster than
+the party walks: they are game for a bow. A herd runs together: one that takes flight, or is struck, takes all of it within 20 m
+along (`pack` on timid rows), but for the one struck, which fights as every animal does: a stag's antlers do 2 to 8. They wander at a
+walk of their own (`walk` in monsters.tsv), then gallop. A fox carries its fur in 4 kills of 10 (`carries ITEM PERCENT%`, one fixed item
+instead of a `treasure`); deer carry nothing. Silent so far.
 
 **Horses and coaches** (plan town-horses, the user 2026-12-23; the agent's choices, open to change): the forest horse of
 these lands, small (1.35 m at the withers), sturdy, full of mane, a dun (`horse`) or a bay (`horse_bay`); the Order's is

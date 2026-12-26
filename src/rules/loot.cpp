@@ -24,6 +24,8 @@ int treasureLevel(const ItemRow& item) {
 }
 
 std::string rollLoot(const Tables& tables, const MonsterRow& monster, Rng& rng) {
+	if (!monster.carries.empty()) // plan forest-wildlife
+		return rng.percent(monster.carriesPercent) ? monster.carries : std::string{};
 	if (monster.treasureLevel < 1 || !rng.percent(monster.treasurePercent))
 		return {};
 	return rollTreasure(tables, monster.treasureLevel, rng);

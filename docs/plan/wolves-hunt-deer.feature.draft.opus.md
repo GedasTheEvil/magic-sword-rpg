@@ -1,6 +1,6 @@
 # Wolves hunt deer, where the party can see it
 
-Status: draft 2026-12-26, size M, prio low, needs [forest-wildlife](forest-wildlife.feature.draft.opus.md), [monsters-fight-monsters](solved/monsters-fight-monsters.feature.md) first.
+Status: draft 2026-12-26, size M, prio low, needs [forest-wildlife](forest-wildlife.feature.md), [monsters-fight-monsters](solved/monsters-fight-monsters.feature.md) first.
 
 ## Idea
 
@@ -29,7 +29,7 @@ only, not the stag, not farm animals (a village would lose its cows).
   sight, ends after its time, and the pack rests. A flag or a column (`hunts` beside `enemies`): the implementer's choice.
 * Saves: a hunt is not saved; loaded, both are calm. A killed deer is a dead monster like any other.
 * Map: one herd near a wolf pack in Pagirys and one in Kernavė, just outside the wolves' `sight` at rest, so that wandering
-  brings them together. [forest-wildlife](forest-wildlife.feature.draft.opus.md) keeps its herds away from wolves.
+  brings them together. [forest-wildlife](forest-wildlife.feature.md) keeps its herds away from wolves.
 * Unit tests: no hunt without the party's sight, none past the wolf's; it ends when the party looks on no more; the party
   within 8 m or a hit takes over; no experience, no reputation; the pack rests. A scenario with a hunt from start to end.
 * Docs: design.md (the wolves, Animals), glossary.md.

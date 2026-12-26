@@ -55,3 +55,9 @@ decor coach_bow 84 83 yaw 90
 monster horse_harnessed_dark 87.15 83 yaw 270
 monster horse 100 86 count 2 radius 3 wander 6
 monster horse_dark 104 80 wander 6
+
+# The forest's game (plan forest-wildlife) beside a villager; they run from whoever comes near.
+monster deer 20 70 yaw 90 wander 0
+monster stag 23.5 70 yaw 90 wander 0
+walker villager 26 70 radius 0
+monster fox 28.5 70 yaw 90 wander 0

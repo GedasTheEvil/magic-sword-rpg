@@ -1332,3 +1332,11 @@ monster horse 296.1 202.9 yaw 180
 monster horse 186.9 264.5 yaw 0
 monster horse_harnessed 184.35 269.6 yaw 90
 monster horse_harnessed_dun 282.6 277 yaw 80
+
+# The forest's game (plan forest-wildlife), away from roads, doors and wolves: herds in the north-west and the south-west, a fox in the
+# south-east.
+monster stag 127 63
+monster deer 131 66 count 4 radius 4
+monster stag 179 439
+monster deer 183 442 count 2 radius 4
+monster fox 475 475

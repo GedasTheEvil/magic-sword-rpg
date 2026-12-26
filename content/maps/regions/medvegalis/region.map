@@ -1592,3 +1592,12 @@ decor fence 349.55 353.88 yaw 100.8
 decor fence 349.17 351.93 yaw 100.8
 decor fence 345.21 357.77 yaw 190.8
 decor fence 349.13 357.02 yaw 190.8
+
+# The forest's game (plan forest-wildlife), away from roads, doors and wolves: a herd in the north, one within the sacred grove's circle at its
+# wood's edge, two foxes.
+monster stag 295 105
+monster deer 299 108 count 3 radius 4
+monster stag 411 166 wander 5
+monster deer 407 161 count 3 radius 3 wander 5
+monster fox 467 451
+monster fox 41 145

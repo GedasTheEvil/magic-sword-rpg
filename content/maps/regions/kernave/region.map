@@ -1474,3 +1474,11 @@ decor sign_horseshoe 287.40 369.00 yaw 351.3
 decor boat 323.50 156.20 yaw 183
 decor boat 326.55 157.00 yaw 356
 decor net_rack 319.50 165.20 yaw 170
+
+# The forest's game (plan forest-wildlife), away from roads, doors and wolves: herds north-west of the river and in the south-east, two foxes.
+monster stag 109 41
+monster deer 113 44 count 4 radius 4
+monster stag 471 481
+monster deer 467 484 count 3 radius 4
+monster fox 137 475
+monster fox 215 43

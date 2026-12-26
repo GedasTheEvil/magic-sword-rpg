@@ -219,7 +219,7 @@ Start from the one closest to the new model. Details per model: its docstring an
 |---|---|---|
 | `worm.py` | worm, ringed worm | surface of revolution, spine posed from a curve, hinged jaws |
 | `cobra.py` | cobra, giant cobra, red cobra | tube along a spine chain posed by heading / elevation / roll, ranged clip |
-| `animal_set.py`, `animal_coat.py` | wolf, cow (plan cows-from-set), bull (plan bull: the crest and the dewlap by `puff`), laika, village spitz, donkey (plan animal-models), horse and horse_harnessed (plan town-horses) | from a ready-made set, [Animals from the set](#animals-from-the-set): cage fattened and subdivided, fur cards, the coat painted hair by hair |
+| `animal_set.py`, `animal_coat.py` | wolf, cow (plan cows-from-set), bull (plan bull: the crest and the dewlap by `puff`), laika, village spitz, donkey (plan animal-models), horse and horse_harnessed (plan town-horses), deer, stag and fox (plan forest-wildlife) | from a ready-made set, [Animals from the set](#animals-from-the-set): cage fattened and subdivided, fur cards, the coat painted hair by hair |
 | `farm_animals.py` | goat (plan village-animals); the old bear (plan promotion-quests: shaggy, claws, rears up to strike) | one quadruped build per `SPECS` row: three-segment legs (the cannon upright, two-bone IK above it), the body's back and belly lines, the parts' soft ones voxel-remeshed into one smoothed, decimated skin (`organic`: weights from the parts, materials by nearest face), thin parts (ears, horns, hooves, tail) kept as built, one bake (`finish`, `bake_from`) |
 | `birds.py` | hen, hooded crow, sparrow (plan village-animals) | `farm_animals.py`'s organic skin and helpers on a bird: folded wing plates that turn level and flap (fly clip), a teardrop body, a hop for the sparrow |
 | `rat.py` | rat, giant rat | quadruped: one loft over bones, trot with two-bone IK, FK tail on the floor, jump, climb |
@@ -323,6 +323,10 @@ as strokes along a flow field, not as noise; tufts only where fur is long, their
 material is named `fur`, and the game then does not turn normals to the eye, which drew black specks along the back).
 Both halves share the texture, so a coat is symmetrical: patches as of a pied cow need a texture of the whole animal.
 About 9,000 to 11,500 triangles, a villager's (the horse 12,100, harnessed 15,800).
+
+The deer, the stag and the fox (plan forest-wildlife): `walk` is the spec's wander pace where 0.4 of the speed would be a trot
+(monsters.tsv's `walk` the same); the stag's antlers are a second mesh in the source (`antlers`, taken as they are, tips pale where
+thin) and its ears have no bones (`stiff_ears` makes them); the nose of a deer shares its hooves' material and is told by the head's bone.
 
 The horse (plan town-horses): its mane is a closed sheet traced down the neck (`hang_mane`), cards only break up its edge, so
 it does not thin out from afar. `coats` paints more textures on the same UVs (`horse_bay.png`, `horse_dark.png`; a new

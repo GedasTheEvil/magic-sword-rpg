@@ -47,6 +47,9 @@ bool after(const Monster& m) {
 	return m.state == MonsterState::Chase || m.state == MonsterState::Attack || m.state == MonsterState::Shoot;
 }
 
+// Metres a second it wanders at: its row's `walk` (plan forest-wildlife), else a share of its speed.
+float wanderPace(const MonsterRow& row) { return row.walk > 0.f ? row.walk : row.speed * WANDER_PACE; }
+
 Spot spotOf(const Monster& m) {
 	return {.x = m.x, .feet = m.y, .z = m.z, .eye = m.y + m.row->size * 0.5f, .unseen = false, .radius = m.radius};
 }
@@ -264,6 +267,22 @@ void Monsters::callPack(const Monster& caller) {
 	}
 }
 
+void Monsters::callHerd(const Monster& caller, int foe) {
+	if (!caller.row->pack || caller.row->temper != Temper::Timid)
+		return;
+	for (Monster& o : all) {
+		const bool calm = o.state == MonsterState::Idle || o.state == MonsterState::Wander ||
+						  o.state == MonsterState::Home;
+		if (!calm || !o.row->pack || o.row->temper != Temper::Timid || o.fightsFor > 0.f ||
+			length(o.x - caller.x, o.z - caller.z) > HERD_CALL)
+			continue;
+		o.foe = foe;
+		o.lost = 0.f;
+		o.state = MonsterState::Flee;
+		o.forgetWay();
+	}
+}
+
 void Monsters::turnOn(Monster& m) {
 	m.lost = 0.f;
 	if (m.state == MonsterState::Dead || m.fightsFor > 0.f)
@@ -470,6 +489,7 @@ bool Monsters::hit(const MonsterGround& world, int i, int damage, int by) {
 			turnOn(o);
 		}
 	}
+	callHerd(m, by);
 	return !m.alive();
 }
 
@@ -709,6 +729,7 @@ void Monsters::think(
 		if (row.shy > 0.f && seen && toParty <= row.shy) {
 			m.state = MonsterState::Flee;
 			m.forgetWay();
+			callHerd(m, THE_PARTY);
 		}
 	} else if (calm) {
 		if (notices) {
@@ -947,7 +968,7 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 			flee(world, ground, m, target, seconds);
 			break;
 		case MonsterState::Wander: {
-			const float x0 = m.x, z0 = m.z, pace = row.speed * (bird && !m.aloft ? BIRD_WALK : WANDER_PACE);
+			const float x0 = m.x, z0 = m.z, pace = bird && !m.aloft ? row.speed * BIRD_WALK : wanderPace(row);
 			walk(world, ground, m, m.goalX, m.goalZ, pace, seconds);
 			if (seconds > 0.f && planDistance(x0, z0, m.x, m.z) < pace * seconds * STUCK_SPEED)
 				m.state = MonsterState::Idle;
@@ -956,8 +977,8 @@ Monsters::update(const MonsterGround& world, const Ground& ground, const PartySp
 		case MonsterState::Home: {
 			// An animal at the wander's pace, which its walk clip is timed for: its feet do not slide (plan
 			// town-horses).
-			const float animalPace = bird && !m.aloft ? BIRD_WALK : WANDER_PACE;
-			const float homePace = row.speed * (row.temper == Temper::Timid ? animalPace : WANDER_PACE * 1.5f);
+			const float animalPace = bird && !m.aloft ? row.speed * BIRD_WALK : wanderPace(row);
+			const float homePace = row.temper == Temper::Timid ? animalPace : row.speed * WANDER_PACE * 1.5f;
 			m.pathAge -= seconds;
 			if (free || (m.path.empty() && grid.straight(m.x, m.z, m.homeX, m.homeZ)))
 				walk(world, ground, m, m.homeX, m.homeZ, homePace, seconds);

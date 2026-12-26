@@ -85,6 +85,7 @@ struct MonsterRow {
 	int hp = 1, armour = 0, attack = 0;
 	Dice damage;
 	float speed = 0.f; // metres a second
+	float walk = 0.f; // metres a second it wanders at (plan forest-wildlife); 0: a share of its speed (WANDER_PACE)
 	int xp = 0;
 	std::array<int, DAMAGE_TYPES> resist{}; // by DamageType, percent of that damage ignored, WEAKEST to IMMUNE
 	// Behaviour (plan monster-combat, design.md Combat).
@@ -94,6 +95,8 @@ struct MonsterRow {
 	float reach = 1.5f; // metres from its middle to the party's: its bite reaches; a territorial one's trigger too
 	Dice gold; // what its corpse gives
 	int treasurePercent = 0, treasureLevel = 0; // the chance and MM's treasure level of its item (plan monster-loot)
+	std::string carries; // this item its corpse carries (plan forest-wildlife: a fox its fur)...
+	int carriesPercent = 0; // ...by this chance
 	bool flies = false; // bats: fly at a height, swoop to bite; a timid one (a bird) walks and takes wing to flee
 	float shy = 0.f; // metres: a timid one flees the party this near, in sight (plan village-animals); 0 never
 	float wander = 0.f; // metres round its place it wanders; 0 stays
@@ -102,7 +105,9 @@ struct MonsterRow {
 	AnimalVoice voice;
 	std::vector<std::string> enemies; // the families it attacks where it sees them (plan monsters-fight-monsters)
 	std::string verb = "bites"; // what its blow does in the message line: "Cow butts Darius for 2"
-	bool pack = false; // noticing the party, it brings its kin near it along (plan wolves)
+	// Noticing the party, it brings its kin near it along (plan wolves); a timid one that runs takes the herd with it:
+	// all timid ones near with `pack`, of any family (plan forest-wildlife).
+	bool pack = false;
 	// Plan bog-dead: lies hidden (clips `rising`: in the mud, under water) until the party is this near, in sight, or
 	// hits it: then it stands up and fights; 0: it stands from the start.
 	float rise = 0.f; // metres

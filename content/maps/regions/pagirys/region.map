@@ -1672,3 +1672,12 @@ forage snowdrop 345 235 count 3 radius 2.5
 forage snowdrop 340 140 count 2 radius 2
 forage nightshade 395 225 count 2 radius 2
 forage nightshade 420 130 count 2 radius 2
+
+# The forest's game (plan forest-wildlife), away from roads, doors and wolves: a herd at the edge of the wood across the river, one in its
+# depth, two foxes.
+monster stag 352 404
+monster deer 356 407 count 3 radius 4
+monster stag 481 217
+monster deer 485 220 count 2 radius 4
+monster fox 367 315
+monster fox 411 31

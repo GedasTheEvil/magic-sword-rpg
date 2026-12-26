@@ -100,7 +100,7 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"animal"},			 {"pack"},		  {"shy"},			 {"break"},			{"rise"},
 	{"hover"},			 {"opacity"},	  {"inflicts"},		 {"shot"},			{"shot_range"},
 	{"shot_type"},		 {"shot_name"},	  {"shot_inflicts"}, {"shot_break"},	{"treasure"},
-	{"voice"},			 {"verb"},		  {"enemies"},
+	{"voice"},			 {"verb"},		  {"enemies"},		 {"walk"},			{"carries"},
 };
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
@@ -608,6 +608,20 @@ void readTreasure(TsvReader& r, MonsterRow& m) {
 		r.error("treasure", "'" + std::string(r.cell("treasure")) + "' is not PERCENT% LEVEL (50% 2, a level 1 to 6)");
 }
 
+// A `carries` cell (plan forest-wildlife): `ITEM PERCENT%`; loadTables checks the item.
+void readCarries(TsvReader& r, MonsterRow& m) {
+	if (!r.has("carries"))
+		return;
+	std::istringstream words{std::string(r.cell("carries"))};
+	std::string rest;
+	char sign = 0;
+	words >> m.carries >> m.carriesPercent >> sign;
+	if (!words || sign != '%' || words >> rest || m.carriesPercent < 1 || m.carriesPercent > 100)
+		r.error("carries", "'" + std::string(r.cell("carries")) + "' is not ITEM PERCENT% (fox_fur 40%)");
+	if (r.has("treasure"))
+		r.error("carries", "with a treasure: one or the other");
+}
+
 // A `voice` cell (plan animal-sounds): `NAME SECONDS always|day|night METRES`.
 void readVoice(TsvReader& r, AnimalVoice& voice) {
 	if (!r.has("voice"))
@@ -672,6 +686,7 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		if (m.damage.min() < 0)
 			r.error("damage", "can be below 0");
 		m.speed = r.number("speed", 0.f, 30.f, 0.f);
+		m.walk = r.number("walk", 0.f, 30.f, 0.f);
 		m.xp = r.integer("xp", 1, 1000000, 1); // all that lives gives experience (plan kill-experience-minimum)
 		for (size_t t = 0; t < DAMAGE_TYPE_NAMES.size(); t++)
 			m.resist[t] = r.integer(("resist_" + std::string(DAMAGE_TYPE_NAMES[t])).c_str(), WEAKEST, IMMUNE, 0);
@@ -701,6 +716,7 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		m.inflicts = readInflicts(r, "inflicts");
 		readShot(r, m);
 		readTreasure(r, m);
+		readCarries(r, m);
 		readVoice(r, m.voice);
 		if (r.has("enemies")) {
 			std::istringstream families{std::string(r.cell("enemies"))};
@@ -1317,6 +1333,11 @@ loadTables(const std::string& dir, std::vector<std::string>& errors, const std::
 		addItems(tables, std::move(rows), fileErrors);
 		errors.insert(errors.end(), fileErrors.all().begin(), fileErrors.all().end());
 	}
+	MapErrors carried(dir + "/monsters.tsv"); // plan forest-wildlife, after the items
+	for (const MonsterRow& m : tables.monsters)
+		if (!m.carries.empty() && tables.item(m.carries) == nullptr)
+			carried.add(m.line, "carries: '" + m.carries + "' is not an item");
+	errors.insert(errors.end(), carried.all().begin(), carried.all().end());
 	tables.alchemy = loadFile( // plan alchemy-base, after the items
 		dir + "/alchemy.tsv",
 		[&tables](std::string_view text, MapErrors& e) { return parseAlchemy(text, tables, e); },

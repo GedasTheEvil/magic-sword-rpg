@@ -107,6 +107,52 @@ def coat_bull(S):
     return mix(c, rgb(30, 21, 18), S["tail"] * step(0.85, 0.55, p[:, 2]))
 
 
+def red_deer(S, body, back, belly, legs, face, neck):
+    """A red deer: paler below, a cream rump patch round the tail with a dark edge above it, darker down the back."""
+    p, n = S["pos"], noise(S["pos"], 0.1, 21)
+    c = base(S, body)
+    c = mix(c, back, step(0.25, 0.95, up(S) + 0.5 * (n - 0.5)) * (1 - S["leg"]) * (1 - S["head"] * 0.5) * 0.8)
+    c = mix(c, belly, step(0.35, 0.95, -up(S)) * (1 - S["leg"]) * 0.85)
+    c = mix(c, neck, S["neck"] * (1 - S["head"]))
+    c = mix(c, legs, S["leg"] * step(0.62, 0.42, p[:, 2]) * 0.8)
+    c = mix(c, belly, S["leg"] * step(0.35, 0.75, -S["nor"][:, 0] * np.sign(p[:, 0])) * 0.55)  # the legs' insides
+    rump = step(0.35, 0.75, -S["nor"][:, 1] + 0.25 * (n - 0.5)) * (1 - S["leg"] * step(0.75, 0.6, p[:, 2])) * step(0.7, 0.82, p[:, 2]) * step(-0.2, -0.36, p[:, 1])
+    c = mix(c, rgb(206, 184, 146), np.clip(rump, 0, 1) * 0.9)
+    c = mix(c, body, S["tail"] * step(-0.2, 0.4, up(S)) * 0.8)
+    c = mix(c, face, S["head"] * (1 - S["ear"]) * 0.75)
+    c = mix(c, belly, S["cheek"] * 0.75)
+    c = mix(c, rgb(66, 50, 42), S["snout"] * step(0.2, 0.7, up(S)) * 0.7)
+    c = mix(c, belly, S["snout"] * step(0.1, -0.4, up(S)) * 0.6)
+    c = mix(c, body * 0.8, S["ear"] * 0.6)
+    return mix(c, rgb(196, 176, 150), S["earin"] * 0.85)
+
+
+def coat_deer(S):
+    """A hind in her red-brown coat, the head and neck a little greyer."""
+    return red_deer(S, rgb(138, 88, 55), rgb(108, 68, 45), rgb(190, 160, 122), rgb(112, 80, 58), rgb(128, 98, 74), rgb(132, 92, 62))
+
+
+def coat_stag(S):
+    """The stag, darker: a dark brown shaggy neck and belly, greyer face."""
+    c = red_deer(S, rgb(112, 72, 47), rgb(86, 56, 40), rgb(122, 92, 68), rgb(80, 58, 45), rgb(96, 74, 58), rgb(70, 48, 37))
+    return c
+
+
+def coat_fox(S):
+    """The red fox: rust red, darker down the back, white throat, cheeks and brush tip, black stockings and ear backs."""
+    p, n = S["pos"], noise(S["pos"], 0.05, 22)
+    c = base(S, rgb(158, 86, 45))
+    c = mix(c, rgb(122, 64, 36), step(0.2, 0.9, up(S) + 0.6 * (n - 0.5)) * (1 - S["head"]) * 0.7)
+    white = rgb(220, 210, 194)
+    c = mix(c, white, np.clip(S["light"] * (1 - S["tail"]) * 1.1, 0, 1) * 0.95)
+    c = mix(c, rgb(190, 164, 140), step(0.4, 0.9, -up(S)) * (1 - S["leg"]) * (1 - S["tail"]) * (1 - S["head"]) * 0.8)
+    c = mix(c, rgb(44, 35, 32), np.clip(S["leg"] * step(0.21, 0.13, p[:, 2] + 0.03 * (n - 0.5)), 0, 1) * 0.95)
+    c = mix(c, rgb(46, 36, 33), S["ear"] * (1 - S["earin"]) * step(0.1, 0.6, S["eartip"]) * 0.9)
+    c = mix(c, rgb(206, 190, 170), S["earin"] * 0.8)
+    c = mix(c, rgb(112, 60, 38), S["tail"] * step(0.45, 0.8, noise(p, 0.03, 23)) * 0.4)
+    return mix(c, white, S["tail"] * step(-0.42, -0.46, p[:, 1] + 0.02 * (n - 0.5)))
+
+
 def coat_laika(S):
     """A northern hunting spitz (laika), wolf-grey: no mask, the grey of the back runs into a cream chest and legs."""
     n = noise(S["pos"], 0.06, 3)
@@ -187,11 +233,15 @@ def coat_horse_dark(S):
 
 # hair: length on the body, head and legs (metres), thickness of the paint strokes (texels), how much single hairs and
 # clumps differ in light, the share of black-tipped guard hairs; iris: the eye's colour; skin: nose, hoof, horn.
-# mane: the length of the strokes on the mane and tail (the part `dark`), when longer than the body's.
+# horn: its colour at the root and at the tip, when not the cattle's. mane: the length of the strokes on the mane and tail (the part `dark`), when longer than the body's.
 COATS = {
     "wolf": dict(coat=coat_wolf, hair=(0.055, 0.016, 0.018), vary=0.2, clump=0.16, guard=0.22, iris=rgb(178, 128, 48), pupil=0.4, nose=rgb(30, 27, 27), hoof=rgb(52, 47, 42)),
     "cow": dict(coat=coat_cow, hair=(0.028, 0.018, 0.018), vary=0.13, clump=0.1, guard=0.0, iris=rgb(42, 26, 18), pupil=0.6, nose=rgb(132, 96, 86), hoof=rgb(58, 48, 40)),
     "bull": dict(coat=coat_bull, hair=(0.03, 0.022, 0.018), vary=0.14, clump=0.12, guard=0.0, iris=rgb(36, 22, 16), pupil=0.6, nose=rgb(46, 38, 36), hoof=rgb(44, 37, 32)),
+    "deer": dict(coat=coat_deer, hair=(0.026, 0.013, 0.014), vary=0.14, clump=0.11, guard=0.03, iris=rgb(40, 26, 18), pupil=0.65, nose=rgb(34, 29, 28), hoof=rgb(40, 34, 31)),
+    "stag": dict(coat=coat_stag, hair=(0.034, 0.014, 0.015), vary=0.16, clump=0.14, guard=0.05, iris=rgb(40, 26, 18), pupil=0.65, nose=rgb(32, 28, 27), hoof=rgb(38, 33, 30),
+                 horn=(rgb(96, 72, 52), rgb(202, 186, 156))),
+    "fox": dict(coat=coat_fox, hair=(0.034, 0.009, 0.01), vary=0.16, clump=0.13, guard=0.08, iris=rgb(168, 112, 40), pupil=0.4, nose=rgb(28, 25, 25), hoof=rgb(40, 34, 32)),
     "dog_laika": dict(coat=coat_laika, hair=(0.045, 0.012, 0.014), vary=0.2, clump=0.14, guard=0.15, iris=rgb(84, 52, 26), pupil=0.55, nose=rgb(28, 25, 25), hoof=rgb(48, 44, 40)),
     "dog_spitz": dict(coat=coat_spitz, hair=(0.045, 0.01, 0.012), vary=0.17, clump=0.13, guard=0.06, iris=rgb(62, 36, 20), pupil=0.55, nose=rgb(34, 27, 25), hoof=rgb(50, 40, 34)),
     "donkey": dict(coat=coat_donkey, hair=(0.032, 0.016, 0.018), vary=0.13, clump=0.12, guard=0.0, iris=rgb(40, 28, 20), pupil=0.6, nose=rgb(70, 62, 58), hoof=rgb(56, 50, 45)),
@@ -209,7 +259,7 @@ def colours(name, S):
     n = noise(S["pos"], 0.02, 9)
     for part, col in (("nose", c["nose"]), ("hoof", c["hoof"] * (0.85 + 0.3 * n[:, None]))):
         out = out * (1 - S[part][:, None]) + col * S[part][:, None]
-    horn = mix(rgb(168, 154, 126), rgb(54, 47, 41), S["horntip"]) * (0.88 + 0.24 * noise(S["pos"], 0.012, 8)[:, None]) if "horntip" in S else rgb(180, 168, 140)
+    horn = mix(*c.get("horn", (rgb(168, 154, 126), rgb(54, 47, 41))), S["horntip"]) * (0.88 + 0.24 * noise(S["pos"], 0.012, 8)[:, None]) if "horntip" in S else rgb(180, 168, 140)
     out = out * (1 - S["horn"][:, None]) + horn * S["horn"][:, None]
     worn = noise(S["pos"], 0.05, 16)[:, None]
     for part, col in (("leather", rgb(74, 46, 29)), ("wood", rgb(122, 92, 60)), ("metal", rgb(92, 88, 84))):

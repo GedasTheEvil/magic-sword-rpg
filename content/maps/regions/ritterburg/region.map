@@ -1464,3 +1464,11 @@ decor bush_hazel 209.57 237.65 yaw 302
 # decor.py scatter --kind reeds --surface sand --density 60 --spacing 2.5 --seed 5 --block reeds
 decor reeds 20.02 147.98 yaw 8
 # end decor.py
+
+# The forest's game (plan forest-wildlife), away from roads, doors and wolves: herds in the north and in the south-west, two foxes.
+monster stag 383 51
+monster deer 387 54 count 3 radius 4
+monster stag 65 478
+monster deer 69 481 count 4 radius 4
+monster fox 475 441
+monster fox 133 167

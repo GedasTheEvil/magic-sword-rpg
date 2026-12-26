@@ -18,7 +18,7 @@ constexpr int ENCHANTED_BASE = 10, ENCHANTED_LEVEL = 10;
 
 // What the monster carries, written as parseItem reads it (`ring_gem+of_might=3`); empty: nothing. Its chance first,
 // then a kind, an item of that kind at the monster's treasure level or the one below, then an enchantment of that
-// level.
+// level. A row that `carries` one item (plan forest-wildlife) has that, by its chance.
 [[nodiscard]] std::string rollLoot(const Tables& tables, const MonsterRow& monster, Rng& rng);
 
 // The same without the chance (plan dungeon-chests): an item of treasure level `level`; empty only when the tables have

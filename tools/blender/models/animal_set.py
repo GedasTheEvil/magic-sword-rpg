@@ -99,6 +99,26 @@ SPECS = {
         puff=[("Torso", -1, 0.02)], forelock=True,
         cards=[("mane", 90, 0.09, 0.06, 0.9, 0), ("Tail5", 20, 0.16, 0.05, 0.12, 0), ("Tail6", 24, 0.17, 0.055, 0.15, 0), ("Tail7", 24, 0.17, 0.055, 0.15, 0)],
         clips={"": ("Walk", None), "_run": ("Gallop", None), "_att": ("Attack_Headbutt", 1.3), "_die": ("Death", 1.8), "_idle": (("Idle", "Eating"), 10.0)}),
+    # The forest's game (plan forest-wildlife). walk: metres a second of the wander where 0.4 of the speed would be a trot.
+    "deer": dict(
+        blend="Deer", height=(1.1, 3.05), size=1024, speed=6.0, walk=1.2, eye=0.019,
+        mats={"Hooves": "hoof", "Main_Light": "light", "Eye_Black": "eye", "Eye_White": "eye"},
+        puff=[("Torso", 0, 0.012), ("Neck", 0, 0.008), ("BackLeg", 0, 0.012), ("BackUpperLeg", 0, 0.004)],
+        cards=[("Neck1", 40, 0.05, 0.04, 0.16, 0), ("Torso", 50, 0.045, 0.04, 0.12, 0), ("Tail", 40, 0.07, 0.035, 0.25, 0)],
+        clips={"": ("Walk", None), "_run": ("Gallop", None), "_att": ("Attack_Headbutt", 1.2), "_die": ("Death", 1.5), "_idle": (("Idle", "Eating"), 10.0)}),
+    "stag": dict(
+        blend="Stag", height=(1.3, 3.3), size=1024, speed=6.0, walk=1.3, eye=0.021, antlers="Stag_Horns",
+        mats={"Material.001": "hoof", "Material.003": "light", "Material.011": "eye"},
+        puff=[("Torso", 0, 0.014), ("Head", 0, -0.008), ("Neck1", 0, 0.045), ("Neck2", 0, 0.045), ("Neck3", 0, 0.012), ("Neck1", -1, 0.04), ("Neck2", -1, 0.04), ("Torso3", 0, 0.02), ("BackLeg", 0, 0.012)],
+        cards=[("Neck1", 150, 0.13, 0.07, 0.22, 0), ("Neck2", 170, 0.13, 0.07, 0.24, 0), ("Neck3", 150, 0.1, 0.06, 0.18, 0), ("Torso3", 50, 0.09, 0.06, 0.16, 0), ("Torso", 40, 0.05, 0.045, 0.12, 0), ("Tail", 40, 0.08, 0.04, 0.25, 0)],
+        clips={"": ("Walk", None), "_run": ("Gallop", None), "_att": ("Attack_Headbutt", 1.3), "_die": ("Death", 1.6), "_idle": (("Idle", "Eating"), 12.0)}),
+    "fox": dict(
+        blend="Fox", height=(0.4, 2.05), size=1024, speed=5.0, walk=1.2, eye=0.0085,
+        mats={"Main_Light": "light", "Black": "nose", "Grey": "dark", "Eyes": "eye"},
+        puff=[("Neck", 0, 0.012), ("Torso", 0, 0.008), ("Tail", 0, 0.012), ("BackLeg", 0, 0.005)],
+        cards=[("Neck", 130, 0.055, 0.04, 0.32, 0), ("Torso3", 50, 0.05, 0.038, 0.26, 0), ("Torso", 70, 0.045, 0.038, 0.2, 0), ("Tail", 230, 0.075, 0.04, 0.4, 0),
+               ("BackLeg", 40, 0.04, 0.03, 0.26, 0), ("cheek", 26, 0.035, 0.026, 0.32, 0)],
+        clips={"": ("Walk", None), "_run": ("Gallop", None), "_att": ("Attack", 1.1), "_die": ("Death", 1.5), "_idle": (("Idle", "Idle_2"), 8.0)}),
     # The small sturdy horse of the medieval Baltic (plan town-horses); a taller one is its row's `size`. coats: more
     # textures on the same UVs, <name><suffix>.png. Its harness is built and unwrapped with it, so horse_harnessed
     # shares every coat; the plain one leaves its faces out.
@@ -136,10 +156,18 @@ def load_source(s):
         dst.objects, dst.actions = list(src.objects), list(src.actions)
     objs = [o for o in dst.objects if o]
     acts = {a.name.split(".")[0]: a for a in dst.actions if a}
-    mesh = next(o for o in objs if o.type == "MESH")
+    mesh = next(o for o in objs if o.type == "MESH" and o.name.split(".")[0] != s.get("antlers"))
     rig = next(o for o in objs if o.type == "ARMATURE")
-    for o in (rig, mesh):
+    antlers = [o for o in objs if o.type == "MESH" and o != mesh and s.get("antlers")]
+    for o in (rig, mesh, *antlers):
         bpy.context.scene.collection.objects.link(o)
+    rig.data.pose_position = "REST"  # the antlers hang on a bone: where they are at rest
+    bpy.context.view_layer.update()
+    for o in antlers:
+        at = o.matrix_world.copy()
+        o.parent = None
+        o.matrix_world = at
+    rig.data.pose_position = "POSE"
     bpy.context.view_layer.update()
     return mesh, rig, acts, objs
 
@@ -233,6 +261,39 @@ def fatten(bm, share=0.85, rounds=6):
 def region(groups, prefix):
     """The weight of the bones whose name starts with prefix, a vertex {bone: weight}."""
     return sum(w for n, w in groups.items() if n.startswith(prefix))
+
+
+def stiff_ears(s, mesh, rest):
+    """The stag's rig has no bones for its ear groups: bones of ours that keep still on the head."""
+    G = place(s) @ mesh.matrix_world
+    names, at = [g.name for g in mesh.vertex_groups], {}
+    for v in mesh.data.vertices:
+        for g in v.groups:
+            if g.weight > 0.3 and names[g.group].startswith("Ear") and names[g.group] not in rest.bones:
+                at.setdefault(names[g.group], []).append(G @ v.co)
+    at = {n: sum(c, V()) / len(c) for n, c in at.items()}
+    for n, c in sorted(at.items()):
+        side = n[-2:]
+        m = (at["Ear4" + side] - at["Ear1" + side]).to_track_quat("Y", "Z").to_matrix().to_4x4()
+        m.translation = c
+        rest.add(n, "Head", m, 0.05)
+
+
+def add_antlers(s, ex, objs):
+    """The antlers, a mesh of their own in the source, as they are: their left half on the head's bone; thin: how near a
+    tine's tip."""
+    o = next(o for o in objs if o.type == "MESH" and o.name.split(".")[0] == s["antlers"])
+    G = place(s) @ o.matrix_world
+    p, nor = [G @ v.co for v in o.data.vertices], [(G.to_3x3() @ v.normal).normalized() for v in o.data.vertices]
+    tree = BVHTree.FromPolygons(p, [tuple(f.vertices) for f in o.data.polygons])
+    faces = [tuple(f.vertices) for f in o.data.polygons if sum(p[i].x for i in f.vertices) > 0]
+    used = sorted({i for f in faces for i in f})
+    new = {i: k for k, i in enumerate(used)}
+    thin = []
+    for i in used:
+        h = tree.ray_cast(p[i] - nor[i] * 1e-4, -nor[i], 0.2)
+        thin.append(h[3] if h[0] is not None else 0.0)
+    ex.add(([p[i] for i in used], [tuple(new[i] for i in f) for f in faces]), "Head", "horn", thin=thin)
 
 
 def base_mesh(s, mesh, rest, coll, name):
@@ -737,6 +798,9 @@ def attributes(s, ob, parts, rest, mouth, n0, extra_names):
     a = {"pos": p, "nor": n}
     for k in animal_coat.PARTS:
         a[k] = parts.get(k, np.zeros(len(p)))
+    if a["nose"][:n0].max() < 0.5:  # the deer's nose has its hooves' material
+        w = np.array([region(x, "Head") > 0.5 for x in g])
+        a["nose"], a["hoof"] = a["hoof"] * w, a["hoof"] * ~w
     stray = (a["nose"] > 0) & (p[:, 1] < 0)  # the cow's flat udder patch: ours hangs behind it
     a["nose"] = np.where(stray, 0, a["nose"])
     a["light"], a["dark"] = blur(a["light"], 8 if s.get("smooth") else 2), blur(a["dark"], 1)
@@ -767,6 +831,8 @@ def attributes(s, ob, parts, rest, mouth, n0, extra_names):
     a["udder"] = parts.get("udder", np.zeros(len(p)))
     for k in extra_names:
         a[k] = parts[k]
+    if s.get("antlers"):
+        a["horntip"] = animal_coat.step(0.03, 0.012, a["thin"])
     a["flow"] = flow_field(rest, g, n, blur)
     a["worn"] = sum(a[k] for k in animal_coat.HARNESS)
     me.calc_loop_triangles()
@@ -1065,6 +1131,9 @@ def make_clips(s, name, rest, src_rig, acts, ob, count, rig):
         if "Jaw" in rest.bones:
             deg = lerp_keys(s["jaw"].get(suffix, [(0, 0), (1, 0)]), u)
             m["Jaw"] = m["Head"] @ rest.bones["Head"].inverted() @ rest.bones["Jaw"] @ Matrix.Rotation(math.radians(-deg), 4, "X")
+        for b in bones:
+            if b not in m:  # stiff_ears
+                m[b] = m[rest.parent[b]] @ rest.bones[rest.parent[b]].inverted() @ rest.bones[b]
         m = drop_tail(s, m, rest, rig) if suffix not in ("_die", "_run") else m
         return {b: m[b] for b in bones}
 
@@ -1078,7 +1147,7 @@ def make_clips(s, name, rest, src_rig, acts, ob, count, rig):
                 m = sample(s, rest, src_rig, acts[names[0]], ends[0] * i / n)
                 feet.append([(m[b].translation.y, m[b].translation.z) for b in ("FF.L", "FF.R", "FFB.L", "FFB.R")])
             stride = stride_of(feet)
-            pace = s["speed"] * (0.4 if suffix == "" else 1.0)
+            pace = s.get("walk", s["speed"] * 0.4) if suffix == "" else s["speed"]
             frames = max(6, round(stride / pace * FPS))
             print("{}{}: stride {:.2f} m, {:.2f} m/s -> {} frames".format(name, suffix, stride, pace, frames))
         else:
@@ -1121,6 +1190,7 @@ def build(bake=True, name=None, tex_path=None):
     coll = common.clear_collection(name + "_new")
     src, src_rig, acts, objs = load_source(s)
     rest = Rest(s, src_rig)
+    stiff_ears(s, src, rest)
     half, parts, eye, enor = base_mesh(s, src, rest, coll, name + "_half")
     # Dimples where the source had its flat eyes: part of the skin again.
     parts["eye"] = np.zeros(len(half.data.vertices))
@@ -1150,6 +1220,9 @@ def build(bake=True, name=None, tex_path=None):
             q = c + V((0.05, dy, -0.09))
             ex.add(tube([(q, 0.015, 0.015), (q - V((0, 0, 0.045)), 0.011, 0.011), (q - V((0, 0, 0.055)), 0.004, 0.004)], sub=1, n=7, ref=V((0, 1, 0))), "Back", "udder")
     extra_names = ("gaze", "glint")
+    if s.get("antlers"):
+        add_antlers(s, ex, objs)
+        extra_names += ("thin",)
     if s.get("mane"):
         skin = Skin(half)
         hang_mane(ex, skin, s, rest)

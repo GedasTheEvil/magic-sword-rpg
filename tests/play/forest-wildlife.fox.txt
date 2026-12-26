@@ -1,0 +1,6 @@
+# Plan forest-wildlife: a fox by itself in Pagirys' forest, east of the river; it runs from 9 m. Some carry a Fox fur.
+map pagirys
+at 349 315
+face 270
+time 16:30
+weather clear

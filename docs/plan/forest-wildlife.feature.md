@@ -1,6 +1,6 @@
 # Forest wildlife: deer, stags and foxes
 
-Status: draft 2026-12-26, size M, needs [animals-fight-back](solved/animals-fight-back.feature.md) first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size M, needs [animals-fight-back](solved/animals-fight-back.feature.md) first.
 
 ## Idea
 

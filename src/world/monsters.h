@@ -23,7 +23,8 @@
 // go home after losing the party; bats fly at a height and swoop. Timid ones (plan village-animals: farm animals,
 // birds) never start a fight: the party within their shy distance, or a hit on one of their kind, they flee (a bird
 // takes wing and lands where it lost the party, a farm animal goes home). The one hit fights back while it has half its
-// health or more, below that it flees too (plan animals-fight-back). Indoors (plan bat-cave) the same over the sectors'
+// health or more, below that it flees too (plan animals-fight-back). A herd (deer, stag) runs together (plan
+// forest-wildlife). Indoors (plan bat-cave) the same over the sectors'
 // floors: walls block sight, and the flyers too, which find their way as the walkers do. The rules of a bite or a blow
 // (rolls, health, experience) are src/rules/combat.h's: the game joins them (main.cpp). tests/unit/monsters_test.cpp
 // checks them.
@@ -59,6 +60,7 @@ constexpr float WASTE_TICK = 3.f; // ...its health lost once every so many secon
 constexpr float SHOT_SECONDS = 1.2f; // a shot with the bow, drawn to lowered (plan village-guards)...
 constexpr float SHOT_AFTER = 0.4f; // ...the arrow leaves this long before its end
 constexpr float PACK_CALL = 25.f; // metres round a pack's one that notices the party its kin come along (plan wolves)
+constexpr float HERD_CALL = 20.f; // metres round one that runs its herd runs with it (plan forest-wildlife)
 // Plan monsters-fight-monsters.
 constexpr float FOE_LOOK = 0.4f; // seconds between two looks for an enemy among the monsters...
 constexpr float FOE_NEAR = 80.f; // ...while the party is this near, metres
@@ -321,6 +323,8 @@ class Monsters {
 	void dropFoe(Monster& m) const; // its foe is dead, or its fight for the party over: it goes home
 	// The calm ones of its family near the pack monster that just noticed the party come along (plan wolves).
 	void callPack(const Monster& caller);
+	// The calm ones of its herd near one that takes flight run along, from the same `foe` (plan forest-wildlife).
+	void callHerd(const Monster& caller, int foe);
 };
 
 // Turns the world point (x, z) seen from (fromX, fromZ) into a yaw: 0 north, anticlockwise from above.

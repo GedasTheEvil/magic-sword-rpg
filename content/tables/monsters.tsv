@@ -40,7 +40,10 @@
 # is heard. Rows of one NAME share sounds and gap: the same cell. Empty: silent (its bite's sounds go by its model).
 # verb (plan animals-fight-back): what its blow does in the message line, "Cow butts Darius for 2"; empty: bites, a person hits.
 # enemies (plan monsters-fight-monsters): families, by spaces, it attacks where it sees them, as it does the party.
-id	name	family	tier	model	texture	size	facing	clips	hp	armour	attack	damage	speed	xp	resist_physical	resist_fire	resist_air	resist_water	resist_earth	resist_poison	resist_body	resist_mind	resist_spirit	resist_light	resist_dark	temper	nerve	sight	reach	gold	flies	wander	undead	shy	break	rise	hover	opacity	inflicts	shot	shot_range	shot_type	shot_name	shot_inflicts	shot_break	treasure	animal	pack	voice	verb	enemies
+# Wild game (plan forest-wildlife): deer (the hind), stag, fox; with `pack` a timid one that runs takes those of its herd near
+# along (any timid row with `pack`). walk: metres a second it wanders at, its walk clip's pace; empty: 0.4 of its speed.
+# carries (plan forest-wildlife): ITEM PERCENT%, that one item its corpse carries by the chance; not beside a treasure.
+id	name	family	tier	model	texture	size	facing	clips	hp	armour	attack	damage	speed	xp	resist_physical	resist_fire	resist_air	resist_water	resist_earth	resist_poison	resist_body	resist_mind	resist_spirit	resist_light	resist_dark	temper	nerve	sight	reach	gold	flies	wander	undead	shy	break	rise	hover	opacity	inflicts	shot	shot_range	shot_type	shot_name	shot_inflicts	shot_break	treasure	animal	pack	voice	verb	enemies	walk	carries
 rat	Rat	rat	1	rat		1.2			6	2	3	1d3	3	10												peaceful	wary	12	2.4	1d3		4															yes				
 rat_giant	Giant rat	rat	2	rat	rat_giant	1.8			16	4	6	1d6	3.5	30												hostile	wary	15	2.6	1d6		5															yes				
 rat_plague	Plague rat	rat	3	rat	rat_plague	2.2			32	6	10	2d4	4	80					10							hostile	reckless	18	2.8	2d6		5							diseased 20%								yes				
@@ -80,6 +83,9 @@ horse_dark	Horse	horse	3	horse	horse_dark	2.92		animal	60	3	2	1d6	4.0	4									
 horse_harnessed	Harnessed horse	horse_harnessed	1	horse_harnessed	horse_bay	2.54		animal	45	3	2	1d6	3.5	4												timid	reckless	12	1			6															yes		horse 45 always 40	butts	
 horse_harnessed_dun	Harnessed horse	horse_harnessed	2	horse_harnessed	horse	2.54		animal	45	3	2	1d6	3.5	4												timid	reckless	12	1			6															yes		horse 45 always 40	butts	
 horse_harnessed_dark	Harnessed horse	horse_harnessed	3	horse_harnessed	horse_dark	2.92		animal	60	3	2	1d6	4.0	4												timid	reckless	12	1			6															yes		horse 45 always 40	butts	
+deer	Deer	deer	1	deer		1.6		animal	25	1	2	1d3	6	5												timid	reckless	30	1.2			8		14													yes	yes		butts		1.2	
+stag	Stag	stag	1	stag		2.11		animal	50	3	6	2d4	6	12												timid	reckless	30	1.4			8		10													yes	yes		gores		1.3	
+fox	Fox	fox	1	fox		1.16		animal	12	2	3	1d3	5	4												timid	reckless	22	1			14		9													yes					1.2	fox_fur 40%
 wolf	Wolf	wolf	1	wolf		1.68			26	4	8	2d4	4.5	55												hostile	wary	18	2			8															yes	yes	wolf 240 night 400		
 wolf_grey	Grey wolf	wolf	2	wolf	wolf_grey	1.9			40	6	10	2d6	4.5	100												hostile	wary	18	2			8															yes	yes	wolf 240 night 400		
 wolf_leader	Pack leader	wolf	3	wolf	wolf_leader	2.15			64	10	13	2d8	4.8	200												hostile	reckless	22	2			8															yes	yes	wolf 240 night 400		

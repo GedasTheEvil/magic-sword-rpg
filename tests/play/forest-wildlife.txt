@@ -1,0 +1,11 @@
+# Plan forest-wildlife: the edge of Pagirys' eastern forest, a stag and three hinds ahead among the trees; they run from
+# 10 to 14 m. Darius and Eglė carry a bow: Q or a click in free look shoots.
+map pagirys
+at 331 402
+face 270
+time 16:30
+weather clear
+skill 1 bow normal 4
+wear 1 bow
+skill 4 bow normal 4
+wear 4 bow
