@@ -928,7 +928,7 @@ renews, never stacks. The message line says when one ends.
 * Without See Life a monster's info hides its health ("? / max", an empty bar) and, below expert, its states.
 * The minimap shows monsters only under Far Sight: every living one as a red dot; the corpses (their loot) from
   expert; the peaceful ones in yellow from master; at grandmaster armed traps (red) and shut secret doors (white) too.
-* Torchlight's radius by rank: 15, 20, 25, 30 m. Feather Fall prevents a fall's damage (Movement,
+* Torchlight's radius by rank: 15, 20, 25, 30 m (the lantern of every night outdoors: 10 m, weaker; Time). Feather Fall prevents a fall's damage (Movement,
   Falling).
 * Turn Undead (the `undead` column of monsters.tsv): the undead in sight within 30 m flee for its length; at normal
   only the unhurt; any hit ends it.
@@ -1793,8 +1793,15 @@ held while a screen is open (the character's, the spellbook, a building or a tal
 starts on day 1 at 9:00. The sun's path follows the date (plan calendar, above). Dawn and dusk: a warm, low sun and a red-orange horizon. Night: a dark blue sky
 with stars and a moon across the sky from the sun, whose cold light casts; never black, the terrain near by still
 shows. Indoors nothing changes but the clock. The party bar shows the sundial right of the minimap (a stone dial seen
-aslant, the style's shadow on the hour, none at night; hh:mm on its edge with calendar; its info box the time told). Lights of the
-night (the party's, windows, fires): a later plan.
+aslant, the style's shadow on the hour, none at night; hh:mm on its edge with calendar; its info box the time told).
+
+Lights of the night (plan night-lights, the implementer's choices, open to change), all following the sun under the horizon:
+* The party carries a lantern outdoors, always on in the dark, for free: weak, 10 m, no shadows. Torchlight takes its
+  place, brighter from its first rank and 15 m or more; indoors there is no lantern, a dark dungeon stays Torchlight's.
+* Windows glow in the houses of every people (`windows` in decor.tsv): homes from dusk to a bedtime of their own between
+  22:30 and 0:30, and again before a dark dawn; taverns, guilds, halls and the watch all night; churches and temples
+  dimly all night; barns, stores and mills never.
+* Outdoor fires (an altar, a brazier) light half as strongly again and half as far again at night.
 
 Weather (the user, 2026-12-17; plan [weather-sunlight](plan/solved/weather-sunlight.feature.md)): visual only, no
 effect on play; the simplest calculations. Looking at the sun fills the view with white glare. Clouds drift and dim the

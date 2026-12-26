@@ -1396,7 +1396,7 @@ std::vector<SceneLight> Exploration::ownLights(const Daylight& day) const {
 		constexpr float STRENGTH[RANKS] = {1.6f, 1.9f, 2.2f, 2.5f};
 		carried(STRENGTH[static_cast<size_t>(torch->rank)], static_cast<float>(torch->amount), 0.5f);
 	}
-	constexpr float LANTERN = 0.8f;
+	constexpr float LANTERN = 1.2f;
 	if (const float k = indoors() == nullptr ? lanternOf(day, torch != nullptr) : 0.f; k > 0.f)
 		carried(LANTERN * k, LANTERN_RADIUS, 0.f);
 	std::uint32_t seed = 11;

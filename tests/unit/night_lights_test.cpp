@@ -1,5 +1,6 @@
-// The lights of the night (plan night-lights): the party's lantern by the sun, none under Torchlight; the houses' windows
-// by the dusk, their bedtimes and their kind; the fires stronger in the dark; every people's houses have panes to light.
+// The lights of the night (plan night-lights): the party's lantern by the sun, none under Torchlight; the houses'
+// windows by the dusk, their bedtimes and their kind; the fires stronger in the dark; every people's houses have panes
+// to light.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/model/detail_map.h"
@@ -51,7 +52,8 @@ TEST_CASE("night-lights: windows are dark by day, lit in the evening, the homes 
 TEST_CASE("night-lights: the homes do not all go to bed at once") {
 	int lit = 0;
 	for (std::uint32_t house = 0; house < 100; house++)
-		lit += windowGlow(WindowLight::Home, houseSeed(static_cast<float>(house) * 9.1f, 41.f), at(23.5)) > 0.5f ? 1 : 0;
+		lit += windowGlow(WindowLight::Home, houseSeed(static_cast<float>(house) * 9.1f, 41.f), at(23.5)) > 0.5f ? 1
+																												 : 0;
 	CHECK(lit > 25);
 	CHECK(lit < 75);
 }
@@ -68,8 +70,17 @@ TEST_CASE("night-lights: the houses of every people are lit, and a lit building 
 	const std::optional<Tables> loaded = loadTables(TABLES_DIR, errors);
 	REQUIRE(loaded);
 	const Tables& tables = *loaded;
-	for (const char* id : {"log_house", "log_house_small", "tavern", "chief_hall", "timber_frame_house", "merchant_house",
-						   "order_convent", "izba", "izba_long", "kremlin_terem"}) {
+	for (const char* id :
+		 {"log_house",
+		  "log_house_small",
+		  "tavern",
+		  "chief_hall",
+		  "timber_frame_house",
+		  "merchant_house",
+		  "order_convent",
+		  "izba",
+		  "izba_long",
+		  "kremlin_terem"}) {
 		CAPTURE(id);
 		REQUIRE(tables.decorRow(id) != nullptr);
 		CHECK(tables.decorRow(id)->windows != WindowLight::Dark);

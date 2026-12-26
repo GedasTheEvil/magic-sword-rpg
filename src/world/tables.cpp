@@ -335,8 +335,18 @@ constexpr TsvColumn ENCHANTMENT_COLUMNS[] = {
 	{"price_factor"},
 };
 
-constexpr TsvColumn DECOR_COLUMNS[] =
-	{{"id", true}, {"name", true}, {"model", true}, {"texture"}, {"fire"}, {"fire_at"}, {"box"}, {"floats"}, {"speed"}, {"windows"}};
+constexpr TsvColumn DECOR_COLUMNS[] = {
+	{"id", true},
+	{"name", true},
+	{"model", true},
+	{"texture"},
+	{"fire"},
+	{"fire_at"},
+	{"box"},
+	{"floats"},
+	{"speed"},
+	{"windows"}
+};
 
 // `X Y Z` metres into the row's fire position; an error without three numbers, or with fire_at but no fire.
 void readFireAt(TsvReader& r, DecorRow& d) {

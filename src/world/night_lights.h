@@ -14,7 +14,7 @@
 
 // The lantern's strength outdoors, 0 to 1; none under Torchlight (`torchlight`), which is brighter and reaches farther.
 [[nodiscard]] float lanternOf(const Daylight& day, bool torchlight);
-constexpr float LANTERN_RADIUS = 9.f; // metres; Torchlight's least is 15
+constexpr float LANTERN_RADIUS = 10.f; // metres; Torchlight's least is 15
 
 // A house's own number from its place: which of them goes to bed when.
 [[nodiscard]] std::uint32_t houseSeed(float x, float z);

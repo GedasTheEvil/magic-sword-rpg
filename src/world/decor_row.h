@@ -20,8 +20,8 @@ enum class FlameKind : std::uint8_t {
 }; // Smoke: a fire inside, no light, through the roof (plan pirtis); Chimney: the same, out of a chimney (plan banya)
 constexpr std::array<const char*, 6> FLAME_NAMES = {"", "torch", "brazier", "lamp", "smoke", "chimney"};
 
-// When a building's windows are lit at night (plan night-lights; night_lights.h): a home till bedtime, late all night (a
-// tavern, a watch), dim all night (a church's candles).
+// When a building's windows are lit at night (plan night-lights; night_lights.h): a home till bedtime, late all night
+// (a tavern, a watch), dim all night (a church's candles).
 enum class WindowLight : std::uint8_t { Dark, Home, Late, Dim };
 constexpr std::array<const char*, 4> WINDOW_LIGHT_NAMES = {"", "home", "late", "dim"};
 

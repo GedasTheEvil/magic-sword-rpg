@@ -115,8 +115,8 @@ void setOwnNormalMap(unsigned texture);
 // setNormalMap: rows its detail map's, edge the GL texture of its fieldstones' distance to their joints (0: none); a
 // model with the detail's vertex attributes (AnimatedModel::SetDetail) alone. Null ends it.
 void setDetail(const DetailMap* map, unsigned edge = 0);
-// The light behind the next draws' window panes (plan night-lights), added to them alone; black ends it. Only for a model
-// with the detail's vertex attributes, whose detail map marks the panes (no layer, u their share).
+// The light behind the next draws' window panes (plan night-lights), added to them alone; black ends it. Only for a
+// model with the detail's vertex attributes, whose detail map marks the panes (no layer, u their share).
 void setWindowGlow(float r, float g, float b);
 constexpr unsigned DETAIL_ATTRIB = 8; // u, v, layer
 constexpr unsigned DETAIL_ALONG_ATTRIB = 9; // the texture's coordinates' change along the detail's u, v

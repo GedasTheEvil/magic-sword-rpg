@@ -70,7 +70,8 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   `common.detail(mat, layer, ...)`, the layers in `common.DETAIL`: brick, tile, plank and shingle give the cell their
   pattern has, so the sharp joints lie on the baked ones; wood runs along the log or board by itself; plain colours get
   theirs by name (`flat_detail` in `village.py`); 2. run the tool; its "no detail" line should name glass, water and
-  gold only; 3. look at it on `content/maps/test/test-buildings/` from 1, 2 and 5 m, in the sun and in the shade.
+  gold only, its "panes" line count the windows' faces (materials named `pane` or `glass`: they glow at night when the
+  building's decor.tsv row has `windows`, plan night-lights); 3. look at it on `content/maps/test/test-buildings/` from 1, 2 and 5 m, in the sun and in the shade.
   Changed model, UVs or texture: run it again. A new material: a picture in `tools/textures/details.py`, its layer in
   `common.DETAIL` and `render/detail.cpp`.
 * `tools/black_texels.py` - black faces: the share of each building's surface whose texels are pure black (`make check`

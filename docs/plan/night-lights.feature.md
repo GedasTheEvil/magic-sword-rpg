@@ -1,6 +1,6 @@
 # Lights of the night: the party's light, lit windows, the fire altar
 
-Status: draft 2026-12-15, size M, prio low, needs nothing first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-15, size M, prio low, needs nothing first.
 
 ## Idea
 
@@ -19,7 +19,19 @@ the outdoor night is dark blue under the moon (`dayAt` in `world/daylight.*`), t
 * **The fire altar** (and any `decor` fire): its flame light stronger at night, as the flames are now.
 * Unit tests: the party light's strength at noon, dusk and midnight.
 
+## Built, and the decisions taken (2026-12-26)
+
+* Torchlight exists since the draft (15 to 30 m). The party's light is a lantern, always on outdoors at night, for free,
+  10 m and weaker than Torchlight's first rank, which takes its place; none indoors. To undo: `lanternOf` returns 0.
+* Windows: a glow added in the lit shader to the panes' faces only, marked in each building's `.detail`; no point
+  lights. Its shader variant draws only lit buildings at night, by day nothing more is drawn or computed.
+* decor.tsv `windows`: home, late, dim. The castle gate and tower of the Balts, the Guild of Earth and the smithy have no
+  panes: they stay dark.
+* 22:00 is still dusk in a new game's late May (the sun sets about 21:45): the play scripts take 14 September.
+
 ## Play-test
 
 * `bin/game --play tests/play/night-lights.txt` (Laumkiemis at 22:00): the ground round the party lit warm, windows
-  glowing, the altar's fire throwing light on the houses near it.
+  glowing, the altar's fire by the Guild of Fire throwing light on the house behind it. Z: Torchlight, clearly brighter.
+* `bin/game --play tests/play/night-lights.ritterburg.txt`: the main street's windows lit; stay (a minute is a second)
+  from 22:30 on: one house after the other goes dark, the Order's castle does not.
