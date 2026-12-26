@@ -255,6 +255,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | path | the Christian path, the Pagan path | the whole party's one story choice midgame, never changed; gates master teachers, the third promotion, Light and Dark (design.md Party; plan path-choice) | |
 | Leitis | Leitis | the duke's warrior: the Fighter's Pagan third tier (`fighter_dark`), the duke's castle guards and their gear set (plans tier3-perks, leitis-guards, leitis-gear) | `classes.tsv` |
 | man-at-arms | Man-at-arms | a paid soldier of the Order, below its knights: mail, a white surcoat, a kettle hat, a spear and a heater shield; guards Ritterburg (plan order-commander) | `order_guard`, `villagers.py` `guard="order"` |
+| druzhina | druzhina | a Slavic prince's own guards, who live in his kremlin: a pointed helm, mail over a red kaftan, a long shield, a spear; Belozersk's (plan belozersk-town-life) | `slav_guard`, `villagers.py` `guard="druzhina"` |
 | commander | the Order's commander | the komtur: the crusader knight who rules an Order's town and castle, Ritterburg's Konrad von Wolfsee; the prior heads the monks (plan order-commander) | `konrad` |
 | honorary promotion | Honorary <class> | the award a party with no member of a promotion quest's class gets for doing it (MM7's; plan promotion-quests) | `awards.tsv` `honorary_*`, `promoteParty` |
 | scrivener | Scrivener | a lay copyist who sells spell books in a Christian town, Ritterburg's Ambrosius in his scriptorium: no guild, a book for gold (plan order-shops) | `ambrosius`, `scriptorium` |

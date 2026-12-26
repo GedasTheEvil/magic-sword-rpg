@@ -1,0 +1,5 @@
+# Play-test of plan belozersk-town-life: the landing: boats at the piers, nets, the storehouse.
+map belozersk
+at 241 188
+face 0
+time 11:00

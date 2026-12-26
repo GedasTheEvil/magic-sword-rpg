@@ -24,7 +24,8 @@ so export the whole sheet.
   basket, the smelted blooms), charcoal_pile (a heap between logs, a basket).
 * town_fences (plan belozersk-town-life): board_fence, 4 m of pointed boards 1.25 m high, board_fence_short, 2 m of it; rail_fence, 4 m of
   three rough rails, for fields; horse_rail, a rail to tie horses to with a trough of hay under it (the horses in front, -Y). Few
-  triangles and one draw call for 4 m: a town has hundreds of metres of them. The posts stand 1 m inside the ends, so that pieces
+  triangles; board_fence_long and rail_fence_long (8 m) are the same pieces in a row (ROWS), one draw call for all: a town has
+  hundreds of metres of them. The posts stand 1 m inside the ends, so that pieces
   join end to end.
 """
 
@@ -719,6 +720,8 @@ MODELS = {  # model: (its sheet, its parts)
     **{n: ("town_fences", [n]) for n in ("board_fence", "board_fence_short", "rail_fence", "horse_rail")},
     **{n: ("hill_fort", [n]) for n in ("spear_rack", "horn_post", "bench", "amber_table", "iron_heap", "charcoal_pile")},
 }
+# A part set down several times, at these x: one draw call for a long run of fence, the texels shared.
+ROWS = {"board_fence_long": ("board_fence", (-2.0, 2.0)), "rail_fence_long": ("rail_fence", (-2.0, 2.0))}
 # Parts that would get too few texels, or need none: their scale in the unwrap.
 BOOST = {"town_signs": {"sign": 1.5, "post": 0.7, "rock": 0.6}, "town_market": {"fish": 1.5, "pot": 1.3, "egg": 1.3, "mushroom": 1.3, "awning": 0.7},
          "town_boats": {"hull": 0.8}, "town_yard": {"net": 1.6, "log": 0.7},
@@ -743,6 +746,27 @@ def pick(whole, s, name, parts, coll):
         else:
             gone.append(v)
     bmesh.ops.delete(bm, geom=gone, context="VERTS")
+    bm.to_mesh(obj.data)
+    bm.free()
+    return obj
+
+
+def in_row(one, name, xs, coll):
+    """The model of the object `one` set down at each x of xs."""
+    import bmesh
+    from mathutils import Matrix
+
+    obj = one.copy()
+    obj.data = one.data.copy()
+    obj.name = obj.data.name = name
+    coll.objects.link(obj)
+    bm = bmesh.new()
+    for x in xs:
+        bm.from_mesh(one.data)
+        new = [v for v in bm.verts if not v.tag]
+        bmesh.ops.transform(bm, matrix=Matrix.Translation((x, 0, 0)), verts=new)
+        for v in bm.verts:
+            v.tag = True
     bm.to_mesh(obj.data)
     bm.free()
     return obj
@@ -773,6 +797,10 @@ def build(bake=True, tex_dir=None, only=None):
             obj = objs[name] = pick(whole, s, name, parts, coll)
             (x0, x1), (y0, y1), (z0, z1) = trees.extents(obj)
             print("{}: {} tris, x {:.2f}..{:.2f}, y {:.2f}..{:.2f}, z {:.2f}..{:.2f} (m)".format(name, common.tri_count(obj), x0, x1, y0, y1, z0, z1))
+        for name, (part, xs) in ROWS.items():
+            if part in s.names:
+                obj = objs[name] = in_row(objs[part], name, xs, coll)
+                print("{}: {} tris".format(name, common.tri_count(obj)))
         whole.hide_render = True  # the next sheet's bake is not shaded by it
         for obj in objs.values():
             obj.hide_render = True

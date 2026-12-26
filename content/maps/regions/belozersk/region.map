@@ -5,7 +5,8 @@
 # the landing on the river west of the kremlin; the post mill on a rise at the east lane's end; fields south; spruce
 # forest north of the river, east and south. A track fords the river east of the town to a glade in the north-east forest.
 # The market, the tavern and the smith in three izbas round the square, the church in the kremlin (plan slavic-shops).
-# Room left for later plans: the Hunter's
+# Its life (plan belozersk-town-life): fenced yards, the market, boats, guards; the trading quarter stays without a wall. Kept free:
+# the streets, the gaps in the fences, the ways to the doors, the kremlin's gate. Room left for later plans: the Hunter's
 # master in the glade, 450,90, or by the square (plan promotion-quests).
 # Its first draft by tools/map/region_gen.py (plan map-tools):
 #   tools/map/region_gen.py belozersk --seed 41 --hills 14 --flat 303,274,60 --lake 104,176,60 --river 514,150;475,168;430,206;392,236;367,222;362,185;350,150;316,134;276,135;230,150;180,164 --road 0,286;60,291;120,289;180,277;235,273;303,274
@@ -37,7 +38,7 @@ start 303 285 yaw 0
 edge west kernave 7
 
 # ---- placed (plan slavic-town)
-# The market square: the sweep well, carts and barrels of the traders.
+# The market square: the sweep well, barrels (the stalls and the scales: below, plan belozersk-town-life).
 decor well_sweep 309.5 266.5 yaw 30
 decor barrel_stack 293 278.8 yaw 60
 decor barrel 298.2 283.6
@@ -885,7 +886,7 @@ door 316.89 284.40 screen belozersk_market yaw 53
 door 290.49 286.02 screen belozersk_smithy yaw 314
 
 # ---- the yards (plan belozersk-town-life): an izba (some with green or red shutters, some longer), its porch to the street;
-# a board fence from house to house and round the yard behind, one gap a yard for the cart, 2.9 m or more; a dug kitchen bed
+# a board fence from house to house and round the yard behind, one gap a yard for the cart, 2.8 m or more; a dug kitchen bed
 # (surface `field`). Fences: board_fence 4 m, board_fence_short 2 m, end to end; written once by a script, now edited by hand.
 # The west street, north side
 # yard_7: red shutters
@@ -894,7 +895,7 @@ decor board_fence 206 266.3
 decor board_fence_short 209 266.3
 decor board_fence_short 220 266.3
 decor ambar 213.92 255.06 yaw 3
-decor barrel_stack 207.1 262.6 yaw 93
+decor barrel 207.1 262.6 yaw 93
 # yard_6: the longer izba, its yard gate shut
 decor izba_long 230.6 263.3 yaw 2
 decor board_fence_short 222 266.3
@@ -916,44 +917,26 @@ decor board_fence_short 259 266.3
 decor board_fence_short 265.2 266.3
 decor board_fence_short 273 266.3
 decor ambar 270.9 254.05 yaw 359
-decor barrel_stack 264.9 261.4 yaw 89
+decor barrel 264.9 261.4 yaw 89
 # the fences between the yards and behind them
-decor board_fence 204 264.3 yaw 90
-decor board_fence 204 260.3 yaw 90
-decor board_fence 204 256.3 yaw 90
-decor board_fence 204 252.3 yaw 90
-decor board_fence 221 264.3 yaw 90
-decor board_fence 221 260.3 yaw 90
-decor board_fence 221 256.3 yaw 90
-decor board_fence 221 252.3 yaw 90
-decor board_fence 239.45 264.3 yaw 90
-decor board_fence 239.45 260.3 yaw 90
-decor board_fence 239.45 256.3 yaw 90
-decor board_fence 239.45 252.3 yaw 90
-decor board_fence 258 264.3 yaw 90
-decor board_fence 258 260.3 yaw 90
-decor board_fence 258 256.3 yaw 90
-decor board_fence 258 252.3 yaw 90
-decor board_fence 274 264.3 yaw 90
-decor board_fence 274 260.3 yaw 90
-decor board_fence 274 256.3 yaw 90
-decor board_fence 274 252.3 yaw 90
-decor board_fence 206 250.3 yaw 180
-decor board_fence 210 250.3 yaw 180
-decor board_fence 214 250.3 yaw 180
-decor board_fence 218 250.3 yaw 180
-decor board_fence 222 250.3 yaw 180
-decor board_fence 226 250.3 yaw 180
-decor board_fence 230 250.3 yaw 180
-decor board_fence 234 250.3 yaw 180
-decor board_fence 238 250.3 yaw 180
-decor board_fence 242 250.3 yaw 180
-decor board_fence 246 250.3 yaw 180
-decor board_fence 250 250.3 yaw 180
-decor board_fence 254 250.3 yaw 180
-decor board_fence 258 250.3 yaw 180
-decor board_fence 262 250.3 yaw 180
-decor board_fence 266 250.3 yaw 180
+decor board_fence_long 204 262.3 yaw 90
+decor board_fence_long 204 254.3 yaw 90
+decor board_fence_long 221 262.3 yaw 90
+decor board_fence_long 221 254.3 yaw 90
+decor board_fence_long 239.45 262.3 yaw 90
+decor board_fence_long 239.45 254.3 yaw 90
+decor board_fence_long 258 262.3 yaw 90
+decor board_fence_long 258 254.3 yaw 90
+decor board_fence_long 274 262.3 yaw 90
+decor board_fence_long 274 254.3 yaw 90
+decor board_fence_long 208 250.3 yaw 180
+decor board_fence_long 216 250.3 yaw 180
+decor board_fence_long 224 250.3 yaw 180
+decor board_fence_long 232 250.3 yaw 180
+decor board_fence_long 240 250.3 yaw 180
+decor board_fence_long 248 250.3 yaw 180
+decor board_fence_long 256 250.3 yaw 180
+decor board_fence_long 264 250.3 yaw 180
 decor board_fence 270 250.3 yaw 180
 decor board_fence_short 273 250.3 yaw 180
 # The west street, south side
@@ -966,8 +949,7 @@ decor haystack 258.5 291.9 yaw 180
 decor barrel 260.2 285.5 yaw 180
 # yard_9: 
 decor izba 237.3 284.1 yaw 181
-decor board_fence 244.5 281.2 yaw 180
-decor board_fence 240.5 281.2 yaw 180
+decor board_fence_long 242.5 281.2 yaw 180
 decor board_fence_short 229 281.2 yaw 180
 decor haystack 239.94 292.06 yaw 181
 decor barrel 241.5 285.7 yaw 181
@@ -975,49 +957,32 @@ decor woodpile 236.18 288.52 yaw 1
 # yard_10: the candle maker's
 decor izba_green 218.5 284.8 yaw 183
 decor board_fence_short 227 281.2 yaw 180
-decor board_fence 210 281.2 yaw 180
-decor board_fence 214 281.2 yaw 180
+decor board_fence_long 212 281.2 yaw 180
 decor ambar 215.98 293.94 yaw 183
-decor barrel_stack 214.2 286.4 yaw 273
+decor barrel 214.2 286.4 yaw 273
 # the fences between the yards and behind them
-decor board_fence 264 283.2 yaw 270
-decor board_fence 264 287.2 yaw 270
-decor board_fence 264 291.2 yaw 270
-decor board_fence 264 295.2 yaw 270
-decor board_fence 246.5 283.2 yaw 270
-decor board_fence 246.5 287.2 yaw 270
-decor board_fence 246.5 291.2 yaw 270
-decor board_fence 246.5 295.2 yaw 270
-decor board_fence 228 283.2 yaw 270
-decor board_fence 228 287.2 yaw 270
-decor board_fence 228 291.2 yaw 270
-decor board_fence 228 295.2 yaw 270
-decor board_fence 208 283.2 yaw 270
-decor board_fence 208 287.2 yaw 270
-decor board_fence 208 291.2 yaw 270
-decor board_fence 208 295.2 yaw 270
-decor board_fence 262 297.2
-decor board_fence 258 297.2
-decor board_fence 254 297.2
-decor board_fence 250 297.2
-decor board_fence 246 297.2
-decor board_fence 242 297.2
-decor board_fence 238 297.2
-decor board_fence 234 297.2
-decor board_fence 230 297.2
-decor board_fence 226 297.2
-decor board_fence 222 297.2
-decor board_fence 218 297.2
-decor board_fence 214 297.2
-decor board_fence 210 297.2
+decor board_fence_long 264 285.2 yaw 270
+decor board_fence_long 264 293.2 yaw 270
+decor board_fence_long 246.5 285.2 yaw 270
+decor board_fence_long 246.5 293.2 yaw 270
+decor board_fence_long 228 285.2 yaw 270
+decor board_fence_long 228 293.2 yaw 270
+decor board_fence_long 208 285.2 yaw 270
+decor board_fence_long 208 293.2 yaw 270
+decor board_fence_long 260 297.2
+decor board_fence_long 252 297.2
+decor board_fence_long 244 297.2
+decor board_fence_long 236 297.2
+decor board_fence_long 228 297.2
+decor board_fence_long 220 297.2
+decor board_fence_long 212 297.2
 # The east street, south side
 # yard_13: 
 decor izba 381.9 293.2 yaw 177
-decor board_fence 389.83 290.97 yaw 174.6
-decor board_fence 385.85 290.59 yaw 174.6
+decor board_fence_long 387.84 290.78 yaw 174.6
 decor board_fence_short 373.35 289.41 yaw 174.6
 decor ambar 378.43 302.03 yaw 177
-decor barrel_stack 386.03 295.2 yaw 267
+decor barrel 386.03 295.2 yaw 267
 # yard_12: the longer izba
 decor izba_long 362.5 291.6 yaw 174
 decor board_fence_short 371.36 289.22 yaw 174.6
@@ -1034,36 +999,21 @@ decor board_fence_short 341.05 286.36 yaw 174.6
 decor haystack 345.15 297.82 yaw 174
 decor barrel 339.27 290.81 yaw 174
 # the fences between the yards and behind them
-decor board_fence 391.63 293.15 yaw 264.6
-decor board_fence 391.26 297.13 yaw 264.6
-decor board_fence 390.88 301.11 yaw 264.6
-decor board_fence 390.5 305.1 yaw 264.6
-decor board_fence 372.17 291.31 yaw 264.6
-decor board_fence 371.79 295.29 yaw 264.6
-decor board_fence 371.42 299.27 yaw 264.6
-decor board_fence 371.04 303.26 yaw 264.6
-decor board_fence 353.8 289.57 yaw 264.6
-decor board_fence 353.43 293.55 yaw 264.6
-decor board_fence 353.05 297.54 yaw 264.6
-decor board_fence 352.67 301.52 yaw 264.6
-decor board_fence 335.88 287.88 yaw 264.6
-decor board_fence 335.51 291.86 yaw 264.6
-decor board_fence 335.13 295.84 yaw 264.6
-decor board_fence 334.75 299.83 yaw 264.6
-decor board_fence 388.32 306.9 yaw 354.6
-decor board_fence 384.34 306.52 yaw 354.6
-decor board_fence 380.36 306.15 yaw 354.6
-decor board_fence 376.38 305.77 yaw 354.6
-decor board_fence 372.4 305.39 yaw 354.6
-decor board_fence 368.41 305.02 yaw 354.6
-decor board_fence 364.43 304.64 yaw 354.6
-decor board_fence 360.45 304.26 yaw 354.6
-decor board_fence 356.47 303.89 yaw 354.6
-decor board_fence 352.48 303.51 yaw 354.6
-decor board_fence 348.5 303.13 yaw 354.6
-decor board_fence 344.52 302.76 yaw 354.6
-decor board_fence 340.54 302.38 yaw 354.6
-decor board_fence 336.56 302 yaw 354.6
+decor board_fence_long 391.45 295.14 yaw 264.6
+decor board_fence_long 390.69 303.1 yaw 264.6
+decor board_fence_long 371.98 293.3 yaw 264.6
+decor board_fence_long 371.23 301.26 yaw 264.6
+decor board_fence_long 353.61 291.56 yaw 264.6
+decor board_fence_long 352.86 299.53 yaw 264.6
+decor board_fence_long 335.69 289.87 yaw 264.6
+decor board_fence_long 334.94 297.83 yaw 264.6
+decor board_fence_long 386.33 306.71 yaw 354.6
+decor board_fence_long 378.37 305.96 yaw 354.6
+decor board_fence_long 370.4 305.2 yaw 354.6
+decor board_fence_long 362.44 304.45 yaw 354.6
+decor board_fence_long 354.48 303.7 yaw 354.6
+decor board_fence_long 346.51 302.95 yaw 354.6
+decor board_fence_long 338.55 302.19 yaw 354.6
 # The east street, north side
 # yard_14: Milava's
 decor izba_green 350.8 269.3 yaw 354
@@ -1074,19 +1024,16 @@ decor barrel 346.78 267.28 yaw 354
 decor woodpile 352.45 265.05 yaw 174
 # yard_15: 
 decor izba 369.5 271.2 yaw 355
-decor board_fence 361.82 273.64 yaw 354.2
-decor board_fence 365.8 274.04 yaw 354.2
+decor board_fence_long 363.81 273.84 yaw 354.2
 decor board_fence_short 378.33 275.31 yaw 354.2
 decor board_fence_short 373.16 274.79 yaw 354.2
 decor haystack 367.71 263.01 yaw 355
 decor barrel 365.48 269.18 yaw 355
 # the fences between the yards and behind them
-decor board_fence 343.71 269.79 yaw 84.2
-decor board_fence 344.12 265.81 yaw 84.2
+decor board_fence_long 343.92 267.8 yaw 84.2
 decor board_fence 344.52 261.83 yaw 84.2
 decor board_fence_short 344.83 258.84 yaw 84.2
-decor board_fence 360.03 271.44 yaw 84.2
-decor board_fence 360.43 267.46 yaw 84.2
+decor board_fence_long 360.23 269.45 yaw 84.2
 decor board_fence 360.84 263.48 yaw 84.2
 decor board_fence_short 361.14 260.5 yaw 84.2
 decor board_fence 379.53 273.42 yaw 84.2
@@ -1105,111 +1052,82 @@ decor board_fence 378.75 261.28 yaw 174.2
 # The south street, west side; the fields behind share the fence
 # yard_20: 
 decor izba_green 296 357.5 yaw 89
-decor board_fence 295 365 yaw 90
-decor board_fence 295 361 yaw 90
-decor board_fence_short 295 350.5 yaw 90
+decor board_fence_long 295 363 yaw 90
 decor haystack 287.96 359.86 yaw 89
 decor barrel 292.6 361.7 yaw 89
 # yard_18: Nekras'
 decor izba_red 295.2 340.3 yaw 99
-decor board_fence 295 347.5 yaw 90
-decor board_fence 295 343.5 yaw 90
+decor board_fence_long 295 345.5 yaw 90
 decor board_fence_short 295 332.5 yaw 90
 decor haystack 287.69 344.02 yaw 99
 decor barrel 292.6 344.5 yaw 99
 # yard_16: 
 decor izba 292.2 321 yaw 96
-decor board_fence 295 329.5 yaw 90
-decor board_fence 295 325.5 yaw 90
-decor board_fence_short 295 314 yaw 90
+decor board_fence_long 295 327.5 yaw 90
+decor board_fence_short 295 312 yaw 90
 decor ambar 283.4 318.96 yaw 96
-decor barrel_stack 290.6 325.3 yaw 186
+decor barrel 290.6 325.3 yaw 186
 # the fences between the yards and behind them
-decor board_fence 293 367 yaw 180
-decor board_fence 289 367 yaw 180
+decor board_fence_long 291 367 yaw 180
 decor board_fence 285 367 yaw 180
 decor board_fence_short 282 367 yaw 180
-decor board_fence 293 349.5 yaw 180
-decor board_fence 289 349.5 yaw 180
+decor board_fence_long 291 349.5 yaw 180
 decor board_fence 285 349.5 yaw 180
 decor board_fence_short 282 349.5 yaw 180
-decor board_fence 293 331.5 yaw 180
-decor board_fence 289 331.5 yaw 180
+decor board_fence_long 291 331.5 yaw 180
 decor board_fence 285 331.5 yaw 180
 decor board_fence_short 282 331.5 yaw 180
-decor board_fence 293 313 yaw 180
-decor board_fence 289 313 yaw 180
-decor board_fence 285 313 yaw 180
-decor board_fence_short 282 313 yaw 180
-decor board_fence 281 365 yaw 270
-decor board_fence 281 361 yaw 270
-decor board_fence 281 357 yaw 270
-decor board_fence 281 353 yaw 270
-decor board_fence 281 349 yaw 270
-decor board_fence 281 345 yaw 270
-decor board_fence 281 341 yaw 270
-decor board_fence 281 337 yaw 270
-decor board_fence 281 333 yaw 270
-decor board_fence 281 329 yaw 270
-decor board_fence 281 325 yaw 270
-decor board_fence 281 321 yaw 270
-decor board_fence 281 317 yaw 270
-decor board_fence_short 281 314 yaw 270
+decor board_fence_long 291 311 yaw 180
+decor board_fence 285 311 yaw 180
+decor board_fence_short 282 311 yaw 180
+decor board_fence_long 281 363 yaw 270
+decor board_fence_long 281 355 yaw 270
+decor board_fence_long 281 347 yaw 270
+decor board_fence_long 281 339 yaw 270
+decor board_fence_long 281 331 yaw 270
+decor board_fence_long 281 323 yaw 270
+decor board_fence_long 281 315 yaw 270
 # The south street, east side
 # yard_17: 
 decor izba_green 313.4 321.6 yaw 277
 decor board_fence_short 315 314 yaw 270
-decor board_fence 315 329 yaw 270
-decor board_fence 315 325 yaw 270
+decor board_fence_long 315 327 yaw 270
 decor haystack 321.04 318.14 yaw 277
 decor barrel 317.4 325.7 yaw 277
 decor woodpile 317.91 322.25 yaw 97
 # yard_19: the boat builder's
 decor izba 316.3 340.5 yaw 276
 decor board_fence_short 315 332 yaw 270
-decor board_fence 315 350.5 yaw 270
-decor board_fence 315 346.5 yaw 270
+decor board_fence_long 315 348.5 yaw 270
 decor board_fence_short 315 343.5 yaw 270
 decor ambar 325.56 342.54 yaw 276
-decor barrel_stack 318 344.8 yaw 6
+decor barrel 318 344.8 yaw 6
 # yard_21: red shutters
 decor izba_red 316.8 361.2 yaw 267
 decor board_fence_short 315 353.5 yaw 270
-decor board_fence 315 369 yaw 270
-decor board_fence 315 365 yaw 270
+decor board_fence_long 315 367 yaw 270
 decor haystack 324.92 359.12 yaw 267
 decor barrel 318.4 365.3 yaw 267
 # the fences between the yards and behind them
-decor board_fence 317 313
-decor board_fence 321 313
+decor board_fence_long 319 313
 decor board_fence 325 313
 decor board_fence_short 328 313
-decor board_fence 317 331
-decor board_fence 321 331
+decor board_fence_long 319 331
 decor board_fence 325 331
 decor board_fence_short 328 331
-decor board_fence 317 352.5
-decor board_fence 321 352.5
+decor board_fence_long 319 352.5
 decor board_fence 325 352.5
 decor board_fence_short 328 352.5
-decor board_fence 317 371
-decor board_fence 321 371
+decor board_fence_long 319 371
 decor board_fence 325 371
 decor board_fence_short 328 371
-decor board_fence 329 315 yaw 90
-decor board_fence 329 319 yaw 90
-decor board_fence 329 323 yaw 90
-decor board_fence 329 327 yaw 90
-decor board_fence 329 331 yaw 90
-decor board_fence 329 335 yaw 90
-decor board_fence 329 339 yaw 90
-decor board_fence 329 343 yaw 90
-decor board_fence 329 347 yaw 90
-decor board_fence 329 351 yaw 90
-decor board_fence 329 355 yaw 90
-decor board_fence 329 359 yaw 90
-decor board_fence 329 363 yaw 90
-decor board_fence 329 367 yaw 90
+decor board_fence_long 329 317 yaw 90
+decor board_fence_long 329 325 yaw 90
+decor board_fence_long 329 333 yaw 90
+decor board_fence_long 329 341 yaw 90
+decor board_fence_long 329 349 yaw 90
+decor board_fence_long 329 357 yaw 90
+decor board_fence_long 329 365 yaw 90
 decor board_fence_short 329 370 yaw 90
 # The square: the tavern, the stores, the smithy
 # yard_1: the tavern
@@ -1254,23 +1172,20 @@ decor haystack 266.29 206.35 yaw 295
 decor barrel 256.14 209.43 yaw 295
 decor woodpile 262.78 215.38 yaw 25
 # The fields south, each behind rails of its own; a gap of 4 m to the lane side. The yards' back fences close the rest.
-decor rail_fence 223 345 yaw 180
-decor rail_fence 227 345 yaw 180
-decor rail_fence 231 345 yaw 180
-decor rail_fence 235 345 yaw 180
-decor rail_fence 239 345 yaw 180
-decor rail_fence 243 345 yaw 180
-decor rail_fence 247 345 yaw 180
-decor rail_fence 251 345 yaw 180
-decor rail_fence 255 345 yaw 180
-decor rail_fence 259 345 yaw 180
-decor rail_fence 263 345 yaw 180
-decor rail_fence 267 345 yaw 180
-decor rail_fence 271 345 yaw 180
-decor rail_fence 275 345 yaw 180
-decor rail_fence 279 345 yaw 180
-decor rail_fence 223 407
-decor rail_fence 227 407
+decor rail_fence 223 343 yaw 180
+decor rail_fence 227 343 yaw 180
+decor rail_fence 231 343 yaw 180
+decor rail_fence 235 343 yaw 180
+decor rail_fence 239 343 yaw 180
+decor rail_fence_long 245 343 yaw 180
+decor rail_fence 251 343 yaw 180
+decor rail_fence 255 343 yaw 180
+decor rail_fence 259 343 yaw 180
+decor rail_fence 263 343 yaw 180
+decor rail_fence 267 343 yaw 180
+decor rail_fence_long 273 343 yaw 180
+decor rail_fence 279 343 yaw 180
+decor rail_fence_long 225 407
 decor rail_fence 231 407
 decor rail_fence 235 407
 decor rail_fence 239 407
@@ -1282,33 +1197,24 @@ decor rail_fence 259 407
 decor rail_fence 263 407
 decor rail_fence 267 407
 decor rail_fence 271 407
-decor rail_fence 275 407
-decor rail_fence 279 407
-decor rail_fence 221 347 yaw 270
-decor rail_fence 221 351 yaw 270
-decor rail_fence 221 355 yaw 270
-decor rail_fence 221 359 yaw 270
-decor rail_fence 221 363 yaw 270
-decor rail_fence 221 367 yaw 270
-decor rail_fence 221 371 yaw 270
-decor rail_fence 221 379 yaw 270
-decor rail_fence 221 383 yaw 270
-decor rail_fence 221 387 yaw 270
-decor rail_fence 221 391 yaw 270
-decor rail_fence 221 395 yaw 270
-decor rail_fence 221 399 yaw 270
-decor rail_fence 221 403 yaw 270
-decor rail_fence 281 369 yaw 90
-decor rail_fence 281 373 yaw 90
-decor rail_fence 281 377 yaw 90
-decor rail_fence 281 381 yaw 90
-decor rail_fence 281 389 yaw 90
-decor rail_fence 281 393 yaw 90
-decor rail_fence 281 397 yaw 90
-decor rail_fence 281 401 yaw 90
+decor rail_fence_long 277 407
+decor rail_fence 221 345 yaw 270
+decor rail_fence 221 349 yaw 270
+decor rail_fence_long 221 355 yaw 270
+decor rail_fence_long 221 363 yaw 270
+decor rail_fence 221 369 yaw 270
+decor rail_fence 221 377 yaw 270
+decor rail_fence_long 221 383 yaw 270
+decor rail_fence_long 221 391 yaw 270
+decor rail_fence 221 397 yaw 270
+decor rail_fence 221 401 yaw 270
+decor rail_fence 221 405 yaw 270
+decor rail_fence_long 281 371 yaw 90
+decor rail_fence_long 281 379 yaw 90
+decor rail_fence_long 281 391 yaw 90
+decor rail_fence_long 281 399 yaw 90
 decor rail_fence 281 405 yaw 90
-decor rail_fence 331 351 yaw 180
-decor rail_fence 335 351 yaw 180
+decor rail_fence_long 333 351 yaw 180
 decor rail_fence 339 351 yaw 180
 decor rail_fence 343 351 yaw 180
 decor rail_fence 347 351 yaw 180
@@ -1318,15 +1224,12 @@ decor rail_fence 359 351 yaw 180
 decor rail_fence 363 351 yaw 180
 decor rail_fence 367 351 yaw 180
 decor rail_fence 371 351 yaw 180
-decor rail_fence 375 351 yaw 180
-decor rail_fence 379 351 yaw 180
-decor rail_fence 383 351 yaw 180
-decor rail_fence 387 351 yaw 180
+decor rail_fence_long 377 351 yaw 180
+decor rail_fence_long 385 351 yaw 180
 decor rail_fence 391 351 yaw 180
 decor rail_fence 395 351 yaw 180
 decor rail_fence 399 351 yaw 180
-decor rail_fence 331 411
-decor rail_fence 335 411
+decor rail_fence_long 333 411
 decor rail_fence 339 411
 decor rail_fence 343 411
 decor rail_fence 347 411
@@ -1336,37 +1239,26 @@ decor rail_fence 359 411
 decor rail_fence 363 411
 decor rail_fence 367 411
 decor rail_fence 371 411
-decor rail_fence 375 411
-decor rail_fence 379 411
-decor rail_fence 383 411
-decor rail_fence 387 411
+decor rail_fence_long 377 411
+decor rail_fence_long 385 411
 decor rail_fence 391 411
 decor rail_fence 395 411
 decor rail_fence 399 411
-decor rail_fence 401 353 yaw 90
-decor rail_fence 401 357 yaw 90
-decor rail_fence 401 361 yaw 90
-decor rail_fence 401 365 yaw 90
-decor rail_fence 401 369 yaw 90
-decor rail_fence 401 373 yaw 90
+decor rail_fence_long 401 355 yaw 90
+decor rail_fence_long 401 363 yaw 90
+decor rail_fence_long 401 371 yaw 90
 decor rail_fence 401 377 yaw 90
-decor rail_fence 401 381 yaw 90
-decor rail_fence 401 385 yaw 90
-decor rail_fence 401 389 yaw 90
-decor rail_fence 401 393 yaw 90
+decor rail_fence_long 401 383 yaw 90
+decor rail_fence_long 401 391 yaw 90
 decor rail_fence 401 397 yaw 90
 decor rail_fence 401 401 yaw 90
 decor rail_fence 401 405 yaw 90
 decor rail_fence 401 409 yaw 90
-decor rail_fence 329 373 yaw 270
-decor rail_fence 329 377 yaw 270
+decor rail_fence_long 329 375 yaw 270
 decor rail_fence 329 381 yaw 270
-decor rail_fence 329 389 yaw 270
-decor rail_fence 329 393 yaw 270
-decor rail_fence 329 397 yaw 270
-decor rail_fence 329 401 yaw 270
-decor rail_fence 329 405 yaw 270
-decor rail_fence 329 409 yaw 270
+decor rail_fence_long 329 391 yaw 270
+decor rail_fence_long 329 399 yaw 270
+decor rail_fence_long 329 407 yaw 270
 # ---- the town's life (plan belozersk-town-life)
 # The market: Dobrava's stall by the well, a cloth stall and pots and fish across the square, the prince's scales at the foot of
 # the kremlin's road. Kept free: the four streets, the lane to the landing (north-west), the doors.
@@ -1385,7 +1277,7 @@ decor sign_horseshoe 203 268.2
 # The landing: two river boats and a log boat at the piers, nets, a storehouse for the salt and the wax.
 decor river_boat 240.2 157.5 yaw 197
 decor river_boat 251.7 153.6 yaw 202
-decor boat 226 165.6 yaw 197
+decor boat 225.5 163.8 yaw 197
 decor net_rack 231.5 175.6 yaw 15
 decor net_rack 220.6 176 yaw 350
 decor ambar 249 182.5 yaw 270

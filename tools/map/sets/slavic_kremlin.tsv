@@ -1,7 +1,7 @@
 # The wooden kremlin of a Slavic prince's town (plan slavic-kremlin): a rampart 44.8 x 38.4 m round its middle lines, the
 # gate in the middle of the south side, a tower on each corner and on the middle of the east and west sides; in the yard
 # the terem facing the gate (its door at x 0, z -4.25), the church on the right (its door at x 12.8,
-# z 8.95), an izba, a granary, a well, a hay cart, barrels. How the pieces join, for a ring of another size:
+# z 8.95), an izba, an ambar, a well, a hay cart, barrels. How the pieces join, for a ring of another size:
 # tools/blender/models/kremlin.py (stretches of 6.4 m end to end, a tower on every corner, the gate in place of a stretch).
 # The ground first: level it 32 m round the middle (terrain.py flatten), the pieces want it flat.
 # tools/map/decor.py place REGION --set slavic_kremlin --at X,Z --turn DEG. Columns as farmstead.tsv.
@@ -41,7 +41,7 @@ kremlin_tower	-22.4	19.2	315	0
 kremlin_terem	0	-8	0	0
 kremlin_church	12.8	2.5	0	0
 izba	-12.5	-2	0	0
-granary	-13.5	9.5	90	0
+ambar	-13.5	9.5	90	0
 well_sweep	-5	6	0	0
 cart_hay	-9	13	60	0
 barrel_stack	-9.8	5.4	0	0

@@ -1,0 +1,22 @@
+# belozersk-town-life: a guard at the kremlin's gate answers a party that speaks Slavic and does not fight it; the way
+# through the gate is free; a save there loads. Few frames, small: software draws the town at about a second a frame.
+map belozersk
+at 300.6 215.6
+face 45
+time 10:00
+size 320x180
+know slavic
+wait 2
+use
+wait 2
+expect screen == talk
+expect npc == vyshata
+expect hostile == 0
+key Escape
+wait 2
+key F5
+wait 2
+key F9
+wait 2
+expect map == belozersk
+expect hostile == 0

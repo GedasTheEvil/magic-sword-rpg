@@ -1,0 +1,5 @@
+# Play-test of plan belozersk-town-life: Belozersk's west street at the stable, looking east to the square.
+map belozersk
+at 207 273.5
+face 270
+time 09:00

@@ -36,9 +36,44 @@ The kremlin is complete, the town round it is 28 equal izbas on a lawn:
 * The kremlin's yard and the south street are the slowest places of the town already: measure before and after, and take
   things out before the frame rate falls by more than a tenth.
 
+## As built
+
+Own choices, all in `region.map`, the tables and the scripts, easy to undo:
+
+* **Fences** of their own (`town_props.py`, sheet `town_fences`): `board_fence` (4 m; `_short` 2 m, `_long` 8 m), `rail_fence` for the
+  fields, `horse_rail` with a trough. 4 m of boards have 328 triangles; the old `fence` has 356 for 2 m. The 1.25 m boards are not
+  jumped over; every yard has one gap of 2.8 m or more. The fields' strips next to the west yards gave 6 m to them.
+* **Houses**: of 28 izbas 7 have red and 6 green shutters, 3 are longer. A long one's yard gate is shut, so its yard has a gap too.
+* **The lake pier** stood on a meadow 2 m over the water, 17 m from the shore: moved to 168.6,212 on the lake, with a log boat.
+* **Guards** Vyshata and Radim (the gate, beside the road), Stanil (before the terem): model `slav_guard_1`, row `slav_guard`, as
+  strong as an `order_guard`. The party's standing changes nothing: they talk, and fight only when somebody of the town is attacked.
+* **People**: Nezhdana at the landing, Gleb between the landing and the square, Khoten on the south street, the boy Tretyak on the
+  west one. They wear models the town or the villages have (no new mesh but the guard's).
+* **Putyata's cart**: the shafts of `cart` lie on the ground, a horse between them looks wrong; his horse stands harnessed beside it.
+* Doors: 24 new, seven with a text of their own, the rest `slavic_house`. Signs: mug, pelt, anvil, horseshoe.
+* Dobrava's and Putyata's greetings changed: a stall full of goods and a cart now stand beside them.
+* Left out for the frame rate: 27 of the 33 old carts and hay carts (they paid for the fences), a fence round the five yards of the landing's lane
+  and the three houses at the square, `woodpile`s everywhere, a second stall row.
+
+Measured on the AMD Radeon (renoir), 1920 x 1080, offscreen, old map against new, alternating, two to three runs each, other
+lanes running (load 10 to 19). The GPU's clock moved by a factor of 3 between runs, so its time is given as a multiple of the same run's
+ground pass, which this plan does not change:
+
+| Spot | GPU old / new | Draw calls old / new | Triangles |
+|---|---|---|---|
+| kremlin's yard | 5.0 / 5.2 (+3 %) | 1426 / 1658 | +9 % |
+| south street | 3.06 / 3.25 (+6 %) | 1466 / 1876 | +6 % |
+| west street | 3.64 / 3.95 (+9 %) | 1524 / 1936 | +7 % |
+| square | 3.88 / 4.06 (+5 %) | 1531 / 1912 | +7 % |
+| landing | 2.58 / 2.71 (+5 %) | 1377 / 1569 | +8 % |
+
+The CPU's least frame went from 5 to 6 ms to 5.3 to 8.4 ms (the fences' draw calls, mostly in the sun's shadows): still below the
+GPU's.
+
 ## Play-test
 
 * The landing: boats, nets, barrels, someone at work.
 * Up to the kremlin: guards at the gate who answer in Slavic; the prince's horses in the yard.
 * The square: the scales, stalls, Dobrava at hers.
 * Look down the west street: fenced yards and houses of several kinds, not one house 28 times.
+* Three starts: `tests/play/belozersk-town-life.txt` (the west street), `.kremlin.txt`, `.landing.txt`.
