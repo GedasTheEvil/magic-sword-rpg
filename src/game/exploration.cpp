@@ -195,6 +195,7 @@ Scenario::View Exploration::scenarioView() const {
 		view.monsterZ = m->z;
 	}
 	view.music = trackName(p_.music.Wanted());
+	view.ambience = loudestLayer(soundscape_.gains());
 	view.walkers = p_.villagers.count();
 	view.arrows = static_cast<int>(std::ranges::count_if(fight.missiles(), [](const FightState::Missile& m) {
 		return !m.glows();
@@ -1186,7 +1187,7 @@ void Exploration::updateWorld(float seconds, int now) {
 		say(sacredHunt(p_.tables, g, out->region.text));
 	if (!still)
 		turnHated();
-	updateSoundscape();
+	updateSoundscape(seconds);
 	fallAndWake(seconds);
 	say(questGoalsMet(p_.tables, p_.partyTables, g, [&](const auto& ids) { return p_.fight.state().cleared(ids); }));
 	last_ = now;
@@ -1242,27 +1243,34 @@ void Exploration::runWorld(float world) {
 	p_.villagers.update(ground, partySpot(), world);
 }
 
-// plan soundscape: the map's music and ambience bed, the layers' gains (the rain's loop outdoors while rain falls, not
-// snow, its level by how much: plan rain), the party as the listener of the placed one-shots.
-void Exploration::updateSoundscape() {
+// plan soundscape: the map's music, the ambience layers' gains (nature outdoors by the place, the date and the hour,
+// silent in a house: plan nature-ambience; the rain's loop outdoors while rain falls, not snow, its level by how much:
+// plan rain; an indoor map's bed), the party as the listener of the placed one-shots.
+void Exploration::updateSoundscape(float seconds) {
 	const GameState& g = p_.game;
 	const Weather weather = weatherAt(g.time, g.sky);
 	const Outdoors* out = outdoors();
-	const Indoors* in = indoors();
+	const MapHeader& header = common(*p_.world).header;
+	const Screen* top = screens_.top();
 	const AmbienceScene scene{
 		.outdoors = out != nullptr,
+		.house = top == &p_.links && std::string_view(top->name()) == "building",
+		.nature = header.ambience.value == NATURE_AMBIENCE,
+		.place = out != nullptr ? naturePlace(out->region, g.cam.body.x, g.cam.body.z) : NaturePlace{},
+		.dayOfYear = dayOfYear(g.time.day()),
 		.minuteOfDay = g.time.minuteOfDay(),
 		.falling = weather.falling,
 		.snow = weather.snow,
-		.tread = out != nullptr ? treadOutdoors(out->region, g.cam.body) : treadIndoors(in->map, p_.tables, g.cam.body),
 	};
-	const MapHeader& header = common(*p_.world).header;
-	soundscape_.update({
-		.music = musicTrack(header, in != nullptr),
-		.bed = ambienceBed(header),
-		.gains = layerGains(scene),
-		.listener = {.x = g.cam.body.x, .z = g.cam.body.z, .yawDeg = g.cam.yawDeg},
-	});
+	soundscape_.update(
+		{
+			.music = musicTrack(header, out == nullptr),
+			.bed = out == nullptr ? ambienceBed(header) : "",
+			.gains = layerGains(scene),
+			.listener = {.x = g.cam.body.x, .z = g.cam.body.z, .yawDeg = g.cam.yawDeg},
+		},
+		seconds
+	);
 }
 
 // The whole party down (plan monster-combat): the view fades out, then it wakes where the map's `wake` line says (plan

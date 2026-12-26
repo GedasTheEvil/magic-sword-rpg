@@ -1,7 +1,8 @@
 // The soundscape's choices (plan soundscape, src/rules/soundscape_mix.h): a placed sound's gain and pan by distance and
-// bearing, the ambience layers' gains, the map's track and bed.
+// bearing, the ambience layers' gains (plan nature-ambience), the map's track and bed.
 #include "../../external/doctest/doctest.h"
 #include "../../src/rules/soundscape_mix.h"
+#include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
@@ -55,24 +56,89 @@ TEST_CASE("soundscape: the rain layer as plan rain had it, outdoors only, snow s
 	CHECK(layer(layerGains(scene), AmbienceLayer::Rain) == doctest::Approx(0.f));
 }
 
-TEST_CASE("soundscape: the bed by the hour outdoors, hushed by rain; indoors full; water while the party treads it") {
-	AmbienceScene scene{.outdoors = true, .minuteOfDay = 12. * 60.};
-	CHECK(layer(layerGains(scene), AmbienceLayer::Bed) == doctest::Approx(1.f));
-	scene.minuteOfDay = 2. * 60.;
-	CHECK(layer(layerGains(scene), AmbienceLayer::Bed) == doctest::Approx(BED_NIGHT));
-	scene.minuteOfDay = 5.5 * 60.; // half way through dawn
-	CHECK(layer(layerGains(scene), AmbienceLayer::Bed) == doctest::Approx((1.f + BED_NIGHT) / 2.f));
-	scene.minuteOfDay = 20.5 * 60.; // half way through dusk
-	CHECK(layer(layerGains(scene), AmbienceLayer::Bed) == doctest::Approx((1.f + BED_NIGHT) / 2.f));
-	scene.minuteOfDay = 12. * 60.;
-	scene.falling = 1.f;
-	CHECK(layer(layerGains(scene), AmbienceLayer::Bed) == doctest::Approx(1.f - BED_RAIN_HUSH));
-	scene.outdoors = false;
-	CHECK(layer(layerGains(scene), AmbienceLayer::Bed) == doctest::Approx(1.f));
+namespace {
+// Open land in nature at noon on the start's day, 25 May.
+AmbienceScene mayNoon() {
+	return {.outdoors = true, .nature = true, .dayOfYear = dayOfYear(1), .minuteOfDay = 12. * 60.};
+}
+} // namespace
 
-	CHECK(layer(layerGains(scene), AmbienceLayer::Water) == doctest::Approx(0.f));
-	scene.tread.water = true;
-	CHECK(layer(layerGains(scene), AmbienceLayer::Water) == doctest::Approx(1.f));
+TEST_CASE("nature-ambience: birds by day, crickets at night, one into the other round the sun's rising and setting") {
+	AmbienceScene scene = mayNoon();
+	LayerGains gains = layerGains(scene);
+	CHECK(layer(gains, AmbienceLayer::Meadow) == doctest::Approx(1.f));
+	CHECK(layer(gains, AmbienceLayer::Forest) == doctest::Approx(0.f));
+	CHECK(layer(gains, AmbienceLayer::Night) == doctest::Approx(0.f));
+	CHECK(loudestLayer(gains) == "meadow");
+	scene.minuteOfDay = 0.5 * 60.;
+	gains = layerGains(scene);
+	CHECK(layer(gains, AmbienceLayer::Meadow) == doctest::Approx(0.f));
+	CHECK(layer(gains, AmbienceLayer::Night) == doctest::Approx(voicesOf(Season::Spring).crickets));
+	CHECK(loudestLayer(gains) == "night");
+	for (const double turn : {sunrise(scene.dayOfYear), sunset(scene.dayOfYear)}) {
+		scene.minuteOfDay = turn;
+		gains = layerGains(scene);
+		CHECK(layer(gains, AmbienceLayer::Meadow) == doctest::Approx(std::sqrt(0.5f)));
+		CHECK(layer(gains, AmbienceLayer::Night) > 0.f);
+	}
+}
+
+TEST_CASE("nature-ambience: the forest's birds for the open land's, the wind on a height, the waters as near as they are") {
+	AmbienceScene scene = mayNoon();
+	scene.place.forest = 1.f;
+	CHECK(loudestLayer(layerGains(scene)) == "forest");
+	CHECK(layer(layerGains(scene), AmbienceLayer::Meadow) == doctest::Approx(0.f));
+	CHECK(layer(layerGains(scene), AmbienceLayer::Wind) == doctest::Approx(0.f));
+	scene.place = {.height = 1.f};
+	CHECK(loudestLayer(layerGains(scene)) == "wind");
+	CHECK(layer(layerGains(scene), AmbienceLayer::Meadow) < 0.5f);
+	scene.place = {.river = 0.6f, .lake = 0.3f, .bog = 1.f};
+	const LayerGains noon = layerGains(scene);
+	CHECK(layer(noon, AmbienceLayer::River) == doctest::Approx(0.6f));
+	CHECK(layer(noon, AmbienceLayer::Lake) == doctest::Approx(0.3f));
+	CHECK(layer(noon, AmbienceLayer::Bog) == doctest::Approx(0.5f)); // the frogs are loudest at night
+	scene.minuteOfDay = 0.5 * 60.;
+	CHECK(layer(layerGains(scene), AmbienceLayer::Bog) == doctest::Approx(1.f));
+}
+
+TEST_CASE("nature-ambience: rain hushes the birds and plays over them; winter has a breeze and no voices") {
+	AmbienceScene scene = mayNoon();
+	scene.falling = 1.f;
+	CHECK(layer(layerGains(scene), AmbienceLayer::Meadow) == doctest::Approx(1.f - RAIN_HUSH));
+	CHECK(layer(layerGains(scene), AmbienceLayer::Rain) == doctest::Approx(1.f));
+	scene.falling = 0.f;
+	scene.dayOfYear = 14; // January
+	scene.place.bog = 1.f;
+	const LayerGains winter = layerGains(scene);
+	CHECK(layer(winter, AmbienceLayer::Meadow) == doctest::Approx(0.f));
+	CHECK(layer(winter, AmbienceLayer::Bog) == doctest::Approx(0.f));
+	CHECK(layer(winter, AmbienceLayer::Wind) == doctest::Approx(BREEZE));
+}
+
+TEST_CASE("nature-ambience: silent in a house, on a map without it, and indoors but for the map's own bed") {
+	AmbienceScene scene = mayNoon();
+	scene.place.river = 1.f;
+	scene.house = true;
+	CHECK(loudestLayer(layerGains(scene)) == "none");
+	scene.house = false;
+	scene.nature = false;
+	CHECK(loudestLayer(layerGains(scene)) == "none");
+	scene.outdoors = false;
+	CHECK(loudestLayer(layerGains(scene)) == "indoor");
+}
+
+TEST_CASE("nature-ambience: the gains go to their target over LAYER_FADE_S, the rain at once") {
+	LayerGains target{};
+	target[static_cast<size_t>(AmbienceLayer::Night)] = 1.f;
+	target[static_cast<size_t>(AmbienceLayer::Rain)] = 0.4f;
+	LayerGains now{};
+	now[static_cast<size_t>(AmbienceLayer::Meadow)] = 0.6f;
+	now = towards(now, target, LAYER_FADE_S / 2.f);
+	CHECK(layer(now, AmbienceLayer::Night) == doctest::Approx(0.5f));
+	CHECK(layer(now, AmbienceLayer::Meadow) == doctest::Approx(0.1f));
+	CHECK(layer(now, AmbienceLayer::Rain) == doctest::Approx(0.4f));
+	now = towards(now, target, LAYER_FADE_S);
+	CHECK(now == target);
 }
 
 TEST_CASE("map-music: the map's track from its line, the default by kind without one, silence for none") {
@@ -116,11 +182,35 @@ TEST_CASE("map-music: the shipped maps' tracks, the menu's and the defaults are 
 	CHECK(maps >= 8);
 }
 
-TEST_CASE("soundscape: the map's ambience bed from its header, none without a line") {
+TEST_CASE("nature-ambience: an indoor map's bed from its header, none without a line or in a house") {
 	MapHeader header;
 	CHECK(ambienceBed(header).empty());
 	header.ambience.value = "cave";
-	CHECK(ambienceBed(header) == "media/sounds/nature/cave.wav");
-	// `none` reads as empty (map-common): none.
+	CHECK(ambienceBed(header) == "media/sounds/nature/cave.ogg");
+	// `none` reads as empty (map-common): none. A house takes its region's `nature`: outside, not in here.
 	CHECK(ambienceBed(readMapHeader("region test\nambience none\n", "region")).empty());
+	CHECK(ambienceBed(readMapHeader("region test\nambience nature\n", "region")).empty());
+}
+
+TEST_CASE("nature-ambience: every layer's loop is there, every shipped map has its ambience") {
+	for (int i = 0; i < AMBIENCE_LAYERS; i++) {
+		const std::string file = layerFile(static_cast<AmbienceLayer>(i));
+		CHECK_MESSAGE((file.empty() || std::filesystem::is_regular_file(file)), file);
+	}
+	int maps = 0;
+	for (const auto& entry : std::filesystem::recursive_directory_iterator(CONTENT_DIR "maps")) {
+		const std::string file = entry.path().filename().string();
+		const std::string where = entry.path().string();
+		if ((file != "indoor.map" && file != "region.map") || where.contains("/test/"))
+			continue;
+		std::ifstream in(entry.path());
+		const std::string text{std::istreambuf_iterator<char>(in), {}};
+		const MapHeader header = readMapHeader(text, file == "indoor.map" ? "indoor" : "region");
+		if (file == "indoor.map")
+			CHECK_MESSAGE(std::filesystem::is_regular_file(ambienceBed(header)), where);
+		else
+			CHECK_MESSAGE(header.ambience.value == NATURE_AMBIENCE, where);
+		maps++;
+	}
+	CHECK(maps >= 8);
 }

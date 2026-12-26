@@ -75,4 +75,9 @@ void checkCoaches(const CheckedMap& map, const Tables& tables, const FindMap& fi
 // nothing to find.
 void checkMusic(const CheckedMap& map, const std::string& musicDir, std::vector<std::string>& errors);
 
+// The map's `ambience` line and its `sound` lines (plan nature-ambience): a region's is `nature`, an indoor map's a
+// file in `natureDir` (or its region's `nature`: silent), either `none`; a river's or a lake's line runs along water, a
+// bog's over moss, each of its points within its radius of it.
+void checkAmbience(const CheckedMap& map, const std::string& natureDir, std::vector<std::string>& errors);
+
 #endif

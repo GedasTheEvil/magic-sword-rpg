@@ -1,0 +1,7 @@
+# Plan nature-ambience: the wind on the top of Medvegalis' great fort drowns the birds down on the land.
+map medvegalis
+at 182 192
+time 12:00
+weather clear
+wait 1500ms
+expect ambience == wind

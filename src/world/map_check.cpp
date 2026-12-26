@@ -917,8 +917,8 @@ void checkBehindSecrets(const CheckedMap& map, const IndoorMap& indoor, const Fi
 }
 
 // The header (plan map-common), the same for both kinds: the map its `wake` names (its own or inherited) is there and
-// has a start. Its faction: checked as it loads (checkFaction, tables.h); its music: checkMusic; its ambience: by the
-// plan that uses it (nature-ambience).
+// has a start. Its faction: checked as it loads (checkFaction, tables.h); its music: checkMusic; its ambience:
+// checkAmbience.
 void checkHeader(const CheckedMap& map, const FindMap& find, MapReport& report) {
 	const IndoorMap* indoor = indoorIn(&map);
 	const Region* region = regionIn(&map);
@@ -1016,5 +1016,54 @@ void checkMusic(const CheckedMap& map, const std::string& musicDir, std::vector<
 		found.addFile(message + " (from the region its exit leads to)");
 	else
 		found.add(music.line, message);
+	errors.insert(errors.end(), found.all().begin(), found.all().end());
+}
+
+namespace {
+// Whether the ground within `radius` of the point (at least a cell's width) has what the sound comes from.
+bool soundsThere(const Region& region, const RegionSound& sound, float x, float z) {
+	const float radius = std::max(sound.radius, CELL_METRES);
+	for (float dz = -radius; dz <= radius; dz += CELL_METRES)
+		for (float dx = -radius; dx <= radius; dx += CELL_METRES) {
+			if (std::hypot(dx, dz) > radius)
+				continue;
+			if (sound.kind == NatureSound::Bog ? region.surfaceAt(x + dx, z + dz) == SurfaceKind::Moss
+											   : region.text.water && region.heightAt(x + dx, z + dz) < *region.text.water)
+				return true;
+		}
+	return false;
+}
+} // namespace
+
+void checkAmbience(const CheckedMap& map, const std::string& natureDir, std::vector<std::string>& errors) {
+	const IndoorMap* indoor = indoorIn(&map);
+	const Region* region = regionIn(&map);
+	if (indoor == nullptr && region == nullptr)
+		return;
+	MapErrors found(map.dir + (indoor != nullptr ? "/indoor.map" : "/region.map"));
+	const HeaderValue& ambience = indoor != nullptr ? indoor->header.ambience : region->text.header.ambience;
+	const std::string& id = ambience.value;
+	if (region != nullptr && !id.empty() && id != "nature")
+		found.add(ambience.line, "a region's ambience is 'nature' or 'none', not '" + id + "'");
+	const std::string file = natureDir + id + ".ogg";
+	if (indoor != nullptr && !id.empty() && id != "nature" && !std::filesystem::is_regular_file(file))
+		found.add(ambience.line, "no such ambience: " + file);
+	if (region != nullptr)
+		for (const RegionSound& s : region->text.sounds) {
+			std::vector<std::pair<float, float>> points{{s.x, s.z}};
+			points.insert(points.end(), s.path.begin(), s.path.end());
+			for (const auto& [x, z] : points)
+				if (region->contains(x, z) && !soundsThere(*region, s, x, z))
+					found.add(
+						s.line,
+						std::format(
+							"sound {}: no {} within its radius of {:.0f},{:.0f}",
+							NATURE_SOUND_NAMES[static_cast<size_t>(s.kind)],
+							s.kind == NatureSound::Bog ? "moss" : "water",
+							x,
+							z
+						)
+					);
+		}
 	errors.insert(errors.end(), found.all().begin(), found.all().end());
 }

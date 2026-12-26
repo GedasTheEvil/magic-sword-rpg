@@ -43,9 +43,9 @@ void panClip(Clip& clip, int channels, float pan);
 // when the device does not open.
 class Mixer {
   public:
-	// Channels 0 to RESERVED - 1: the ambience layers (bed, water, rain; plan soundscape), played by number only. The
-	// effects share the rest, as many as before the layers (7). The music has a stream of its own.
-	static constexpr int RESERVED = 3;
+	// Channels 0 to RESERVED - 1: the ambience layers (AmbienceLayer; plans soundscape, nature-ambience), played by
+	// number only. The effects share the rest, as many as before the layers (7). The music has a stream of its own.
+	static constexpr int RESERVED = 9;
 	static constexpr int CHANNELS = RESERVED + 7;
 
 	// Opens the default playback device (the audio subsystem too; SDL_AUDIO_DRIVER=dummy for silence).
@@ -64,6 +64,9 @@ class Mixer {
 	// silence over fadeMs, panned (-1 left .. 1 right; panGains). A looped clip plays until Halt and must live until
 	// then (unless panned: the channel keeps its panned copy). Returns the channel or -1.
 	int Play(const Clip& clip, int channel, float volume, bool loop, int fadeMs, uint64_t nowMs, float pan = 0.f);
+	// The .ogg file (stb_vorbis) looped on the channel, decoded as it plays; false if it did not open (logged). The one
+	// the channel played last goes on from where Halt left it, so a layer that comes and goes does not repeat its start.
+	bool PlayLoop(const std::string& path, int channel, float volume, int fadeMs, uint64_t nowMs);
 	void Halt(int channel); // -1: nothing
 	[[nodiscard]] bool Playing(int channel) const;
 	void SetVolume(int channel, float volume); // -1: every channel
@@ -87,18 +90,25 @@ class Mixer {
 	void CloseDevice();
 
   private:
+	// An .ogg file decoded as its stream wants more (audio thread, under the stream's lock), from the start again at
+	// its end.
+	struct OggLoop {
+		stb_vorbis* vorbis = nullptr;
+		int channels = 0;
+		bool playing = false;
+		std::string path;
+	};
 	struct Channel {
 		SDL_AudioStream* stream = nullptr;
 		const Clip* loop = nullptr; // the looped clip, put again whenever the stream runs dry (audio thread)
 		Clip panned; // a panned play's copy of its clip
+		OggLoop ogg; // PlayLoop's file, kept open while halted
 		float volume = 1.f;
 		GainRamp fade;
 	};
 	struct MusicTrack {
 		SDL_AudioStream* stream = nullptr;
-		stb_vorbis* vorbis = nullptr; // the decoder (audio thread, under the stream's lock)
-		int channels = 0;
-		bool playing = false; // under the stream's lock
+		OggLoop ogg;
 		bool stopping = false; // a fade-out: halts when the fade ends
 		float volume = 1.f;
 		GainRamp fade;
@@ -106,9 +116,11 @@ class Mixer {
 
 	static void SDLCALL refillLoop(void* userdata, SDL_AudioStream* stream, int additional, int total);
 	static void SDLCALL decodeMusic(void* userdata, SDL_AudioStream* stream, int additional, int total);
+	static bool openOgg(OggLoop& ogg, SDL_AudioStream* stream, const std::string& path);
+	static void closeOgg(OggLoop& ogg);
+	static void decodeOgg(OggLoop& ogg, SDL_AudioStream* stream, int additional);
 	void applyGain(const Channel& channel) const;
 	void applyMusicGain() const;
-	void closeMusic();
 
 	SDL_AudioDeviceID device = 0;
 	SDL_AudioSpec spec{}; // the device's

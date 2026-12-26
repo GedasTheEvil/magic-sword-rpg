@@ -1,0 +1,6 @@
+# Plan nature-ambience: the bat cave's door (F): drips and a draught; out again: the birds.
+map pagirys
+at 57.5 119
+face 270
+time 12:00
+weather clear

@@ -10,6 +10,7 @@
 indoor fire-proving-grounds
 title Fire proving grounds
 music dungeon_3 # plan map-music
+ambience cave_dry # plan nature-ambience
 textures hearth_floor hearth_ceiling hearth_wall
 ambient 0.42
 entrance mouth 44 0 57.5 yaw 0

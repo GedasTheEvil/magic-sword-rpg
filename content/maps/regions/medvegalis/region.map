@@ -20,6 +20,7 @@ region medvegalis
 title Medvėgalis
 faction baltic
 music baltic_2 # plan map-music
+ambience nature # birds, crickets, wind by the place, the hour and the season (plan nature-ambience)
 wake pagirys # the party down wakes in Laumkiemis (plan map-common)
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png
@@ -35,6 +36,9 @@ surface 8 moss
 water 0
 # The start: on the green, looking up at the fort.
 start 324 312 yaw 40
+
+# What is heard at its waters (plan nature-ambience).
+sound bog 118 402 radius 42 # the bog south-west
 
 # The road east to Kernavė (its `edge west medvegalis 7`). The road west goes on to the edge for a later region.
 edge east kernave 7

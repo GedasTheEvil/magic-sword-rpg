@@ -184,7 +184,8 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | wade | | walk in water up to 1 m deep (`WADE_DEPTH`); deeper water stops the party as a shore does | `OutdoorGround::footing`; over it with Water Walk: `updateWater` (world_update.h) |
 | tread | | what the feet are on, for the footstep sound: a surface kind, or water when wading | `Tread`, `treadOutdoors`, `treadIndoors` |
 | soundscape | | what the party hears around it: the map's music, the ambience layers and the placed one-shots, driven once a frame (plan soundscape) | `Soundscape`, `game/soundscape.*`, `rules/soundscape_mix.*` |
-| ambience layer | | one looped background sound on a reserved mixer channel: bed (the map's `ambience`), water, rain; each its own gain, so they layer (plan soundscape) | `AmbienceLayer`, `layerGains`, `Mixer::RESERVED`, `Ambience` |
+| ambience layer | | one looped background sound on a reserved mixer channel: the open land's birds, the forest's, the night, the wind, a river, a lake, a bog, an indoor map's bed, rain; each its own gain, so they layer (plans soundscape, nature-ambience) | `AmbienceLayer`, `layerGains`, `Mixer::RESERVED`, `Ambience` |
+| nature place | | where in nature a point lies: its forest share, its height over the land, how near the waters and the bog are; the ambience's gains come from it (plan nature-ambience) | `NaturePlace`, `naturePlace`, `RegionSound` |
 | placed one-shot | | a sound at a place in the world, heard by distance and panned by its side, at most `MAX_ONE_SHOTS` at once (plan soundscape) | `Soundscape::playAt`, `heardFrom`, `Heard`, `Listener` |
 | pan | | a sound's side, -1 left to 1 right; centred plays both sides at full (a balance, not constant power) | `panGains`, `panClip`, `Mixer::Play` |
 | free look | | the camera mode where the mouse turns the view (a shooter's); Tab switches it with fixed | `Camera::freeLook` (game/main.cpp) |

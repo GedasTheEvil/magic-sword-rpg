@@ -7,6 +7,7 @@
 # python3 tools/map/render.py content/maps/bat-cave
 indoor bat-cave
 music dungeon_1 # plan map-music
+ambience cave # plan nature-ambience
 textures cave_floor cave_ceiling cave_wall
 ambient 0.25
 entrance mouth 2 0 5 yaw 270

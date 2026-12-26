@@ -56,13 +56,13 @@ class Music : AudioUser {
 class Ambience : AudioUser {
   private:
 	int channel; // reserved: 0 to Mixer::RESERVED - 1
-	std::vector<unsigned char> clip; // the loop, which its channel reads while it plays
+	std::vector<unsigned char> clip; // a .wav loop, which its channel reads while it plays
 	std::string playing; // the file looping now
 
   public:
 	explicit Ambience(int channel) : channel(channel) {}
 	~Ambience();
-	// Fades the file in, looped; the one already playing goes on, at `gain` of the effects volume (plan rain: the
+	// Fades the file in, looped (.wav loaded whole, .ogg decoded as it plays, from where it was silenced last); the one already playing goes on, at `gain` of the effects volume (plan rain: the
 	// rain's level by how much falls). Empty: silence. The fades move by Audio::Update.
 	void Play(const std::string& filename, float gain = 1.f);
 };

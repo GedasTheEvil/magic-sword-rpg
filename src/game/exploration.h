@@ -179,7 +179,7 @@ class Exploration {
 	void updateObstacles();
 	void updateMarks(); // plan fire-proving-grounds
 	void runWorld(float world); // the world's seconds: the clock, the monsters, the villagers
-	void updateSoundscape();
+	void updateSoundscape(float seconds);
 	void fallAndWake(float seconds);
 	void washAshore(float seconds); // Water Walk (plan water-walk)
 	static void say(const std::vector<std::string>& messages); // on the message line

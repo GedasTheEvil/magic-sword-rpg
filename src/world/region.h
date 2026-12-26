@@ -83,6 +83,18 @@ struct SacredForest {
 	int line = 0;
 };
 
+// What is heard at a place of the region (plan nature-ambience): `sound KIND X Z [radius METRES] [path X,Z;X,Z...]`:
+// a river (its murmur), a lake (its lapping), a bog (its frogs). In full within the radius of the point, or of the line
+// from it through the path's points; fainter farther off (src/world/nature_place.h).
+enum class NatureSound : std::uint8_t { River, Lake, Bog };
+constexpr std::array<const char*, 3> NATURE_SOUND_NAMES = {"river", "lake", "bog"};
+struct RegionSound {
+	NatureSound kind = NatureSound::River;
+	float x = 0.f, z = 0.f, radius = 0.f;
+	std::vector<std::pair<float, float>> path; // (x, z) each
+	int line = 0;
+};
+
 struct RegionStart {
 	float x = 0.f, z = 0.f, yawDeg = 0.f; // yaw 0 looks north
 	int line = 0;
@@ -106,6 +118,7 @@ struct RegionText {
 	std::vector<PlacedChest> chests; // plan dungeon-chests
 	std::vector<RegionDoor> doors;
 	std::vector<SacredForest> sacred;
+	std::vector<RegionSound> sounds; // plan nature-ambience
 };
 
 // The first sacred forest the point lies in; null: none.

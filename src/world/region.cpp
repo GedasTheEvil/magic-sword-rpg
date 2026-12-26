@@ -163,6 +163,25 @@ void readSacred(const MapLine& line, RegionText& text, MapErrors& errors) {
 		text.sacred.push_back(std::move(s));
 }
 
+void readSound(const MapLine& line, RegionText& text, MapErrors& errors) {
+	LineReader r(line, errors, "sound KIND X Z [radius METRES] [path X,Z;X,Z...]");
+	RegionSound s{NatureSound::River, r.number(2, "x"), r.number(3, "z"), r.optionNumber("radius", 0.f), {}, line.number};
+	const std::string path = r.optionWord("path", "");
+	if (!r.ok())
+		return;
+	const auto* kind = std::ranges::find(NATURE_SOUND_NAMES, r.word(1));
+	if (kind == NATURE_SOUND_NAMES.end())
+		errors.add(line.number, "unknown sound '" + r.word(1) + "' (river, lake or bog)");
+	else if (s.radius < 0.f)
+		errors.add(line.number, "radius must be 0 or more");
+	else if (!path.empty() && !readPath(path, s.path))
+		errors.add(line.number, "path must be points X,Z apart by ';' (path 10,20;14,26)");
+	else {
+		s.kind = static_cast<NatureSound>(kind - NATURE_SOUND_NAMES.begin());
+		text.sounds.push_back(std::move(s));
+	}
+}
+
 } // namespace
 
 const SacredForest* sacredForestAt(const RegionText& text, float x, float z) {
@@ -227,6 +246,8 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 			readDoor(line, text, errors);
 		else if (keyword == "sacred")
 			readSacred(line, text, errors);
+		else if (keyword == "sound")
+			readSound(line, text, errors);
 		else
 			errors.add(line.number, "unknown keyword '" + keyword + "'");
 	}
@@ -393,6 +414,10 @@ void buildRegion(
 	}
 	for (const RegionDoor& d : text.doors)
 		checkInside(region, d.x, d.z, d.line, "the door is", errors);
+	for (const RegionSound& s : text.sounds) { // its path may end past the edge, as a river does
+		const std::string name = std::string("sound ") + NATURE_SOUND_NAMES[static_cast<size_t>(s.kind)];
+		checkInside(region, s.x, s.z, s.line, (name + " is").c_str(), errors);
+	}
 }
 
 std::optional<Region> loadRegion(const std::string& dir, const Tables& tables, std::vector<std::string>& errors) {

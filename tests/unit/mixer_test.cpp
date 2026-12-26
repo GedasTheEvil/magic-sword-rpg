@@ -55,9 +55,10 @@ TEST_CASE("Mixer: an effect takes the first free channel past the reserved one, 
 	CHECK(mixer.Play(clip, -1, 1.f, false, 0, 0) == -1);
 	CHECK_FALSE(mixer.Playing(0));
 
-	mixer.Halt(3);
-	CHECK_FALSE(mixer.Playing(3));
-	CHECK(mixer.Play(clip, -1, 1.f, false, 0, 0) == 3);
+	const int freed = Mixer::RESERVED;
+	mixer.Halt(freed);
+	CHECK_FALSE(mixer.Playing(freed));
+	CHECK(mixer.Play(clip, -1, 1.f, false, 0, 0) == freed);
 	// The reserved channel plays only when asked for by number.
 	CHECK(mixer.Play(clip, 0, 1.f, false, 0, 0) == 0);
 	CHECK(mixer.Playing(0));
@@ -170,7 +171,7 @@ TEST_CASE("Mixer: panClip scales the left and right samples, mono and the centre
 }
 
 TEST_CASE("Mixer: the ambience layers' channels are reserved, the effects keep seven") {
-	CHECK(Mixer::RESERVED == 3);
+	CHECK(Mixer::RESERVED == 9);
 	CHECK(Mixer::CHANNELS - Mixer::RESERVED == 7);
 	Mixer& mixer = silentMixer();
 	REQUIRE(mixer.Open());
@@ -206,6 +207,29 @@ TEST_CASE("Mixer: one Update steps every fade, the layers' and the music's, to i
 	CHECK(mixer.Gain(0) == doctest::Approx(1.f));
 	mixer.Update(11500);
 	CHECK_FALSE(mixer.MusicPlaying());
+	haltAll(mixer);
+}
+
+TEST_CASE("nature-ambience: a layer's ogg loops on its channel until halted, a clip can follow it") {
+	Mixer& mixer = silentMixer();
+	REQUIRE(mixer.Open());
+	haltAll(mixer);
+	mixer.Update(0);
+	const std::string loop = MEDIA_DIR "sounds/nature/river.ogg";
+	CHECK_FALSE(mixer.PlayLoop(MEDIA_DIR "sounds/nature/no_such_loop.ogg", 1, 1.f, 0, 0));
+	CHECK_FALSE(mixer.Playing(1));
+	REQUIRE(mixer.PlayLoop(loop, 1, 0.8f, 1000, 0));
+	mixer.Update(500);
+	CHECK(mixer.Gain(1) == doctest::Approx(0.4f));
+	SDL_Delay(50); // the dummy device pulls it
+	CHECK(mixer.Playing(1));
+	mixer.Halt(1);
+	CHECK_FALSE(mixer.Playing(1));
+	REQUIRE(mixer.PlayLoop(loop, 1, 0.8f, 0, 0)); // on from there
+	CHECK(mixer.Playing(1));
+	const Clip clip = silence(mixer, 5);
+	CHECK(mixer.Play(clip, 1, 1.f, false, 0, 0) == 1);
+	CHECK(mixer.Playing(1));
 	haltAll(mixer);
 }
 

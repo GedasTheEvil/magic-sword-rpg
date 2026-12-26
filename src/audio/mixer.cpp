@@ -73,11 +73,12 @@ Mixer::Mixer() {
 
 Mixer::~Mixer() {
 	CloseDevice();
-	for (Channel& channel : channels)
+	for (Channel& channel : channels) {
 		SDL_DestroyAudioStream(channel.stream);
+		closeOgg(channel.ogg);
+	}
 	SDL_DestroyAudioStream(music.stream);
-	if (music.vorbis != nullptr)
-		stb_vorbis_close(music.vorbis);
+	closeOgg(music.ogg);
 	SDL_QuitSubSystem(SDL_INIT_AUDIO);
 }
 
@@ -128,6 +129,10 @@ int Mixer::Play(const Clip& clip, int channel, float volume, bool loop, int fade
 	}
 	SDL_LockAudioStream(played.stream);
 	SDL_ClearAudioStream(played.stream);
+	if (played.ogg.vorbis != nullptr) { // the channel played a loop's file, in its own format
+		closeOgg(played.ogg);
+		SDL_SetAudioStreamFormat(played.stream, &clipSpec, nullptr);
+	}
 	played.panned = std::move(panned); // the audio thread reads it only under the lock
 	const Clip& heard = pan != 0.f ? played.panned : clip;
 	played.loop = loop ? &heard : nullptr;
@@ -136,12 +141,30 @@ int Mixer::Play(const Clip& clip, int channel, float volume, bool loop, int fade
 	return channel;
 }
 
+bool Mixer::PlayLoop(const std::string& path, int channel, float volume, int fadeMs, uint64_t nowMs) {
+	if (!Open() || !validChannel(channel))
+		return false;
+	Channel& played = channels[static_cast<size_t>(channel)];
+	if (played.ogg.path != path && !openOgg(played.ogg, played.stream, path))
+		return false;
+	played.volume = std::clamp(volume, 0.f, 1.f);
+	played.fade = fadeMs > 0 ? GainRamp{.from = 0.f, .to = 1.f, .startMs = nowMs, .durationMs = fadeMs} : steady(1.f);
+	applyGain(played);
+	SDL_LockAudioStream(played.stream);
+	played.loop = nullptr;
+	SDL_ClearAudioStream(played.stream);
+	played.ogg.playing = true;
+	SDL_UnlockAudioStream(played.stream);
+	return true;
+}
+
 void Mixer::Halt(int channel) {
 	if (!Open() || !validChannel(channel))
 		return;
 	Channel& halted = channels[static_cast<size_t>(channel)];
 	SDL_LockAudioStream(halted.stream);
 	halted.loop = nullptr;
+	halted.ogg.playing = false;
 	SDL_ClearAudioStream(halted.stream);
 	SDL_UnlockAudioStream(halted.stream);
 }
@@ -151,7 +174,7 @@ bool Mixer::Playing(int channel) const {
 		return false;
 	const Channel& asked = channels[static_cast<size_t>(channel)];
 	SDL_LockAudioStream(asked.stream);
-	const bool playing = asked.loop != nullptr || SDL_GetAudioStreamQueued(asked.stream) > 0;
+	const bool playing = asked.ogg.playing || asked.loop != nullptr || SDL_GetAudioStreamQueued(asked.stream) > 0;
 	SDL_UnlockAudioStream(asked.stream);
 	return playing;
 }
@@ -175,38 +198,43 @@ bool Mixer::LoadMusic(const std::string& path) {
 	if (!Open())
 		return false;
 	music.stopping = false;
+	return openOgg(music.ogg, music.stream, path);
+}
+
+// The file before is closed only once this one opened.
+bool Mixer::openOgg(OggLoop& ogg, SDL_AudioStream* stream, const std::string& path) {
 	int error = 0;
 	stb_vorbis* vorbis = stb_vorbis_open_filename(path.c_str(), &error, nullptr);
 	if (vorbis == nullptr) {
 		const char* why = error == VORBIS_file_open_failure ? "cannot open the file" : "not an Ogg Vorbis file";
-		LOG_ERRORF("audio", "Music load error: %s: %s (stb_vorbis error %d)", path.c_str(), why, error);
+		LOG_ERRORF("audio", "Ogg load error: %s: %s (stb_vorbis error %d)", path.c_str(), why, error);
 		return false;
 	}
 	const stb_vorbis_info info = stb_vorbis_get_info(vorbis);
-	const SDL_AudioSpec trackSpec{
+	const SDL_AudioSpec fileSpec{
 		.format = SDL_AUDIO_F32,
 		.channels = info.channels,
 		.freq = static_cast<int>(info.sample_rate)
 	};
-	SDL_LockAudioStream(music.stream);
-	closeMusic();
-	music.vorbis = vorbis;
-	music.channels = info.channels;
-	SDL_SetAudioStreamFormat(music.stream, &trackSpec, nullptr);
-	SDL_UnlockAudioStream(music.stream);
+	SDL_LockAudioStream(stream);
+	SDL_ClearAudioStream(stream);
+	closeOgg(ogg);
+	ogg = {.vorbis = vorbis, .channels = info.channels, .playing = false, .path = path};
+	SDL_SetAudioStreamFormat(stream, &fileSpec, nullptr);
+	SDL_UnlockAudioStream(stream);
 	return true;
 }
 
 void Mixer::FadeInMusic(int fadeMs, uint64_t nowMs) {
-	if (!Open() || music.vorbis == nullptr)
+	if (!Open() || music.ogg.vorbis == nullptr)
 		return;
 	music.stopping = false;
 	music.fade = fadeMs > 0 ? GainRamp{.from = 0.f, .to = 1.f, .startMs = nowMs, .durationMs = fadeMs} : steady(1.f);
 	applyMusicGain();
 	SDL_LockAudioStream(music.stream);
 	SDL_ClearAudioStream(music.stream);
-	stb_vorbis_seek_start(music.vorbis);
-	music.playing = true;
+	stb_vorbis_seek_start(music.ogg.vorbis);
+	music.ogg.playing = true;
 	SDL_UnlockAudioStream(music.stream);
 }
 
@@ -223,7 +251,7 @@ void Mixer::HaltMusic() {
 		return;
 	music.stopping = false;
 	SDL_LockAudioStream(music.stream);
-	music.playing = false;
+	music.ogg.playing = false;
 	SDL_ClearAudioStream(music.stream);
 	SDL_UnlockAudioStream(music.stream);
 }
@@ -232,7 +260,7 @@ bool Mixer::MusicPlaying() const {
 	if (!Open())
 		return false;
 	SDL_LockAudioStream(music.stream);
-	const bool playing = music.playing;
+	const bool playing = music.ogg.playing;
 	SDL_UnlockAudioStream(music.stream);
 	return playing;
 }
@@ -271,18 +299,17 @@ void Mixer::applyMusicGain() const {
 		SDL_SetAudioStreamGain(music.stream, music.volume * music.fade.At(lastUpdateMs));
 }
 
-// Under the stream's lock.
-void Mixer::closeMusic() {
-	music.playing = false;
-	SDL_ClearAudioStream(music.stream);
-	if (music.vorbis != nullptr)
-		stb_vorbis_close(music.vorbis);
-	music.vorbis = nullptr;
+// Under the stream's lock (or without a stream).
+void Mixer::closeOgg(OggLoop& ogg) {
+	if (ogg.vorbis != nullptr)
+		stb_vorbis_close(ogg.vorbis);
+	ogg = {};
 }
 
 // The audio thread, under the stream's lock: a looped clip is put again while the device wants more.
 void SDLCALL Mixer::refillLoop(void* userdata, SDL_AudioStream* stream, int additional, int /*total*/) {
-	const Channel& channel = *static_cast<const Channel*>(userdata);
+	Channel& channel = *static_cast<Channel*>(userdata);
+	decodeOgg(channel.ogg, stream, additional);
 	if (channel.loop == nullptr || channel.loop->empty())
 		return;
 	const int size = static_cast<int>(channel.loop->size());
@@ -290,28 +317,32 @@ void SDLCALL Mixer::refillLoop(void* userdata, SDL_AudioStream* stream, int addi
 		SDL_PutAudioStreamData(stream, channel.loop->data(), size);
 }
 
-// The audio thread, under the stream's lock: decodes what the device wants, from the start again at the end.
+// The audio thread, under the stream's lock.
 void SDLCALL Mixer::decodeMusic(void* userdata, SDL_AudioStream* stream, int additional, int /*total*/) {
-	MusicTrack& track = *static_cast<MusicTrack*>(userdata);
-	if (!track.playing || track.vorbis == nullptr || track.channels <= 0)
+	decodeOgg(static_cast<MusicTrack*>(userdata)->ogg, stream, additional);
+}
+
+// Decodes what the device wants, from the start again at the end.
+void Mixer::decodeOgg(OggLoop& ogg, SDL_AudioStream* stream, int additional) {
+	if (!ogg.playing || ogg.vorbis == nullptr || ogg.channels <= 0)
 		return;
 	constexpr int BUFFER_FLOATS = 4096;
 	std::array<float, BUFFER_FLOATS> buffer{};
 	bool rewound = false;
 	while (additional > 0) {
 		const int frames =
-			stb_vorbis_get_samples_float_interleaved(track.vorbis, track.channels, buffer.data(), BUFFER_FLOATS);
+			stb_vorbis_get_samples_float_interleaved(ogg.vorbis, ogg.channels, buffer.data(), BUFFER_FLOATS);
 		if (frames <= 0) {
 			if (rewound) { // nothing decodes from the start either: a broken file, stop
-				track.playing = false;
+				ogg.playing = false;
 				return;
 			}
-			stb_vorbis_seek_start(track.vorbis);
+			stb_vorbis_seek_start(ogg.vorbis);
 			rewound = true;
 			continue;
 		}
 		rewound = false;
-		const int bytes = frames * track.channels * static_cast<int>(sizeof(float));
+		const int bytes = frames * ogg.channels * static_cast<int>(sizeof(float));
 		SDL_PutAudioStreamData(stream, buffer.data(), bytes);
 		additional -= bytes;
 	}

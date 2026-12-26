@@ -90,6 +90,10 @@ void Ambience::Play(const std::string& filename, float gain) {
 	clip.clear();
 	if (filename.empty())
 		return;
+	if (filename.ends_with(".ogg")) {
+		gMixer->PlayLoop(filename, channel, volume, AMBIENCE_FADE_MS, now);
+		return;
+	}
 	clip = gMixer->LoadWav(filename.c_str());
 	gMixer->Play(clip, channel, volume, true, AMBIENCE_FADE_MS, now);
 }

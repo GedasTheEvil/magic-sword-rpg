@@ -14,6 +14,7 @@ region ritterburg
 title Ritterburg
 faction germanic
 music medieval_1 # plan map-music
+ambience nature # birds, crickets, wind by the place, the hour and the season (plan nature-ambience)
 wake pagirys # the party down wakes in Laumkiemis (plan map-common)
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png
@@ -29,6 +30,11 @@ surface 8 moss
 water 0
 # The start: before the south gate, looking up the street to the church and the castle.
 start 290 330 yaw 0
+
+# What is heard at its waters (plan nature-ambience).
+sound lake 205 95 radius 50 # the lake under the castle
+sound lake 285 62 radius 44
+sound river 0 150 radius 6 path 70,140;130,112;170,100
 
 # The road south to Kernavė (its `edge north ritterburg 7`).
 edge south kernave 7

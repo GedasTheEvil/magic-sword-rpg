@@ -30,6 +30,11 @@ Cave 2 | HoliznaCC0 | CC0
 Dark Cavern Ambient | Paul Wortmann | CC0
 Ancient Caverns | congusbongus | CC0
 
+# Nature sounds
+River, lake, frogs, birds, wind: field recordings | Albert Murillo | CC0
+Waidachswald Oberschefflenz, evening | Evillan | CC0
+Chaffinch in Norfolk | Adam Clark | CC0
+
 # Fonts
 DejaVu Sans Condensed Bold | Bitstream, DejaVu | Bitstream Vera
 Parchment MF | Rick W. Mueller, 1995 |

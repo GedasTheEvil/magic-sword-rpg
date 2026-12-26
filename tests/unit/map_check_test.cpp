@@ -284,6 +284,21 @@ TEST_CASE("map check: a music track without a file is an error, none and no line
 	CHECK(has(errors, "maps/a/region.map:"));
 }
 
+TEST_CASE("map check: a region's ambience is nature or none, a river's sound runs along water (plan nature-ambience)") {
+	const auto dip = [](int i, int) { return i >= 20 && i <= 24 ? -1.f : 1.f; }; // a river along x 44
+	const auto errorsOf = [&](const std::string& text) {
+		std::vector<std::string> errors;
+		checkAmbience(regionOf("a", "start 10 10\n" + text, dip), MEDIA_DIR "sounds/nature/", errors);
+		return errors;
+	};
+	CHECK(errorsOf("").empty());
+	CHECK(errorsOf("ambience none\n").empty());
+	CHECK(errorsOf("ambience nature\nsound river 44 4 radius 4 path 44,40;44,900\n").empty()); // on past the edge
+	CHECK(has(errorsOf("ambience cave\n"), "a region's ambience is 'nature' or 'none', not 'cave'"));
+	CHECK(has(errorsOf("sound river 44 4 path 10,40\n"), "sound river: no water within its radius of 10,40"));
+	CHECK(has(errorsOf("sound bog 44 4 radius 4\n"), "sound bog: no moss within its radius of 44,4"));
+}
+
 TEST_CASE("map check: region edges and doors lead back, or are errors") {
 	std::map<std::string, CheckedMap> maps;
 	maps.emplace("a", regionOf("a", "start 10 10\nedge north b 1\nedge south c 1\n", FLAT));

@@ -1,0 +1,6 @@
+# Plan nature-ambience: Laumkiemis' south entrance by day: birds; the lake south-west, the river east, the forest past it.
+map pagirys
+at 230 316
+face 0
+time 12:00
+weather clear

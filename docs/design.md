@@ -1120,7 +1120,8 @@ where the whole party wakes after it went down, at that map's start (a region's 
 entrance); without one, at this map's own start. An indoor map without a `faction`, `music`, `ambience` or `wake` line
 takes the one of the region its first `exit` leads to; `none` as the value says none and stops that (a house with no
 birdsong). The checker wants a `wake` map that is there; the faction must be a factions.tsv id; the `music`
-track a file in `media/sounds/music/`; the ambience is checked by the plan that uses it. In the game every map has a `MapCommon` (`src/game/world_scene.h`: its name, header, decor boxes and looks),
+track a file in `media/sounds/music/`; the ambience `nature` for a region, a file in `media/sounds/nature/` for an indoor
+map (`checkAmbience`). In the game every map has a `MapCommon` (`src/game/world_scene.h`: its name, header, decor boxes and looks),
 `common(world)`.
 
 **Outdoor regions.** A heightmap (16-bit grey PNG) and a surface map (indexed PNG, one surface kind per cell, its
@@ -1142,6 +1143,10 @@ too), an `item` or a `forage` line may end in `id KEY` (lower-case letters, digi
 names its kills and picks by (plan game-state-complete; development.md, Saved data). Without one the key is the row id
 and its ordinal among that row's lines (`rat:2`), so a line added before another of the same row moves the later
 ones' keys: give the lines an `id` once saves exist and lines get added.
+
+`sound KIND X Z [radius METRES] [path X,Z;X,Z...]` (plan nature-ambience): a `river`, `lake` or `bog` heard in full
+within the radius of its point, or of the line on through the path. The checker wants water (moss for a bog) within the
+radius of each point.
 
 `item ID X Z [yaw DEG] [id KEY]` (indoors `X Y Z`; plan promotion-quests) lays a quest item on the ground, drawn as
 the decor row its `lies` cell names (`items/quest.tsv`): picked up once, by anyone, with the use key or a click within
@@ -1832,11 +1837,18 @@ picked up, put down, put on (cloth or metal), the spellbook opened. A drop that 
 not worn, no room) says a dull no; a cast refused (mana, not ready, no target) fizzles. All synthesized
 (`tools/audio/actions.py`), at the fight's level or below it, a strong explosion above it.
 Soundscape (plan [soundscape](plan/solved/soundscape.tooling.md), `game/soundscape.*`): the map's `music` track and
-three looped ambience layers, each on a channel of its own so they add up, not replace each other: the bed (the map's
-`ambience`; outdoors 1 by day, 0.6 at night, hushed by rain), water (while the party wades; no loop yet) and rain. A
-sound at a place (an animal, a monster's spell; none yet) is heard by distance (full within 3 m, silent past 40 m) and
-panned by its side; at most 4 play at once. No map has an `ambience` line yet: plans
-nature-ambience and animal-sounds bring the loops and callers.
+looped ambience layers, each on a channel of its own so they add up, not replace each other. A sound at a place (an
+animal, a monster's spell; none yet) is heard by distance (full within 3 m, silent past 40 m) and panned by its side; at
+most 4 play at once.
+Nature (plan nature-ambience): a region with `ambience nature` sounds by where the party stands, the hour and the
+season. By day the birds of the open land, in the wood (by the share of forest floor round the party) a denser song and
+leaves; at night crickets and now and then a tawny owl; one passes into the other over dawn and dusk, by the sun's real
+hours. A height over the land (a hill fort's top) stands in the wind. A river murmurs, a lake laps, a bog's frogs croak
+(loudest at night) by the distance to it (`sound` lines), silent 45 m past it. Rain lies over it all and hushes the birds
+and crickets by up to 0.8. Spring is the loudest; in autumn few birds and crickets, in winter none, nor frogs: a breeze
+is left. The caves have a bed of their own: `cave` (drips, a draught; the bat and the bog cave), `cave_dry` (the draught
+alone; the fire proving grounds). In a house (a building's screen) nature is silent. Everything fades over 2.5 s. The
+ambience has the effects' volume, no slider of its own.
 Music (plan map-music): one looped track per map, calm and half ambient, no tavern jigs, by the people of the land:
 `baltic_1` Pagirys, `baltic_2` Kernavė and Medvėgalis, `medieval_1` Ritterburg, `slavic_1` Belozersk (a medieval
 stand-in until a Slavic one is found), `dungeon_1` the bat cave, `dungeon_2` the bog cave, `dungeon_3` the fire proving

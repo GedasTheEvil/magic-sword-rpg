@@ -19,6 +19,7 @@ region belozersk
 title Belozersk
 faction slavic
 music slavic_1 # plan map-music
+ambience nature # birds, crickets, wind by the place, the hour and the season (plan nature-ambience)
 wake pagirys # the party down wakes in Laumkiemis (plan map-common)
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png
@@ -34,6 +35,10 @@ surface 8 moss
 water 0
 # The start: on the square, looking up at the kremlin.
 start 303 285 yaw 0
+
+# What is heard at its waters (plan nature-ambience).
+sound lake 104 176 radius 60 # the White Lake
+sound river 511 150 radius 13 path 475,168;430,206;392,236;367,222;362,185;350,150;316,134;276,135;230,150;180,164
 
 # The west road to Kernavė (its `edge east belozersk 7`).
 edge west kernave 7

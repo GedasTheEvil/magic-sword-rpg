@@ -38,6 +38,7 @@ region kernave
 title Kernavė
 faction duke
 music baltic_2 # plan map-music
+ambience nature # birds, crickets, wind by the place, the hour and the season (plan nature-ambience)
 wake pagirys # the party down wakes in Laumkiemis (plan map-common)
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png
@@ -53,6 +54,10 @@ surface 8 moss
 water 0
 # The start: inside the south gate, looking north up the road to the square.
 start 296 370 yaw 0
+
+# What is heard at its waters (plan nature-ambience).
+sound river 0 175 radius 13 path 100,160;200,165;300,150;400,140;511,125 # the Šventupė
+sound river 300 511 radius 6 path 306,470;330,432;378,402;416,356;428,290;424,210;414,145 # the Juodupis
 
 # flat spot (a town): 310 310 radius 62
 # river: 0,175 100,160 200,165 300,150 400,140 511,125

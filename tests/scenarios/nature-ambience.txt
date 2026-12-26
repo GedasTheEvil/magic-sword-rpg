@@ -1,0 +1,18 @@
+# Plan nature-ambience: the birds by the bat cave's door, the drips inside, the birds again outside.
+map pagirys
+at 57.5 119
+face 270
+time 12:00
+weather clear
+wait 1s
+expect ambience == meadow
+key F
+wait 1500ms
+expect map == bat-cave
+expect ambience == indoor
+turn left 180
+wait 500ms
+key F
+wait 1500ms
+expect map == pagirys
+expect ambience == meadow

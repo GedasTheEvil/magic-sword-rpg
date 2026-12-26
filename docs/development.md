@@ -83,7 +83,7 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   (`map/decor.py`, the sets in `map/sets/`; their tests `map/*_test.py`), the terrain textures
   (`textures/terrain.py`), the indoor textures (`textures/surfaces.py`), the UI pictures
   (`textures/ui.py`, first painting only), the spell pictures (`textures/spells.py`), the letters (`textures/letters.py`), the furs (`textures/fur.py`), the wax and honey (`textures/wares.py`), the rune signs (`textures/runes.py`), the duke's sign (`textures/duke_sign.py`),
-  the title still (`textures/title.sh`), the world map (`textures/world_map.py`), the sounds (`audio/footsteps.py`, `audio/weather.py`, `audio/actions.py`, `audio/bog_dead.py`), the portraits and the
+  the title still (`textures/title.sh`), the world map (`textures/world_map.py`), the sounds (`audio/footsteps.py`, `audio/weather.py`, `audio/actions.py`, `audio/bog_dead.py`, `audio/nature.py`), the portraits and the
   paper doll (`portraits.py`, its tests `portraits_test.py`; `paper_doll.py`), the UI's icons (`ui_icons.py`), the scenario runs (`run_scenarios.sh`),
   the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`, its tests `load_gate_test.sh`), headless Blender (`render.sh`: one at a time, niced), `friction_report.py` (what the
   checks and rules cost agents, from the Claude Code transcripts), `where.py` (the rows of
@@ -290,7 +290,8 @@ call: `FrameTimer::drew(vertices)` after it. Off, each is one test of a bool.
   `media/models/`.
 * `media/sounds/<category>/<group>/` - WAV effects in the same `<name>_<clip>.wav` layout (`_att`, `_die`, `_wake`, ...);
   `music/<type>_<n>.ogg` and `music/menu.ogg`: the maps' music (plan map-music), all CC0 (`music/CREDITS.md`), written by
-  `tools/audio/map_music.py` (`list`, `play`, `fetch`, `check`): never edit them by hand.
+  `tools/audio/map_music.py` (`list`, `play`, `fetch`, `check`): never edit them by hand. `nature/<loop>.ogg`: the ambience's
+  loops (plan nature-ambience), CC0 or synthesized (`nature/CREDITS.md`), by `tools/audio/nature.py`, the same commands.
 * `media/fonts/` - DejaVu Sans Condensed Bold (its licence beside it).
 
 Models are built procedurally with Blender Python scripts in `tools/blender/`; see [modeling.md](modeling.md).
@@ -325,7 +326,7 @@ a regroup is a `git mv` and nothing else. The rules (`tools/media_check.py`, run
 Not grouped (their sub-folders are not groups, or they hold few things of one kind): `textures/ui` (skins; `icons/`: a picture per icon, plan talk-tile-icons),
 `textures/runes` (`signs/`: a picture per rune sign, plans letters-runes, baltic-folk-signs),
 `textures/doll` and `textures/portraits` (by portrait number), `textures/fonts`, `textures/terrain`,
-`textures/indoor` (one picture per surface), `sounds/steps`, `sounds/music`, `sounds/ui`, `sounds/weather`, `content/tables` (one
+`textures/indoor` (one picture per surface), `sounds/steps`, `sounds/music`, `sounds/nature`, `sounds/ui`, `sounds/weather`, `content/tables` (one
 table per kind; `items/` holds the item tables by kind: a kind that grows to several tables gets such a folder).
 
 ## Where is X

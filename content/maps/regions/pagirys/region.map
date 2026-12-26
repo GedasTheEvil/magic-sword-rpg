@@ -15,6 +15,7 @@ region pagirys
 title Pagirys
 faction baltic # the hill fort too, until it is the party's (plan reputation)
 music baltic_1 # plan map-music
+ambience nature # birds, crickets, wind by the place, the hour and the season (plan nature-ambience)
 wake pagirys # where the party wakes after it went down: at its start (plan map-common)
 heights heights.png scale 0.01 base -20
 surfaces surfaces.png
@@ -30,6 +31,11 @@ surface 8 moss
 water 0
 # The start: the village's south entrance, looking north into the yard.
 start 230 316 yaw 0
+
+# What is heard at its waters (plan nature-ambience).
+sound river 300 0 radius 6 path 316,90;328,180;326,290;296,348;246,372;205,385 # the Juodupis
+sound lake 170 392 radius 40 # Laumežeris
+sound bog 385 165 radius 45 # Raganų raistas
 
 # flat spot (a town): 230 280 radius 48
 # flat spot (a town): 182 262 radius 30

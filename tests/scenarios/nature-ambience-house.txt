@@ -1,0 +1,15 @@
+# Plan nature-ambience: nature stays outside while a house's screen is open.
+map pagirys
+at 230 257.5
+face 0
+time 12:00
+weather clear
+wait 1s
+expect ambience == meadow
+key F
+wait 1500ms
+expect screen == building
+expect ambience == none
+key Escape
+wait 1s
+expect ambience == meadow

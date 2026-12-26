@@ -1,21 +1,20 @@
 #include "soundscape.h"
-#include "../core/paths.h"
+#include "../audio/mixer.h"
 #include <algorithm>
 
-namespace {
-// The water layer's loop: none yet (plan nature-ambience brings it), so the layer is silent.
-const std::string WATER_LOOP;
-const std::string RAIN_LOOP = MEDIA_DIR "sounds/weather/rain.wav"; // plan rain
-} // namespace
+static_assert(AMBIENCE_LAYERS == Mixer::RESERVED);
 
-void Soundscape::update(const Frame& frame) {
+void Soundscape::update(const Frame& frame, float seconds) {
 	Audio::Update();
 	listener_ = frame.listener;
 	music_.Play(frame.music);
-	const std::array<const std::string*, AMBIENCE_LAYERS> files{&frame.bed, &WATER_LOOP, &RAIN_LOOP};
-	for (size_t layer = 0; layer < layers_.size(); layer++) {
-		const float gain = frame.gains[layer];
-		layers_[layer].Play(gain > 0.f ? *files[layer] : std::string(), gain);
+	if (!frame.bed.empty())
+		bed_ = frame.bed;
+	gains_ = towards(gains_, frame.gains, seconds);
+	for (size_t i = 0; i < layers_.size(); i++) {
+		const auto layer = static_cast<AmbienceLayer>(i);
+		const std::string file = layer == AmbienceLayer::Indoor ? bed_ : layerFile(layer);
+		layers_[i].Play(gains_[i] > 0.f ? file : std::string(), gains_[i]);
 	}
 }
 
