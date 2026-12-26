@@ -1,6 +1,6 @@
 # Animals fight back while at half health or more, then flee
 
-Status: draft 2026-12-26, size M, needs [cows-from-set](cows-from-set.feature.md) first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size M, needs [cows-from-set](cows-from-set.feature.md) first.
 
 ## Idea
 

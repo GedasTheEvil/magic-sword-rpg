@@ -1,6 +1,6 @@
 # The fort archer shoots at his target
 
-Status: draft 2026-12-26, size M, prio low, needs nothing first.
+Status: implemented 2026-12-26, waiting for the user's play-test. Was: draft 2026-12-26, size M, prio low, needs nothing first.
 
 ## Idea
 

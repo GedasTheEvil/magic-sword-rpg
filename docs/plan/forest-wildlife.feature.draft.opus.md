@@ -1,6 +1,6 @@
 # Forest wildlife: deer, stags and foxes
 
-Status: draft 2026-12-26, size M, needs [animals-fight-back](animals-fight-back.feature.draft.opus.md) first.
+Status: draft 2026-12-26, size M, needs [animals-fight-back](animals-fight-back.feature.md) first.
 
 ## Idea
 
@@ -33,7 +33,7 @@ user agreed to the draft; numbers, places and coats below are the agent's choice
   | `fox` | 12 | 4 | 5 | 9 | a bite, 1d3 |
 
   They run from a party that comes near (`shy`), and hit they follow
-  [animals-fight-back](animals-fight-back.feature.draft.opus.md). `sight` must be above `shy`; a shot from afar must be possible.
+  [animals-fight-back](animals-fight-back.feature.md). `sight` must be above `shy`; a shot from afar must be possible.
 * A herd runs together: with `shy` each one decides alone. If they scatter oddly, let one that flees take its family
   within some metres along (`callPack` does it for wolves on the attack).
 * Clear of trees: at full gallop they must not stick at trunks; check with a scenario in the thick of a forest.

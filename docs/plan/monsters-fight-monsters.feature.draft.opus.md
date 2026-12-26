@@ -1,6 +1,6 @@
 # Monsters can attack other monsters
 
-Status: draft 2026-12-26, size L, needs [animals-fight-back](animals-fight-back.feature.draft.opus.md) first.
+Status: draft 2026-12-26, size L, needs [animals-fight-back](animals-fight-back.feature.md) first.
 
 ## Idea
 
@@ -25,7 +25,7 @@ The party is the only enemy, all through the code: `Monsters::update` and `think
 * Choice of target: the nearest enemy it sees, the party before a monster at a like distance; whoever hits it becomes its
   target. Not changed every tick: it keeps one until that is dead, lost, or it is hit by another.
 * A blow on a monster: the same hit roll and dice, against its `armour`, less its resistance. Its victim turns on the
-  attacker, or flees from it (`timid`, nerve; [animals-fight-back](animals-fight-back.feature.draft.opus.md)), its kin as on
+  attacker, or flees from it (`timid`, nerve; [animals-fight-back](animals-fight-back.feature.md)), its kin as on
   the party's blow but at the attacker. The party's standing does not change by it: no one turns hostile to the party.
 * Arrows and spells of a monster at a monster: they fly at it and hurt it alone.
 * Turn mode: a monster on another strikes in the same round order.
