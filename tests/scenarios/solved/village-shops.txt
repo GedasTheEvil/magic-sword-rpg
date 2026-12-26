@@ -10,7 +10,7 @@ wait 2
 expect screen == building
 expect npc == tautvydas
 shot smith
-click 72.8 68.5
+tile trade
 wait 2
 expect topic == buy
 shot shelf
@@ -18,20 +18,21 @@ click 46.1 29.8
 wait 2
 expect gold == 75
 shot bought
-click 31.4 59.5
+tile sell
 wait 2
 expect topic == sell
 shot pack
 click 48.8 29.8
 wait 2
 expect gold > 75
-expect items 1 == 3
+# Three starting items and the duke's letter (plan invitation-letter).
+expect items 1 == 4
 shot sold
 key 2
 wait 2
 expect selected == 2
 shot pack2
-click 15.7 68.5
+tile identify
 wait 2
 expect topic == identify
 shot identify

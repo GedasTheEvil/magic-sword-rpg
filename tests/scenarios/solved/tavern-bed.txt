@@ -11,14 +11,14 @@ wait 5
 key F
 wait 2
 expect screen == building
-click 31.4 31
+tile rimgaile
 wait 2
 expect npc == rimgaile
-click 72.8 68.5
+tile more
 wait 2
 expect talk_page == 2
 shot talk
-click 52 59.5
+tile bed
 wait 5
 expect gold == 3
 expect food == 7

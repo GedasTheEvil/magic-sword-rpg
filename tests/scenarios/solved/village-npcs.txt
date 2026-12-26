@@ -7,6 +7,10 @@ wait 5
 key F
 wait 2
 expect screen == building
+# Two live there since plan training-hall: none picked until a click.
+expect npc == none
+tile vaidotas
+wait 2
 expect npc == vaidotas
 expect topic == none
 shot elder

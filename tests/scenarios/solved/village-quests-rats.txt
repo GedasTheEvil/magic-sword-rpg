@@ -1,19 +1,25 @@
 # Plan village-quests: the elder's granary quest. Taken at his house, waiting while rats live; the nine rats killed
 # (the debug kill), its goal is met; back at the elder it is rewarded. The quest log on the Awards page meanwhile.
+# An empty purse (a new party has 200 gold since plan knowledge-per-person); one quest is the duke's call from the
+# start (plan invitation-letter).
 map pagirys
+gold 0
 at 230 257.8
 face 0
 wait 5
 key F
 wait 2
+expect npc == none
+tile vaidotas
+wait 2
 expect npc == vaidotas
 shot elder
-click 46.9 68.5
+tile granary_rats
 wait 2
 expect topic == granary_rats
-expect quests == 1
+expect quests == 2
 shot offer
-click 46.9 68.5
+tile granary_rats
 wait 2
 expect quests_done == 0
 key Escape
@@ -27,6 +33,14 @@ shot log
 key Escape
 wait 2
 expect screen == game
+# Out of the elder's and across the village to the granary: kill takes the nearest, and since the animals, the bog
+# and the wolves (plans village-animals, bog-dead, wolves) the map has many more than the nine rats (58 alive).
+face 150
+walk forward 28
+face 90
+walk forward 45
+wait 10s
+expect alive == 58
 kill
 kill
 kill
@@ -36,16 +50,26 @@ kill
 kill
 kill
 wait 2
-expect alive == 1
+expect alive == 50
+# One of the eight is not a rat (the plain rats are wary and keep off, a farm animal stands nearer): two more.
+kill
 kill
 wait 3
-expect alive == 0
+expect alive == 48
 shot met
+face 270
+walk forward 57.7
+face 0
+walk forward 23
+# Up to the door itself: hold does not fail against it.
+hold W 1s
 key F
 wait 2
-click 46.9 68.5
+tile vaidotas
 wait 2
-expect quests == 0
+tile granary_rats
+wait 2
+expect quests == 1
 expect quests_done == 1
 expect gold == 150
 shot done

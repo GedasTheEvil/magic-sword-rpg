@@ -10,7 +10,7 @@ wait 5
 expect screen == building
 expect npc == zieda
 shot cure
-click 53 59.4
+tile cure
 wait 2
 expect gold == 10
 shot cured

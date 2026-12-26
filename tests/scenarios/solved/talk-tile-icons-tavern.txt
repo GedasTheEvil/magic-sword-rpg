@@ -9,24 +9,23 @@ wait 5
 key F
 wait 2
 expect screen == building
-click 15.6 31
+tile eitvilas
 wait 2
 expect npc == eitvilas
 shot quest
-click 72.7 68.5
-wait 2
-expect talk_page == 2
+# The lessons and Join tiles come first since plan talk-tiles-order: on the first page.
+expect talk_page == 1
 shot learn-can
 key 2
 wait 2
 shot learn-known
 key 1
 wait 2
-click 52 59.5
+tile cartography
 wait 2
 expect gold == 5
 shot learned
-click 31.4 31
+tile rimgaile
 wait 2
 expect npc == rimgaile
 shot food-gold-short

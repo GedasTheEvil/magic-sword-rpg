@@ -1,9 +1,14 @@
-# Plan village-quests: Žieda's house, the party carrying 5 chanterelles and 5 bilberries (Rūta's own and Gintaras's).
+# Plan village-quests: Žieda's house, the party carrying 5 chanterelles and 5 bilberries (Rūta's one of each and Bruno's).
 # Her Forage tile gives the quest (one current), a second click rewards it: the forage taken, her gold, experience to
 # each, her potion, the award; a third click only thanks.
+# An empty purse (a new party has 200 gold since plan knowledge-per-person).
 map pagirys
+gold 0
 at 210.2 271.9
 face 63
+# Rūta no longer starts with one of each (plan skill-starting-items).
+give 2 chanterelle
+give 2 bilberry
 give 3 chanterelle
 give 3 chanterelle
 give 3 chanterelle
@@ -18,26 +23,28 @@ wait 2
 expect screen == building
 expect npc == zieda
 expect gold == 0
-expect quests == 0
+# One quest from the start: the duke's call (plan invitation-letter).
+expect quests == 1
 expect items 3 == 11
 shot zieda
-click 85.7 59.4
+tile herb_woman
 wait 2
 expect topic == herb_woman
-expect quests == 1
+expect quests == 2
 expect quests_done == 0
 shot offer
-click 85.7 59.4
+tile herb_woman
 wait 2
-expect quests == 0
+expect quests == 1
 expect quests_done == 1
 expect gold == 60
 expect xp 1 == 150
 expect xp 4 == 150
-expect items 2 == 2
+# Her staff, potion and rune stone (plan magic-normal-spells).
+expect items 2 == 3
 expect items 3 == 3
 shot done
-click 85.7 59.4
+tile herb_woman
 wait 2
 expect gold == 60
 expect quests_done == 1

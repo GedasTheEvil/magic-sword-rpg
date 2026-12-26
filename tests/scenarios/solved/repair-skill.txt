@@ -25,11 +25,11 @@ wait 2
 key F
 wait 2
 expect npc == tautvydas
-click 72.8 68.5
+tile trade
 wait 2
 expect topic == buy
 shot shop
-click 31.4 59.4
+tile repair
 wait 2
 expect topic == repair
 shot repair-page
