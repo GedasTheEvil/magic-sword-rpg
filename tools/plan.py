@@ -964,6 +964,8 @@ def solve(args):
         msg += f" Version {new}."
     print(f"\nCommit message:\n  {msg}")
     if new and new != old and not new.endswith("-dev"):
+        print("\nBefore the tag, the release run of the solved scenarios (about 45 minutes, must pass):\n"
+              "  tools/job.sh start solved -- tools/release_scenarios.sh")
         print(f"\nTag the commit: git tag -a {new} -m {new}; push it with main: git push origin main {new}"
               f" (with {rel(RELEASE_NOTES)})")
     return code

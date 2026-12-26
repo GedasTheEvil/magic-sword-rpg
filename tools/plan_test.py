@@ -161,6 +161,7 @@ class Repo(unittest.TestCase):
         self.assertEqual(self.read(".version"), "1.2.4\n")  # a bug: SHAME + 1, nothing waits: no -dev
         self.assertIn("Version 1.2.4.", out)
         self.assertIn("git tag -a 1.2.4", out)
+        self.assertIn("tools/release_scenarios.sh", out)  # plan solved-scenarios: run before the tag
         self.run_tool("lint")
         (self.root / ".version").write_text("1.2.4-dev\n")
         self.assertIn("no plan waits", self.run_tool("lint", code=1))
@@ -171,6 +172,7 @@ class Repo(unittest.TestCase):
         out = self.run_tool("solve", "feat-y", "--playtested")
         self.assertEqual(self.read(".version"), "1.3.0-dev\n")  # solving changes no number; fix-x still waits
         self.assertNotIn("git tag", out)
+        self.assertNotIn("release_scenarios", out)
         out = self.run_tool("solve", "fix-x", "--playtested")
         self.assertEqual(self.read(".version"), "1.3.0\n")  # the last one: -dev dropped
         self.assertIn("git tag -a 1.3.0", out)

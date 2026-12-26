@@ -91,6 +91,21 @@ In a run the user's own keys and mouse are ignored, the game is silent and start
 (unless `party create`). `tests/scenarios/` holds the kept scenarios; `tests/scenarios/solved/` the parked ones of
 solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips them, `make test SCENARIO=...` runs one.
 
+### Release run
+
+`tools/release_scenarios.sh [scenario.txt ...]` (plan solved-scenarios) builds, then runs every
+`tests/scenarios/solved/*.txt` (or the ones named) with `SCENARIO_TIMEOUT=300`, and ends with each failed script and its
+first `FAIL` line. It is run before a release tag (a version without `-dev`), not at a push:
+`tools/plan.py solve` prints it beside the tag command. About 43 minutes for 232 scripts on a busy machine, so as a job:
+
+```
+tools/job.sh start solved -- tools/release_scenarios.sh
+tools/job.sh wait solved 100   # again while it exits 124
+```
+
+A solved scenario stays green, or is deleted when its checks are unit tests. Write it to last: pick tiles by name
+(`tile NAME`, [Tiles](#tiles)) and set the purse (`gold N`) rather than rely on a new party's.
+
 | Scenario | Guards |
 |---|---|
 | `smoke` | the test region loads and draws, the party walks and turns, a key opens a screen |

@@ -19,6 +19,9 @@ edited, moved) needs no check (the user, 2026-12-20 and 2026-12-21): `commit.sh`
 only `plan.py lint` and `links` (half a second), and with `--push` runs nothing before the push while every commit not
 yet pushed only touches plans. Named paths are committed alone (`git commit --only`): what another task staged stays out.
 
+A release tag (`--tag`) needs the release run of the solved scenarios first: `tools/release_scenarios.sh`
+([testing.md](testing.md#release-run)).
+
 ## Before a push
 
 `tools/push_check.sh` (plan scenarios-before-push), run by both `commit.sh --push` and `lane.sh push`: `make tidy-push`

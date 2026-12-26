@@ -39,7 +39,7 @@ stage build "$make --no-print-directory all"
 # (tools/run_checks.sh). mapcheck is pure CPU time (11 s a part, 26 MB): its maps in three niced parts, not
 # through the load gate, where they would stand behind another lane's scenarios for minutes.
 plan_checks=(
-	tools/run_scenarios_test.sh tools/lane_test.sh 'python3 -I tools/plan_test.py' tools/job_test.sh tools/load_gate_test.sh
+	tools/run_scenarios_test.sh tools/release_scenarios_test.sh tools/lane_test.sh 'python3 -I tools/plan_test.py' tools/job_test.sh tools/load_gate_test.sh
 	bin/tablecheck
 )
 maps=(content/maps/*/*)
