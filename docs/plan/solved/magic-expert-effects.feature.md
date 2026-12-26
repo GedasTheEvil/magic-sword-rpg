@@ -1,10 +1,10 @@
 # Magic: the expert spells that bring a new effect
 
-Status: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [magic-expert](magic-expert.feature.md) first.
+Status: solved 2026-12-26 (play-tested by the user). Was: implemented 2026-12-24, waiting for the user's play-test. Was: draft 2026-12-24, size M, needs [magic-expert](../magic-expert.feature.md) first.
 
 ## Idea
 
-The rest of the expert rank ([magic-expert](magic-expert.feature.md)), each with a new `SpellEffect`
+The rest of the expert rank ([magic-expert](../magic-expert.feature.md)), each with a new `SpellEffect`
 (`src/world/tables.h`). Fire has no expert spell without this plan. May be implemented without the user (2026-12-23:
 "drafts AND the implementation"); names and numbers open to change.
 
@@ -39,7 +39,7 @@ Cells: expert, master, grandmaster.
 * **hold_soul**: `updateHealthConditions` does not set dead: health stops at minus endurance + 1.
 * **regen**: the amount of health every 10 game minutes while not dead or stoned, never past the maximum; an unconscious
   one can wake. Counted in `world_update` as `drainConditions` counts, over a rest and a journey too. Plan
-  [alchemy-grey](solved/alchemy-grey.feature.md) uses it; `SpellEffect::Regen`, the buff's amount the health.
+  [alchemy-grey](alchemy-grey.feature.md) uses it; `SpellEffect::Regen`, the buff's amount the health.
 * Buffs are saved as they are (`Buff`): check an old build's save still loads (unknown spell ids skipped).
 * Items, prices, pictures as plan magic-expert says. Sold: fire at Ugnė (L, stones) and Gintarė (K, stones and books);
   Wind Wall Audrius, Vėjas; Icy Breath Rusnė; Slow Mending Hedwig (book); all books Ambrosius (R); scrolls of Bursting

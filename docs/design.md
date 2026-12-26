@@ -821,7 +821,7 @@ effects are our own.
 | Body | First Aid, Cure Weakness (a recent one), Heal |
 
 The expert rank (plans [magic-expert](plan/magic-expert.feature.md) and
-[magic-expert-effects](plan/magic-expert-effects.feature.md); names and numbers the agent's, open to
+[magic-expert-effects](plan/solved/magic-expert-effects.feature.md); names and numbers the agent's, open to
 change): learned and cast by an expert of the school and above.
 
 | School | Spells |
