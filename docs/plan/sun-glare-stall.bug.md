@@ -1,6 +1,6 @@
 # Looking at a low sun halts the CPU until the GPU is done
 
-Status: draft 2026-12-26, size S, prio low, needs nothing first.
+Status: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-26, size S, prio low, needs nothing first.
 
 ## Repro
 
@@ -29,6 +29,11 @@ Status: draft 2026-12-26, size S, prio low, needs nothing first.
 
 * A test that names the plan fails before the fix and passes after it (the ring's choice of a value, without GL).
 * `tools/bench.sh mist` on the idle machine: "Sun glare" under 0.5 ms.
+
+## Measured
+
+2026-12-27, idle machine, real window 1920x1080, `tools/bench.sh mist` twice: "Sun glare" 0.06 ms of CPU on average (p95
+0.16, max 0.43), 108 and 102 FPS; "Wait (swap)" 2.2 and 2.7 ms on average.
 
 ## Play-test
 
