@@ -1,6 +1,8 @@
 #include "reading.h"
 #include "knowledge.h"
 #include "../world/item_row.h"
+#include "award_row.h"
+#include "party_tables.h"
 #include <format>
 
 namespace {

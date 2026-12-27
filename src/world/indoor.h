@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 #include "map_lines.h"
-#include "tables.h"
+#include "tables_fwd.h"
 
 // An indoor map (plan map-indoor, design.md Maps): a directory content/maps/<name>/ with indoor.map, sectors as Doom's
 // and Build's. A sector is a polygon in plan with a floor and a ceiling height (each may slope); sectors may overlap

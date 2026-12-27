@@ -2,6 +2,8 @@
 
 #include "body.h"
 #include "people_row.h"
+#include "map_lines.h"
+#include "tables.h"
 #include <algorithm>
 #include <cmath>
 #include <map>

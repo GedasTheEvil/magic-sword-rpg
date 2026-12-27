@@ -6,6 +6,10 @@
 #include "../core/paths.h"
 #include "../world/item_row.h"
 #include "../world/rule_names.h"
+#include "class_row.h"
+#include "party_tables.h"
+#include "shop_row.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <format>
 #include <iterator>

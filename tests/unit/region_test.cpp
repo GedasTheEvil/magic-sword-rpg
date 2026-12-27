@@ -7,6 +7,7 @@
 #include "../../src/world/minimap.h"
 #include "../../src/world/png_grid.h"
 #include "../../src/world/region.h"
+#include "../../src/world/tables.h"
 #include <algorithm>
 #include <string>
 #include <vector>

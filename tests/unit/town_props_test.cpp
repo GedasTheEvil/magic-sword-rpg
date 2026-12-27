@@ -5,6 +5,8 @@
 #include "../../src/world/region.h"
 #include "../../src/model/model_info.h"
 #include "../../src/world/decor_row.h"
+#include "../../src/world/map_lines.h"
+#include "../../src/world/tables.h"
 #include <algorithm>
 #include <array>
 #include <cmath>

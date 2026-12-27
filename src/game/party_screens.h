@@ -13,7 +13,8 @@
 #include "../rules/character.h"
 #include "../rules/character_screen.h"
 #include "../rules/game_state.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
+#include "../world/monster_row.h"
 #include <functional>
 #include <optional>
 

@@ -3,8 +3,8 @@
 
 #include "character.h"
 #include "magic.h"
-#include "party_tables.h"
-#include "../world/tables.h"
+#include "party_names.h"
+#include "../world/tables_fwd.h"
 #include <string>
 #include <string_view>
 

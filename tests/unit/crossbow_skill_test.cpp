@@ -12,6 +12,9 @@
 #include "../../src/world/monster_row.h"
 #include "../../src/world/item_row.h"
 #include "../../src/rules/save_game.h"
+#include "../../src/rules/class_row.h"
+#include "../../src/rules/shop_row.h"
+#include "../../src/world/tables.h"
 #include <algorithm>
 #include <array>
 #include <memory>

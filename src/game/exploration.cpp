@@ -34,6 +34,10 @@
 #include "../world/people_row.h"
 #include "../world/rule_names.h"
 #include "../world/spell_row.h"
+#include "../rules/party_tables.h"
+#include "../world/map_lines.h"
+#include "../rules/class_row.h"
+#include "../world/tables.h"
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_timer.h>
 #include <SDL3/SDL_mouse.h>

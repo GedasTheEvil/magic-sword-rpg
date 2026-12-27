@@ -21,6 +21,8 @@
 #include "walk_grid.h"
 #include "people_row.h"
 #include "walkers.h"
+#include "map_lines.h"
+#include "tables.h"
 
 namespace {
 

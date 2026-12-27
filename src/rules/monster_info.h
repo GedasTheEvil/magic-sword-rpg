@@ -7,7 +7,7 @@
 // What the active character does not know shows "?" (plan identify-monster, hideUnknown).
 
 #include "character.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include "../world/rule_names.h"
 #include <optional>
 #include <string>

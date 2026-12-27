@@ -3,7 +3,7 @@
 
 #include "character.h"
 #include "item.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include <string>
 #include <vector>
 

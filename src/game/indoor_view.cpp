@@ -7,6 +7,7 @@
 #include "../render/gl/matrix_stack.h"
 #include "../render/lighting.h"
 #include "../world/decor_row.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <bit>
 #include <cstdint>

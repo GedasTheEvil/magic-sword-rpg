@@ -7,6 +7,7 @@
 #include "../../src/world/item_row.h"
 #include "../../src/world/monster_row.h"
 #include "../../src/world/people_row.h"
+#include "../../src/world/tables.h"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>

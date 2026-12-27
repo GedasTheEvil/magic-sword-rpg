@@ -2,7 +2,7 @@
 #define CALENDAR_H
 
 #include "game_time.h"
-#include "tables.h"
+#include "tables_fwd.h"
 #include <cstdint>
 #include <string>
 #include <vector>

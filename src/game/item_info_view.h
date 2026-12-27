@@ -9,7 +9,7 @@
 #include "item_icons.h"
 #include "../render/font.h"
 #include "../rules/character_screen.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 
 // The box's own fonts, smaller than the screens' (plan item-info-box); drawItemInfo loads them at the first box, and
 // again once the UI font changed.

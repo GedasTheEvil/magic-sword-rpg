@@ -4,6 +4,9 @@
 #include "awards.h"
 #include "../world/item_row.h"
 #include "../world/people_row.h"
+#include "award_row.h"
+#include "party_tables.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <format>
 

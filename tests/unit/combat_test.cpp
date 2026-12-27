@@ -14,6 +14,7 @@
 #include "../../src/world/monster_row.h"
 #include "../../src/world/item_row.h"
 #include "../../src/rules/rest.h"
+#include "../../src/world/tables.h"
 #include <string>
 #include <vector>
 #include <array>

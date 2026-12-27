@@ -8,7 +8,7 @@
 #include "../render/textures.h"
 #include "../world/indoor.h"
 #include "../world/indoor_mesh.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 
 // An indoor map's walls, floors and ceilings drawn (plan map-indoor): the mesh built at load (indoor_mesh.h), one
 // vertex array per texture, each with its normal map (textures.tsv's picture and <picture>_n.png). The movers' part

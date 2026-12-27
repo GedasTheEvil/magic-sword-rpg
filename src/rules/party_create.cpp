@@ -1,6 +1,8 @@
 #include "party_create.h"
 #include "../core/utf8.h"
 #include "../world/rule_names.h"
+#include "class_row.h"
+#include "party_tables.h"
 #include <algorithm>
 #include <format>
 

@@ -20,6 +20,7 @@
 #include "../world/calendar.h"
 #include "../world/game_time.h"
 #include "../world/minimap.h"
+#include "../world/monster_row.h"
 #include <array>
 #include <cstdint>
 #include <string>

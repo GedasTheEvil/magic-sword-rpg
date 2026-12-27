@@ -2,6 +2,7 @@
 #define TABLES_H
 
 #include "map_lines.h"
+#include "tables_fwd.h"
 #include "../core/paths.h"
 #include <cstdint>
 #include <functional>
@@ -27,30 +28,6 @@
 constexpr const char* TABLES_DIR = CONTENT_DIR "tables";
 // The texts a readable item names (plan invitation-letter): <TEXTS_DIR>/<group>/<id>.txt.
 constexpr const char* TEXTS_DIR = CONTENT_DIR "texts";
-
-// The rows (plan tables-header-split): a file that reads one includes its header, so a new column rebuilds its readers
-// only. rule_names.h: the enums the rules and several tables share.
-struct MonsterRow; // monster_row.h
-struct Inflicts;
-struct DecorRow; // decor_row.h
-struct TextureRow;
-struct ItemRow; // item_row.h
-struct EnchantmentRow;
-struct AlchemyRow;
-struct RuneSignRow;
-struct RuneMark;
-enum class ItemKind : std::uint8_t; // rule_names.h
-struct BuildingRow; // people_row.h
-struct CoachRoute;
-struct NpcRow;
-struct MonthRow; // calendar_row.h
-struct WeekdayRow;
-struct FactionRow;
-struct TrapRow; // trap_row.h
-struct PlotBuildingRow; // plot_row.h
-struct SpellRow; // spell_row.h
-struct SpellAmount;
-struct SpellLength;
 
 struct Tables {
 	std::vector<MonsterRow> monsters;

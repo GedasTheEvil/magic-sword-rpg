@@ -6,6 +6,11 @@
 #include "../world/item_row.h"
 #include "../world/people_row.h"
 #include "../world/rule_names.h"
+#include "party_tables.h"
+#include "quest_row.h"
+#include "../world/map_lines.h"
+#include "class_row.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <charconv>
 #include <filesystem>

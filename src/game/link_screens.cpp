@@ -9,6 +9,7 @@
 #include "../rules/travel.h"
 #include "../world/calendar.h"
 #include "../world/people_row.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <format>
 #include <string_view>

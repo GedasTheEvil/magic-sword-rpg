@@ -2,7 +2,7 @@
 #define KNOWLEDGE_H
 
 #include "character.h"
-#include "party_tables.h"
+#include "party_names.h"
 #include "../world/talk.h"
 #include <cstdint>
 #include <map>

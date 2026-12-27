@@ -8,7 +8,7 @@
 #include "collision.h"
 #include "indoor.h"
 #include "region.h"
-#include "tables.h"
+#include "tables_fwd.h"
 
 // The map checker (plan map-check, design.md Maps, Checks): is every shipped map playable? GL-free: bin/mapcheck and
 // the unit tests run it. It moves the party's body with the movement itself (moveBody, the body's tuning in body.h,

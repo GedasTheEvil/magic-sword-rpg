@@ -7,6 +7,8 @@
 #include "../world/rule_names.h"
 #include "../world/trap_row.h"
 #include "../world/monster_row.h"
+#include "../world/map_lines.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <cctype>
 #include <cmath>

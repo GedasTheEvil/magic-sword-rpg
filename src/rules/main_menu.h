@@ -12,6 +12,7 @@
 #include "../core/paths.h"
 #include "../core/settings_ini.h"
 #include "../core/ui_layout.h"
+#include "../world/monster_row.h"
 #include <array>
 #include <cstdint>
 #include <string>

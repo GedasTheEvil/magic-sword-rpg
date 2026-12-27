@@ -7,6 +7,9 @@
 #include "../world/people_row.h"
 #include "../world/rule_names.h"
 #include "../world/spell_row.h"
+#include "../rules/class_row.h"
+#include "../rules/party_tables.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <array>
 #include <cmath>

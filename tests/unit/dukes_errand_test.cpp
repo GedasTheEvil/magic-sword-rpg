@@ -10,6 +10,11 @@
 #include "../../src/rules/shops.h"
 #include "../../src/rules/talk_options.h"
 #include "../../src/world/game_time.h"
+#include "../../src/rules/party_tables.h"
+#include "../../src/rules/quest_row.h"
+#include "../../src/rules/shop_row.h"
+#include "../../src/world/map_lines.h"
+#include "../../src/world/tables.h"
 #include <algorithm>
 #include <array>
 #include <optional>

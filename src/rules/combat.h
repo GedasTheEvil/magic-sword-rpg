@@ -2,9 +2,9 @@
 #define COMBAT_H
 
 #include "character.h"
-#include "party_tables.h"
+#include "party_names.h"
 #include "../core/rng.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include "../world/tsv.h"
 #include "../world/rule_names.h"
 #include <array>

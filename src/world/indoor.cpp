@@ -5,6 +5,8 @@
 #include "item_row.h"
 #include "spell_row.h"
 #include "trap_row.h"
+#include "map_lines.h"
+#include "tables.h"
 
 #include <algorithm>
 #include <charconv>

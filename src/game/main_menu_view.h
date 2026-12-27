@@ -18,6 +18,7 @@
 #include "../rules/game_state.h"
 #include "../rules/main_menu.h"
 #include "../audio/sound.h"
+#include "../world/monster_row.h"
 #include <SDL3/SDL_events.h>
 #include <cstdint>
 #include <functional>

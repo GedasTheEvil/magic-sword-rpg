@@ -7,9 +7,10 @@
 #include "character.h"
 #include "character_stats.h"
 #include "inventory.h"
-#include "party_tables.h"
+#include "party_names.h"
 #include "../world/item_row.h"
 #include "../world/rule_names.h"
+#include "award_row.h"
 #include <array>
 #include <cstdint>
 #include <functional>

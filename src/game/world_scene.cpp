@@ -18,6 +18,8 @@
 #include "../world/item_row.h"
 #include "../world/monster_row.h"
 #include "../world/night_lights.h"
+#include "../world/map_lines.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <array>
 #include <cmath>

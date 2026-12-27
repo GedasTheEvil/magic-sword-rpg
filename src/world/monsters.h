@@ -6,7 +6,7 @@
 #include "movement.h"
 #include "region.h"
 #include "spell_marks.h"
-#include "tables.h"
+#include "tables_fwd.h"
 #include "rule_names.h"
 #include "walk_grid.h"
 #include "../core/rng.h"

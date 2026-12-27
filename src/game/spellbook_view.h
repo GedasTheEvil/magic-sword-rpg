@@ -10,8 +10,8 @@
 #include "../render/font.h"
 #include "../render/icon_textures.h"
 #include "../rules/character.h"
-#include "../rules/party_tables.h"
-#include "../world/tables.h"
+#include "../rules/party_names.h"
+#include "../world/tables_fwd.h"
 #include <string>
 
 // The spells' pictures (a spell's icon, school_<school>, book).

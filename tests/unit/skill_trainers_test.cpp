@@ -7,6 +7,10 @@
 #include "../../src/rules/skill_teachers.h"
 #include "../../src/world/people_row.h"
 #include "../../src/world/rule_names.h"
+#include "../../src/rules/class_row.h"
+#include "../../src/rules/party_tables.h"
+#include "../../src/rules/shop_row.h"
+#include "../../src/world/tables.h"
 #include <algorithm>
 #include <map>
 #include <optional>

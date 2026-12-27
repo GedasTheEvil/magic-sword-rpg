@@ -34,9 +34,10 @@
 #include "../world/movers.h"
 #include "../world/region.h"
 #include "../world/spell_marks.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include "fight.h"
 #include "villagers.h"
+#include "../world/monster_row.h"
 #include <cstdint>
 #include <map>
 #include <memory>

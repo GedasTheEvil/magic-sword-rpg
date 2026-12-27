@@ -5,7 +5,7 @@
 #include "monsters.h"
 #include "movement.h"
 #include "region.h"
-#include "tables.h"
+#include "tables_fwd.h"
 #include "../core/rng.h"
 #include <array>
 #include <cstdint>

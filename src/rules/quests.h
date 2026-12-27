@@ -3,10 +3,10 @@
 
 #include "character.h"
 #include "inventory.h"
-#include "party_tables.h"
+#include "party_names.h"
 #include "../world/map_lines.h"
 #include "../world/region.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -15,7 +15,7 @@
 #include <utility>
 #include <vector>
 
-// Quests (plan village-quests, design.md Quests): quests.tsv's rows (QuestRow, party_tables.h), the party's progress
+// Quests (plan village-quests, design.md Quests): quests.tsv's rows (QuestRow, quest_row.h), the party's progress
 // (Party::quests). A quest's giver shows its title as a tile; a click on it goes a step on: it is given (the offer),
 // asked about while its goal is not met (waiting), rewarded once it is (done: the bring goal's items taken from the
 // grids, the gold, each living member's experience, the item, the award to all four), thanked for after (done again).

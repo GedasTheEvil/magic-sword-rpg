@@ -8,6 +8,10 @@
 #include "../rules/quests.h"
 #include "../world/item_row.h"
 #include "../world/rule_names.h"
+#include "../rules/class_row.h"
+#include "../rules/party_tables.h"
+#include "../rules/quest_row.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <format>
 #include <optional>

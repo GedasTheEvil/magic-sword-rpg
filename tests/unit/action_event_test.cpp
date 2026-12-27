@@ -11,6 +11,7 @@
 #include "../../src/world/spell_row.h"
 #include "../../src/world/rule_names.h"
 #include "../../src/world/item_row.h"
+#include "../../src/world/tables.h"
 #include <optional>
 #include <string>
 #include <vector>

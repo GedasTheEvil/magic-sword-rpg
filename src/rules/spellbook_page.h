@@ -8,7 +8,7 @@
 // spell and Close buttons along its bottom. Drawn by src/game/spellbook_view.*; tests/unit/magic_test.cpp.
 
 #include "../core/ui_layout.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include "../world/spell_row.h"
 #include <array>
 #include <cstdint>

@@ -4,7 +4,8 @@
 #include "../core/rng.h"
 #include "../core/ui_layout.h"
 #include "character.h"
-#include "party_tables.h"
+#include "class_row.h"
+#include "party_names.h"
 #include "../world/rule_names.h"
 #include <array>
 #include <cstdint>

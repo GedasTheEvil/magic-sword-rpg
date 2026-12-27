@@ -15,7 +15,7 @@
 #include "../rules/character.h"
 #include "../rules/rest.h"
 #include "../world/game_time.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include <SDL3/SDL_events.h>
 #include <functional>
 #include <optional>

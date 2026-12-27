@@ -13,6 +13,7 @@
 #include "../../src/world/item_row.h"
 #include "../../src/world/decor_row.h"
 #include "../../src/world/collision_box.h"
+#include "../../src/rules/shop_row.h"
 #include <algorithm>
 #include <filesystem>
 #include <fstream>

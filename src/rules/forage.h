@@ -5,7 +5,7 @@
 #include "inventory.h"
 #include "../world/map_state.h"
 #include "../world/region.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include <cstddef>
 #include <set>
 #include <string>

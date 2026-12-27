@@ -2,8 +2,8 @@
 #define READING_H
 
 #include "character.h"
-#include "party_tables.h"
-#include "../world/tables.h"
+#include "party_names.h"
+#include "../world/tables_fwd.h"
 #include <cstdint>
 #include <string>
 

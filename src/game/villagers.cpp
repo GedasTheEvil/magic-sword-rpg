@@ -7,6 +7,7 @@
 #include "../rules/hirelings.h"
 #include "../world/monster_row.h"
 #include "../world/people_row.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>

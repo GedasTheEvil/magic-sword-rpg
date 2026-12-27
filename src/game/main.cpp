@@ -134,6 +134,7 @@
 #include "../world/game_time.h"
 #include "../world/talk.h"
 #include "../rules/new_game.h"
+#include "../rules/party_tables.h"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_hints.h>
 #include <SDL3/SDL_init.h>

@@ -9,6 +9,8 @@
 #include "../../src/rules/talk_options.h"
 #include "../../src/world/people_row.h"
 #include "../../src/world/rule_names.h"
+#include "../../src/rules/party_tables.h"
+#include "../../src/world/tables.h"
 #include <algorithm>
 #include <iterator>
 #include <map>

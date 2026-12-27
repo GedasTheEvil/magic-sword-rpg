@@ -2,8 +2,9 @@
 #define TALK_H
 
 #include "map_lines.h"
-#include "tables.h"
+#include "tables_fwd.h"
 #include "rule_names.h"
+#include "../core/paths.h"
 #include <cstdint>
 #include <map>
 #include <optional>

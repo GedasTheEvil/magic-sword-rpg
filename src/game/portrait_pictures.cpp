@@ -1,4 +1,5 @@
 #include "portrait_pictures.h"
+#include "../core/paths.h"
 #include <string>
 
 int PortraitPictures::load(const std::string& picture) {

@@ -7,6 +7,8 @@
 #include "../world/decor_row.h"
 #include "../world/item_row.h"
 #include "../world/monster_row.h"
+#include "../world/map_lines.h"
+#include "../world/tables.h"
 #include <cmath>
 #include <format>
 #include <numbers>

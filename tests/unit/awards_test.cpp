@@ -6,6 +6,7 @@
 #include "../../src/rules/awards.h"
 #include "../../src/rules/character_screen.h"
 #include "../../src/rules/party_tables.h"
+#include "../../src/world/tables.h"
 #include <string>
 #include <utility>
 #include <vector>

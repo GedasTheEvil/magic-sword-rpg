@@ -9,7 +9,7 @@
 #include "indoor.h"
 #include "movement.h"
 #include "region.h"
-#include "tables.h"
+#include "tables_fwd.h"
 
 // Links between the maps (plan map-links, design.md Maps, Links): doors to a building screen or an indoor map's
 // entrance, indoor exits back to the region's door, region edges to the neighbour region. GL-free: the game uses a

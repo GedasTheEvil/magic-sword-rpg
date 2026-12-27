@@ -13,7 +13,8 @@
 #include "../world/collision.h"
 #include "../world/map_lines.h"
 #include "../world/map_state.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
+#include "../world/monster_row.h"
 #include <functional>
 #include <map>
 #include <optional>

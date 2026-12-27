@@ -6,6 +6,8 @@
 #include "../../src/world/links.h"
 #include "../../src/world/region.h"
 #include "../../src/world/decor_row.h"
+#include "../../src/world/map_lines.h"
+#include "../../src/world/tables.h"
 #include <cmath>
 #include <numbers>
 #include <optional>

@@ -16,8 +16,9 @@
 // the recoveries, turn mode (off), the party's fall and the forced sky. tests/unit/save_game_test.cpp.
 
 #include "game_state.h"
-#include "party_tables.h"
-#include "../world/tables.h"
+#include "party_names.h"
+#include "../world/tables_fwd.h"
+#include "../world/monster_row.h"
 #include <array>
 #include <cstdint>
 #include <memory>

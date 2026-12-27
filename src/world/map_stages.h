@@ -3,7 +3,7 @@
 
 #include "collision.h"
 #include "region.h"
-#include "tables.h"
+#include "tables_fwd.h"
 #include <array>
 #include <cstdint>
 #include <functional>

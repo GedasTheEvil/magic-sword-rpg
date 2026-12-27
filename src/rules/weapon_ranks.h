@@ -2,7 +2,7 @@
 #define WEAPON_RANKS_H
 
 #include "character.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include "../world/rule_names.h"
 
 // What the ranks of the twelve weapon and armour skills do (plan weapon-armour-ranks; the table: design.md Party,

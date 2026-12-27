@@ -6,6 +6,7 @@
 #include "../../src/world/calendar.h"
 #include "../../src/world/map_lines.h"
 #include "../../src/world/calendar_row.h"
+#include "../../src/world/tables.h"
 #include <string>
 #include <vector>
 

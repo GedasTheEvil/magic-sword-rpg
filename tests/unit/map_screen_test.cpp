@@ -8,6 +8,7 @@
 #include "../../src/world/rule_names.h"
 #include "../../src/world/explored.h"
 #include "../../src/world/map_state.h"
+#include "../../src/world/tables.h"
 #include <optional>
 #include <string>
 #include <vector>

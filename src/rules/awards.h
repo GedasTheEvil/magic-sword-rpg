@@ -2,7 +2,7 @@
 #define AWARDS_H
 
 #include "character.h"
-#include "party_tables.h"
+#include "party_names.h"
 #include <string>
 #include <string_view>
 #include <vector>

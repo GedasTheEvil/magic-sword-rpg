@@ -41,7 +41,7 @@ RED_DARK = (115, 15, 13)
 WHITE = (247, 242, 230)
 INK = (61, 36, 18)
 
-# conditions.tsv's colours, in CONDITION_NAMES' order (src/rules/party_tables.h).
+# conditions.tsv's colours, in CONDITION_NAMES' order (src/world/rule_names.h).
 CONDITIONS = [
     ("good", None),
     ("weak", "#c0c040"),

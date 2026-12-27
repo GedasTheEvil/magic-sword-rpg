@@ -14,6 +14,9 @@
 #include "../../src/world/monster_row.h"
 #include "../../src/world/rule_names.h"
 #include "../../src/world/spell_row.h"
+#include "../../src/rules/party_tables.h"
+#include "../../src/rules/shop_row.h"
+#include "../../src/world/tables.h"
 #include <string>
 #include <vector>
 

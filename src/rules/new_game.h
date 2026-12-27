@@ -8,6 +8,7 @@
 #include "game_state.h"
 #include "../world/calendar.h"
 #include "../world/weather.h"
+#include "../world/monster_row.h"
 #include <cstdint>
 #include <optional>
 #include <string>

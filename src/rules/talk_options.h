@@ -3,9 +3,9 @@
 
 #include "character.h"
 #include "inventory.h"
-#include "party_tables.h"
+#include "party_names.h"
 #include "shops.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include "../world/talk.h"
 #include <cstddef>
 #include <cstdint>

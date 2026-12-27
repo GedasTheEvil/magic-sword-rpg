@@ -3,6 +3,8 @@
 #include "item_info_view.h"
 #include "../render/ui_draw.h"
 #include "../world/people_row.h"
+#include "../rules/shop_row.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <array>
 #include <format>

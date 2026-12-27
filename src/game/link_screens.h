@@ -32,11 +32,11 @@
 #include "../render/textures.h"
 #include "../render/ui_draw.h"
 #include "../rules/character.h"
-#include "../rules/party_tables.h"
+#include "../rules/party_names.h"
 #include "../rules/talk_options.h"
 #include "../world/game_time.h"
 #include "../world/links.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include "../world/talk.h"
 #include <SDL3/SDL_events.h>
 #include <cstdint>

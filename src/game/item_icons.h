@@ -9,7 +9,7 @@
 #include "../render/textures.h"
 #include "../render/ui_draw.h"
 #include "../rules/item.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include <map>
 #include <string>
 

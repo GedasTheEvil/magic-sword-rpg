@@ -1,6 +1,7 @@
 #include "item_info_view.h"
 #include "../core/dialog_layout.h"
 #include "../render/ui_draw.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <string>
 #include <vector>

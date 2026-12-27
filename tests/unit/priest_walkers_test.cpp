@@ -6,6 +6,8 @@
 #include "../../src/rules/talk_options.h"
 #include "../../src/world/region.h"
 #include "../../src/world/people_row.h"
+#include "../../src/rules/party_tables.h"
+#include "../../src/world/tables.h"
 #include <algorithm>
 #include <cmath>
 #include <map>

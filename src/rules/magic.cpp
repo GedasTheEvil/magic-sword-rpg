@@ -9,6 +9,9 @@
 #include "../world/rule_names.h"
 #include "../world/spell_row.h"
 #include "../world/tsv.h"
+#include "party_tables.h"
+#include "class_row.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <cmath>
 #include <format>

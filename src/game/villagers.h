@@ -12,6 +12,7 @@
 #include "../rules/character.h"
 #include "../world/collision.h"
 #include "../world/walkers.h"
+#include "../world/monster_row.h"
 #include <array>
 #include <map>
 #include <memory>

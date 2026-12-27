@@ -2,7 +2,7 @@
 #define INVENTORY_H
 
 #include "item.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include <optional>
 #include <string>
 #include <utility>

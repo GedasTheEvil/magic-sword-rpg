@@ -11,6 +11,9 @@
 #include "../../src/world/people_row.h"
 #include "../../src/world/item_row.h"
 #include "../../src/world/talk.h"
+#include "../../src/rules/award_row.h"
+#include "../../src/world/map_lines.h"
+#include "../../src/world/tables.h"
 #include <algorithm>
 #include <array>
 #include <format>

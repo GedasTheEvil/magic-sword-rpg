@@ -7,6 +7,7 @@
 // an Exit or a Load would lose. tests/unit/save_slots_test.cpp.
 
 #include "save_game.h"
+#include "../world/monster_row.h"
 #include <ctime>
 #include <memory>
 #include <string>

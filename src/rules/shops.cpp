@@ -8,6 +8,11 @@
 #include "../world/people_row.h"
 #include "../world/rule_names.h"
 #include "../world/spell_row.h"
+#include "award_row.h"
+#include "party_tables.h"
+#include "shop_row.h"
+#include "../world/map_lines.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <charconv>
 #include <format>

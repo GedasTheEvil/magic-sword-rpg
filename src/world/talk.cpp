@@ -3,6 +3,8 @@
 #include "people_row.h"
 #include "rule_names.h"
 #include "tsv.h"
+#include "map_lines.h"
+#include "tables.h"
 
 #include <algorithm>
 #include <charconv>

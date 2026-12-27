@@ -5,7 +5,7 @@
 #include "../world/game_time.h"
 #include "../world/links.h"
 #include "../world/map_state.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include <string>
 #include <vector>
 

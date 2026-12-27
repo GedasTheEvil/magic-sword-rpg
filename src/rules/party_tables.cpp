@@ -7,12 +7,26 @@
 #include "shops.h"
 #include "../core/utf8.h"
 #include "../world/tsv.h"
+#include "award_row.h"
+#include "class_row.h"
+#include "quest_row.h"
+#include "shop_row.h"
 #include <algorithm>
 #include <charconv>
 #include <fstream>
 #include <map>
 #include <sstream>
 #include <utility>
+
+PartyTables::PartyTables() = default;
+PartyTables::~PartyTables() = default;
+PartyTables::PartyTables(const PartyTables& other) = default;
+PartyTables::PartyTables(PartyTables&& other) noexcept = default;
+PartyTables& PartyTables::operator=(const PartyTables& other) = default;
+PartyTables& PartyTables::operator=(PartyTables&& other) noexcept = default;
+
+const SkillRow& PartyTables::skill(Skill skill) const { return skills[static_cast<size_t>(skill)]; }
+const ConditionRow& PartyTables::condition(Condition c) const { return conditions[static_cast<size_t>(c)]; }
 
 const ClassRow* PartyTables::classRow(std::string_view id) const {
 	const auto it = std::ranges::find(classes, id, &ClassRow::id);

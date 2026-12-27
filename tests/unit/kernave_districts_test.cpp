@@ -9,6 +9,10 @@
 #include "../../src/world/region.h"
 #include "../../src/world/item_row.h"
 #include "../../src/world/people_row.h"
+#include "../../src/rules/party_tables.h"
+#include "../../src/rules/shop_row.h"
+#include "../../src/world/map_lines.h"
+#include "../../src/world/tables.h"
 #include <algorithm>
 #include <map>
 #include <optional>

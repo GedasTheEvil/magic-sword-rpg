@@ -8,6 +8,7 @@
 #include "../../src/world/walkers.h"
 #include "../../src/world/monster_row.h"
 #include "../../src/world/people_row.h"
+#include "../../src/world/tables.h"
 #include <algorithm>
 #include <cmath>
 #include <string>

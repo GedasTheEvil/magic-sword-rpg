@@ -1,5 +1,6 @@
 #include "movement.h"
 #include "decor_row.h"
+#include "tables.h"
 #include <algorithm>
 #include <cmath>
 #include <limits>

@@ -7,6 +7,7 @@
 #include "world_scene.h"
 #include "../rules/game_state.h"
 #include "../rules/save_game.h"
+#include "../world/monster_row.h"
 #include <memory>
 #include <string>
 #include <vector>

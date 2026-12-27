@@ -16,6 +16,7 @@
 #include "../world/map_state.h"
 #include "../world/monsters.h"
 #include "../world/rule_names.h"
+#include "../world/monster_row.h"
 #include <array>
 #include <cstdint>
 #include <functional>

@@ -7,13 +7,13 @@
 // selected character's. What is seen and what is spent stays so in the map's state. tests/unit/traps_test.cpp.
 
 #include "character.h"
-#include "party_tables.h"
+#include "party_names.h"
 #include "../core/rng.h"
 #include "../world/indoor.h"
 #include "../world/map_lines.h"
 #include "../world/map_state.h"
 #include "../world/movement.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include <cstdint>
 #include <functional>
 #include <map>

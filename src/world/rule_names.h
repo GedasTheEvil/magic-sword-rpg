@@ -18,7 +18,7 @@ constexpr int MAX_RESIST = 200; // a character's resistance (classes.tsv), MM's 
 constexpr int IMMUNE = 100; // a monster's resistance in percent: 100 takes none of that type
 constexpr int WEAKEST = -100; // ...below 0 a weakness (plan bog-dead): that much more, down to this (twice the damage)
 
-// A character's conditions (design.md Party; conditions.tsv, party_tables.h): here for a monster's
+// A character's conditions (design.md Party; conditions.tsv, class_row.h): here for a monster's
 // `inflicts` and a cure spell's `condition`.
 enum class Condition : std::uint8_t {
 	Good,

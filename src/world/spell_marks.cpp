@@ -1,5 +1,6 @@
 #include "spell_marks.h"
 #include "decor_row.h"
+#include "tables.h"
 
 #include <algorithm>
 #include <cmath>

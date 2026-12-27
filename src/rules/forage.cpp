@@ -3,6 +3,7 @@
 #include "../world/map_lines.h"
 #include "../world/decor_row.h"
 #include "../world/item_row.h"
+#include "../world/tables.h"
 #include <cmath>
 #include <format>
 #include <map>

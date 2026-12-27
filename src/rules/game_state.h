@@ -18,6 +18,7 @@
 #include "../world/map_state.h"
 #include "../world/movement.h"
 #include "../world/weather.h"
+#include "../world/monster_row.h"
 #include <optional>
 #include <string>
 

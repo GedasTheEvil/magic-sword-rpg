@@ -2,8 +2,9 @@
 #define ITEM_H
 
 #include "../core/rng.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include "../world/rule_names.h"
+#include <optional>
 #include <string>
 #include <string_view>
 

@@ -6,6 +6,7 @@
 #include "../../src/rules/monster_info.h"
 #include "../../src/world/monster_row.h"
 #include "../../src/world/rule_names.h"
+#include "../../src/world/tables.h"
 #include <algorithm>
 #include <optional>
 #include <string>

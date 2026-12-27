@@ -22,6 +22,9 @@
 #include "../world/weather.h"
 #include "../../external/stb/stb_image_write.h"
 #include "../world/monster_row.h"
+#include "../rules/party_tables.h"
+#include "../rules/shop_row.h"
+#include "../world/tables.h"
 #include <SDL3/SDL_keyboard.h>
 #include <SDL3/SDL_mouse.h>
 #include <SDL3/SDL_timer.h>

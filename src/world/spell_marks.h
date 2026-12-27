@@ -8,7 +8,7 @@
 #include <vector>
 #include "collision.h"
 #include "indoor.h"
-#include "tables.h"
+#include "tables_fwd.h"
 
 // An indoor map's spell marks (plan fire-proving-grounds, design.md Maps, Spell marks): things a spell's missile
 // changes for good, dry roots a Fire Bolt burns away, a cold fire bowl it lights. Each stands as one decor until a

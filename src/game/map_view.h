@@ -14,7 +14,8 @@
 #include "../render/textures.h"
 #include "../rules/game_state.h"
 #include "../rules/map_screen.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
+#include "../world/monster_row.h"
 #include <memory>
 #include <vector>
 

@@ -2,7 +2,8 @@
 #define CHARACTER_STATS_H
 
 #include "character.h"
-#include "party_tables.h"
+#include "party_names.h"
+#include "../core/rgb.h"
 #include <algorithm>
 #include <cstdint>
 #include <optional>

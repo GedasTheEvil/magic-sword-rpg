@@ -12,6 +12,8 @@
 #include "../../src/world/tsv.h"
 #include "../../src/world/rule_names.h"
 #include "../../src/world/item_row.h"
+#include "../../src/world/map_lines.h"
+#include "../../src/world/tables.h"
 #include <algorithm>
 #include <format>
 #include <optional>

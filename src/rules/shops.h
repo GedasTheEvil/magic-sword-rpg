@@ -3,9 +3,9 @@
 
 #include "character.h"
 #include "inventory.h"
-#include "party_tables.h"
+#include "party_names.h"
 #include "../world/map_lines.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include <cstdint>
 #include <functional>
 #include <optional>
@@ -13,7 +13,7 @@
 #include <string_view>
 #include <vector>
 
-// Shops (plan village-shops, design.md Trade): shops.tsv's rows (ShopRow, party_tables.h), what the party bought
+// Shops (plan village-shops, design.md Trade): shops.tsv's rows (ShopRow, shop_row.h), what the party bought
 // (Party::bought). A shop's keeper shows a Trade tile (its wares on the shelf: a click buys one into the selected
 // character's grid; that character's grid: a click sells an item, or has it identified for a fee) and, with a meal
 // price, a Buy food tile (a meal for each who eats at a rest). Prices by the item's value, haggled by the selected

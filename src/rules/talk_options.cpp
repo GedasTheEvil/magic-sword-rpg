@@ -16,6 +16,10 @@
 #include "../core/paths.h"
 #include "../world/people_row.h"
 #include "../world/rule_names.h"
+#include "party_tables.h"
+#include "quest_row.h"
+#include "shop_row.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <format>
 #include <string_view>

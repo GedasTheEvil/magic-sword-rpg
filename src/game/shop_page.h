@@ -12,9 +12,9 @@
 #include "../render/font.h"
 #include "../rules/character.h"
 #include "../rules/character_screen.h"
-#include "../rules/party_tables.h"
+#include "../rules/party_names.h"
 #include "../rules/shops.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include <cstdint>
 #include <string>
 #include <vector>

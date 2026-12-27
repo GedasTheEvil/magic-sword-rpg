@@ -6,6 +6,8 @@
 #include "../rules/spellbook_page.h"
 #include "../world/rule_names.h"
 #include "../world/spell_row.h"
+#include "../rules/party_tables.h"
+#include "../rules/class_row.h"
 #include <algorithm>
 #include <cmath>
 #include <format>

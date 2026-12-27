@@ -2,6 +2,7 @@
 #include "../core/rng.h"
 #include "../world/item_row.h"
 #include "../world/monster_row.h"
+#include "../world/tables.h"
 #include <algorithm>
 #include <array>
 #include <vector>

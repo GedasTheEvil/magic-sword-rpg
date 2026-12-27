@@ -6,10 +6,11 @@
 // here and one call in updateWorld.
 
 #include "game_state.h"
-#include "party_tables.h"
+#include "party_names.h"
 #include "../world/movement.h"
 #include "../world/region.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
+#include "../world/monster_row.h"
 #include <functional>
 #include <string>
 #include <vector>

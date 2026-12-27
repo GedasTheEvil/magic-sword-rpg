@@ -2,6 +2,7 @@
 #include "../core/paths.h"
 #include "../world/item_row.h"
 #include "../world/rule_names.h"
+#include "../world/tables.h"
 #include <format>
 
 int ItemIcons::load(const std::string& path) {

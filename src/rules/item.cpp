@@ -2,6 +2,7 @@
 #include "../world/item_row.h"
 #include "../world/rule_names.h"
 #include "../world/tsv.h"
+#include "../world/tables.h"
 
 #include <algorithm>
 #include <array>

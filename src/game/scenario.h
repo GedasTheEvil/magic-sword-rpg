@@ -13,8 +13,9 @@
 #include "../rules/character.h"
 #include "../rules/game_state.h"
 #include "../world/movement.h"
-#include "../world/tables.h"
+#include "../world/tables_fwd.h"
 #include "../world/talk.h"
+#include "../world/monster_row.h"
 #include <SDL3/SDL_events.h>
 #include <SDL3/SDL_video.h>
 #include <array>

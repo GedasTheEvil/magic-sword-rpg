@@ -30,6 +30,7 @@
 #include "../../src/world/people_row.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
+#include "../../src/rules/quest_row.h"
 #include <algorithm>
 #include <charconv>
 #include <filesystem>

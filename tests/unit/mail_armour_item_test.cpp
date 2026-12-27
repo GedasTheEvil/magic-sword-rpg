@@ -10,6 +10,8 @@
 #include "../../src/world/people_row.h"
 #include "../../src/world/item_row.h"
 #include "../../src/world/talk.h"
+#include "../../src/rules/class_row.h"
+#include "../../src/rules/party_tables.h"
 #include <algorithm>
 #include <map>
 #include <optional>

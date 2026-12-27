@@ -6,6 +6,8 @@
 #include "item_row.h"
 #include "people_row.h"
 #include "monster_row.h"
+#include "map_lines.h"
+#include "tables.h"
 #include <algorithm>
 #include <charconv>
 #include <cmath>

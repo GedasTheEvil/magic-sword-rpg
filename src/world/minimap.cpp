@@ -1,5 +1,6 @@
 #include "minimap.h"
 #include "decor_row.h"
+#include "tables.h"
 #include <algorithm>
 #include <optional>
 

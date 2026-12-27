@@ -7,6 +7,9 @@
 #include "../../src/world/game_time.h"
 #include "../../src/world/item_row.h"
 #include "../../src/world/rule_names.h"
+#include "../../src/rules/party_tables.h"
+#include "../../src/rules/shop_row.h"
+#include "../../src/world/tables.h"
 #include <algorithm>
 #include <map>
 #include <optional>

@@ -19,6 +19,7 @@
 #include "../../src/world/rule_names.h"
 #include "../../src/world/item_row.h"
 #include "../../src/core/rng.h"
+#include "../../src/rules/shop_row.h"
 #include <algorithm>
 #include <format>
 #include <string>

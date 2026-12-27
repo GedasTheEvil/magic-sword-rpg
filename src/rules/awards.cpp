@@ -1,4 +1,7 @@
 #include "awards.h"
+#include "award_row.h"
+#include "class_row.h"
+#include "party_tables.h"
 
 #include <algorithm>
 

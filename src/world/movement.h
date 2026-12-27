@@ -6,7 +6,7 @@
 #include "indoor.h"
 #include "region.h"
 #include "surface.h"
-#include "tables.h"
+#include "tables_fwd.h"
 
 // The party's movement (plan first-person-movement, design.md Movement): the body (body.h) walks, runs, strafes,
 // jumps and falls over a region's ground or through an indoor map's sectors, smoothly, without a grid. GL-free: the

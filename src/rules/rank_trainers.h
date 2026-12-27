@@ -2,8 +2,8 @@
 #define RANK_TRAINERS_H
 
 #include "character.h"
-#include "party_tables.h"
-#include "../world/tables.h"
+#include "party_names.h"
+#include "../world/tables_fwd.h"
 #include "../world/rule_names.h"
 #include "../world/talk.h"
 #include <cstdint>

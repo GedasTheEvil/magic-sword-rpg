@@ -13,6 +13,7 @@
 #include "../render/ui_draw.h"
 #include "../rules/fight_state.h"
 #include "../world/rule_names.h"
+#include "../world/monster_row.h"
 #include <map>
 #include <memory>
 #include <string>

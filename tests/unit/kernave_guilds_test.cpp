@@ -10,6 +10,10 @@
 #include "../../src/world/people_row.h"
 #include "../../src/world/rule_names.h"
 #include "../../src/world/spell_row.h"
+#include "../../src/rules/party_tables.h"
+#include "../../src/rules/shop_row.h"
+#include "../../src/world/map_lines.h"
+#include "../../src/world/tables.h"
 #include <algorithm>
 #include <map>
 #include <optional>

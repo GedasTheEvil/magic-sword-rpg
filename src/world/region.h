@@ -11,7 +11,7 @@
 #include <vector>
 #include "map_lines.h"
 #include "surface.h"
-#include "tables.h"
+#include "tables_fwd.h"
 
 // An outdoor region (plan map-outdoor, design.md Maps): a directory content/maps/<name>/ with region.map (the text),
 // a heightmap and a surface map. GL-free: the game draws it, the tools and the tests read it.
