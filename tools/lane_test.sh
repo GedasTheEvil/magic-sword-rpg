@@ -34,6 +34,11 @@ git remote add origin "$work/origin.git"
 mkdir -p tests/scenarios
 echo one >a.txt
 echo old >tests/scenarios/old.txt
+# The real union merge list and the real plan.py, which merges .version (plan append-conflicts).
+src=$(dirname "$tool")
+mkdir tools
+cp "$src/../.gitattributes" . && cp "$src/plan.py" tools/
+echo __pycache__/ >>.git/info/exclude
 git add . && git commit -q -m first && git push -q origin main
 
 # A clean finish: rebased on a main that moved, its own scenario and the named one run, worktree and branch gone.
@@ -159,6 +164,83 @@ git -C "$lane" add . && git -C "$lane" commit -q -m 'a picture beside the plans'
 LANE_CHECK=false LANE_PLAN_CHECK=true run 1 finish mixed
 has 'failed in' 'a picture beside the plans'
 run 0 finish mixed
+
+# Rows added side by side (plan append-conflicts): both lanes finish. One row changed by both: the check names it.
+mkdir -p content/tables docs
+printf 'id\tname\nfox\tFox\n' >content/tables/t.tsv
+printf '| Feature | Files |\n|---|---|\n| Foxes | a |\n' >docs/where-is-x.md
+git add . && git commit -q -m 'tables'
+# $1: lane name, then the shell code of its change, committed.
+lane_with() {
+	local name=$1
+	run 0 start "$name"
+	(cd "$work/msr-$name" && eval "$2" && git add . && git commit -q -m "lane $name") || fail "lane $name not made"
+}
+# What bin/tablecheck and tools/docs_check.py refuse, for the scratch repo.
+rows="awk -F'\t' 'seen[\$1]++ { print FILENAME \": \" \$1 \" again\"; bad = 1 } END { exit bad }' content/tables/t.tsv"
+rows+=" && python3 -I $(printf '%q' "$src/docs_check.py") \"\$PWD/docs/where-is-x.md\""
+# shellcheck disable=SC2016 # expanded in the lane
+{
+	lane_with bear 'printf "bear\tBear\n" >>content/tables/t.tsv; echo "| Bears | b |" >>docs/where-is-x.md'
+	lane_with wolf 'printf "wolf\tWolf\n" >>content/tables/t.tsv; echo "| Wolves | w |" >>docs/where-is-x.md'
+}
+LANE_CHECK=$rows run 0 finish bear
+LANE_CHECK=$rows run 0 finish wolf
+[ "$(cut -f1 content/tables/t.tsv | tr '\n' ,)" = 'id,fox,bear,wolf,' ] || fail "union: $(cat content/tables/t.tsv)"
+grep -q Bears docs/where-is-x.md && grep -q Wolves docs/where-is-x.md || fail "union: $(cat docs/where-is-x.md)"
+lane_with red 'sed -i "s/Fox$/Red fox/; s/| a |/| red |/" content/tables/t.tsv docs/where-is-x.md'
+lane_with grey 'sed -i "s/Fox$/Grey fox/" content/tables/t.tsv'
+LANE_CHECK=$rows run 0 finish red
+before=$(git rev-parse main)
+LANE_CHECK=$rows run 1 finish grey
+has 'content/tables/t.tsv: fox again' 'a row changed twice'
+main_at "$before" 'a row changed twice'
+lane_with files 'sed -i "s/| red |/| files |/" docs/where-is-x.md'
+sed -i 's/| red |/| other |/' docs/where-is-x.md && git commit -q -am 'main edits the row'
+LANE_CHECK=$rows run 1 finish files
+has 'feature "foxes" again' 'a feature twice'
+
+# A conflict in .version alone is resolved: the higher number, -dev while a plan waits (x.bug.md does).
+version() { echo "$1" >.version && git add .version && git commit -q -m "version $1"; }
+version_is() { [ "$(cat .version)" = "$1" ] || fail "$2: .version $(cat .version), want $1"; }
+version 0.58.0
+lane_with low 'echo 0.58.1-dev >.version'
+lane_with high 'echo 0.59.0-dev >.version'
+run 0 finish high
+run 0 finish low # its only commit comes out empty
+has '.version conflict resolved' 'version'
+version_is 0.59.0-dev 'the higher number'
+# Every commit of the lane that conflicts.
+lane_with two 'echo 0.59.1-dev >.version; echo 1 >two.txt'
+(cd "$work/msr-two" && echo 0.60.0-dev >.version && git commit -q -am 'lane two again') || fail "no second commit"
+version 0.59.5-dev
+run 0 finish two
+version_is 0.60.0-dev 'two commits'
+[ -f two.txt ] || fail "a commit of the lane was lost"
+# Main released a version meanwhile: the lane's feature counts again on top of it.
+version 1.0.0
+lane_with next 'echo 1.1.0-dev >.version'
+version 1.1.0
+run 0 finish next
+version_is 1.2.0-dev 'after a release'
+# With another conflict it stops and names only that file; resolved, finish settles .version too.
+lane_with both 'echo 1.3.0-dev >.version; echo lane >c.txt'
+echo main >c.txt && echo 1.2.1-dev >.version && git commit -q -am 'main: c and version'
+before=$(git rev-parse main)
+run 1 finish both
+has 'c.txt' 'the other conflict'
+[[ $out != *.version* ]] || fail ".version listed: $out"
+main_at "$before" 'two conflicts'
+echo merged >"$work/msr-both/c.txt"
+git -C "$work/msr-both" add c.txt
+run 0 finish both
+version_is 1.3.0-dev 'after the other conflict'
+[ "$(cat c.txt)" = merged ] || fail "resolved file not on main: $(cat c.txt)"
+# Sides that are no version: a conflict like any other.
+lane_with odd 'echo odd >.version'
+version 1.4.0-dev
+run 1 finish odd
+has '.version' 'not a version'
 
 # Refused: from inside the lane, a second finish at a time, a job still running there.
 run 0 start four

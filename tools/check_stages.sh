@@ -36,23 +36,47 @@ files=$({ git diff --name-only "$base"; git ls-files --others --exclude-standard
 
 stage build "$make --no-print-directory all"
 # The plan stage: plan.py links alone first (it writes files the others read), then all at once, the slow ones first
-# (tools/run_checks.sh). mapcheck is pure CPU time (11 s a part, 26 MB): its maps in three niced parts, not
-# through the load gate, where they would stand behind another lane's scenarios for minutes.
-plan_checks=(
-	tools/run_scenarios_test.sh tools/release_scenarios_test.sh tools/lane_test.sh 'python3 -I tools/plan_test.py' tools/job_test.sh tools/load_gate_test.sh
-	bin/tablecheck
-)
+# (tools/run_checks.sh).
+# mapcheck is pure CPU time (11 s a part, 26 MB): its maps in three niced parts, not through the load gate, where they
+# would stand behind another lane's scenarios for minutes.
+plan_checks=()
 maps=(content/maps/*/*)
 for ((k = 0; k < 3; k++)); do
 	part=''
 	for ((m = k; m < ${#maps[@]}; m += 3)); do part+=" ${maps[$m]}"; done
 	[ -z "$part" ] || plan_checks+=("nice -n 10 bin/mapcheck$part")
 done
+# One a line, in alphabetical order of the tool's path: two lanes that each add a test then seldom meet.
 plan_checks+=(
-	tools/run_checks_test.sh tools/commit_test.sh tools/baseline_test.sh tools/hooks/test_no_wait_loops.sh
-	'./tools/plan.py lint' 'python3 -I tools/docs_check.py' 'python3 -I tools/media_check.py'
-	'python3 -I tools/media_check_test.py' 'python3 -I tools/black_texels.py' 'python3 -I tools/black_texels_test.py' 'python3 -I tools/hooks/doc_hints_test.py' 'python3 -I tools/map/render_test.py'
-	'python3 -I tools/map/region_gen_test.py' 'python3 -I tools/map/dungeon_gen_test.py' 'python3 -I tools/map/terrain_test.py' 'python3 -I tools/map/decor_test.py' 'python3 -I tools/map/house_looks_test.py' 'python3 -I tools/table_test.py' 'python3 -I tools/portraits_test.py' 'python3 -I tools/headdress_test.py' 'python3 -I tools/quest_graph_test.py' 'python3 -I tools/balance_test.py'
+	bin/tablecheck
+	'python3 -I tools/balance_test.py'
+	tools/baseline_test.sh
+	'python3 -I tools/black_texels.py'
+	'python3 -I tools/black_texels_test.py'
+	tools/commit_test.sh
+	'python3 -I tools/docs_check.py'
+	'python3 -I tools/headdress_test.py'
+	'python3 -I tools/hooks/doc_hints_test.py'
+	tools/hooks/test_no_wait_loops.sh
+	tools/job_test.sh
+	tools/lane_test.sh
+	tools/load_gate_test.sh
+	'python3 -I tools/map/decor_test.py'
+	'python3 -I tools/map/dungeon_gen_test.py'
+	'python3 -I tools/map/house_looks_test.py'
+	'python3 -I tools/map/region_gen_test.py'
+	'python3 -I tools/map/render_test.py'
+	'python3 -I tools/map/terrain_test.py'
+	'python3 -I tools/media_check.py'
+	'python3 -I tools/media_check_test.py'
+	'./tools/plan.py lint'
+	'python3 -I tools/plan_test.py'
+	'python3 -I tools/portraits_test.py'
+	'python3 -I tools/quest_graph_test.py'
+	tools/release_scenarios_test.sh
+	tools/run_checks_test.sh
+	tools/run_scenarios_test.sh
+	'python3 -I tools/table_test.py'
 )
 stage plan "./tools/plan.py links; tools/run_checks.sh $(printf '%q ' "${plan_checks[@]}")"
 stage format "$make --no-print-directory format; $make --no-print-directory format-check-changed"

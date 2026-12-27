@@ -74,6 +74,11 @@ TsvText splitTsv(std::string_view text, MapErrors& errors) {
 			continue;
 		}
 		cells.resize(out.header.size());
+		// A union merge of two header edits leaves the old header as a row (plan append-conflicts).
+		if (cells.size() > 1 && cells[0] == out.header[0] && cells[1] == out.header[1]) {
+			errors.add(number, "the header row again");
+			continue;
+		}
 		out.rows.push_back({number, std::move(cells)});
 	}
 	return out;

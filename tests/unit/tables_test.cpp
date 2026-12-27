@@ -18,7 +18,9 @@
 #include <fstream>
 #include <iterator>
 #include <optional>
+#include <sstream>
 #include <string>
+#include <unistd.h>
 #include <utility>
 #include <vector>
 
@@ -572,4 +574,34 @@ TEST_CASE("monster-spells: each type a character resists has a caster on a shipp
 			return m.casts() && m.shotType == type && maps.find("\nmonster " + m.id + " ") != std::string::npos;
 		}));
 	}
+}
+
+// .gitattributes merges content/tables by union: an edit of one row in two lanes leaves it twice.
+TEST_CASE("tables (plan append-conflicts): every table refuses a row that is there twice") {
+	Paths::enterRootDir();
+	namespace fs = std::filesystem;
+	const fs::path copy = fs::temp_directory_path() / ("tables_twice_" + std::to_string(getpid()));
+	fs::remove_all(copy);
+	fs::copy(TABLES_DIR, copy, fs::copy_options::recursive);
+	std::vector<fs::path> files;
+	for (const fs::directory_entry& entry : fs::recursive_directory_iterator(copy))
+		if (entry.path().extension() == ".tsv")
+			files.push_back(entry.path());
+	CHECK(files.size() > 30);
+	for (const fs::path& file : files) {
+		std::ifstream in(file);
+		const std::string text{std::istreambuf_iterator<char>(in), {}};
+		std::string last;
+		std::istringstream lines(text);
+		for (std::string line; std::getline(lines, line);)
+			if (!line.empty() && line.front() != '#')
+				last = line;
+		std::ofstream(file, std::ios::app) << '\n' << last << '\n';
+		std::vector<std::string> errors;
+		loadTables(copy.string(), errors);
+		loadPartyTables(copy.string(), errors);
+		CHECK_MESSAGE(anyHas(errors, file.filename().string()), file.string(), " takes a row twice: ", last);
+		std::ofstream(file, std::ios::trunc) << text;
+	}
+	fs::remove_all(copy);
 }

@@ -186,6 +186,15 @@ class Repo(unittest.TestCase):
         self.assertEqual(plan.bumped("1.10.0", {"feature", "bug"}), "1.11.0")
         self.assertEqual(plan.bumped("1.10.0", {"tooling"}), "1.10.0")
 
+    def test_merged_version_of_a_rebase_conflict(self):  # plan append-conflicts
+        merged = plan.merged_version
+        self.assertEqual(merged("1.10.0", "1.10.1-dev", "1.11.0-dev"), "1.11.0")  # the higher number
+        self.assertEqual(merged("1.10.0", "1.11.0-dev", "1.10.1-dev"), "1.11.0")
+        self.assertEqual(merged("1.9.0", "1.10.0-dev", "1.9.1-dev"), "1.10.0")  # by number, not by text
+        self.assertEqual(merged("1.10.0", "1.11.0", "1.11.0-dev"), "1.12.0")  # main released it: a feature again
+        self.assertEqual(merged("1.10.0", "1.10.1", "1.10.1-dev"), "1.10.2")  # and a bug
+        self.assertEqual(merged("1.10.1-dev", "1.10.1", "1.11.0-dev"), "1.11.0")
+
     def implement_all(self):
         for slug, name in (("fix-x", "fix-x.bug.draft.opus.md"), ("feat-y", "feat-y.draft.sonet.md")):
             with open(self.root / "docs/plan" / name, "a") as f:

@@ -10,6 +10,7 @@
 Default files: docs/*.md, readme.md, AGENTS.md, tools/editor/readme.md. Plans are not checked (solved ones are
 history), nor glossary.md (tests/unit/docs_test.cpp checks its Code column) or remodeling.md (history). The zone
 table of docs/levels.md is checked by docs_test.cpp.
+* Rows: no term of docs/glossary.md and no feature of docs/where-is-x.md twice.
 * The player manual (docs/manual/*.html, plan player-manual): every `class="name"` text must still be in one of the
   game's strings (src/) or texts (content/texts/), so a renamed monster, item or skill does not live on in it; every local `src` and `href`
   must resolve.
@@ -161,6 +162,27 @@ def check_manual():
     return problems
 
 
+# The tables merged by union (.gitattributes, plan append-conflicts): two lanes that edit one row leave it twice.
+ROW_KEYS = {"glossary.md": "term", "where-is-x.md": "feature"}
+CELL = re.compile(r"(?<!\\)\|")
+
+
+def check_rows(path):
+    """A table row whose first cell (the glossary's term, where-is-x's feature) came before."""
+    what = ROW_KEYS[os.path.basename(path)]
+    problems, first = [], {}
+    for n, line in prose_lines(path):
+        if not line.startswith("|"):
+            continue
+        key = CELL.split(line)[1].strip().lower()
+        if key == what or not key.strip("-: "):
+            continue  # a header or its rule
+        if key in first:
+            problems.append(f"{path}:{n}: {what} \"{key}\" again (first on line {first[key]})")
+        first.setdefault(key, n)
+    return problems
+
+
 def main(argv):
     os.chdir(ROOT)
     docs = argv or default_docs()
@@ -168,6 +190,9 @@ def main(argv):
     problems = []
     for doc in docs:
         problems += check_anchors(doc) + check_identifiers(doc, words)
+    for doc in argv or [f"docs/{name}" for name in ROW_KEYS]:
+        if os.path.basename(doc) in ROW_KEYS:
+            problems += check_rows(doc)
     if not argv:
         problems += check_manual()
     for p in problems:

@@ -1,0 +1,5 @@
+# Lanes that add rows side by side rebase without a conflict: git keeps both sides' lines (plan append-conflicts).
+# Only for files where a row stands alone and a doubled one is refused (bin/tablecheck, tools/docs_check.py).
+content/tables/**/*.tsv merge=union
+docs/glossary.md merge=union
+docs/where-is-x.md merge=union

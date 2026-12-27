@@ -625,6 +625,11 @@ std::vector<NameRow> parseNames(std::string_view text, MapErrors& errors) {
 				}
 				at += static_cast<size_t>(d.length);
 			}
+		// Two lanes may each leave the same row (plan append-conflicts, .gitattributes).
+		if (r.rowOk() && std::ranges::any_of(names, [&n](const NameRow& o) {
+				return o.name == n.name && o.sex == n.sex && o.homeland == n.homeland;
+			}))
+			r.error("name", "'" + n.name + "' again");
 		if (r.rowOk()) {
 			count[static_cast<size_t>(n.sex)][static_cast<size_t>(n.homeland)]++;
 			names.push_back(std::move(n));

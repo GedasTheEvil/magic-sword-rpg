@@ -392,6 +392,9 @@ TEST_CASE("table loader (plan portrait-sex-name): a bad sex, a too long name, in
 	MapErrors few("n.tsv");
 	parseNames(namesText(4, ""), few);
 	CHECK(hasError(few, "too few male baltic names"));
+	MapErrors twice("n.tsv"); // plan append-conflicts
+	parseNames(namesText(6, "Rasa\tfemale\tbaltic\nRasa\tfemale\tbaltic\n"), twice);
+	CHECK(hasError(twice, "'Rasa' again"));
 	MapErrors badHomeland("n.tsv");
 	parseNames(namesText(6, "Rasa\tfemale\tgaul\n"), badHomeland);
 	CHECK(hasError(badHomeland, "'gaul' is not one of"));

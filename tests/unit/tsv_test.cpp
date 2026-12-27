@@ -37,6 +37,13 @@ TEST_CASE("TSV: the header, comments, empty lines and short rows") {
 	CHECK(errors.all() == std::vector<std::string>{"t.tsv:8: 4 cells, the header has 3"});
 }
 
+TEST_CASE("TSV (plan append-conflicts): the header row again, as two merged header edits leave it, is refused") {
+	MapErrors errors("t.tsv");
+	const TsvText t = splitTsv("id\tn\tx\nid\tn\na\t1\n", errors);
+	CHECK(t.rows.size() == 1);
+	CHECK(errors.all() == std::vector<std::string>{"t.tsv:2: the header row again"});
+}
+
 TEST_CASE("TSV: an unknown, repeated or missing column is a header error") {
 	MapErrors errors("t.tsv");
 	const TsvText t = splitTsv("n\tbogus\tn\n", errors);

@@ -47,5 +47,13 @@ does the steps, from the main folder:
    (`plan.py lint` and `links`), no build and no `make check`, as `commit.sh` does. If it says the merge would touch uncommitted changes in the main folder: ask.
 3. Opus and Fable models: `tools/lane.sh push [TAG]` (the checks [before a push](#before-a-push), then the push), once for several finished lanes.
 
+Some conflicts do not happen (plan append-conflicts). A conflict in `.version` alone `finish` resolves itself
+(`plan.py merge-version`: the higher number, the lane's bump counted again over a version `main` released meanwhile,
+`-dev` while a plan waits); with another file in conflict it stops and lists that file. The tables (`content/tables/`),
+[glossary.md](glossary.md) and [where-is-x.md](where-is-x.md) merge by union (`.gitattributes`): git keeps both sides'
+lines, and a row changed by both is then there twice, which `bin/tablecheck` or `tools/docs_check.py` refuses: keep one.
+Union can also bring back a row one side deleted right beside the other side's edit. A new table with rows of its own
+must refuse a doubled row (`tests/unit/tables_test.cpp` checks every one).
+
 `tools/lane.sh list` shows the lanes: commits ahead, clean or dirty, running jobs. One `finish` or `push` runs at a time;
 the next ones wait in line by themselves: start them, no waiting loop of your own.

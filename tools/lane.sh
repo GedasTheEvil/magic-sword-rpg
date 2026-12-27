@@ -9,9 +9,10 @@
 #
 # finish stops, with main untouched, on: a dirty worktree, a rebase conflict (fix the files, git add them, then finish
 # again: it goes on), a failed build, check or scenario, files make check changed, uncommitted changes in the main folder
-# that the merge would touch. Run it again once that is fixed. The scenarios: those the lane adds or changes in
+# that the merge would touch. Run it again once that is fixed. A conflict in .version alone it resolves itself
+# (tools/plan.py merge-version); tables, the glossary and where-is-x.md merge by union (.gitattributes). The scenarios: those the lane adds or changes in
 # tests/scenarios/, and the ones named. A lane that changes only docs/plan/ .md files (and names no scenario) needs no
-# build and no make check, only the plan checks, as in tools/commit.sh. It never resolves a conflict, amends a commit, removes by force or pushes.
+# build and no make check, only the plan checks, as in tools/commit.sh. It resolves no other conflict, amends no commit, removes nothing by force and never pushes.
 # Slow steps are jobs (tools/job.sh log lane-NAME-check); finish takes minutes, so start it as one too:
 #   tools/job.sh start finish-NAME -- tools/lane.sh finish NAME
 # One finish or push at a time: the next ones wait in line (a lock). Exits 0 when done, 1 when stopped, 2 on a usage error.
@@ -102,26 +103,41 @@ rebasing() {
 	[ -d "$g/rebase-merge" ] || [ -d "$g/rebase-apply" ]
 }
 
+unmerged() { git -C "$1" diff --name-only --diff-filter=U; }
+
+# The conflicts of the lane in $1: .version alone is resolved here (tools/plan.py merge-version); with any other file
+# it stops, the message starting with $2.
+settle() {
+	local dir=$1 files others
+	files=$(unmerged "$dir")
+	[ -n "$files" ] || return 0
+	others=$(grep -vx '.version' <<<"$files")
+	[ -z "$others" ] || fail "$2 in $dir (fix, git add, finish again):"$'\n'"$others"
+	{ "$dir/tools/plan.py" merge-version && git -C "$dir" add .version; } ||
+		fail "$2 in $dir (fix, git add, finish again):"$'\n'"$files"
+	say ".version conflict resolved: $(cat "$dir/.version")"
+}
+
 # Rebases the lane in $1 on main, or goes on with a stopped rebase.
 rebase_lane() {
-	local dir=$1 out code files
+	local dir=$1 out code
 	if rebasing "$dir"; then
-		files=$(git -C "$dir" diff --name-only --diff-filter=U)
-		[ -z "$files" ] || fail "still in conflict in $dir (fix, git add, finish again):"$'\n'"$files"
+		settle "$dir" 'still in conflict'
 		git -C "$dir" diff --cached | grep -q '^+<<<<<<< ' && fail "conflict markers left in the staged files in $dir"
 		out=$(GIT_EDITOR=true git -C "$dir" rebase --continue 2>&1)
 	else
 		out=$(git -C "$dir" rebase main 2>&1)
 	fi
 	code=$?
-	if [ "$code" = 0 ]; then
-		# Main may have moved while a conflict was open.
-		git merge-base --is-ancestor main "$(git -C "$dir" rev-parse HEAD)" || rebase_lane "$dir"
-		return
-	fi
-	files=$(git -C "$dir" diff --name-only --diff-filter=U)
-	[ -n "$files" ] || fail "rebase failed in $dir:"$'\n'"$out"
-	fail "conflict in $dir (fix, git add, finish again):"$'\n'"$files"
+	# One stop per commit that conflicts.
+	while [ "$code" != 0 ]; do
+		[ -n "$(unmerged "$dir")" ] || fail "rebase failed in $dir:"$'\n'"$out"
+		settle "$dir" conflict
+		out=$(GIT_EDITOR=true git -C "$dir" rebase --continue 2>&1)
+		code=$?
+	done
+	# Main may have moved while a conflict was open.
+	git merge-base --is-ancestor main "$(git -C "$dir" rev-parse HEAD)" || rebase_lane "$dir"
 }
 
 refuse_dirty() {

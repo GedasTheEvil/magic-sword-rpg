@@ -25,6 +25,7 @@
                                (play-tested), "no SLUG: note" / "✗ SLUG: note" rejects it
     hold SLUG REASON | unhold SLUG | needs SLUG OTHER | unneed SLUG OTHER
                                edit the draft's Status line
+    merge-version              resolves a rebase conflict in .version (tools/lane.sh finish): the higher number
     release-notes --rebuild    writes docs/release-notes.md anew from the git tags (from 0.1.0 on); solve and verdict
                                append a section by themselves when the version drops its -dev
   Checks
@@ -748,6 +749,29 @@ def sync_version(kinds=()):
     return old, new
 
 
+def merged_version(base, ours, theirs):
+    """.version of a rebase conflict (tools/lane.sh): ours is main's, theirs the lane's commit, base what that commit
+    started from. The higher number. A version main released meanwhile (no -dev) is closed: the lane's own bump is
+    counted again on top of it. -dev is not decided here (sync_version)."""
+    def key(v):
+        return version_key(v.removesuffix("-dev"))
+    released = not ours.endswith("-dev") and theirs.endswith("-dev")
+    if released and key(base) != key(theirs) <= key(ours):
+        return bumped(ours, ["feature" if key(theirs)[1] > key(base)[1] else "bug"])
+    return max(ours, theirs, key=key).removesuffix("-dev")
+
+
+def merge_version():
+    """Writes .version from the three sides of its conflict in this worktree; 1 when they cannot be read."""
+    sides = [git("show", f":{stage}:.version").strip() for stage in (1, 2, 3)]
+    if not all(VERSION.match(v) for v in sides):
+        print(f".version: cannot merge {sides}", file=sys.stderr)
+        return 1
+    waiting = any(p.stage == "implemented" for p in plans().values())
+    VERSION_FILE.write_text(merged_version(*sides) + ("-dev" if waiting else "") + "\n")
+    return 0
+
+
 # --- Release notes (plan release-notes) ----------------------------------------------------------------------------
 
 RELEASE_NOTES = ROOT / "docs/release-notes.md"
@@ -1181,6 +1205,8 @@ def main(argv):
         return move(args[0], args[1], force=len(args) == 3)
     if cmd == "solve":
         return solve(args)
+    if cmd == "merge-version" and not args:
+        return merge_version()
     if cmd == "release-notes" and args == ["--rebuild"]:
         return rebuild_release_notes()
     if cmd == "reject" and len(args) >= 2:
