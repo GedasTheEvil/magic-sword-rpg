@@ -299,16 +299,9 @@ class Monsters {
   private:
 	WalkGrid grid;
 	int searches = 0; // path searches left in this update
-	void think(
-		const MonsterGround& world,
-		Monster& m,
-		const PartySpot& party,
-		const Spot& target,
-		float seconds,
-		Rng& rng,
-		int i,
-		std::vector<MonsterEvent>& events
-	);
+	struct Step; // one monster in one update: its steps, monsters.cpp
+	// The living ones keep out of each other and out of the party (circles in plan).
+	void keepApart(const Ground& ground, const PartySpot& party);
 	void walk(
 		const MonsterGround& world,
 		const Ground& ground,
