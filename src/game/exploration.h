@@ -18,6 +18,7 @@
 #include "party_hud.h"
 #include "party_move.h"
 #include "party_screens.h"
+#include "reach.h"
 #include "rest_screen.h"
 #include "saves.h"
 #include "scenario.h"
@@ -35,6 +36,7 @@
 #include "../world/weather.h"
 #include "../world/monster_row.h"
 #include <SDL3/SDL_events.h>
+#include <array>
 #include <map>
 #include <memory>
 #include <optional>
@@ -116,8 +118,9 @@ class Exploration {
 	[[nodiscard]] RestContext restContext();
 	void select(int wanted);
 	void talkTo(int walker);
-	// The use key (plan map-links, map-movers, monster-combat): a corpse in reach, a villager, the door in reach, a
-	// forage plant (plan foraging), else a switch or a mover. False: none in reach.
+	// What each kind of thing says of its things (plan reach-targets; reach.cpp), in ReachKind's order.
+	static const std::array<ReachTarget, REACH_TARGETS>& reachTargets();
+	// The use key: the first kind with a thing in reach, else a switch or a mover. False: none in reach.
 	bool use();
 	void pickPlant(int spot); // plan foraging: into the selected one's grid, or the next one's with room
 	void openChest(int chest); // plan dungeon-chests: its gold and items taken, what finds no room stays
@@ -127,6 +130,9 @@ class Exploration {
 	[[nodiscard]] ChestState::Sees sight() const; // what the party's eye sees past the walls
 	[[nodiscard]] int plantAt(const ViewRay& ray) const; // the unpicked plant under a ray; -1 none
 	[[nodiscard]] std::string lookAt(const ViewRay& ray) const;
+	// The plant, the door along the ray that wins over what stands `nearest` metres along it.
+	[[nodiscard]] std::optional<ReachLook> lookAtPlant(const ViewRay& ray, float nearest) const;
+	[[nodiscard]] std::optional<ReachLook> lookAtDoor(const ViewRay& ray, float nearest) const;
 	float turnSeconds(float seconds); // plan turn-mode
 	bool turnAllowsAction();
 	[[nodiscard]] std::string turnBanner() const;
@@ -193,6 +199,7 @@ class Exploration {
 	[[nodiscard]] const std::vector<Obstacle>& obstaclesHere() const; // the map's decor
 	void updateMovers(float seconds);
 	void updateHints();
+	void hidePicked();
 	void turnHated(); // plan reputation: its people attack a party their faction hates
 	[[nodiscard]] std::vector<SceneLight> ownLights(const Daylight& day) const; // plan magic-normal-spells
 	// The frame drawn (plan exploration-split): the view, the glare, the minimap, the party bar's frame.
@@ -220,13 +227,8 @@ class Exploration {
 	std::optional<Trip> trip_; // a door's or the travel prompt's, taken before the next move (plan map-links)
 	EdgeWatch edgeWatch_;
 	const SacredForest* sacredNear_ = nullptr; // the one the party is in (plan reputation): its name shows on entering
-	int doorNear_ = -1; // the door in reach last frame: its hint shows once it comes in reach
-	int switchNear_ = -1; // the switch in reach last frame: its hint shows once it comes in reach
+	NearThings near_; // what was in reach last frame, by kind: a hint shows once as its thing comes in reach
 	float washFade_ = 0.f; // 1 to 0: the view black, then clear, after the water washed the party ashore
-	int markNear_ = -1; // the spell mark whose hint was shown, until the party walks away (plan fire-proving-grounds)
-	int chestNear_ = -1; // the chest in reach last frame (plan dungeon-chests)
-	int trapNear_ = -1, secretNear_ = -1; // the floor trap and the secret door in reach last frame
-	int plantNear_ = -1; // the forage plant in reach last frame: its hint shows once one comes in reach
 	int turnActor_ = -1; // the character whose turn waits, this frame
 	bool roundSeen_ = false; // this round's attack phase began (every character made ready)
 	std::string look_; // the right button held on a door, plant or decor: its info box's text (plan classic-mouse-mode)

@@ -49,6 +49,7 @@
 #include <limits>
 #include <numbers>
 #include <print>
+#include <ranges>
 #include <type_traits>
 #include <string_view>
 #include <utility>
@@ -252,24 +253,14 @@ void Exploration::select(int wanted) {
 void Exploration::talkTo(int walker) { p_.links.openTalk(p_.villagers.talkTo(walker, partySpot())); }
 
 bool Exploration::use() {
-	const Camera& cam = p_.game.cam;
-	if (const int corpse = p_.fight.state().corpseInReach(fightParty()); corpse >= 0)
-		p_.fight.loot(fightParty(), corpse, p_.game.selected); // plans monster-combat, monster-loot
-	else if (const int walker = p_.villagers.inReach(partySpot(), cam.yawDeg); walker >= 0)
-		talkTo(walker);
-	else if (doorInReach(p_.scene.doors, cam.body, cam.yawDeg) >= 0)
-		trip_ = UseDoor(*p_.world, p_.scene, cam, p_.game.mapDir, p_.links);
-	else if (const int chest = p_.game.chests.inReach(cam.body, cam.yawDeg, sight()); chest >= 0)
-		openChest(chest);
-	else if (const int trap = p_.game.traps.inReach(cam.body, cam.yawDeg); trap >= 0)
-		disarm(trap);
-	else if (const int plant = p_.game.forage.inReach(cam.body.x, cam.body.z, cam.yawDeg); plant >= 0)
-		pickPlant(plant);
-	else if (Indoors* in = indoors(); in != nullptr)
-		return UseMover(*in, p_.tables, p_.game.party, cam);
-	else
-		return false;
-	return true;
+	for (const ReachTarget& target : reachTargets())
+		if (const int thing = target.use != nullptr ? target.inReach(*this) : -1; thing >= 0) {
+			target.use(*this, thing);
+			return true;
+		}
+	// The switches and what they move, a `use` door, the lift the party stands in: the movers find theirs themselves.
+	Indoors* in = indoors();
+	return in != nullptr && UseMover(*in, p_.tables, p_.game.party, p_.game.cam);
 }
 
 // plan foraging
@@ -347,7 +338,7 @@ std::string Exploration::spring(int trap) {
 	return text;
 }
 
-// plan traps-secret-doors: a step onto a floor trap, what the party perceives, a secret door opened.
+// plan traps-secret-doors: a step onto a floor trap, a secret door opened, what the party perceives.
 void Exploration::updateTraps() {
 	GameState& g = p_.game;
 	TrapState& traps = g.traps;
@@ -366,16 +357,6 @@ void Exploration::updateTraps() {
 	}
 	for (const size_t i : traps.perceive(g.party, body, sight()))
 		ui::message(traps.hint(i));
-	const int near = traps.inReach(body, g.cam.yawDeg);
-	if (near >= 0 && near != trapNear_)
-		ui::message(traps.hint(static_cast<size_t>(near)));
-	trapNear_ = near;
-	const int door = in != nullptr ? in->movers->secretInReach(body, g.cam.yawDeg) : -1;
-	if (door >= 0 && door != secretNear_)
-		if (const int i = traps.seenDoor(door); i >= 0)
-			ui::message(traps.hint(static_cast<size_t>(i)));
-	secretNear_ = door;
-	ShowTraps(traps, p_.scene);
 }
 
 int Exploration::plantAt(const ViewRay& ray) const {
@@ -460,7 +441,6 @@ void Exploration::drawMonsterInfo(int w, int h) {
 }
 
 void Exploration::clickView(float mx, float my) {
-	const Camera& cam = p_.game.cam;
 	const ViewRay ray = rayAt(mx, my);
 	const int i = p_.fight.state().pick(ray);
 	if (aim_ && aim_->spell->target == SpellTarget::Monster) { // plan magic-normal-spells: the aimed spell
@@ -472,34 +452,22 @@ void Exploration::clickView(float mx, float my) {
 			ui::message(aim_->spell->name + ": click a monster (Escape: no spell)");
 		return;
 	}
-	if (const int walker = p_.villagers.pick(ray); walker >= 0 && i < 0) {
-		const Walker& w = p_.villagers.walker(walker);
-		if (std::hypot(w.x - cam.body.x, w.z - cam.body.z) <=
-			WalkerTuning::TALK_REACH + WalkerTuning::RADIUS + BodyTuning::RADIUS)
-			talkTo(walker);
-		else
-			ui::message(w.row->name + " is too far to talk to");
-	} else if (i >= 0 && p_.fight.state().isCorpse(i))
-		p_.fight.loot(fightParty(), i, p_.game.selected);
-	else if (i >= 0 && p_.game.downFor < 0.f)
+	const bool living = i >= 0 && !p_.fight.state().isCorpse(i);
+	if (living && p_.game.downFor < 0.f) {
 		clickMonster(i);
-	else if (const std::optional<ChestState::Hit> chest = i < 0 ? p_.game.chests.pick(ray) : std::nullopt;
-			 chest && p_.fight.state().sees(
-						  fightParty(),
-						  ray.x + ray.dx * chest->distance,
-						  ray.y + ray.dy * chest->distance,
-						  ray.z + ray.dz * chest->distance
-					  )) { // plan dungeon-chests
-		if (p_.game.chests.reaches(static_cast<size_t>(chest->chest), cam.body, sight()))
-			openChest(chest->chest);
+		return;
+	}
+	for (const ReachTarget& target : reachTargets()) {
+		const int thing = !living && target.under != nullptr ? target.under(*this, ray) : -1;
+		if (thing < 0)
+			continue;
+		if (target.reaches == nullptr || target.reaches(*this, thing))
+			target.use(*this, thing);
 		else
-			ui::message("The chest is too far");
-	} else if (const int plant = i < 0 ? plantAt(ray) : -1; plant >= 0) { // plan foraging
-		if (p_.game.forage.reaches(static_cast<size_t>(plant), cam.body.x, cam.body.z))
-			pickPlant(plant);
-		else
-			ui::message("The " + p_.game.forage.spots()[static_cast<size_t>(plant)].plant->name + " is too far");
-	} else if (!use())
+			ui::message(target.tooFar(*this, thing));
+		return;
+	}
+	if (!use())
 		shootFree(ray);
 }
 
@@ -730,34 +698,44 @@ void Exploration::rightClick(const SDL_Event& event) {
 	}
 }
 
-// plan classic-mouse-mode: the nearest door, plant or decor along the ray, as its info box's text; empty for none. A
-// region's door stands in its building's wall: it wins over a decor up to a metre behind it.
+// plan classic-mouse-mode: the nearest door, plant or decor along the ray, as its info box's text; empty for none. The
+// list backwards: the use key's first has the last word, as a door's slack needs.
 std::string Exploration::lookAt(const ViewRay& ray) const {
-	constexpr float DOOR_SLACK = 1.f;
-	std::string text;
-	float best = std::numeric_limits<float>::max();
+	ReachLook found{std::numeric_limits<float>::max(), {}};
 	for (const Look& l : looksHere())
-		if (const std::optional<float> t = l.box.rayHit(ray.x, ray.y, ray.z, ray.dx, ray.dy, ray.dz); t && *t < best) {
-			best = *t;
-			text = l.name;
-		}
-	if (const int plant = plantAt(ray); plant >= 0) {
-		const ForageSpot& f = p_.game.forage.spots()[static_cast<size_t>(plant)];
-		if (const float t = (f.x - ray.x) * ray.dx + (f.y - ray.y) * ray.dy + (f.z - ray.z) * ray.dz; t < best) {
-			best = t;
-			text = f.plant->name;
-		}
-	}
+		if (const std::optional<float> t = l.box.rayHit(ray.x, ray.y, ray.z, ray.dx, ray.dy, ray.dz);
+			t && *t < found.distance)
+			found = {*t, l.name};
+	for (const ReachTarget& target : std::views::reverse(reachTargets()))
+		if (target.look != nullptr)
+			if (std::optional<ReachLook> look = target.look(*this, ray, found.distance))
+				found = std::move(*look);
+	return found.name;
+}
+
+std::optional<ReachLook> Exploration::lookAtPlant(const ViewRay& ray, float nearest) const {
+	const int plant = plantAt(ray);
+	if (plant < 0)
+		return std::nullopt;
+	const ForageSpot& f = p_.game.forage.spots()[static_cast<size_t>(plant)];
+	const float t = (f.x - ray.x) * ray.dx + (f.y - ray.y) * ray.dy + (f.z - ray.z) * ray.dz;
+	return t < nearest ? std::optional(ReachLook{t, f.plant->name}) : std::nullopt;
+}
+
+// A region's door stands in its building's wall: it wins over a decor up to a metre behind it.
+std::optional<ReachLook> Exploration::lookAtDoor(const ViewRay& ray, float nearest) const {
+	constexpr float DOOR_SLACK = 1.f;
+	std::optional<ReachLook> found;
 	const std::vector<DoorSpot>& doors = p_.scene.doors;
 	for (size_t i = 0; i < doors.size(); i++)
 		if (const std::optional<float> t = rayHitsDoor(doors[i], ray.x, ray.y, ray.z, ray.dx, ray.dy, ray.dz);
-			t && *t < best + DOOR_SLACK) {
-			best = *t;
+			t && *t < nearest + DOOR_SLACK) {
+			nearest = *t;
 			const DoorWay way = DoorWayOf(*p_.world, p_.tables, static_cast<int>(i));
 			const std::string to = way.to.starts_with("The ") ? "the " + way.to.substr(4) : way.to; // mid-sentence
-			text = (way.exit ? "Exit to " : "Door to ") + to;
+			found = {*t, (way.exit ? "Exit to " : "Door to ") + to};
 		}
-	return text;
+	return found;
 }
 
 const std::vector<Look>& Exploration::looksHere() const { return common(*p_.world).looks; }
@@ -1005,10 +983,7 @@ void Exploration::enterWorld() {
 		LOG_ERROR("fight", e);
 	animals_.enter();
 	edgeWatch_ = EdgeWatch{};
-	doorNear_ = -1;
-	switchNear_ = -1;
-	markNear_ = -1;
-	plantNear_ = -1;
+	near_.enter();
 	sacredNear_ = nullptr;
 	timePassed_ = false;
 }
@@ -1362,16 +1337,15 @@ void Exploration::updateMarks() {
 	// The hint of the one the party looks at from near, once until it walks away.
 	constexpr float HINT_REACH = 5.f;
 	const std::vector<SpellMarks::Mark>& marks = in->marks->all();
-	if (markNear_ >= 0) {
-		const SpellMarks::Mark& m = marks[static_cast<size_t>(markNear_)];
+	if (const int near = near_.of(ReachKind::SpellMark); near >= 0) {
+		const SpellMarks::Mark& m = marks[static_cast<size_t>(near)];
 		const Body& body = p_.game.cam.body;
 		if (m.struck || std::hypot(m.x - body.x, m.z - body.z) > HINT_REACH)
-			markNear_ = -1;
+			near_.set(ReachKind::SpellMark, -1);
 	}
 	const int seen = p_.fight.state().markInView(fightParty(), nullptr, HINT_REACH);
-	if (seen < 0 || seen == markNear_)
+	if (seen < 0 || !near_.comes(ReachKind::SpellMark, seen))
 		return;
-	markNear_ = seen;
 	if (const std::string& hint = marks[static_cast<size_t>(seen)].line->hint; !hint.empty())
 		ui::message(hint);
 }
@@ -1394,14 +1368,9 @@ void Exploration::updateMovers(float seconds) {
 	if (moved.stepped.result == Triggered::Result::Locked)
 		if (const ItemRow* key = p_.tables.item(moved.stepped.key))
 			ui::message(std::format("Locked: it takes the {}", key->name));
-	if (const int near = in->movers->switchInReach(cam.body, cam.yawDeg); near != switchNear_) {
-		switchNear_ = near;
-		if (near >= 0)
-			ui::message("A switch: Space to pull");
-	}
 }
 
-// The region's edge asks to travel on (plan map-links); a door coming in reach says what it is.
+// The region's edge asks to travel on (plan map-links); a thing coming in reach says what it is (reach.h).
 void Exploration::updateHints() {
 	const Camera& cam = p_.game.cam;
 	const QuestDone done = [this](const std::string& quest) { return questDone(p_.game.party, quest); };
@@ -1415,33 +1384,25 @@ void Exploration::updateHints() {
 			ui::message(sacred->name + ": a sacred forest, no hunting here");
 		sacredNear_ = sacred;
 	}
-	if (const int near = doorInReach(p_.scene.doors, cam.body, cam.yawDeg); near != doorNear_) {
-		doorNear_ = near;
-		if (near >= 0)
-			ui::message(DoorHint(*p_.world, p_.tables, near));
+	for (const ReachKind kind : HINT_ORDER) {
+		const ReachTarget& target = reachTargets()[static_cast<size_t>(kind)];
+		if (target.refresh != nullptr)
+			target.refresh(*this);
+		const int thing = target.inReach(*this);
+		if (!near_.comes(kind, thing))
+			continue;
+		if (const std::string hint = target.hint(*this, thing); !hint.empty())
+			ui::message(hint);
 	}
-	// plan foraging: the picked plants hidden; one coming in reach says what it is
-	ForageState& forage = p_.game.forage;
+	ShowTraps(p_.game.traps, p_.scene);
+}
+
+// plan foraging: the picked plants are not drawn.
+void Exploration::hidePicked() {
+	const ForageState& forage = p_.game.forage;
 	for (size_t i = 0; i < forage.spots().size() && i < p_.scene.plants.size(); i++)
 		if (p_.scene.plants[i] != NO_PLANT)
 			p_.scene.standing[p_.scene.plants[i]].hidden = forage.picked(i);
-	const int plant = forage.inReach(cam.body.x, cam.body.z, cam.yawDeg);
-	if (plant >= 0 && plantNear_ < 0)
-		ui::message(plantHint(p_.game.party, forage.spots()[static_cast<size_t>(plant)]));
-	plantNear_ = plant;
-	// plan dungeon-chests: shown shut or open; one coming in reach says what it is
-	const ChestState& chests = p_.game.chests;
-	ShowChests(chests, p_.scene);
-	const int chest = chests.inReach(cam.body, cam.yawDeg, sight());
-	if (chest >= 0 && chestNear_ < 0) {
-		const int trap = p_.game.traps.ofChest(chest);
-		ui::message(
-			trap >= 0 && p_.game.traps.seen(static_cast<size_t>(trap)) ? p_.game.traps.hint(static_cast<size_t>(trap))
-																	   : chests.hint(static_cast<size_t>(chest))
-		);
-	}
-	chestNear_ = chest;
-	updateTraps();
 }
 
 // The party's own lights (plan magic-normal-spells): Torchlight's a little above and ahead of the eye, brighter by

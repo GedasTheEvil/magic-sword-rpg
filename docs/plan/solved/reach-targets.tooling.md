@@ -1,6 +1,6 @@
 # One list of the things in reach: use, click, hint and look read the same kinds
 
-Status: draft 2026-12-27, size M, needs nothing first.
+Status: solved 2026-12-27. Was: draft 2026-12-27, size M, needs nothing first.
 
 From the architecture review of 2026-12-27.
 
@@ -27,3 +27,13 @@ Which thing wins when two are in reach, any text.
 
 * `make check`; the scenarios of doors, chests, traps, foraging, talk and looting before and after.
 * A unit test: the order of the kinds. A test that coming back to a map with a chest in reach shows its hint (`chestNear_`).
+
+## Done
+
+* The kinds and what is near: `src/game/reach.h`; the rows of the list: `src/game/reach.cpp`.
+* The hints keep an order of their own (`HINT_ORDER`): the message line shows the last one said, so walking them in the use key's order would
+  have changed which of two is read. A look walks the list backwards, or a door's slack would not beat a plant.
+* What is near is a number per kind, not one thing: a door's and a chest's hints come and go apart.
+* The reset missed the floor trap's and the secret door's numbers too. Left so (only the chest's was to change): `NearThings::enter`.
+* `UseMover` stays after the list: the movers find a switch, a face or the lift underfoot themselves. The spell marks keep `updateMarks`,
+  only their number moved.
