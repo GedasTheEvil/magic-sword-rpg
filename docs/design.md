@@ -1694,7 +1694,8 @@ chief told them, and fight as Laumkiemis' guards do.
 
 ## Quests
 
-Plan village-quests (2026-12-15; the agent's choices, open to change). `content/tables/quests.tsv`: a row per quest,
+Plan village-quests (2026-12-15; the agent's choices, open to change). `content/tables/quests.tsv`: a row per quest
+(`tools/quest_graph.py` prints what unlocks what and the dead ends),
 its giver (an npcs.tsv person), its tile's title, its award, its goal, its rewards and what is said. The giver shows a
 tile per quest before all others, a finished one after the topics (plan talk-tiles-order); a click goes it a step on: not given, it is given (the offer; the message
 line "New quest: ..."); given, its goal not met: the waiting text; met: the reward (the done text, "Quest done: 60

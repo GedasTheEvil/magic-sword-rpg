@@ -1,6 +1,6 @@
 # A quest graph: what unlocks what, and the dead ends
 
-Status: draft 2026-12-26, size S, needs nothing first.
+Status: solved 2026-12-27. Was: draft 2026-12-26, size S, needs nothing first.
 
 ## Problem
 
