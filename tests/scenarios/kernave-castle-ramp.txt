@@ -1,0 +1,13 @@
+# Plan kernave-castle-ramp: from the foot of the ramp to the duke's hall on foot, and the ramp's eased top.
+map kernave
+at 273 275.5
+face 45
+time 10:00
+wait 3
+shot foot
+walk forward 45
+shot top
+go door duke_hall
+use
+wait 2
+expect screen == building
