@@ -1,6 +1,6 @@
 # Pictures of the insides: every trade, church, guild and hall its own
 
-Status: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-26, size L. Plan [building-screen](solved/building-screen.feature.md), which it needs, is solved.
+Status: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-26, size L. Plan [building-screen](building-screen.feature.md), which it needs, is solved.
 
 ## Idea
 
@@ -13,7 +13,7 @@ for each kind below. The user, 2026-12-26: `home_baltic` is OK as everyone's pic
 
 * The same style, light, size and safe area as `home_baltic` (`tools/interiors.py`, `tools/blender/models/interiors.py`). No
   people in them. Our own scenes: nothing copied from MM.
-* The peoples' looks as in [design.md](../design.md#buildings-of-the-peoples): Baltic grey logs, open hearth, low; Germanic timber frame,
+* The peoples' looks as in [design.md](../../design.md#buildings-of-the-peoples): Baltic grey logs, open hearth, low; Germanic timber frame,
   lime white, straight rows; Slavic yellow logs, a tiled or whitewashed stove, carved and painted wood.
 * What a room holds: the old `text` of its row in `buildings.tsv`, dropped by plan building-screen
   (`git show e13b390d:content/tables/buildings.tsv`).

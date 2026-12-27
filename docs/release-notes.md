@@ -540,3 +540,13 @@ Features:
 Bugs:
 
 * `kill-experience-minimum`: A kill gives everyone its full experience, never divided, at least 1
+
+## 0.57.0 (2026-12-27)
+
+Features:
+
+* `building-pictures`: Pictures of the insides: every trade, church, guild and hall its own
+
+Bugs:
+
+* `sun-glare-stall`: Looking at a low sun halts the CPU until the GPU is done

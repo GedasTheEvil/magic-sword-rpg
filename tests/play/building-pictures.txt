@@ -1,8 +1,0 @@
-# Play-test of plan building-pictures: Kernavė, at the market house's door. Go in and out, then the smithy, the inn, the
-# church, the temple, the pirtis, the guilds and the duke's hall: each shows its own inside.
-map kernave
-at 284.27 319.31
-face 110
-time 10:00
-weather clear
-gold 1000

@@ -1,6 +1,6 @@
 # Looking at a low sun halts the CPU until the GPU is done
 
-Status: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-26, size S, prio low, needs nothing first.
+Status: solved 2026-12-27 (play-tested by the user). Was: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-26, size S, prio low, needs nothing first.
 
 ## Repro
 
