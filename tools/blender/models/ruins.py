@@ -34,7 +34,7 @@ import village  # noqa: E402
 from common import REPO, ellipsoid  # noqa: E402
 from village import box, log, log_walls, stone  # noqa: E402
 
-SINK = village.SINK
+DEEP = 0.6  # stakes and posts below the ground: they stand on slopes (plan vilkakalnis-floating-ruins)
 HALL_W, HALL_D = 16.0, 8.0
 
 village.COL.update({
@@ -85,7 +85,7 @@ def sills(b, M, w, d, rnd, seed, gone=0.12):
 def post(b, M, x, y, h, r=0.16, lean=(0.0, 0.0)):
     """A burnt post: thinner and split at its top."""
     top = V((x + lean[0], y + lean[1], h))
-    foot = V((x, y, -SINK))
+    foot = V((x, y, -DEEP))
     b.add(log(foot, top, r), M["char_z"], "root", "post")
     up = (top - foot).normalized()
     b.add(log(top - up * 0.15, top + up * 0.28 + V((0.05, 0.03, 0)), r * 0.66, n=6), M["char_z"], "root", "post")
@@ -185,15 +185,15 @@ def palisade(b, M, seed, heights, gone):
         x = -3 + (k + 0.5) * 6 / n
         if rnd.random() < gone:
             if rnd.random() < 0.6:
-                b.add(log((x, 0, -SINK), (x, 0, rnd.uniform(0.1, 0.25)), 0.13, n=7), M["char_z"], "root", "stake")
+                b.add(log((x, 0, -DEEP), (x, 0, rnd.uniform(0.1, 0.25)), 0.13, n=7), M["char_z"], "root", "stake")
             continue
         h = rnd.uniform(*heights)
         lean = V((rnd.uniform(-0.04, 0.04), rnd.uniform(-0.09, 0.09), 0)) * h
         r = rnd.uniform(0.115, 0.14)
-        b.add(log((x, 0, -SINK), (x + lean.x, lean.y, h), r, n=7), M["char_z"], "root", "stake")
+        b.add(log((x, 0, -DEEP), (x + lean.x, lean.y, h), r, n=7), M["char_z"], "root", "stake")
         b.add(log((x + lean.x, lean.y, h - 0.1), (x + lean.x * 1.2, lean.y * 1.2, h + rnd.uniform(0.15, 0.4)), r * 0.5, n=5), M["char_z"], "root", "stake")
     for x, w in ((rnd.uniform(-2, -1), 0.8), (rnd.uniform(1, 2), 0.7)):
-        b.add(ellipsoid((x, 0, 0.0), (w, 0.35, 0.16), n=9, rings=4), M["turf"], "root", "moss")
+        b.add(ellipsoid((x, 0, -0.4), (w, 0.4, 0.55), n=9, rings=6), M["turf"], "root", "moss")
 
 
 def build_palisade_burnt(b, M):
@@ -203,7 +203,6 @@ def build_palisade_burnt(b, M):
 
 def build_palisade_burnt_low(b, M):
     palisade(b, M, 8, (0.35, 1.2), 0.35)
-    b.add(log((-1.6, -0.9, 0.12), (1.5, -0.6, 0.14), 0.12, n=7), M["char_x"], "root", "stake")
 
 
 def build_gate_burnt(b, M):

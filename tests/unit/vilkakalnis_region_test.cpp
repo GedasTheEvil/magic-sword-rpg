@@ -233,3 +233,41 @@ TEST_CASE(
 	CHECK(onTheRoad(false) >= 3);
 	CHECK(onTheRoad(true) == 0);
 }
+
+// Plan vilkakalnis-floating-ruins: a model stands at the height of the ground at its middle, so on a slope its low end
+// hangs in the air. No ruin's ground falls away further than the model reaches down (tools/blender/models/ruins.py:
+// DEEP, and the sill stones' depth).
+TEST_CASE("no burnt ruin of Vilkakalnis hangs in the air") {
+	struct Foot {
+		const char* id;
+		float left, right, depth, reach; // the model's ends along its front, from its middle
+	};
+	constexpr Foot FEET[] = {
+		{"hall_ruin", -8.f, 8.f, 8.f, 0.22f},
+		{"house_ruin", -3.5f, 3.5f, 5.f, 0.22f},
+		{"house_ruin_low", -3.2f, 3.2f, 4.8f, 0.22f},
+		{"palisade_burnt", -3.f, 3.f, 0.f, 0.5f},
+		{"palisade_burnt_low", -3.f, 3.f, 0.f, 0.5f},
+		{"gate_burnt", -4.5f, 3.1f, 6.f, 0.22f}, // with its fallen leaf and lintel
+	};
+	const Region& region = vilkakalnis().region;
+	int ruins = 0;
+	for (const PlacedDecor& d : region.text.decor) {
+		const auto* foot = std::ranges::find_if(FEET, [&](const Foot& f) { return d.id == f.id; });
+		if (foot == std::end(FEET))
+			continue;
+		ruins++;
+		const float yaw = d.yawDeg * std::numbers::pi_v<float> / 180.f;
+		const float middle = region.heightAt(d.x, d.z);
+		for (int i = -4; i <= 4; i++)
+			for (int j = -4; j <= 4; j++) {
+				const float a = std::lerp(foot->left, foot->right, static_cast<float>(i + 4) / 8.f);
+				const float b = static_cast<float>(j) / 8.f * foot->depth;
+				const float x = d.x + (a * std::cos(yaw)) + (b * std::sin(yaw));
+				const float z = d.z - (a * std::sin(yaw)) + (b * std::cos(yaw));
+				INFO(d.id << " at " << d.x << " " << d.z);
+				CHECK(middle - region.heightAt(x, z) <= foot->reach);
+			}
+	}
+	CHECK(ruins > 40);
+}
