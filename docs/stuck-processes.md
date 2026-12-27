@@ -4,12 +4,14 @@ Ways an agent's shell or game run hangs, and how to avoid them. Add each new cas
 
 ## Waiting for a long command
 
-Run a long command (`make check`, `make test`, a build in a worktree) as a background job: the harness says when it
-ends. When you must block on it, or check it again in a later turn, use `tools/job.sh` (plan wait-job-tool):
+Run a long command (`make check`, `make test`, a build in a worktree) as a job and wait for it in the background: the
+harness says when it ends, once. Each foreground wait that comes back "still running" sends the whole conversation
+again (plan wait-in-background). `tools/job.sh` (plan wait-job-tool):
 
 ```
 tools/job.sh start check -- make check     # detached; log, pid, exit code in tmp/jobs/check/ of the main folder
-tools/job.sh wait check 100                # at most 100 s (590 with run_in_background); exits with make's code
+tools/job.sh wait check 3600               # with run_in_background: at most an hour; exits with make's code
+tools/job.sh wait check 100                # in the foreground: at most 100 s
 tools/job.sh status                        # every job: state, age, log lines; `log check 40`: its last lines
 ```
 
@@ -17,6 +19,16 @@ tools/job.sh status                        # every job: state, age, log lines; `
 work) and 125 when the job died without an exit code (`kill -9`, the machine slept). The exit code is written on
 success, failure and a kill, so a wait always ends. `stop NAME` kills a job; `clean` drops finished ones older than a
 day. Agents' other scratch files (logs, crops) go to the main folder's `tmp/` too (ignored by git).
+
+`start` of a kind whose times are kept (`make check`, `lane.sh finish` and `push`, `commit.sh`, `push_check.sh`,
+`release_scenarios.sh`, a Blender script) prints "usually 4 min, up to 12 min": the median and the longest of its last
+20 successful runs (`tmp/jobs/times`; no history, no line). The first foreground wait (100 s or less) on a job that
+usually has over 100 s left does not wait: it says so and exits 124. The next one waits, for who has nothing else to do
+(and for `lane.sh`, which waits in a loop of its own). A wait over 100 s is taken as a background one: the shell cuts a
+foreground call off after 120 s anyway.
+
+A subagent is told that its own background command ended while it still has calls to make (seen 2026-12-27). Not
+tested: whether one that ended its turn is woken; so with nothing else to do it waits in the foreground.
 
 Never write an `until`/`while ... sleep` loop: the project's Bash hook (`tools/hooks/no_wait_loops.sh`) blocks it
 (a heredoc's body is not checked). The 243 loops in the transcripts (2026-11-15) got stuck in four ways:

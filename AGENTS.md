@@ -4,9 +4,12 @@ formats, checks the format, runs tidy on the changed files and the unit tests. N
 it. Every warning `make tidy` prints is yours (the tree has none): fix it. Code style, false positives:
 [docs/development.md](docs/development.md#code-quality-tools).
 Where is X: `tools/where.py <term>...` (rows of [docs/where-is-x.md](docs/where-is-x.md); never read it whole).
-Waiting for a long command: `tools/job.sh start NAME -- CMD`, then `tools/job.sh wait NAME 100`, again while it exits 124
-(590 only with `run_in_background`; [docs/stuck-processes.md](docs/stuck-processes.md), also for a shell that seems to hang); never write an
-`until`/`while ... sleep` loop (a hook blocks it). Before you report "nothing running": `tools/job.sh reap`.
+Waiting for a long command: `tools/job.sh start NAME -- CMD`, then `tools/job.sh wait NAME 3600` with
+`run_in_background` (you are told once, when it ends; `start` says how long that kind usually takes). In the foreground
+only what ends within 100 s: `tools/job.sh wait NAME 100`, again while it exits 124. A subagent with other work does the
+same (it is told of its background command's end while it works); one with nothing else to do waits in the foreground
+(not tested: whether it is woken after ending its turn). Never write an `until`/`while ... sleep` loop (a hook blocks it);
+a shell that seems to hang: [docs/stuck-processes.md](docs/stuck-processes.md). Before you report "nothing running": `tools/job.sh reap`.
 Before vs after (a number, a test, a scenario without your change): `tools/baseline.sh 'CMD'` runs CMD on HEAD (`-r REF`
 for another commit) in `tmp/baseline`, with no `git stash` and no worktree (the permission check blocks those).
 

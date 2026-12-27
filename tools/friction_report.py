@@ -47,6 +47,9 @@ PLAN_PART = re.compile(r"docs/plan(?!s)|plan\.py")
 PLAN_LINK = re.compile(r"\]\(|\.(?:draft\.)?(?:opus|sonet)?\.?md\b|\.(?:bug|feature|tooling)\b")
 # A hand-written wait loop (plan wait-job-tool): tools/hooks/no_wait_loops.sh blocks it, tools/job.sh replaces it.
 WAIT_LOOP = re.compile(r"(?:^|[^\w])(?:until|while)\s.*;\s*do[\s;](?:.*[^\w])?sleep\s", re.S)
+# A wait for a job, and what one that came back too early says (plan wait-in-background).
+JOB_WAIT = re.compile(r"job\.sh\s+wait\b")
+STILL_RUNNING = re.compile(r"^running: ", re.M)
 MOVED_TO_BACKGROUND = "timeout and was moved to the background"
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
 
@@ -196,6 +199,7 @@ def main():
     prompts = []
     wait_loops = collections.Counter()  # started, moved to the background (a foreground timeout)
     wait_loop_sessions = set()
+    waits = collections.Counter()  # all, background, still running, not waited (the early 124)
     sessions = 0
     subagents = 0
 
@@ -269,6 +273,13 @@ def main():
                     name, inp, start = pending.pop(b["tool_use_id"])
                     if name != "Bash":
                         continue
+                    if JOB_WAIT.search(inp.get("command", "").split("<<")[0]):
+                        waits["all"] += 1
+                        if inp.get("run_in_background"):
+                            waits["background"] += 1
+                        elif STILL_RUNNING.search(text_of(b.get("content"))):
+                            waits["running"] += 1
+                            waits["early"] += "not waiting now" in text_of(b.get("content"))
                     if WAIT_LOOP.search(inp.get("command", "").split("<<")[0]) and not inp.get("run_in_background") \
                             and MOVED_TO_BACKGROUND in text_of(b.get("content")):
                         wait_loops["moved to the background"] += 1
@@ -337,6 +348,9 @@ def main():
     stage_report(args.since)
     print(f"\nWait loops (until/while ... sleep): {wait_loops['loops']} in {len(wait_loop_sessions)} transcripts, "
           f"{wait_loops['moved to the background']} moved to the background by a foreground timeout")
+    share = 100 * waits["running"] / waits["all"] if waits["all"] else 0
+    print(f"Job waits (job.sh wait): {waits['all']}, {waits['background']} in the background, {waits['running']} came "
+          f"back still running ({share:.0f}% of all; {waits['early']} of them at once, the job being a long one)")
     print(f"\nCompile errors seen in check output: {compile_errors}")
     print("\nTidy checks (unique session:file:line), sessions:")
     for n, c in tidy_fires.most_common(25):

@@ -100,7 +100,7 @@ first `FAIL` line. It is run before a release tag (a version without `-dev`), no
 
 ```
 tools/job.sh start solved -- tools/release_scenarios.sh
-tools/job.sh wait solved 100   # again while it exits 124
+tools/job.sh wait solved 3600  # with run_in_background
 ```
 
 A solved scenario stays green, or is deleted when its checks are unit tests. Write it to last: pick tiles by name

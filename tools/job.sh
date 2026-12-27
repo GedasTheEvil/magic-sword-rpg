@@ -2,10 +2,11 @@
 # Jobs for long commands: start one detached, wait for it with a deadline, never a hand-written wait loop (plan
 # wait-job-tool, docs/stuck-processes.md).
 #
-#   tools/job.sh start NAME -- CMD...     run CMD detached in the current directory
+#   tools/job.sh start NAME -- CMD...     run CMD detached in the current directory; says how long its kind takes
 #   tools/job.sh wait NAME [SECONDS] [--tail N]
-#                                         wait for it, at most SECONDS (default 100, at most 590); exits with the job's
-#                                         code, 124 when still running, 125 when it died without an exit code
+#                                         wait for it, at most SECONDS (default 100, at most 3600); exits with the job's
+#                                         code, 124 when still running, 125 when it died without an exit code. Up to
+#                                         100 it is a foreground wait, over 100 one for run_in_background
 #   tools/job.sh status [NAME]            every job: state, age, log lines, directory
 #   tools/job.sh log NAME [N]             the last N lines of its log (default 40)
 #   tools/job.sh stop NAME                kill the job (its whole process group); it writes its exit code
@@ -14,7 +15,10 @@
 #   tools/job.sh clean                    drop finished jobs older than a day
 #
 # A job lives in tmp/jobs/NAME/ of the main folder (worktrees too, found with git rev-parse --git-common-dir): log,
-# pid, cwd, cmd, start and exit (written on success, failure and a kill). JOB_DIR overrides the folder (tests);
+# pid, cwd, cmd, start and exit (written on success, failure and a kill), and kind for a command whose time is kept
+# (set_kind): tmp/jobs/times holds the last 20 successful runs of each kind (plan wait-in-background). The first
+# foreground wait on a job that usually has over 100 s left exits 124 at once; the next one waits. JOB_DIR overrides
+# the folder (tests);
 # REAP_AGE (seconds, default 900) the age of a loop reap lists, REAP_ONLY a text the processes reap looks at must hold.
 set -u
 
@@ -104,6 +108,56 @@ last_line() {
 	[ -f "$1/log" ] && tail -n 1 "$1/log" | cut -c1-160
 }
 
+# The kind of command "$@", in $kind: what its time is kept under. Empty for one that is not kept.
+set_kind() {
+	local -a w=("$@")
+	local a prev=''
+	kind=''
+	while [ ${#w[@]} -gt 0 ]; do
+		case ${w[0]} in
+		env | nice | time | nohup | *=*) w=("${w[@]:1}") ;;
+		bash | sh)
+			if [ "${w[1]:-}" = -c ]; then
+				read -r -d '' -a w <<<"${w[2]:-}"
+			else
+				w=("${w[@]:1}")
+			fi
+			;;
+		*) break ;;
+		esac
+	done
+	[ ${#w[@]} -gt 0 ] || return 0
+	case ${w[0]##*/} in
+	make)
+		for a in "${w[@]:1}"; do [ "$a" = check ] && kind='make check'; done
+		;;
+	lane.sh) [[ ${w[1]:-} =~ ^(finish|push)$ ]] && kind="lane.sh ${w[1]}" ;;
+	commit.sh | push_check.sh | release_scenarios.sh) kind=${w[0]##*/} ;;
+	blender | render.sh)
+		for a in "${w[@]}"; do
+			[ "$prev" = --python ] && kind="blender ${a##*/}"
+			prev=$a
+		done
+		;;
+	esac
+	return 0
+}
+
+# The median and the longest of the kept times of kind $1, in $usual and $longest; false without any.
+set_usual() {
+	local -a t
+	[ -f "$JOBS/times" ] || return 1
+	mapfile -t t < <(awk -F'\t' -v k="$1" '$1 == k {print $2}' "$JOBS/times" | sort -n)
+	[ ${#t[@]} -gt 0 ] || return 1
+	usual=${t[${#t[@]} / 2]}
+	longest=${t[-1]}
+}
+
+# "40 s" or "4 min".
+rough() {
+	if [ "$1" -lt 100 ]; then echo "$1 s"; else echo "$((($1 + 30) / 60)) min"; fi
+}
+
 # The job's wrapper: runs CMD in its own process group and always writes its exit code. $1: the job folder.
 # shellcheck disable=SC2016 # expanded by the wrapper's bash
 WRAPPER='
@@ -111,6 +165,19 @@ d=$1
 shift
 echo $$ >"$d/pid"
 child=
+# The time of a successful run, when its kind is kept: the last 20 of each kind.
+record() {
+	local jobs=${d%/*} kind start
+	[ -f "$d/kind" ] || return 0
+	read -r kind <"$d/kind"
+	read -r start <"$d/start"
+	(
+		flock 9
+		printf "%s\t%s\n" "$kind" $(($(date +%s) - start)) >>"$jobs/times"
+		awk -F"\t" "{line[NR] = \$0; kind[NR] = \$1; n[\$1]++} END {for (i = 1; i <= NR; i++) if (n[kind[i]]-- <= 20) print line[i]}" \
+			"$jobs/times" >"$jobs/times.tmp" && mv "$jobs/times.tmp" "$jobs/times"
+	) 9>>"$jobs/times.lock"
+}
 finish() {
 	echo "$1" >"$d/exit.tmp" && mv "$d/exit.tmp" "$d/exit"
 }
@@ -127,6 +194,7 @@ trap "on_signal 129" HUP
 child=$!
 wait "$child"
 code=$?
+[ "$code" = 0 ] && record
 finish "$code"
 exit "$code"
 '
@@ -148,6 +216,13 @@ cmd_start() {
 	printf '%q ' "$@" >"$d/cmd"
 	echo >>"$d/cmd"
 	date +%s >"$d/start"
+	# Read before the launch: a quick job adds its own time.
+	local kind usual='' longest=''
+	set_kind "$@"
+	if [ -n "$kind" ]; then
+		echo "$kind" >"$d/kind"
+		set_usual "$kind"
+	fi
 	setsid bash -c "$WRAPPER" job-wrapper "$d" "$@" >"$d/log" 2>&1 </dev/null &
 	for _ in $(seq 50); do
 		[ -s "$d/pid" ] && break
@@ -155,6 +230,22 @@ cmd_start() {
 	done
 	[ -s "$d/pid" ] || die "job $name did not start"
 	echo "started $name: pid $(cat "$d/pid"), log $d/log"
+	if [ -n "$usual" ]; then
+		local advice=''
+		[ "$usual" -le 100 ] || advice=": wait with run_in_background, \`tools/job.sh wait $name 3600\`"
+		echo "usually $(rough "$usual"), up to $(rough "$longest") ($kind)$advice"
+	fi
+}
+
+# The seconds job folder $1 usually still needs, in $left; false when its kind has no kept time.
+set_left() {
+	local kind start usual longest
+	set_line "$1/kind"
+	kind=$line
+	[ -n "$kind" ] && set_usual "$kind" || return 1
+	set_line "$1/start"
+	start=$line
+	left=$((usual - ($(date +%s) - start)))
 }
 
 cmd_wait() {
@@ -173,10 +264,10 @@ cmd_wait() {
 	done
 	[ -n "$name" ] || die "wait NAME [SECONDS] [--tail N]"
 	[[ $secs =~ ^[0-9]+$ ]] || die "SECONDS must be a number"
-	[ "$secs" -gt 590 ] && secs=590
+	[ "$secs" -gt 3600 ] && secs=3600
 	# An agent's shell may stop waiting before the deadline (plan job-wait-limit). stderr: callers read stdout.
 	[ "$secs" -gt 110 ] && echo "note: a foreground call may be cut off before $secs s: wait 100 and call again, or run_in_background" >&2
-	local d s
+	local d s left line
 	d=$(job_dir "$name")
 	[ -d "$d" ] || die "no job $name (tools/job.sh status)"
 	local deadline=$((SECONDS + secs))
@@ -196,6 +287,14 @@ cmd_wait() {
 			exit 125
 			;;
 		esac
+		# A foreground wait on a long job: say so at once, and only once (who has nothing else to do calls again and
+		# waits). "running:" first: lane.sh goes on waiting on it.
+		if [ "$secs" -le 100 ] && [ ! -f "$d/told" ] && set_left "$d" && [ "$left" -gt 100 ]; then
+			touch "$d/told"
+			echo "running: $name, $(age_of "$d"), usually about $(rough "$left") more: not waiting now. Run" \
+				"\`tools/job.sh wait $name 3600\` with run_in_background (nothing else to do as a subagent: call this again)"
+			exit 124
+		fi
 		if [ "$SECONDS" -ge "$deadline" ]; then
 			echo "running: $name, $(age_of "$d"), log $(log_lines "$d") lines, last: $(last_line "$d")"
 			exit 124
@@ -349,5 +448,5 @@ log) cmd_log "$@" ;;
 stop) cmd_stop "$@" ;;
 reap) cmd_reap "$@" ;;
 clean) cmd_clean "$@" ;;
-*) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' && exit 2 ;;
+*) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//' && exit 2 ;;
 esac

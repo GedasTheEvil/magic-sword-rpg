@@ -102,6 +102,82 @@ rm -rf "$many"
 run 0 log bad 5
 [[ $out == oops ]] || fail "log: $out"
 
+# Kinds and kept times (plan wait-in-background), in their own job folder. Fake tools, named as the real ones.
+kept=$(mktemp -d)
+tools=$(mktemp -d)
+for t in make lane.sh commit.sh release_scenarios.sh render.sh; do
+	printf '#!/bin/sh\nexit ${CODE:-0}\n' >"$tools/$t"
+	chmod +x "$tools/$t"
+done
+# $1: job name, $2: the wanted kind (empty: none), then the command.
+kind_is() {
+	local name=$1 want=$2 got
+	shift 2
+	JOB_DIR=$kept "$job" start "$name" -- "$@" >/dev/null
+	JOB_DIR=$kept "$job" wait "$name" 5 >/dev/null
+	got=$(cat "$kept/$name/kind" 2>/dev/null)
+	[ "$got" = "$want" ] || fail "kind of '$*': '$got', want '$want'"
+}
+kind_is k1 'make check' "$tools/make" -j8 check
+kind_is k2 'make check' env A=1 nice bash -c "$tools/make check"
+kind_is k3 'lane.sh finish' env A=1 "$tools/lane.sh" finish x
+kind_is k4 'lane.sh push' "$tools/lane.sh" push
+kind_is k5 'commit.sh' "$tools/commit.sh" 'make check message'
+kind_is k6 'release_scenarios.sh' "$tools/release_scenarios.sh"
+kind_is k7 'blender church.py' "$tools/render.sh" -b --python tools/blender/models/church.py -- --export
+kind_is k8 '' "$tools/make"
+kind_is k9 '' "$tools/lane.sh" list
+kind_is k10 '' echo make check
+[ "$(grep -c '^make check' "$kept/times")" = 2 ] || fail "times: $(cat "$kept/times")"
+
+# Only successful runs are kept, not failed or killed ones; 20 of a kind at most, other kinds stay.
+CODE=1 JOB_DIR=$kept "$job" start f -- "$tools/make" check >/dev/null
+JOB_DIR=$kept "$job" wait f 5 >/dev/null
+printf '#!/bin/sh\nsleep 30\n' >"$tools/commit.sh"
+JOB_DIR=$kept "$job" start s -- "$tools/commit.sh" >/dev/null
+JOB_DIR=$kept "$job" stop s >/dev/null
+[ "$(grep -c '^make check' "$kept/times")" = 2 ] || fail "a failed run was kept: $(cat "$kept/times")"
+[ "$(grep -c '^commit.sh' "$kept/times")" = 1 ] || fail "a killed run was kept: $(cat "$kept/times")"
+for i in {1..30}; do printf 'make check\t%s\n' "$i"; done >>"$kept/times"
+kind_is k11 'make check' "$tools/make" check
+[ "$(grep -c '^make check' "$kept/times")" = 20 ] || fail "not bounded: $(grep -c '^make check' "$kept/times")"
+grep -q '^lane.sh push' "$kept/times" || fail "trimming dropped another kind"
+JOB_DIR=$kept "$job" clean >/dev/null
+[ -f "$kept/times" ] || fail "clean dropped the times"
+
+# The printed time, and the early 124: once, only for a foreground wait on a job with over 100 s left.
+for s in 200 240 720; do printf 'commit.sh\t%s\n' "$s"; done >"$kept/times"
+out=$(JOB_DIR=$kept "$job" start long -- "$tools/commit.sh")
+[[ $out == *'usually 4 min, up to 12 min (commit.sh): wait with run_in_background, `tools/job.sh wait long 3600`'* ]] ||
+	fail "start says: $out"
+t0=$SECONDS
+out=$(JOB_DIR=$kept "$job" wait long 100)
+code=$?
+[ "$code" = 124 ] && [[ $out == running:*'not waiting now'* ]] || fail "early 124: exit $code, $out"
+[ $((SECONDS - t0)) -le 3 ] || fail "the early 124 took $((SECONDS - t0)) s"
+out=$(JOB_DIR=$kept "$job" wait long 1)
+[[ $out == running:* && $out != *'not waiting now'* ]] || fail "the second wait: $out"
+rm "$kept/long/told"
+t0=$SECONDS
+out=$(JOB_DIR=$kept timeout 2 "$job" wait long 101 2>/dev/null)
+code=$?
+[ "$code" = 124 ] && [ -z "$out" ] || fail "a background wait did not wait: exit $code, $out"
+JOB_DIR=$kept "$job" stop long >/dev/null
+# A short usual time, or one nearly used up: no advice, and it waits.
+printf 'commit.sh\t40\n' >"$kept/times"
+out=$(JOB_DIR=$kept "$job" start short -- "$tools/commit.sh")
+[[ $out == *'usually 40 s, up to 40 s (commit.sh)' ]] || fail "start says: $out"
+printf 'commit.sh\t300\n' >"$kept/times"
+echo $(($(date +%s) - 250)) >"$kept/short/start"
+out=$(JOB_DIR=$kept "$job" wait short 1)
+[[ $out == running:* && $out != *'not waiting now'* ]] || fail "nearly done, yet told: $out"
+JOB_DIR=$kept "$job" stop short >/dev/null
+# No history: nothing said.
+: >"$kept/times"
+out=$(JOB_DIR=$kept "$job" start new -- "$tools/make" check)
+[[ $out != *usually* ]] || fail "no history, yet: $out"
+rm -rf "$kept" "$tools"
+
 # reap finds a planted wait loop in an agent shell and leaves other shells alone (only this test's processes).
 mark=job_test_$$
 bash -c ": shell-snapshots $mark; until false; do sleep 1; done" &

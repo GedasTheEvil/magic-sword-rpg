@@ -5,7 +5,7 @@
 # so start it as a job:
 #
 #   tools/job.sh start solved -- tools/release_scenarios.sh
-#   tools/job.sh wait solved 100        (again while it exits 124; the failed ones are at the end of its log)
+#   tools/job.sh wait solved 3600       (with run_in_background; the failed ones are at the end of its log)
 #
 # Usage: tools/release_scenarios.sh [scenario.txt ...]   (default: all the solved ones; paths from the repo's root)
 # Builds first (the games run the built binary), then tools/run_scenarios.sh with SCENARIO_TIMEOUT=300 (unless set).
