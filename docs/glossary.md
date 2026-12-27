@@ -383,6 +383,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | benchmark run | | `make bench`: fixed paths at fixed spots (`tests/bench/`), VSync off, each pass's times to `tests/out/bench/summary.txt` ([development.md](development.md#performance)) | `src/game/bench.h`, `tools/bench.sh` |
 | title still | | the main menu's background at the title: a shot of Pagirys, `media/textures/ui/title.png`, made by `tools/textures/title.sh` (plan main-menu) | `MainMenuView` |
 | quest graph | | what unlocks what among the quests (`needs`, `during`, `with`, items) and its dead ends, printed from the tables (plan quest-graph) | `tools/quest_graph.py` |
+| wear | | of a map in the balance report: the part of the party's health lost if what attacks there came one after another, unhealed (plan balance-report) | `tools/balance.py` |
 | draft plan | | an idea for later, `docs/plan/<slug>.<kind>.draft.<model>.md` (`sonet` simple, `opus` complex) ([plans.md](plans.md)) | `docs/plan`, `tools/plan.py` |
 | media group | | a group folder one level below a media or content folder (`textures/inventory/weapons/`, `maps/regions/`); code names a file without it ([development.md](development.md#media-groups)) | `Paths::find`, `Paths::findDir`, `tools/media_paths.py`, `tools/media_check.py` |
 | version | | the game's version in `.version`, pride versioning `PROUD.DEFAULT.SHAME`, `-dev` after it while a plan waits for its play-test ([development.md](development.md#build-and-run)) | `tools/plan.py` |

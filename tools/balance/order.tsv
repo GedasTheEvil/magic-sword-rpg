@@ -1,0 +1,12 @@
+# The order in which a party meets the maps, for tools/balance.py (plan balance-report); open to the user's change.
+# level: the party's when it comes there; empty: what the maps before it gave (a party that did everything on them). A map
+# that is not listed comes last.
+map	level
+pagirys	
+bat-cave	
+kernave	
+medvegalis	
+ritterburg	
+belozersk	
+bog-cave	10
+fire-proving-grounds	10

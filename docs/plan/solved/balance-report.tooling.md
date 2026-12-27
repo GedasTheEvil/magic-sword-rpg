@@ -1,12 +1,12 @@
 # A balance report: experience, gold and danger per map against the party level
 
-Status: draft 2026-12-26, size M, needs nothing first.
+Status: solved 2026-12-27. Was: draft 2026-12-26, size M, needs nothing first.
 
 ## Problem
 
 The user, 2026-12-26. Nobody sees what a map pays or how hard it is without counting by hand, and every plan with a fight
 simulates its own once and throws the simulation away (bog-cave). Since plan
-[kill-experience-minimum](solved/kill-experience-minimum.bug.md) a kill pays a full party four times as much: the bog cave gives 2490
+[kill-experience-minimum](kill-experience-minimum.bug.md) a kill pays a full party four times as much: the bog cave gives 2490
 each, 618 before.
 
 ## Plan

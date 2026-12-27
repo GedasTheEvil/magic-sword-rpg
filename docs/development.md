@@ -72,6 +72,9 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
 * `tools/` - model viewer (`model-viewer/`), the table check (`tablecheck/`: `bin/tablecheck`, every table, map and
   file they name; `make check` runs it), the map check (`mapcheck/`: `bin/mapcheck [-v] MAPDIR...`, every map playable,
   plan map-check; `make check` runs it on `content/maps/*/*`, broken test maps in `tests/maps/`), `table.py` (`show FILE`: a table aligned; its tests `table_test.py`),
+  `balance.py` (what each map pays in experience and gold and how hard it is at the party's level; its numbers from
+  `bin/balance`, `balance/balance.cpp`, on the game's rules; the maps' order and levels in `balance/order.tsv`; its tests
+  `balance_test.py`),
   `quest_graph.py` (what unlocks what among the quests and the dead ends, a text tree or `--dot`; its tests
   `quest_graph_test.py`),
   `item_pictures.py` (the items' inventory pictures from their models), `media_paths.py` and `media_check.py` (files

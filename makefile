@@ -79,12 +79,17 @@ MAPCHECK_SOURCES=$(wildcard tools/mapcheck/*.cpp)
 MAPCHECK_OBJECTS=$(MAPCHECK_SOURCES:%.cpp=$(BUILD)/%.o)
 MAPCHECK=$(BIN)/mapcheck
 
+# bin/balance (plan balance-report): the numbers of tools/balance.py, by the game's own rules.
+BALANCE_SOURCES=$(wildcard tools/balance/*.cpp)
+BALANCE_OBJECTS=$(BALANCE_SOURCES:%.cpp=$(BUILD)/%.o)
+BALANCE=$(BIN)/balance
+
 # Unit tests (doctest) of the library code, no GL context needed. The audio mixer runs on SDL's dummy driver.
 UNIT_SOURCES=$(wildcard tests/unit/*.cpp)
 UNIT_OBJECTS=$(UNIT_SOURCES:%.cpp=$(BUILD)/%.o) $(BUILD)/src/audio/mixer.o $(BUILD)/src/audio/sound.o
 UNIT=$(BIN)/unit
 
-TIDY_SOURCES=$(SOURCES) $(VIEWER_SOURCES) $(TABLECHECK_SOURCES) $(MAPCHECK_SOURCES)
+TIDY_SOURCES=$(SOURCES) $(VIEWER_SOURCES) $(TABLECHECK_SOURCES) $(MAPCHECK_SOURCES) $(BALANCE_SOURCES)
 DEPS=$(patsubst %.cpp,$(BUILD)/%.d,$(TIDY_SOURCES) $(UNIT_SOURCES)) $(EXTERNAL_OBJECTS:.o=.d)
 
 CLANG_TIDY?=clang-tidy
@@ -112,7 +117,7 @@ GATE_REPORT=@./tools/load_gate.sh report build
 .PHONY: all check clean format format-check format-check-changed layers tidy tidy-push tidy-all complexity tidy-fix model-viewer run-model-viewer unit unit-serial shot test bench
 
 # The game and every tool, so a change to shared code cannot break a tool unseen.
-all: $(EXECUTABLE) $(VIEWER) $(UNIT) $(TABLECHECK) $(MAPCHECK)
+all: $(EXECUTABLE) $(VIEWER) $(UNIT) $(TABLECHECK) $(MAPCHECK) $(BALANCE)
 	$(GATE_REPORT)
 
 $(EXECUTABLE): $(APP_OBJECTS) $(LIBS)
@@ -163,7 +168,7 @@ $(BUILD)/src/render/gl/mat4.o: CXXFLAGS += -ffp-contract=off
 clean:
 	rm -rf $(BUILD) $(BIN)
 
-FORMAT_FILES=$(wildcard src/*/*.h src/*/*.cpp src/*/*/*.h src/*/*/*.cpp tools/model-viewer/*.h tools/model-viewer/*.cpp tools/tablecheck/*.cpp tools/mapcheck/*.cpp tests/unit/*.cpp)
+FORMAT_FILES=$(wildcard src/*/*.h src/*/*.cpp src/*/*/*.h src/*/*/*.cpp tools/model-viewer/*.h tools/model-viewer/*.cpp tools/tablecheck/*.cpp tools/mapcheck/*.cpp tools/balance/*.cpp tests/unit/*.cpp)
 
 format:
 	@clang-format -i $(FORMAT_FILES)
@@ -229,6 +234,10 @@ $(TABLECHECK): $(TABLECHECK_OBJECTS) $(RULES_LIB) $(WORLD_LIB) $(MODEL_LIB) $(BA
 	$(GATE) $(CXX) $^ -o $@ -lm
 
 $(MAPCHECK): $(MAPCHECK_OBJECTS) $(RULES_LIB) $(WORLD_LIB) $(MODEL_LIB) $(BASE_LIB)
+	@mkdir -p $(@D)
+	$(GATE) $(CXX) $^ -o $@ -lm
+
+$(BALANCE): $(BALANCE_OBJECTS) $(RULES_LIB) $(WORLD_LIB) $(MODEL_LIB) $(BASE_LIB)
 	@mkdir -p $(@D)
 	$(GATE) $(CXX) $^ -o $@ -lm
 
