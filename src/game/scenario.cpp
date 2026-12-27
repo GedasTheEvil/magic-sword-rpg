@@ -38,7 +38,9 @@
 #include <format>
 #include <fstream>
 #include <print>
+#include <ranges>
 #include <sstream>
+#include <variant>
 
 namespace {
 
@@ -110,166 +112,163 @@ std::string stateLine(const Scenario::View& v) {
 		v.game->cam.body.z,
 		normalDeg(v.game->cam.yawDeg),
 		v.screen,
-		v.map
+		mapName(v.game->mapDir)
 	);
 }
 
-// The value of a number field now; none (the reason in `why`) when the game does not have it.
-std::optional<float> fieldValue(const Command& c, const Scenario::View& v, std::string& why) {
-	if (c.field == Field::ViewportW || c.field == Field::ViewportH) { // on every screen, in the game or not
-		GLint viewport[4]{};
-		glGetIntegerv(GL_VIEWPORT, viewport);
-		return static_cast<float>(c.field == Field::ViewportW ? viewport[2] : viewport[3]);
-	}
-	if (v.game == nullptr) {
-		why = "not in the game (screen=" + v.screen + ")";
-		return std::nullopt;
-	}
-	const Character& who = v.game->party.members[static_cast<size_t>(std::max(c.member, 0))]; // a member field's
-	switch (c.field) {
-	case Field::X:
-		return v.game->cam.body.x;
-	case Field::Y:
-		return v.game->cam.body.feet;
-	case Field::Z:
-		return v.game->cam.body.z;
-	case Field::Yaw:
-		return normalDeg(v.game->cam.yawDeg);
-	case Field::Pitch:
-		return v.game->cam.pitchDeg;
-	case Field::Grounded:
-		return v.game->cam.body.grounded ? 1.f : 0.f;
-	case Field::Selected:
-		return static_cast<float>(v.game->selected + 1);
-	case Field::Character:
-		return static_cast<float>(v.character + 1);
-	case Field::Spellbook:
-		return v.spellbook ? 1.f : 0.f;
-	case Field::Info:
-		return ui::infoHeld() ? 1.f : 0.f;
-	case Field::Hp:
-		return static_cast<float>(who.health);
-	case Field::Mana:
-		return static_cast<float>(who.mana);
-	case Field::Items:
-		return static_cast<float>(who.inventory.items().size());
-	case Field::Worn:
-		return static_cast<float>(std::ranges::count_if(who.doll, [](const Item& i) { return !i.empty(); }));
-	case Field::Broken: // plan repair-skill
-		return static_cast<float>(
-			std::ranges::count_if(who.doll, [](const Item& i) { return i.broken; }) +
-			std::ranges::count_if(who.inventory.items(), [](const PlacedItem& p) { return p.item.broken; })
-		);
-	case Field::Gold:
-		return static_cast<float>(v.game->party.gold);
-	case Field::Reputation: // plan reputation
-		return static_cast<float>(reputation(v.game->party, v.game->faction));
-	case Field::Points:
-		return static_cast<float>(who.skillPoints);
-	case Field::Skills: {
-		int levels = 0;
-		for (const SkillLevel& s : who.skills)
-			levels += s.level;
-		return static_cast<float>(levels);
-	}
-	case Field::Xp:
-		return static_cast<float>(who.experience);
-	case Field::Level:
-		return static_cast<float>(who.level);
-	case Field::Alive:
-		return static_cast<float>(v.alive);
-	case Field::Corpses:
-		return static_cast<float>(v.corpses);
-	case Field::Hostile:
-		return static_cast<float>(v.hostile);
-	case Field::Hunting:
-		return static_cast<float>(v.hunting);
-	case Field::MonsterX:
-		return v.monsterX;
-	case Field::MonsterZ:
-		return v.monsterZ;
-	case Field::Walkers:
-		return static_cast<float>(v.walkers);
-	case Field::Arrows:
-		return static_cast<float>(v.arrows);
-	case Field::PracticeArrows:
-		return static_cast<float>(v.practiceArrows);
-	case Field::Plants:
-		return static_cast<float>(v.game->forage.left());
-	case Field::Chests:
-		return static_cast<float>(v.game->chests.left());
-	case Field::Traps:
-		return static_cast<float>(v.game->traps.armed());
-	case Field::Found:
-		return static_cast<float>(v.game->traps.found());
-	case Field::Quests:
-		return static_cast<float>(std::ranges::count_if(v.game->party.quests, [](const auto& q) {
-			return q.second.given && !q.second.done;
-		}));
-	case Field::QuestsDone:
-		return static_cast<float>(std::ranges::count_if(v.game->party.quests, [](const auto& q) {
-			return q.second.done;
-		}));
-	case Field::Clock:
-		return static_cast<float>(v.game->time.minuteOfDay());
-	case Field::Day:
-		return static_cast<float>(v.game->time.day());
-	case Field::Weekday:
-		return static_cast<float>(weekdayOf(v.game->time.day()) + 1);
-	case Field::Hired:
-		return static_cast<float>(v.game->party.hirelings.size());
-	case Field::Following:
-		return static_cast<float>(v.game->party.followers.size());
-	case Field::Food:
-		return static_cast<float>(v.game->party.food);
-	case Field::Sunlight: { // plan weather-sunlight
-		const GameTime& t = v.game->time;
-		return cloudsOver(weatherAt(t, v.game->sky), dayAt(dayOfYear(t.day()), t.minuteOfDay(), 1000.f)).sunlight;
-	}
-	case Field::Turn:
-		return static_cast<float>(v.turn);
-	case Field::MouseHeld: // plan free-look-screen-turn
-		return SDL_GetWindowRelativeMouseMode(v.window) ? 1.f : 0.f;
-	case Field::TalkPage:
-		return static_cast<float>(v.talkPage);
-	case Field::TalkPages:
-		return static_cast<float>(v.talkPages);
-	case Field::TalkScroll:
-		return static_cast<float>(v.talkScroll);
-	case Field::ViewportW:
-	case Field::ViewportH:
-	case Field::Screen:
-	case Field::Map:
-	case Field::Npc:
-	case Field::Topic:
-	case Field::Music:
-	case Field::Ambience:
-	case Field::AnimalSound:
-		break;
-	}
-	why = "a text field";
-	return std::nullopt;
+// Where `expect` reads a field: from the game state, from the character it names, from what only the exploration or the
+// window knows, or a text. Outside the game only a text can be read, and a number that is there on `anyScreen`.
+using FromState = float (*)(const GameState& g);
+using FromMember = float (*)(const Character& who);
+using FromView = float (*)(const Scenario::View& v);
+using Text = std::string (*)(const Scenario::View& v);
+
+struct Getter {
+	Field field;
+	std::variant<FromState, FromMember, FromView, Text> get;
+	bool anyScreen = false;
+};
+
+constexpr float num(auto n) { return static_cast<float>(n); }
+
+float viewport(size_t side) { // 2 the width, 3 the height
+	std::array<GLint, 4> v{};
+	glGetIntegerv(GL_VIEWPORT, v.data());
+	return num(v[side]);
 }
 
+float brokenItems(const Character& who) { // plan repair-skill
+	return num(
+		std::ranges::count_if(who.doll, [](const Item& i) { return i.broken; }) +
+		std::ranges::count_if(who.inventory.items(), [](const PlacedItem& p) { return p.item.broken; })
+	);
+}
+
+float skillLevels(const Character& who) {
+	int levels = 0;
+	for (const SkillLevel& s : who.skills)
+		levels += s.level;
+	return num(levels);
+}
+
+float openQuests(const GameState& g) {
+	return num(std::ranges::count_if(g.party.quests, [](const auto& q) { return q.second.given && !q.second.done; }));
+}
+
+float doneQuests(const GameState& g) {
+	return num(std::ranges::count_if(g.party.quests, [](const auto& q) { return q.second.done; }));
+}
+
+float sunlight(const GameState& g) { // plan weather-sunlight
+	const GameTime& t = g.time;
+	return cloudsOver(weatherAt(t, g.sky), dayAt(dayOfYear(t.day()), t.minuteOfDay(), 1000.f)).sunlight;
+}
+
+constexpr std::array GETTERS = {
+	Getter{Field::X, [](const GameState& g) { return g.cam.body.x; }},
+	Getter{Field::Y, [](const GameState& g) { return g.cam.body.feet; }},
+	Getter{Field::Z, [](const GameState& g) { return g.cam.body.z; }},
+	Getter{Field::Yaw, [](const GameState& g) { return normalDeg(g.cam.yawDeg); }},
+	Getter{Field::Pitch, [](const GameState& g) { return g.cam.pitchDeg; }},
+	Getter{Field::Grounded, [](const GameState& g) { return g.cam.body.grounded ? 1.f : 0.f; }},
+	Getter{Field::Selected, [](const GameState& g) { return num(g.selected + 1); }},
+	Getter{Field::Gold, [](const GameState& g) { return num(g.party.gold); }},
+	Getter{Field::Food, [](const GameState& g) { return num(g.party.food); }},
+	Getter{Field::Reputation, [](const GameState& g) { return num(reputation(g.party, g.faction)); }},
+	Getter{Field::Hired, [](const GameState& g) { return num(g.party.hirelings.size()); }},
+	Getter{Field::Following, [](const GameState& g) { return num(g.party.followers.size()); }},
+	Getter{Field::Quests, openQuests},
+	Getter{Field::QuestsDone, doneQuests},
+	Getter{Field::Plants, [](const GameState& g) { return num(g.forage.left()); }},
+	Getter{Field::Chests, [](const GameState& g) { return num(g.chests.left()); }},
+	Getter{Field::Traps, [](const GameState& g) { return num(g.traps.armed()); }},
+	Getter{Field::Found, [](const GameState& g) { return num(g.traps.found()); }},
+	Getter{Field::Clock, [](const GameState& g) { return num(g.time.minuteOfDay()); }},
+	Getter{Field::Day, [](const GameState& g) { return num(g.time.day()); }},
+	Getter{Field::Weekday, [](const GameState& g) { return num(weekdayOf(g.time.day()) + 1); }},
+	Getter{Field::Sunlight, sunlight},
+	Getter{
+		Field::Turn,
+		[](const GameState& g) { return g.turn.on() ? num(1 + static_cast<int>(g.turn.phase())) : 0.f; }
+	},
+	Getter{Field::Hp, [](const Character& who) { return num(who.health); }},
+	Getter{Field::Mana, [](const Character& who) { return num(who.mana); }},
+	Getter{Field::Items, [](const Character& who) { return num(who.inventory.items().size()); }},
+	Getter{
+		Field::Worn,
+		[](const Character& who) {
+			return num(std::ranges::count_if(who.doll, [](const Item& i) { return !i.empty(); }));
+		}
+	},
+	Getter{Field::Broken, brokenItems},
+	Getter{Field::Points, [](const Character& who) { return num(who.skillPoints); }},
+	Getter{Field::Skills, skillLevels},
+	Getter{Field::Xp, [](const Character& who) { return num(who.experience); }},
+	Getter{Field::Level, [](const Character& who) { return num(who.level); }},
+	Getter{Field::Character, [](const Scenario::View& v) { return num(v.character + 1); }},
+	Getter{Field::Spellbook, [](const Scenario::View& v) { return v.spellbook ? 1.f : 0.f; }},
+	Getter{Field::Info, [](const Scenario::View& /*v*/) { return ui::infoHeld() ? 1.f : 0.f; }},
+	Getter{Field::Alive, [](const Scenario::View& v) { return num(v.alive); }},
+	Getter{Field::Corpses, [](const Scenario::View& v) { return num(v.corpses); }},
+	Getter{Field::Hostile, [](const Scenario::View& v) { return num(v.hostile); }},
+	Getter{Field::Hunting, [](const Scenario::View& v) { return num(v.hunting); }},
+	Getter{Field::MonsterX, [](const Scenario::View& v) { return v.monsterX; }},
+	Getter{Field::MonsterZ, [](const Scenario::View& v) { return v.monsterZ; }},
+	Getter{Field::Walkers, [](const Scenario::View& v) { return num(v.walkers); }},
+	Getter{Field::Arrows, [](const Scenario::View& v) { return num(v.arrows); }},
+	Getter{Field::PracticeArrows, [](const Scenario::View& v) { return num(v.practiceArrows); }},
+	Getter{Field::TalkPage, [](const Scenario::View& v) { return num(v.talkPage); }},
+	Getter{Field::TalkPages, [](const Scenario::View& v) { return num(v.talkPages); }},
+	Getter{Field::TalkScroll, [](const Scenario::View& v) { return num(v.talkScroll); }},
+	Getter{
+		Field::MouseHeld,
+		[](const Scenario::View& v) { return SDL_GetWindowRelativeMouseMode(v.window) ? 1.f : 0.f; }
+	},
+	Getter{Field::ViewportW, [](const Scenario::View& /*v*/) { return viewport(2); }, true},
+	Getter{Field::ViewportH, [](const Scenario::View& /*v*/) { return viewport(3); }, true},
+	Getter{Field::Screen, [](const Scenario::View& v) { return v.screen; }},
+	Getter{
+		Field::Map,
+		[](const Scenario::View& v) { return v.game != nullptr ? mapName(v.game->mapDir) : std::string(); }
+	},
+	Getter{Field::Npc, [](const Scenario::View& v) { return v.npc; }},
+	Getter{Field::Topic, [](const Scenario::View& v) { return v.topic; }},
+	Getter{Field::Music, [](const Scenario::View& v) { return v.music; }},
+	Getter{Field::Ambience, [](const Scenario::View& v) { return v.ambience; }},
+	Getter{Field::AnimalSound, [](const Scenario::View& v) { return v.animalSound; }},
+};
+
+constexpr const Getter* getterOf(Field field) {
+	const auto* it = std::ranges::find(GETTERS, field, &Getter::field);
+	return it == GETTERS.end() ? nullptr : it;
+}
+static_assert(
+	std::ranges::all_of(
+		std::views::iota(0, static_cast<int>(Field::Count)),
+		[](int f) { return getterOf(static_cast<Field>(f)) != nullptr; }
+	),
+	"a field without its getter"
+);
+
 void expect(const Command& c, const Scenario::View& v) {
-	if (c.field == Field::Screen || c.field == Field::Map || c.field == Field::Npc || c.field == Field::Topic ||
-		c.field == Field::Music || c.field == Field::Ambience || c.field == Field::AnimalSound) {
-		const std::string& actual = c.field == Field::Screen		? v.screen
-									: c.field == Field::Map			? v.map
-									: c.field == Field::Npc			? v.npc
-									: c.field == Field::Music		? v.music
-									: c.field == Field::Ambience	? v.ambience
-									: c.field == Field::AnimalSound ? v.animalSound
-																	: v.topic;
+	const Getter& getter = *getterOf(c.field);
+	if (const Text* text = std::get_if<Text>(&getter.get)) {
+		const std::string actual = (*text)(v);
 		report(c, (actual == c.value) == (c.op == script::Op::Eq), "actual " + actual);
 		return;
 	}
-	std::string why;
-	const std::optional<float> actual = fieldValue(c, v, why);
-	if (!actual)
-		report(c, false, why);
-	else
-		report(c, script::compare(*actual, c.op, c.a), std::format("actual {:.3f}", *actual));
+	if (v.game == nullptr && !getter.anyScreen) {
+		report(c, false, "not in the game (screen=" + v.screen + ")");
+		return;
+	}
+	float actual = 0.f;
+	if (const FromState* state = std::get_if<FromState>(&getter.get))
+		actual = (*state)(*v.game);
+	else if (const FromMember* member = std::get_if<FromMember>(&getter.get))
+		actual = (*member)(v.game->party.members[static_cast<size_t>(std::max(c.member, 0))]);
+	else if (const FromView* view = std::get_if<FromView>(&getter.get))
+		actual = (*view)(v);
+	report(c, script::compare(actual, c.op, c.a), std::format("actual {:.3f}", actual));
 }
 
 void pushKey(SDL_Scancode key, bool down, const Scenario::View& v) {

@@ -1,6 +1,6 @@
 # A scenario command and a field are each written in one place
 
-Status: draft 2026-12-27, size S, needs nothing first.
+Status: solved 2026-12-27. Was: draft 2026-12-27, size S, needs nothing first.
 
 From the architecture review of 2026-12-27.
 
@@ -25,3 +25,13 @@ The language: every script in `tests/scenarios/` and `tests/play/` runs as befor
 ## Check
 
 * `make check`; `tools/release_scenarios.sh`.
+
+## Decided by the agent
+
+* All of `expect`'s fields are one table (`GETTERS`, `src/game/scenario.cpp`), not only those of the state: a row reads the game state, a
+  character, the `View` or a text. The two field switches (`fieldValue`, `expect`) are gone; a field without a getter fails the build
+  (`static_assert`, with `Field::Count`).
+* `View` lost `map` and `turn`: the state tells them.
+* A field keeps its name row in `FIELDS` (core, the parser and its unit tests know no game state) apart from its getter. A command's effect stays
+  in `step()` and the setup functions: the plan moves only its parsing.
+* `docs_check.py` compares names both ways, not usages (`go` has two rows). The unit test that the page lists every name stays.

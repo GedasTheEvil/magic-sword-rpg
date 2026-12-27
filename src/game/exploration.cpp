@@ -200,7 +200,6 @@ Scenario::View Exploration::scenarioView() const {
 		character_.member(),
 		spellbook_.isOpen(),
 		top != nullptr ? top->name() : "game",
-		mapName(p_.game.mapDir),
 		fight.alive(),
 		fight.corpses(),
 		fight.hostile()
@@ -218,7 +217,6 @@ Scenario::View Exploration::scenarioView() const {
 		return !m.glows();
 	}));
 	view.practiceArrows = static_cast<int>(p_.villagers.arrows().size());
-	view.turn = p_.game.turn.on() ? 1 + static_cast<int>(p_.game.turn.phase()) : 0;
 	if (top == nullptr && (infoMonster_ >= 0 || infoWalker_ >= 0))
 		view.screen = "monster"; // the monster info box (plan monster-info)
 	else if (top == nullptr && !look_.empty())

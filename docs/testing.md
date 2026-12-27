@@ -361,9 +361,11 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `viewport_h` | its height |
 | `mouse_held` | 1 while the window holds the mouse (free look with no screen open; plan free-look-screen-turn) |
 
-A new command: a row in `commandDefs()` and its parse (`src/core/scenario_script.cpp`), its run in `step()`
-(`src/game/scenario.cpp`), an example line in `tests/unit/scenario_script_test.cpp` and a row above. A new field: a row
-in `fieldDefs()`, its getter in `fieldValue()` and a row above. The unit tests fail until this page lists both.
+A new command: a row in `COMMANDS` with its parse function (`src/core/scenario_script.cpp`; the shared shapes are helpers
+there), its run in `step()` (`src/game/scenario.cpp`), an example line in `tests/unit/scenario_script_test.cpp` and a
+row above. A new field: a row in `FIELDS` (the same file), its getter in `GETTERS` (`src/game/scenario.cpp`; the build
+fails without one) and a row above. `Scenario::View` grows only for what the exploration alone knows.
+`tools/docs_check.py` (`make check`) fails until this page and the two tables name the same.
 
 ## Output
 

@@ -83,8 +83,8 @@ enum class Cmd : std::uint8_t {
 
 enum class Op : std::uint8_t { Lt, Le, Eq, Ne, Ge, Gt };
 
-// What `expect` reads (the game's getter: src/game/scenario.cpp). A member field takes the character's number first
-// (`expect hp 1 > 0`); a text field compares with == and != only.
+// What `expect` reads (its row: scenario_script.cpp; the game's getter: src/game/scenario.cpp). A member field takes
+// the character's number first (`expect hp 1 > 0`); a text field compares with == and != only.
 enum class Field : std::uint8_t {
 	X,
 	Y,
@@ -143,14 +143,19 @@ enum class Field : std::uint8_t {
 	Music,
 	Ambience,
 	AnimalSound,
+	Count, // not a field
 };
 
+struct Command;
+
+// A command's one row (scenario_script.cpp); its effect is the game's (src/game/scenario.cpp).
 struct CommandDef {
 	Cmd cmd;
 	const char* name;
 	const char* usage; // the arguments, as docs/testing.md lists them
 	bool setup; // may come before the run
 	bool run; // may come in the run
+	std::string (*parse)(Command&); // reads its words into it; the reason they are wrong, empty when right
 };
 
 struct FieldDef {

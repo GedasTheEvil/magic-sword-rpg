@@ -55,6 +55,7 @@ plan_checks+=(
 	'python3 -I tools/black_texels_test.py'
 	tools/commit_test.sh
 	'python3 -I tools/docs_check.py'
+	'python3 -I tools/docs_check_test.py'
 	'python3 -I tools/headdress_test.py'
 	'python3 -I tools/hooks/doc_hints_test.py'
 	tools/hooks/test_no_wait_loops.sh

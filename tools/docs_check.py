@@ -15,6 +15,9 @@ table of docs/levels.md is checked by docs_test.cpp.
   game's strings (src/) or texts (content/texts/), so a renamed monster, item or skill does not live on in it; every local `src` and `href`
   must resolve.
 
+* Scenario commands and fields (plan scenario-command-table): the tables COMMANDS and FIELDS of
+  src/core/scenario_script.cpp and the ones of docs/testing.md (Commands, Fields) name the same.
+
 Prints one line per problem and exits 1 if there is any.
 """
 
@@ -183,6 +186,42 @@ def check_rows(path):
     return problems
 
 
+SCENARIO_SOURCE = "src/core/scenario_script.cpp"
+SCENARIO_DOC = "docs/testing.md"
+# What a table row is in the code and under which heading its docs table stands.
+SCENARIO_TABLES = [
+    ("command", re.compile(r'\bCommandDef\{\s*Cmd::\w+,\s*"(\w+)"'), "Commands"),
+    ("field", re.compile(r'\bFieldDef\{\s*Field::\w+,\s*"(\w+)"'), "Fields"),
+]
+ROW_NAME = re.compile(r"\|\s*`(\w+)")
+
+
+def documented(path, heading):
+    """{name: line} of the table rows under the heading, by the first word in backticks."""
+    names, inside = {}, False
+    for n, line in prose_lines(path):
+        if m := HEADING.match(line):
+            inside = m.group(2) == heading
+        elif inside and (m := ROW_NAME.match(line)):
+            names.setdefault(m.group(1), n)
+    return names
+
+
+def check_scenario_tables(source=SCENARIO_SOURCE, doc=SCENARIO_DOC):
+    """A scenario command or field without its row in the docs, or a row of one the code does not have."""
+    with open(source, encoding="utf-8") as f:
+        code = f.read()
+    problems = []
+    for what, row, heading in SCENARIO_TABLES:
+        names, rows = row.findall(code), documented(doc, heading)
+        if not names:
+            problems.append(f"{source}: no {what} row found (its table changed? SCENARIO_TABLES in tools/docs_check.py)")
+            continue
+        problems += [f"{doc}: no row for the scenario {what} `{n}` under {heading}" for n in names if n not in rows]
+        problems += [f"{doc}:{at}: no scenario {what} `{n}` in {source}" for n, at in rows.items() if n not in names]
+    return problems
+
+
 def main(argv):
     os.chdir(ROOT)
     docs = argv or default_docs()
@@ -194,7 +233,7 @@ def main(argv):
         if os.path.basename(doc) in ROW_KEYS:
             problems += check_rows(doc)
     if not argv:
-        problems += check_manual()
+        problems += check_manual() + check_scenario_tables()
     for p in problems:
         print(p)
     if problems:

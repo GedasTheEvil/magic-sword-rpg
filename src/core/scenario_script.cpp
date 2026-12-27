@@ -14,66 +14,6 @@ namespace {
 
 constexpr int PARTY = 4; // characters in the party (PARTY_SIZE: the rules, above this library)
 
-constexpr std::array COMMANDS = {
-	CommandDef{Cmd::Map, "map", "NAME|DIR", true, false},
-	CommandDef{Cmd::At, "at", "X Z", true, false},
-	CommandDef{Cmd::Entrance, "entrance", "ID", true, false},
-	CommandDef{Cmd::Party, "party", "default|create|menu", true, false},
-	CommandDef{Cmd::Give, "give", "N ITEM", true, false},
-	CommandDef{Cmd::Without, "without", "ITEM", true, false},
-	CommandDef{Cmd::Wear, "wear", "N ITEM", true, false},
-	CommandDef{Cmd::Skill, "skill", "N SKILL RANK [LEVEL]", true, false},
-	CommandDef{Cmd::Condition, "condition", "N CONDITION", true, false},
-	CommandDef{Cmd::Spell, "spell", "N SPELL", true, false},
-	CommandDef{Cmd::Quick, "quick", "N SPELL", true, false},
-	CommandDef{Cmd::Points, "points", "N AMOUNT", true, false},
-	CommandDef{Cmd::Health, "health", "N AMOUNT", true, false},
-	CommandDef{Cmd::Mana, "mana", "N AMOUNT", true, false},
-	CommandDef{Cmd::Class, "class", "N CLASS [LEVEL]", true, false},
-	CommandDef{Cmd::Xp, "xp", "N AMOUNT", true, false},
-	CommandDef{Cmd::Award, "award", "N ID", true, false},
-	CommandDef{Cmd::Know, "know", "ID", true, false},
-	CommandDef{Cmd::Forget, "forget", "ID", true, false},
-	CommandDef{Cmd::Quest, "quest", "ID [met|done]", true, false},
-	CommandDef{Cmd::Reputation, "reputation", "FACTION N", true, false},
-	CommandDef{Cmd::Path, "path", "christian|pagan", true, false},
-	CommandDef{Cmd::Gold, "gold", "N", true, false},
-	CommandDef{Cmd::Food, "food", "N", true, false},
-	CommandDef{Cmd::Hire, "hire", "NPC", true, false},
-	CommandDef{Cmd::Follow, "follow", "NPC", true, false},
-	CommandDef{Cmd::Visited, "visited", "MAP", true, false},
-	CommandDef{Cmd::Plot, "plot", "ID BUILDING built|burnt|DAYS", true, false},
-	CommandDef{Cmd::Time, "time", "HH:MM", true, false},
-	CommandDef{Cmd::Date, "date", "DAY MONTH YEAR", true, false},
-	CommandDef{Cmd::Day, "day", "N", true, false},
-	CommandDef{Cmd::Weather, "weather", "clear|few|cloudy|overcast|rain|snow|mist", true, false},
-	CommandDef{Cmd::Character, "character", "N", true, false},
-	CommandDef{Cmd::Size, "size", "WxH", true, false},
-	CommandDef{Cmd::Face, "face", "DEG", true, true},
-	CommandDef{Cmd::Look, "look", "DEG", true, true},
-	CommandDef{Cmd::Wait, "wait", "T", false, true},
-	CommandDef{Cmd::Walk, "walk", "forward|back|left|right M", false, true},
-	CommandDef{Cmd::Go, "go", "X Z | door|npc|chest ID", false, true},
-	CommandDef{Cmd::Turn, "turn", "left|right DEG", false, true},
-	CommandDef{Cmd::Hold, "hold", "KEY T", false, true},
-	CommandDef{Cmd::Key, "key", "KEY", false, true},
-	CommandDef{Cmd::Type, "type", "TEXT", false, true},
-	CommandDef{Cmd::Resize, "resize", "WxH", false, true},
-	CommandDef{Cmd::Click, "click", "X Y [right]", false, true},
-	CommandDef{Cmd::Tile, "tile", "NAME", false, true},
-	CommandDef{Cmd::Press, "press", "X Y [right]", false, true},
-	CommandDef{Cmd::Release, "release", "[right]", false, true},
-	CommandDef{Cmd::Drag, "drag", "X1 Y1 X2 Y2", false, true},
-	CommandDef{Cmd::Wheel, "wheel", "X Y N", false, true},
-	CommandDef{Cmd::Mouse, "mouse", "DX DY", false, true},
-	CommandDef{Cmd::Use, "use", "", false, true},
-	CommandDef{Cmd::Attack, "attack", "", false, true},
-	CommandDef{Cmd::Kill, "kill", "", false, true},
-	CommandDef{Cmd::Respawn, "respawn", "", false, true},
-	CommandDef{Cmd::Shot, "shot", "NAME", false, true},
-	CommandDef{Cmd::Expect, "expect", "FIELD [N] OP VALUE", false, true},
-};
-
 constexpr std::array FIELDS = {
 	FieldDef{Field::X, "x", false, false, "the party's x, metres from the west edge"},
 	FieldDef{Field::Y, "y", false, false, "the height of its feet"},
@@ -296,236 +236,366 @@ std::string parseExpect(Command& c) {
 	return {};
 }
 
-std::string parseSetupArgs(Command& c) {
-	const std::vector<std::string>& w = c.words;
-	switch (c.cmd) {
-	case Cmd::Map:
-	case Cmd::Entrance:
-	case Cmd::Without:
-	case Cmd::Know:
-	case Cmd::Forget:
-	case Cmd::Hire:
-	case Cmd::Follow:
-	case Cmd::Visited:
-		if (w.size() != 1)
-			return "one word";
-		c.word = w[0];
-		return {};
-	case Cmd::Plot: { // plan map-stages; member: the days left, 0 built, -1 burnt
-		const std::optional<int> days = w.size() == 3 ? whole<int>(w[2]) : std::nullopt;
-		if (w.size() != 3 || (w[2] != "built" && w[2] != "burnt" && (!days || *days < 1)))
-			return "ID BUILDING built|burnt|DAYS (1 or more, till it is ready)";
-		c.word = w[0];
-		c.value = w[1];
-		c.member = w[2] == "built" ? 0 : days.value_or(-1);
-		return {};
-	}
-	case Cmd::Quest: // member 1: done (plan travel-locks), 2: met (plan promotion-quests)
-		if (w.empty() || w.size() > 2 || (w.size() == 2 && w[1] != "done" && w[1] != "met"))
-			return "ID [met|done]";
-		c.word = w[0];
-		c.member = w.size() < 2 ? 0 : w[1] == "done" ? 1 : 2;
-		return {};
-	case Cmd::Reputation: { // plan reputation
-		const std::optional<int> n = w.size() == 2 ? whole<int>(w[1]) : std::nullopt;
-		if (!n)
-			return "FACTION N: factions.tsv's id, the points (below 0 too)";
-		c.word = w[0];
-		c.a = static_cast<float>(*n);
-		return {};
-	}
-	case Cmd::Path: // plan path-choice
-		if (w.size() != 1 || (w[0] != "christian" && w[0] != "pagan"))
-			return "christian or pagan";
-		c.word = w[0];
-		return {};
-	case Cmd::Time: {
-		const std::optional<int> minute = w.size() == 1 ? parseClock(w[0]) : std::nullopt;
-		if (!minute)
-			return "HH:MM, 00:00 to 23:59";
-		c.member = *minute;
-		return {};
-	}
-	case Cmd::Gold:
-	case Cmd::Food: {
-		const std::optional<int> n = w.size() == 1 ? whole<int>(w[0]) : std::nullopt;
-		if (!n || *n < 0)
-			return c.cmd == Cmd::Gold ? "N: the party's gold, 0 or more" : "N: the party's food, 0 or more";
-		c.a = static_cast<float>(*n);
-		return {};
-	}
-	case Cmd::Day: { // plan weekdays
-		const std::optional<int> n = w.size() == 1 ? whole<int>(w[0]) : std::nullopt;
-		if (!n || *n < 1)
-			return "N: the clock's day, 1 or more";
-		c.a = static_cast<float>(*n);
-		return {};
-	}
-	case Cmd::Date: {
-		for (size_t i = 0; i < 3 && w.size() == 3; i++)
-			if (const std::optional<int> n = whole<int>(w[i]))
-				c.date[i] = *n;
-		// The month's length: the calendar's (src/world/calendar.h), checked as the game starts.
-		if (w.size() != 3 || c.date[0] < 1 || c.date[0] > 31 || c.date[1] < 1 || c.date[1] > 12 || c.date[2] < 1)
-			return "DAY MONTH YEAR: 25 5 1250 (the month 1 to 12)";
-		return {};
-	}
-	case Cmd::Weather:
-		if (w.size() != 1 || !oneOf(w[0], {"clear", "few", "cloudy", "overcast", "rain", "snow", "mist"}))
-			return "clear, few, cloudy, overcast, rain, snow or mist";
-		c.word = w[0];
-		return {};
-	case Cmd::At:
-		return w.size() == 2 && numbers(w, 0, {&c.a, &c.b}) ? "" : "X Z in metres";
-	case Cmd::Party:
-		if (w.size() != 1 || !oneOf(w[0], {"default", "create", "menu"}))
-			return "default, create or menu";
-		c.word = w[0];
-		return {};
-	case Cmd::Give:
-	case Cmd::Wear:
-	case Cmd::Skill:
-	case Cmd::Condition:
-	case Cmd::Spell:
-	case Cmd::Quick:
-	case Cmd::Points:
-	case Cmd::Health:
-	case Cmd::Mana:
-	case Cmd::Xp:
-	case Cmd::Award:
-	case Cmd::Character: {
-		const size_t want = c.cmd == Cmd::Skill ? 3 : c.cmd == Cmd::Character ? 1 : 2;
-		const bool level = c.cmd == Cmd::Skill && w.size() == 4; // plan alchemy-base: a level above the rank's
-		const std::optional<int> m = w.empty() ? std::nullopt : member(w[0]);
-		if ((w.size() != want && !level) || !m)
-			return "a character's number (1 to 4) first";
-		c.member = *m;
-		if (c.cmd == Cmd::Points || c.cmd == Cmd::Health || c.cmd == Cmd::Mana || c.cmd == Cmd::Xp) {
-			const std::optional<int> amount = whole<int>(w[1]);
-			if (!amount || *amount < 0)
-				return c.cmd == Cmd::Xp ? "N AMOUNT: experience, 0 or more" : "N AMOUNT: skill points, 0 or more";
-			c.a = static_cast<float>(*amount); // exact below 2^24
-		}
-		return {};
-	}
-	case Cmd::Class: { // plan tier3-perks
-		const std::optional<int> m = w.empty() ? std::nullopt : member(w[0]);
-		const std::optional<int> level = w.size() == 3 ? whole<int>(w[2]) : std::optional<int>(0);
-		if (!m || w.size() < 2 || w.size() > 3 || !level || (w.size() == 3 && *level < 1))
-			return "N CLASS [LEVEL]: a character (1 to 4), a classes.tsv row, its level (1 or more)";
-		c.member = *m;
-		c.word = w[1];
-		c.a = static_cast<float>(*level);
-		return {};
-	}
-	case Cmd::Size:
-	case Cmd::Resize: {
-		const size_t x = w.size() == 1 ? w[0].find('x') : std::string::npos;
-		if (x == std::string::npos)
-			return "WxH, as 1280x720";
-		const std::optional<float> width = number(std::string_view(w[0]).substr(0, x));
-		const std::optional<float> height = number(std::string_view(w[0]).substr(x + 1));
-		if (!width || !height || *width < 1.f || *height < 1.f)
-			return "WxH, as 1280x720";
-		c.a = *width;
-		c.b = *height;
-		return {};
-	}
-	default:
-		return "not a setup command";
-	}
+// The shapes several commands share. Each parse function returns the reason the arguments are wrong, empty when right.
+
+std::string parseWord(Command& c) {
+	if (c.words.size() != 1)
+		return "one word";
+	c.word = c.words[0];
+	return {};
 }
 
-std::string parseRunArgs(Command& c) {
-	const std::vector<std::string>& w = c.words;
-	switch (c.cmd) {
-	case Cmd::Face:
-	case Cmd::Look:
-		return w.size() == 1 && numbers(w, 0, {&c.a}) ? "" : "DEG";
-	case Cmd::Wait: {
-		const std::optional<int> t = w.size() == 1 ? parseDuration(w[0]) : std::nullopt;
-		if (!t)
-			return "T: ticks, 500ms or 2s";
-		c.ticks = *t;
-		return {};
-	}
-	case Cmd::Walk:
-		if (w.size() != 2 || !oneOf(w[0], {"forward", "back", "left", "right"}) || !numbers(w, 1, {&c.a}) || c.a <= 0.f)
-			return "forward|back|left|right and the metres (above 0)";
-		c.word = w[0];
-		return {};
-	case Cmd::Go: // plan scenario-goto
-		if (w.size() == 2 && oneOf(w[0], {"door", "npc", "chest"})) {
-			c.word = w[0];
-			c.value = w[1];
-			return {};
-		}
-		return w.size() == 2 && numbers(w, 0, {&c.a, &c.b}) ? "" : "X Z, or door, npc or chest and its id";
-	case Cmd::Turn:
-		if (w.size() != 2 || !oneOf(w[0], {"left", "right"}) || !numbers(w, 1, {&c.a}))
-			return "left|right DEG";
-		c.word = w[0];
-		return {};
-	case Cmd::Hold: {
-		const std::optional<int> t = w.size() == 2 ? parseDuration(w[1]) : std::nullopt;
-		if (!t)
-			return "KEY T: a key's name and ticks, 500ms or 2s";
-		c.word = w[0];
-		c.ticks = *t;
-		return {};
-	}
-	case Cmd::Key:
-	case Cmd::Shot:
-		if (w.size() != 1)
-			return "one word";
-		c.word = w[0];
-		if (c.cmd == Cmd::Shot && !std::ranges::all_of(c.word, [](char ch) {
-				return std::isalnum(static_cast<unsigned char>(ch)) != 0 || ch == '-' || ch == '_';
-			}))
-			return "a file name: letters, digits, - and _";
-		return {};
-	case Cmd::Type: {
-		const size_t at = c.text.find(' ');
-		if (at == std::string::npos)
-			return "the text to type";
-		c.word = c.text.substr(at + 1);
-		return {};
-	}
-	case Cmd::Tile: {
-		for (const std::string& word : w)
-			c.word += (c.word.empty() ? "" : " ") + word;
-		return w.empty() ? "the tile's title or id" : "";
-	}
-	case Cmd::Resize:
-		return parseSetupArgs(c);
-	case Cmd::Click:
-	case Cmd::Press:
-		c.right = w.size() == 3 && w[2] == "right";
-		return (w.size() == 2 || c.right) && numbers(w, 0, {&c.a, &c.b}) ? "" : "X Y [right]: percent of the window";
-	case Cmd::Release:
-		c.right = w.size() == 1 && w[0] == "right";
-		return w.empty() || c.right ? "" : "[right]";
-	case Cmd::Drag:
-		return w.size() == 4 && numbers(w, 0, {&c.a, &c.b, &c.c, &c.d}) ? "" : "X1 Y1 X2 Y2: percent of the window";
-	case Cmd::Wheel:
-		return w.size() == 3 && numbers(w, 0, {&c.a, &c.b, &c.c}) && c.c != 0.f && std::floor(c.c) == c.c
-				   ? ""
-				   : "X Y N: percent of the window, N notches (up above 0, down below)";
-	case Cmd::Mouse:
-		return w.size() == 2 && numbers(w, 0, {&c.a, &c.b})
-				   ? ""
-				   : "DX DY: the mouse moved by pixels (right and down above 0)";
-	case Cmd::Use:
-	case Cmd::Attack:
-	case Cmd::Kill:
-	case Cmd::Respawn:
-		return w.empty() ? "" : "no arguments";
-	case Cmd::Expect:
-		return parseExpect(c);
-	default:
-		return parseSetupArgs(c);
-	}
+std::string parseNothing(Command& c) { return c.words.empty() ? "" : "no arguments"; }
+
+std::string parseChoice(Command& c, std::initializer_list<std::string_view> choices, const char* why) {
+	if (c.words.size() != 1 || !oneOf(c.words[0], choices))
+		return why;
+	c.word = c.words[0];
+	return {};
 }
+
+// As many numbers as `out` has, no more.
+std::string parseNumbers(const Command& c, std::initializer_list<float*> out, const char* why) {
+	return c.words.size() == out.size() && numbers(c.words, 0, out) ? "" : why;
+}
+
+// One whole number, `least` or more, into a.
+std::string parseWhole(Command& c, int least, const char* why) {
+	const std::optional<int> n = c.words.size() == 1 ? whole<int>(c.words[0]) : std::nullopt;
+	if (!n || *n < least)
+		return why;
+	c.a = static_cast<float>(*n);
+	return {};
+}
+
+// A character's number, then words up to `least` to `most` in all.
+std::string parseMember(Command& c, size_t least, size_t most) {
+	const std::optional<int> m = c.words.empty() ? std::nullopt : member(c.words[0]);
+	if (c.words.size() < least || c.words.size() > most || !m)
+		return "a character's number (1 to 4) first";
+	c.member = *m;
+	return {};
+}
+
+std::string parseMemberWord(Command& c) { return parseMember(c, 2, 2); }
+
+// A character's number and a whole one, 0 or more, into a.
+std::string parseMemberAmount(Command& c, const char* why) {
+	if (std::string wrong = parseMember(c, 2, 2); !wrong.empty())
+		return wrong;
+	const std::optional<int> amount = whole<int>(c.words[1]);
+	if (!amount || *amount < 0)
+		return why;
+	c.a = static_cast<float>(*amount); // exact below 2^24
+	return {};
+}
+
+std::string parseMemberPoints(Command& c) { return parseMemberAmount(c, "N AMOUNT: skill points, 0 or more"); }
+
+std::string parseDegrees(Command& c) { return parseNumbers(c, {&c.a}, "DEG"); }
+
+std::string parseSize(Command& c) {
+	const std::vector<std::string>& w = c.words;
+	const size_t x = w.size() == 1 ? w[0].find('x') : std::string::npos;
+	if (x == std::string::npos)
+		return "WxH, as 1280x720";
+	const std::optional<float> width = number(std::string_view(w[0]).substr(0, x));
+	const std::optional<float> height = number(std::string_view(w[0]).substr(x + 1));
+	if (!width || !height || *width < 1.f || *height < 1.f)
+		return "WxH, as 1280x720";
+	c.a = *width;
+	c.b = *height;
+	return {};
+}
+
+std::string parseClick(Command& c) {
+	const std::vector<std::string>& w = c.words;
+	c.right = w.size() == 3 && w[2] == "right";
+	return (w.size() == 2 || c.right) && numbers(w, 0, {&c.a, &c.b}) ? "" : "X Y [right]: percent of the window";
+}
+
+// The commands with a shape of their own.
+
+std::string parsePlot(Command& c) { // plan map-stages; member: the days left, 0 built, -1 burnt
+	const std::vector<std::string>& w = c.words;
+	const std::optional<int> days = w.size() == 3 ? whole<int>(w[2]) : std::nullopt;
+	if (w.size() != 3 || (w[2] != "built" && w[2] != "burnt" && (!days || *days < 1)))
+		return "ID BUILDING built|burnt|DAYS (1 or more, till it is ready)";
+	c.word = w[0];
+	c.value = w[1];
+	c.member = w[2] == "built" ? 0 : days.value_or(-1);
+	return {};
+}
+
+std::string parseQuest(Command& c) { // member 1: done (plan travel-locks), 2: met (plan promotion-quests)
+	const std::vector<std::string>& w = c.words;
+	if (w.empty() || w.size() > 2 || (w.size() == 2 && w[1] != "done" && w[1] != "met"))
+		return "ID [met|done]";
+	c.word = w[0];
+	c.member = w.size() < 2 ? 0 : w[1] == "done" ? 1 : 2;
+	return {};
+}
+
+std::string parseReputation(Command& c) { // plan reputation
+	const std::optional<int> n = c.words.size() == 2 ? whole<int>(c.words[1]) : std::nullopt;
+	if (!n)
+		return "FACTION N: factions.tsv's id, the points (below 0 too)";
+	c.word = c.words[0];
+	c.a = static_cast<float>(*n);
+	return {};
+}
+
+std::string parseTime(Command& c) {
+	const std::optional<int> minute = c.words.size() == 1 ? parseClock(c.words[0]) : std::nullopt;
+	if (!minute)
+		return "HH:MM, 00:00 to 23:59";
+	c.member = *minute;
+	return {};
+}
+
+std::string parseDate(Command& c) {
+	const std::vector<std::string>& w = c.words;
+	for (size_t i = 0; i < 3 && w.size() == 3; i++)
+		if (const std::optional<int> n = whole<int>(w[i]))
+			c.date[i] = *n;
+	// The month's length: the calendar's (src/world/calendar.h), checked as the game starts.
+	if (w.size() != 3 || c.date[0] < 1 || c.date[0] > 31 || c.date[1] < 1 || c.date[1] > 12 || c.date[2] < 1)
+		return "DAY MONTH YEAR: 25 5 1250 (the month 1 to 12)";
+	return {};
+}
+
+std::string parseClass(Command& c) { // plan tier3-perks
+	const std::vector<std::string>& w = c.words;
+	const std::optional<int> m = w.empty() ? std::nullopt : member(w[0]);
+	const std::optional<int> level = w.size() == 3 ? whole<int>(w[2]) : std::optional<int>(0);
+	if (!m || w.size() < 2 || w.size() > 3 || !level || (w.size() == 3 && *level < 1))
+		return "N CLASS [LEVEL]: a character (1 to 4), a classes.tsv row, its level (1 or more)";
+	c.member = *m;
+	c.word = w[1];
+	c.a = static_cast<float>(*level);
+	return {};
+}
+
+std::string parseWait(Command& c) {
+	const std::optional<int> t = c.words.size() == 1 ? parseDuration(c.words[0]) : std::nullopt;
+	if (!t)
+		return "T: ticks, 500ms or 2s";
+	c.ticks = *t;
+	return {};
+}
+
+std::string parseWalk(Command& c) {
+	const std::vector<std::string>& w = c.words;
+	if (w.size() != 2 || !oneOf(w[0], {"forward", "back", "left", "right"}) || !numbers(w, 1, {&c.a}) || c.a <= 0.f)
+		return "forward|back|left|right and the metres (above 0)";
+	c.word = w[0];
+	return {};
+}
+
+std::string parseGo(Command& c) { // plan scenario-goto
+	if (c.words.size() == 2 && oneOf(c.words[0], {"door", "npc", "chest"})) {
+		c.word = c.words[0];
+		c.value = c.words[1];
+		return {};
+	}
+	return parseNumbers(c, {&c.a, &c.b}, "X Z, or door, npc or chest and its id");
+}
+
+std::string parseTurn(Command& c) {
+	const std::vector<std::string>& w = c.words;
+	if (w.size() != 2 || !oneOf(w[0], {"left", "right"}) || !numbers(w, 1, {&c.a}))
+		return "left|right DEG";
+	c.word = w[0];
+	return {};
+}
+
+std::string parseHold(Command& c) {
+	const std::optional<int> t = c.words.size() == 2 ? parseDuration(c.words[1]) : std::nullopt;
+	if (!t)
+		return "KEY T: a key's name and ticks, 500ms or 2s";
+	c.word = c.words[0];
+	c.ticks = *t;
+	return {};
+}
+
+std::string parseType(Command& c) { // the rest of the line, its blanks too
+	const size_t at = c.text.find(' ');
+	if (at == std::string::npos)
+		return "the text to type";
+	c.word = c.text.substr(at + 1);
+	return {};
+}
+
+std::string parseTile(Command& c) {
+	for (const std::string& word : c.words)
+		c.word += (c.word.empty() ? "" : " ") + word;
+	return c.words.empty() ? "the tile's title or id" : "";
+}
+
+std::string parseRelease(Command& c) {
+	c.right = c.words.size() == 1 && c.words[0] == "right";
+	return c.words.empty() || c.right ? "" : "[right]";
+}
+
+std::string parseWheel(Command& c) {
+	constexpr const char* WHY = "X Y N: percent of the window, N notches (up above 0, down below)";
+	std::string wrong = parseNumbers(c, {&c.a, &c.b, &c.c}, WHY);
+	return wrong.empty() && (c.c == 0.f || std::floor(c.c) != c.c) ? WHY : wrong;
+}
+
+std::string parseShot(Command& c) {
+	if (std::string wrong = parseWord(c); !wrong.empty())
+		return wrong;
+	const bool fileName = std::ranges::all_of(c.word, [](char ch) {
+		return std::isalnum(static_cast<unsigned char>(ch)) != 0 || ch == '-' || ch == '_';
+	});
+	return fileName ? "" : "a file name: letters, digits, - and _";
+}
+
+constexpr std::array COMMANDS = {
+	CommandDef{Cmd::Map, "map", "NAME|DIR", true, false, parseWord},
+	CommandDef{
+		Cmd::At,
+		"at",
+		"X Z",
+		true,
+		false,
+		[](Command& c) { return parseNumbers(c, {&c.a, &c.b}, "X Z in metres"); }
+	},
+	CommandDef{Cmd::Entrance, "entrance", "ID", true, false, parseWord},
+	CommandDef{
+		Cmd::Party,
+		"party",
+		"default|create|menu",
+		true,
+		false,
+		[](Command& c) { return parseChoice(c, {"default", "create", "menu"}, "default, create or menu"); }
+	},
+	CommandDef{Cmd::Give, "give", "N ITEM", true, false, parseMemberWord},
+	CommandDef{Cmd::Without, "without", "ITEM", true, false, parseWord},
+	CommandDef{Cmd::Wear, "wear", "N ITEM", true, false, parseMemberWord},
+	CommandDef{
+		Cmd::Skill,
+		"skill",
+		"N SKILL RANK [LEVEL]",
+		true,
+		false,
+		[](Command& c) { return parseMember(c, 3, 4); }
+	},
+	CommandDef{Cmd::Condition, "condition", "N CONDITION", true, false, parseMemberWord},
+	CommandDef{Cmd::Spell, "spell", "N SPELL", true, false, parseMemberWord},
+	CommandDef{Cmd::Quick, "quick", "N SPELL", true, false, parseMemberWord},
+	CommandDef{Cmd::Points, "points", "N AMOUNT", true, false, parseMemberPoints},
+	CommandDef{Cmd::Health, "health", "N AMOUNT", true, false, parseMemberPoints},
+	CommandDef{Cmd::Mana, "mana", "N AMOUNT", true, false, parseMemberPoints},
+	CommandDef{Cmd::Class, "class", "N CLASS [LEVEL]", true, false, parseClass},
+	CommandDef{
+		Cmd::Xp,
+		"xp",
+		"N AMOUNT",
+		true,
+		false,
+		[](Command& c) { return parseMemberAmount(c, "N AMOUNT: experience, 0 or more"); }
+	},
+	CommandDef{Cmd::Award, "award", "N ID", true, false, parseMemberWord},
+	CommandDef{Cmd::Know, "know", "ID", true, false, parseWord},
+	CommandDef{Cmd::Forget, "forget", "ID", true, false, parseWord},
+	CommandDef{Cmd::Quest, "quest", "ID [met|done]", true, false, parseQuest},
+	CommandDef{Cmd::Reputation, "reputation", "FACTION N", true, false, parseReputation},
+	CommandDef{
+		Cmd::Path,
+		"path",
+		"christian|pagan",
+		true,
+		false,
+		[](Command& c) { return parseChoice(c, {"christian", "pagan"}, "christian or pagan"); }
+	},
+	CommandDef{
+		Cmd::Gold,
+		"gold",
+		"N",
+		true,
+		false,
+		[](Command& c) { return parseWhole(c, 0, "N: the party's gold, 0 or more"); }
+	},
+	CommandDef{
+		Cmd::Food,
+		"food",
+		"N",
+		true,
+		false,
+		[](Command& c) { return parseWhole(c, 0, "N: the party's food, 0 or more"); }
+	},
+	CommandDef{Cmd::Hire, "hire", "NPC", true, false, parseWord},
+	CommandDef{Cmd::Follow, "follow", "NPC", true, false, parseWord},
+	CommandDef{Cmd::Visited, "visited", "MAP", true, false, parseWord},
+	CommandDef{Cmd::Plot, "plot", "ID BUILDING built|burnt|DAYS", true, false, parsePlot},
+	CommandDef{Cmd::Time, "time", "HH:MM", true, false, parseTime},
+	CommandDef{Cmd::Date, "date", "DAY MONTH YEAR", true, false, parseDate},
+	CommandDef{
+		Cmd::Day,
+		"day",
+		"N",
+		true,
+		false,
+		[](Command& c) { return parseWhole(c, 1, "N: the clock's day, 1 or more"); }
+	},
+	CommandDef{
+		Cmd::Weather,
+		"weather",
+		"clear|few|cloudy|overcast|rain|snow|mist",
+		true,
+		false,
+		[](Command& c) {
+			return parseChoice(
+				c,
+				{"clear", "few", "cloudy", "overcast", "rain", "snow", "mist"},
+				"clear, few, cloudy, overcast, rain, snow or mist"
+			);
+		}
+	},
+	CommandDef{Cmd::Character, "character", "N", true, false, [](Command& c) { return parseMember(c, 1, 1); }},
+	CommandDef{Cmd::Size, "size", "WxH", true, false, parseSize},
+	CommandDef{Cmd::Face, "face", "DEG", true, true, parseDegrees},
+	CommandDef{Cmd::Look, "look", "DEG", true, true, parseDegrees},
+	CommandDef{Cmd::Wait, "wait", "T", false, true, parseWait},
+	CommandDef{Cmd::Walk, "walk", "forward|back|left|right M", false, true, parseWalk},
+	CommandDef{Cmd::Go, "go", "X Z | door|npc|chest ID", false, true, parseGo},
+	CommandDef{Cmd::Turn, "turn", "left|right DEG", false, true, parseTurn},
+	CommandDef{Cmd::Hold, "hold", "KEY T", false, true, parseHold},
+	CommandDef{Cmd::Key, "key", "KEY", false, true, parseWord},
+	CommandDef{Cmd::Type, "type", "TEXT", false, true, parseType},
+	CommandDef{Cmd::Resize, "resize", "WxH", false, true, parseSize},
+	CommandDef{Cmd::Click, "click", "X Y [right]", false, true, parseClick},
+	CommandDef{Cmd::Tile, "tile", "NAME", false, true, parseTile},
+	CommandDef{Cmd::Press, "press", "X Y [right]", false, true, parseClick},
+	CommandDef{Cmd::Release, "release", "[right]", false, true, parseRelease},
+	CommandDef{
+		Cmd::Drag,
+		"drag",
+		"X1 Y1 X2 Y2",
+		false,
+		true,
+		[](Command& c) { return parseNumbers(c, {&c.a, &c.b, &c.c, &c.d}, "X1 Y1 X2 Y2: percent of the window"); }
+	},
+	CommandDef{Cmd::Wheel, "wheel", "X Y N", false, true, parseWheel},
+	CommandDef{
+		Cmd::Mouse,
+		"mouse",
+		"DX DY",
+		false,
+		true,
+		[](Command& c) {
+			return parseNumbers(c, {&c.a, &c.b}, "DX DY: the mouse moved by pixels (right and down above 0)");
+		}
+	},
+	CommandDef{Cmd::Use, "use", "", false, true, parseNothing},
+	CommandDef{Cmd::Attack, "attack", "", false, true, parseNothing},
+	CommandDef{Cmd::Kill, "kill", "", false, true, parseNothing},
+	CommandDef{Cmd::Respawn, "respawn", "", false, true, parseNothing},
+	CommandDef{Cmd::Shot, "shot", "NAME", false, true, parseShot},
+	CommandDef{Cmd::Expect, "expect", "FIELD [N] OP VALUE", false, true, parseExpect},
+};
 
 std::string_view trim(std::string_view s) {
 	while (!s.empty() && (s.front() == ' ' || s.front() == '\t'))
@@ -604,7 +674,7 @@ std::optional<Script> parse(std::string_view text, std::vector<std::string>& err
 			continue;
 		}
 		Command c{def->cmd, line, clean, {words.begin() + 1, words.end()}};
-		if (const std::string why = def->run ? parseRunArgs(c) : parseSetupArgs(c); !why.empty()) {
+		if (const std::string why = def->parse(c); !why.empty()) {
 			errors.push_back(std::format("line {}: {} {}: {}", line, def->name, def->usage, why));
 			continue;
 		}

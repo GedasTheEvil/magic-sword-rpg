@@ -80,7 +80,9 @@ void setPlots(const Tables& tables, GameState& game, std::vector<std::string>& e
 // of that classes.tsv row, whole. An unknown row is an error.
 void changeClasses(const PartyTables& tables, Party& party, std::vector<std::string>& errors);
 
-// The game as the runner reads and drives it this frame. On the creation screen only window, screen and music are set.
+// The game as the runner reads and drives it this frame: the state, and beside it only what the exploration alone
+// knows (`expect` reads the rest from the state itself: GETTERS, scenario.cpp). On the creation
+// screen only window, screen and music are set.
 struct View {
 	SDL_Window* window = nullptr;
 	GameState* game =
@@ -88,14 +90,12 @@ struct View {
 	int character = -1; // whose screen is open, -1 none
 	bool spellbook = false;
 	std::string screen; // title, create, game, menu, character, spellbook, building, talk, travel, rest
-	std::string map;
 	int alive = 0, corpses = 0, hostile = 0; // the map's monsters (plan monster-combat)
 	int hunting = 0; // those after their prey (plan wolves-hunt-deer)
 	float monsterX = 0.f, monsterZ = 0.f; // the living one nearest the party (plan creatures-fences); 0: none
 	int walkers = 0; // the villagers walking its streets (plan village-walkers)
 	int arrows = 0; // the arrows in the air or stuck (plan free-shot)
 	int practiceArrows = 0; // the same of an archer's practice (plan archer-practice)
-	int turn = 0; // the turn mode's phase (plan turn-mode): 0 off, 1 party attack, 2 party walk, 3 and 4 the monsters'
 	std::string npc = "none", topic = "none"; // who is talked to and the topic shown (plan village-npcs)
 	int talkPage = 0, talkPages = 0; // the talk's tile page, 1 to talkPages; 0 none (plan talk-tiles-fit)
 	int talkScroll = 0; // the talk text's lines scrolled by (plan house-text-overflow)
