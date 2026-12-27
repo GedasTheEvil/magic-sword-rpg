@@ -69,20 +69,36 @@ std::string noneCalled(const std::string& what, const std::string& id, std::vect
 	return out + (there.empty() ? "none" : "");
 }
 
-std::string takenText(GoTaken t) {
-	switch (t.kind) {
-	case GoTaken::Kind::Corpse:
+std::string takenText(const GoTaken& t) {
+	if (!t.kind)
+		return "nothing";
+	switch (*t.kind) {
+	case ReachKind::Corpse:
 		return "a corpse";
-	case GoTaken::Kind::Npc:
+	case ReachKind::Villager:
 		return "another person";
-	case GoTaken::Kind::Door:
+	case ReachKind::Door:
 		return "another door";
-	case GoTaken::Kind::Chest:
+	case ReachKind::Chest:
 		return "another chest";
-	case GoTaken::Kind::Nothing:
+	case ReachKind::Trap:
+		return "a trap";
+	case ReachKind::Plant:
+		return "a plant";
+	case ReachKind::Switch: // the movers', not in the list's use
+	case ReachKind::SecretDoor:
+	case ReachKind::SpellMark:
 		break;
 	}
-	return "nothing";
+	return "something else";
+}
+
+// What the use key takes were the party looking that way.
+GoTaken takenLooking(float yawDeg, GameState& game, const GoPlaces& places) {
+	const float looks = std::exchange(game.cam.yawDeg, yawDeg);
+	const GoTaken taken = places.use();
+	game.cam.yawDeg = looks;
+	return taken;
 }
 
 } // namespace
@@ -98,12 +114,7 @@ std::optional<Go::Goal> Go::findDoor(const std::string& id, PlanPoint from, cons
 		const PlanPoint at = frontOf(doors[i]);
 		if (best && between(from, at) >= between(from, best->at))
 			continue;
-		best = Goal{
-			at,
-			Links::USE_REACH,
-			(doors[i].low + doors[i].high) / 2.f,
-			{GoTaken::Kind::Door, static_cast<int>(i)}
-		};
+		best = Goal{at, Links::USE_REACH, (doors[i].low + doors[i].high) / 2.f, {ReachKind::Door, static_cast<int>(i)}};
 	}
 	if (best)
 		key = std::to_string(best->what.index);
@@ -121,7 +132,7 @@ std::optional<Go::Goal> Go::findNpc(const std::string& id, PlanPoint from, const
 		if (key.empty() ? w.row->id != id && w.key != id : w.key != key)
 			continue;
 		if (!best || between(from, {w.x, w.z}) < between(from, best->at))
-			best = Goal{{w.x, w.z}, WalkerTuning::TALK_REACH, std::nullopt, {GoTaken::Kind::Npc, i}};
+			best = Goal{{w.x, w.z}, WalkerTuning::TALK_REACH, std::nullopt, {ReachKind::Villager, i}};
 	}
 	if (best)
 		key = places.villagers->walker(best->what.index).key;
@@ -143,12 +154,7 @@ Go::find(const script::Command& c, const GameState& game, const GoPlaces& places
 	const std::vector<PlacedChest>& chests = game.chests.chests();
 	for (size_t i = 0; i < chests.size(); i++) {
 		if (chests[i].id == c.value)
-			return Goal{
-				{chests[i].x, chests[i].z},
-				CHEST_REACH,
-				chests[i].y,
-				{GoTaken::Kind::Chest, static_cast<int>(i)}
-			};
+			return Goal{{chests[i].x, chests[i].z}, CHEST_REACH, chests[i].y, {ReachKind::Chest, static_cast<int>(i)}};
 		there.push_back(chests[i].id);
 	}
 	why = noneCalled("chest", c.value, std::move(there));
@@ -169,7 +175,7 @@ std::string Go::begin(const Goal& goal, const GameState& game, const GoPlaces& p
 		return "it is on an upper floor, `go` knows the lowest one: use `walk`";
 	way.emplace(grid);
 	planned = goal.at;
-	if (goal.what.kind == GoTaken::Kind::Nothing && !way->canStand(goal.at))
+	if (!goal.what.kind && !way->canStand(goal.at))
 		return "no way leads there: a wall, or ground nobody walks";
 	if (way->find({body.x, body.z}, goal.at, goal.within))
 		return {};
@@ -196,14 +202,14 @@ Go::Step Go::over(bool ok, std::string detail) {
 Go::Step Go::walk(GoWay& on, const Goal& goal, GameState& game, const GoPlaces& places) {
 	const PlanPoint at{game.cam.body.x, game.cam.body.z};
 	const float left = between(at, goal.at);
-	const bool point = goal.what.kind == GoTaken::Kind::Nothing;
+	const bool point = !goal.what.kind;
 	PlanPoint facing = goal.at;
-	if (goal.what.kind == GoTaken::Kind::Door) { // its wall, not the place before it
+	if (goal.what.kind == ReachKind::Door) { // its wall, not the place before it
 		const DoorSpot& d = places.scene->doors[static_cast<size_t>(goal.what.index)];
 		facing = {(d.a.x + d.b.x) / 2.f, (d.a.z + d.b.z) / 2.f};
 	}
 	const float yaw = yawToward(at.x, at.z, facing.x, facing.z);
-	const GoTaken takes = point ? GoTaken{} : places.use(yaw);
+	const GoTaken takes = point ? GoTaken{} : takenLooking(yaw, game, places);
 	const bool there = takes == goal.what && (!point || left <= GoTuning::NEAR_ENOUGH);
 	if (there && left <= (point ? GoTuning::ARRIVED : STOP_AT)) {
 		if (!point)

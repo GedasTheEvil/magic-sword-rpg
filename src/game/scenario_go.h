@@ -5,9 +5,9 @@
 // along a way on the walk grid (src/world/go_way.h), with its own movement and collision: the runner holds the forward
 // key, this turns the party. At a door, a person or a chest it stops where the use key takes it. docs/testing.md.
 
+#include "reach.h"
 #include "../core/scenario_script.h"
 #include "../world/go_way.h"
-#include <cstdint>
 #include <functional>
 #include <optional>
 #include <string>
@@ -21,10 +21,9 @@ struct Scene;
 
 namespace Scenario {
 
-// What the use key would take: which door, person or chest of the map's (a corpse goes before them).
+// What the use key would take: its kind (none: nothing in reach) and its number.
 struct GoTaken {
-	enum class Kind : std::uint8_t { Nothing, Corpse, Npc, Door, Chest };
-	Kind kind = Kind::Nothing;
+	std::optional<ReachKind> kind;
 	int index = -1;
 	bool operator==(const GoTaken&) const = default;
 };
@@ -34,7 +33,7 @@ struct GoPlaces {
 	const std::variant<Outdoors, Indoors>* world = nullptr;
 	const Scene* scene = nullptr;
 	const Villagers* villagers = nullptr;
-	std::function<GoTaken(float yawDeg)> use; // what it takes were the party looking that way
+	std::function<GoTaken()> use; // what it takes as the party stands and looks
 };
 
 class Go {

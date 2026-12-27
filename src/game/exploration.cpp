@@ -236,7 +236,7 @@ Scenario::View Exploration::scenarioView() const {
 		view.tiles = p_.links.tiles(c.windowW, c.windowH);
 	}
 	if (Scenario::running()) // plan scenario-goto
-		view.go = {p_.world.get(), &p_.scene, &p_.villagers, [this](float yawDeg) { return useTakes(yawDeg); }};
+		view.go = {p_.world.get(), &p_.scene, &p_.villagers, [this] { return useTakes(); }};
 	return view;
 }
 
@@ -265,17 +265,10 @@ bool Exploration::use() {
 	return in != nullptr && UseMover(*in, p_.tables, p_.game.party, p_.game.cam);
 }
 
-Scenario::GoTaken Exploration::useTakes(float yawDeg) const {
-	using Kind = Scenario::GoTaken::Kind;
-	const Body& body = p_.game.cam.body;
-	if (const int corpse = p_.fight.state().corpseInReach(fightParty()); corpse >= 0)
-		return {Kind::Corpse, corpse};
-	if (const int walker = p_.villagers.inReach(partySpot(), yawDeg); walker >= 0)
-		return {Kind::Npc, walker};
-	if (const int door = doorInReach(p_.scene.doors, body, yawDeg); door >= 0)
-		return {Kind::Door, door};
-	if (const int chest = p_.game.chests.inReach(body, yawDeg, sight()); chest >= 0)
-		return {Kind::Chest, chest};
+Scenario::GoTaken Exploration::useTakes() const {
+	for (const ReachTarget& target : reachTargets())
+		if (const int thing = target.use != nullptr ? target.inReach(*this) : -1; thing >= 0)
+			return {target.kind, thing};
 	return {};
 }
 
