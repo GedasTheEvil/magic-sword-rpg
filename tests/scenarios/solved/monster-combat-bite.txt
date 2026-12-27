@@ -20,24 +20,16 @@ wait 2s
 attack
 attack
 wait 2s
-attack
-attack
-wait 2s
-attack
-attack
-wait 2s
-attack
-attack
-# A seventh round: the first kill comes later than it did.
-wait 2s
+# The fourth round kills the first rat (the dice: plan map-stages put one more rat on the map).
 attack
 attack
 wait 2s
 expect xp 1 > 0
-# The longer fight nearly knocks Eglė out (out cold until plan dungeon-crawl-cleanup put other monsters on the map: their
-# wandering draws from the same dice).
-expect hp 4 < 10
-expect xp 3 > 0
+expect xp 2 > 0
+# Bruno and Eglė are out cold by then: no experience for them.
+expect hp 3 < 1
+expect hp 4 < 1
+expect xp 3 == 0
 expect corpses == 1
 # A new party has 200 gold (plan knowledge-per-person).
 expect gold == 200
