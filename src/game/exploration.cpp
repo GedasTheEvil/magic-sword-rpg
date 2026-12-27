@@ -235,6 +235,8 @@ Scenario::View Exploration::scenarioView() const {
 		const ScreenContext c = screenContext();
 		view.tiles = p_.links.tiles(c.windowW, c.windowH);
 	}
+	if (Scenario::running()) // plan scenario-goto
+		view.go = {p_.world.get(), &p_.scene, &p_.villagers, [this](float yawDeg) { return useTakes(yawDeg); }};
 	return view;
 }
 
@@ -261,6 +263,20 @@ bool Exploration::use() {
 	// The switches and what they move, a `use` door, the lift the party stands in: the movers find theirs themselves.
 	Indoors* in = indoors();
 	return in != nullptr && UseMover(*in, p_.tables, p_.game.party, p_.game.cam);
+}
+
+Scenario::GoTaken Exploration::useTakes(float yawDeg) const {
+	using Kind = Scenario::GoTaken::Kind;
+	const Body& body = p_.game.cam.body;
+	if (const int corpse = p_.fight.state().corpseInReach(fightParty()); corpse >= 0)
+		return {Kind::Corpse, corpse};
+	if (const int walker = p_.villagers.inReach(partySpot(), yawDeg); walker >= 0)
+		return {Kind::Npc, walker};
+	if (const int door = doorInReach(p_.scene.doors, body, yawDeg); door >= 0)
+		return {Kind::Door, door};
+	if (const int chest = p_.game.chests.inReach(body, yawDeg, sight()); chest >= 0)
+		return {Kind::Chest, chest};
+	return {};
 }
 
 // plan foraging

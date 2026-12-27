@@ -68,6 +68,7 @@ struct Runner {
 	int tick = 0;
 	int waitLeft = -1; // wait, hold: ticks still to go; -1 when none runs
 	Walk walk;
+	Scenario::Go go; // plan scenario-goto
 	std::array<bool, SDL_SCANCODE_COUNT> keys{};
 	std::deque<std::string> typed; // a pushed text event points into these
 	int viewTick = 0; // when the 3D view was last drawn
@@ -350,6 +351,19 @@ bool stepWalk(const Command& c, const Scenario::View& v) {
 	return false;
 }
 
+// go (plan scenario-goto): the forward key held while it turns the party along its way. True when it is over.
+bool stepGo(const Command& c, const Scenario::View& v) {
+	if (v.game == nullptr) {
+		report(c, false, "not in the game (screen=" + v.screen + ")");
+		return true;
+	}
+	const Scenario::Go::Step s = gRun.go.step(c, *v.game, v.go);
+	gRun.keys[walkKey("forward")] = !s.over;
+	if (s.over)
+		report(c, s.ok, s.detail + ", " + stateLine(v));
+	return s.over;
+}
+
 // Counts down a wait or a hold. True when it is over.
 bool stepTimed(const Command& c, const Scenario::View& v) {
 	const SDL_Scancode key = c.cmd == Cmd::Hold ? SDL_GetScancodeFromName(c.word.c_str()) : SDL_SCANCODE_UNKNOWN;
@@ -431,6 +445,8 @@ bool step(const Command& c, const Scenario::View& v, bool& yield) {
 		return stepTimed(c, v);
 	case Cmd::Walk:
 		return stepWalk(c, v);
+	case Cmd::Go:
+		return stepGo(c, v);
 	case Cmd::Face:
 	case Cmd::Look:
 	case Cmd::Turn: {

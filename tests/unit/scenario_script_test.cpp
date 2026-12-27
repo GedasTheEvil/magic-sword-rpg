@@ -320,6 +320,24 @@ TEST_CASE("scenario-skip-view: the ticks to the next shot") {
 	CHECK(script::ticksToShot(s, 4, -1) == script::NO_SHOT);
 }
 
+TEST_CASE("Scenario script: go, to a point, a door, a person or a chest (plan scenario-goto)") {
+	const script::Script s = good("go 12.5 40\ngo door elder\ngo npc villager:2\ngo chest nook\n");
+	REQUIRE(s.commands.size() == 4);
+	CHECK(s.setupEnd == 0);
+	CHECK(s.commands[0].cmd == Cmd::Go);
+	CHECK(s.commands[0].word.empty());
+	CHECK(s.commands[0].a == 12.5f);
+	CHECK(s.commands[0].b == 40.f);
+	CHECK(s.commands[1].word == "door");
+	CHECK(s.commands[1].value == "elder");
+	CHECK(s.commands[2].value == "villager:2");
+	CHECK(s.commands[3].word == "chest");
+	for (const char* line : {"go", "go 12", "go door", "go house elder", "go 1 2 3"}) {
+		CAPTURE(line);
+		CHECK(bad(line).find("X Z, or door, npc or chest") != std::string::npos);
+	}
+}
+
 TEST_CASE("Scenario script: docs/testing.md lists every command and every field") {
 	std::ifstream in("docs/testing.md");
 	REQUIRE(in.good());

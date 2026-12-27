@@ -1,6 +1,6 @@
 # Scenario command go: the party walks to a door, a person or a point by itself
 
-Status: draft 2026-12-27, size S, needs nothing first.
+Status: solved 2026-12-27. Was: draft 2026-12-27, size S, needs nothing first.
 
 From the friction check of 2026-12-27.
 

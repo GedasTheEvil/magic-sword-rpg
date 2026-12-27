@@ -122,6 +122,9 @@ class Exploration {
 	static const std::array<ReachTarget, REACH_TARGETS>& reachTargets();
 	// The use key: the first kind with a thing in reach, else a switch or a mover. False: none in reach.
 	bool use();
+	// What the use key would take of the things a scenario's `go` walks to, were the party looking yawDeg (plan
+	// scenario-goto): use's order.
+	[[nodiscard]] Scenario::GoTaken useTakes(float yawDeg) const;
 	void pickPlant(int spot); // plan foraging: into the selected one's grid, or the next one's with room
 	void openChest(int chest); // plan dungeon-chests: its gold and items taken, what finds no room stays
 	void disarm(int trap); // plan traps-secret-doors

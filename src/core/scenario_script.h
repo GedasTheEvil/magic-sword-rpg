@@ -60,6 +60,7 @@ enum class Cmd : std::uint8_t {
 	// Run only.
 	Wait,
 	Walk,
+	Go,
 	Turn,
 	Hold,
 	Key,
@@ -173,11 +174,11 @@ struct Command {
 	int member = -1; // give, skill, character, expect's member field: 0 to 3; time: its minutes of the day
 	int date[3] = {}; // date's day, month and year (plan calendar)
 	int ticks = 0; // wait, hold
-	std::string
-		word; // map's, entrance's, party's, walk's and turn's way, a key's name, type's text, tile's name, shot's
+	std::string word; // map's, entrance's, party's, walk's and turn's way, a key's name, type's text, tile's name,
+					  // shot's; go's door, npc or chest (empty: the point a, b)
 	Field field = Field::X;
 	Op op = Op::Eq;
-	std::string value; // a text field's value
+	std::string value; // a text field's value, go's id
 	bool right = false; // click, press or release right
 };
 

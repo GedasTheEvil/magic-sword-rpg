@@ -1,0 +1,25 @@
+# go chest (plan scenario-goto): the bats dead, from the bat cave's mouth down the slope and the crawl to the nook, its
+# bat looted, to the chest; back up and out by the exit.
+map bat-cave
+size 640x360
+wait 2
+kill
+kill
+kill
+kill
+kill
+kill
+wait 60
+expect alive == 0
+go 36 25.5
+use
+wait 2
+go chest nook
+shot chest
+use
+wait 2
+expect chests == 0
+go door pagirys
+use
+wait 3
+expect map == pagirys

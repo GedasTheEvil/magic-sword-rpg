@@ -1,0 +1,26 @@
+# go (plan scenario-goto): from behind the elder's house round it to his door, to a person on his walk, to a point.
+map pagirys
+size 640x360
+time 10:00
+at 230 240
+wait 2
+go door elder
+expect z > 255
+shot door
+use
+wait 2
+expect screen == building
+key Escape
+wait 2
+go npc rimvydas
+shot npc
+use
+wait 1
+expect npc == rimvydas
+key Escape
+wait 2
+go 205 290
+expect x > 204.7
+expect x < 205.3
+expect z > 289.7
+expect z < 290.3

@@ -282,6 +282,10 @@ bool WalkGrid::onGround(float x, float z) const {
 	return c >= 0 && open[static_cast<size_t>(c)] != Cell::Shut;
 }
 
+std::optional<float> WalkGrid::groundAt(float x, float z) const {
+	return onGround(x, z) ? std::optional(heights[static_cast<size_t>(cellAt(x, z))]) : std::nullopt;
+}
+
 bool WalkGrid::inWall(float x, float z) const {
 	const std::vector<int>* near = wallsNear(x, z);
 	return near != nullptr && std::ranges::any_of(*near, [&](int id) {
@@ -421,7 +425,7 @@ bool WalkGrid::reaches(const std::vector<PlanPoint>& way, PlanPoint goal) {
 	return !way.empty() && way.front().x == goal.x && way.front().z == goal.z;
 }
 
-std::vector<PlanPoint> WalkGrid::path(float fromX, float fromZ, float toX, float toZ) const {
+std::vector<PlanPoint> WalkGrid::path(float fromX, float fromZ, float toX, float toZ, int nodes) const {
 	int start = cellBeside(fromX, fromZ, ANY_AREA);
 	const bool slid = start < 0; // onto a steep slope: down it first
 	if (slid)
@@ -447,7 +451,7 @@ std::vector<PlanPoint> WalkGrid::path(float fromX, float fromZ, float toX, float
 	cost[static_cast<size_t>(start)] = 0.f;
 	todo.emplace(guess(start), start);
 	int best = start;
-	for (int nodes = 0; !todo.empty() && nodes < PATH_NODES; nodes++) {
+	for (int seen = 0; !todo.empty() && seen < nodes; seen++) {
 		const int c = todo.top().second;
 		todo.pop();
 		if (guess(c) < guess(best))

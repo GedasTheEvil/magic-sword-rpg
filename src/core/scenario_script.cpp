@@ -53,6 +53,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Look, "look", "DEG", true, true},
 	CommandDef{Cmd::Wait, "wait", "T", false, true},
 	CommandDef{Cmd::Walk, "walk", "forward|back|left|right M", false, true},
+	CommandDef{Cmd::Go, "go", "X Z | door|npc|chest ID", false, true},
 	CommandDef{Cmd::Turn, "turn", "left|right DEG", false, true},
 	CommandDef{Cmd::Hold, "hold", "KEY T", false, true},
 	CommandDef{Cmd::Key, "key", "KEY", false, true},
@@ -453,6 +454,13 @@ std::string parseRunArgs(Command& c) {
 			return "forward|back|left|right and the metres (above 0)";
 		c.word = w[0];
 		return {};
+	case Cmd::Go: // plan scenario-goto
+		if (w.size() == 2 && oneOf(w[0], {"door", "npc", "chest"})) {
+			c.word = w[0];
+			c.value = w[1];
+			return {};
+		}
+		return w.size() == 2 && numbers(w, 0, {&c.a, &c.b}) ? "" : "X Z, or door, npc or chest and its id";
 	case Cmd::Turn:
 		if (w.size() != 2 || !oneOf(w[0], {"left", "right"}) || !numbers(w, 1, {&c.a}))
 			return "left|right DEG";

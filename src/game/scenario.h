@@ -9,6 +9,7 @@
 // beforeEvents (the due commands), ignored (the user's own input in a run), keyboard (the keys a run holds) and
 // afterDraw (a shot; true once the script is over); finish at the end.
 
+#include "scenario_go.h"
 #include "../core/scenario_script.h"
 #include "../rules/character.h"
 #include "../rules/game_state.h"
@@ -102,6 +103,7 @@ struct View {
 	std::string animalSound = "none"; // the last one's file name, played or not (AnimalSounds; plan animal-sounds)
 	std::string ambience = "none"; // the loudest ambience layer (loudestLayer; plan nature-ambience)
 	std::vector<script::Tile> tiles; // the top screen's, to click by name (plan scenario-click-tile)
+	GoPlaces go; // what `go` finds its way by (plan scenario-goto)
 };
 
 // Before the frame's events: the clock a tick on, then the due commands (a key or a click is pushed as an event).

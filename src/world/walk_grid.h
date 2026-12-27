@@ -36,11 +36,15 @@ class WalkGrid {
 	[[nodiscard]] bool walkable(float x, float z) const;
 	// Whether the ground there is walked, the walls aside: neither too steep nor too deep.
 	[[nodiscard]] bool onGround(float x, float z) const;
+	// The ground's height at the middle of the point's cell; none where it is not walked.
+	[[nodiscard]] std::optional<float> groundAt(float x, float z) const;
 	// Whether the point lies in a wall itself (a place on the map that is wrong).
 	[[nodiscard]] bool inWall(float x, float z) const;
 	// The cells' middles from (fromX, fromZ) to (toX, toZ), the goal itself first, the next one last. No way there: to
 	// the nearest place there is a way to (`reaches` tells); none when that is where it stands.
-	[[nodiscard]] std::vector<PlanPoint> path(float fromX, float fromZ, float toX, float toZ) const;
+	// `nodes`: the cells it looks at before it gives up, and the way ends at the best place so far.
+	[[nodiscard]] std::vector<PlanPoint>
+	path(float fromX, float fromZ, float toX, float toZ, int nodes = WalkGridTuning::PATH_NODES) const;
 	[[nodiscard]] static bool reaches(const std::vector<PlanPoint>& way, PlanPoint goal);
 	// Whether a body walks the straight line between the two points: over walkable ground, clear of the walls.
 	[[nodiscard]] bool straight(float ax, float az, float bx, float bz) const;

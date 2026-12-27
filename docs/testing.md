@@ -80,7 +80,7 @@ its own `xvfb-run`, niced, with one llvmpipe thread; `HEADLESS=0` runs real wind
 (`== PATH (again, alone)`), and that result counts; one with a failed command never does. It prints `== PATH` per script, the game's lines (`PASS n/m`, or `FAIL n/m`
 and a `FAIL line N: ...` per failure, `   exit N` when not 0), then the five slowest and `== k/n scenarios passed`; it fails when one did.
 A named script that does not exist is an error (exit 2, nothing run): give the path, not the bare name.
-Exit codes: 0 passed, 1 failed (an `expect`, a blocked `walk`, the game ended early, a setup error such as an unknown
+Exit codes: 0 passed, 1 failed (an `expect`, a blocked `walk` or `go`, the game ended early, a setup error such as an unknown
 item), 2 a bad script (every bad line printed with its number, nothing run).
 
 Output: `tests/out/<name>/` (not tracked), `<name>` the script's file name without `.txt`: `result.txt` (a line per
@@ -109,6 +109,7 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 | Scenario | Guards |
 |---|---|
 | `smoke` | the test region loads and draws, the party walks and turns, a key opens a screen |
+| `go`, `go-chest` | `go`: round a house to its door, to a villager on his walk, to a point; through the bat cave to its chest and out by its exit (plan scenario-goto) |
 | `map-stages` | a region's plots, one in each state; the scaffold is a building after a rest, its door opens (plan map-stages) |
 | `magic-normal-spells` | Eglė's quick spell Fire Bolt at the rushing rats (mana spent, the bolt burns one); Bruno's book and Bless |
 | `magic-expert` | an expert's Thunderbolt at the rats, the expert spells in the spellbook, expert books and stones in the grid (plan magic-expert) |
@@ -223,6 +224,8 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `look DEG` | Setup or run. Up (above 0) or down. |
 | `wait T` | T ticks (frames), or `500ms`, `2s`. |
 | `walk forward\|back\|left\|right M` | Hold W, S, Q or E until the party is M metres away (a frame's step past it). Fails, blocked, when it does not move for 30 ticks (a wall, a screen open). |
+| `go X Z` | The party walks there by itself, round what stands in the way, and stops within 0.3 m, looking the way it came (plan scenario-goto; [below](#go)). |
+| `go door\|npc\|chest ID` | The same to a place in reach of it, looking at it: `use` follows. |
 | `turn left\|right DEG` | Turn at once by DEG. |
 | `hold KEY T` | Hold a key for T (ticks, `ms`, `s`): the keys read each frame (walk, turn, look, Shift). |
 | `key KEY` | Press and let go of a key (an event: `I`, `C`, `Escape`, `1`, `Return`, `Space`). |
@@ -244,6 +247,28 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 
 A key, a click, a tile, a press, a release, a drag, a wheel, `mouse`, `type`, `use`, `attack`, `kill`, `respawn` and `shot` end the frame's commands: the game handles the event in that frame,
 and the next command runs in the next one. `wait 1` after a key that opens a screen or takes a door is safe.
+
+### Go
+
+Prefer `go` to `walk`: no metres worked out by hand, and it holds when a house or a fence moves. `walk` is for what tests
+walking: the collision, a step, a ledge, a jump, the way over a region's edge.
+
+The party walks with its own movement, on the way the monsters' and villagers' walk grid finds (`src/world/go_way.h`,
+`src/game/scenario_go.h`), turned at once at each bend. `go door`, `npc` and `chest` stop only where `use` takes that very
+thing. ID is, of several the nearest in a straight line:
+
+* a door: its building's screen or the map it leads to, as on its map line (`go door elder`, `go door bat-cave`; from
+  inside `go door pagirys`);
+* a person walking the streets: the npcs.tsv id, or one of several by number (`go npc villager:2`); a moving one is followed;
+* a chest: its `id` on the map (`go chest nook`).
+
+It fails, and says where the party stopped, when: no such ID is on the map (it lists those there); no way leads there (it
+names the nearest place one leads to, and no step is walked); something blocks the way after ten tries round it; `use`
+would take something else there (a corpse, another person); three minutes of game time are over.
+
+The grid does not know lifts, ladders, jumps, deep water under Water Walk or a pier's deck: `walk` there. Indoors it takes
+the doors as they stand (open one with `use` first) and, where rooms overlap, the lowest floor only: from or to an upper
+one `go` fails and says so.
 
 ### The frames drawn
 
