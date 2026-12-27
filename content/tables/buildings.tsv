@@ -21,7 +21,7 @@ granary	The granary	granary	The door is barred from outside. Behind it something
 fire_guild	The Guild of Fire	guild_fire
 air_guild	The Guild of Air	guild_air
 missionary_house	Brother Anselm's house	home_baltic
-duke_hall	The duke's hall	home_baltic
+duke_hall	The duke's hall	hall_duke
 water_guild	The Guild of Water	guild_water
 earth_guild	The Guild of Earth	guild_earth
 body_guild	The Guild of Body	guild_body
@@ -49,10 +49,10 @@ trader_house	Rimtautas's house	store_baltic
 hill_smithy	The smithy	smithy_baltic
 hill_guild	The Guild of Earth	guild_earth
 old_mother	Gedvydė's house	home_baltic
-chief_hall	The chief's hall	home_baltic
+chief_hall	The chief's hall	hall_chief
 grove_sanctuary	The sanctuary	temple_baltic
-prince_terem	The prince's terem	home_baltic
-commander_hall	The commander's hall	home_baltic
+prince_terem	The prince's terem	terem
+commander_hall	The commander's hall	hall_commander
 kernave_pirtis	The pirtis	pirtis						15
 medvegalis_pirtis	The pirtis	pirtis						10
 belozersk_banya	The banya	banya						15
