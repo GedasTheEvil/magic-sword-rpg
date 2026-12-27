@@ -18,9 +18,9 @@ The user, 2026-12-20 (an idea for later, outside the scope then): monsters are a
 * The right-click info on a monster (Identify Monster, plan identify-monster) names it ("stronger at night").
 * Unit tests: the numbers by hour, the empty column changes nothing.
 
-## Open questions
+## Decided
 
-* Which monsters, how much: to refine with the user before implementing.
+With the user, 2026-12-27: wolves and the dead stronger at night, bats weaker by day, the dead weaker in full daylight. Mild numbers.
 
 ## Play-test
 

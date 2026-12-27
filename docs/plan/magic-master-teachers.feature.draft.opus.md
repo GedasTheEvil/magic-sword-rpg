@@ -1,6 +1,6 @@
 # The master and grandmaster teachers of magic, one on each path
 
-Status: draft 2026-12-24, size S, needs [path-choice](path-choice.feature.md), [magic-master](solved/magic-master.feature.md), [magic-master-self](solved/magic-master-self.feature.md) first. On hold: the path choice is the user's story event; the teachers below are a proposal.
+Status: draft 2026-12-24, size S, needs [path-choice](path-choice.feature.md), [magic-master](solved/magic-master.feature.md), [magic-master-self](solved/magic-master-self.feature.md) first. the teachers below are a proposal.
 
 ## Idea
 
@@ -23,13 +23,11 @@ on that path alone; `trains fire grandmaster` names no path, the school decides.
 
 * The `trains` lines of the table above. A person with a master of each side is not possible: one line a skill and rank.
 * `rank_trainers_test.cpp` ("no school above expert") lists who teaches the schools: update it.
-* The master books at Ambrosius, the master stones at Visvaldas' guild; whether stones may teach master at all is open
-  (the user limited them to normal and expert).
-* The same for the grandmaster of the weapon, armour and other skills, on either path (a third tier class only).
 
-## Open questions (the user's)
+## Decided
 
-* The people; whether Slavic priests count for the Christian path; stones or only books at master for a pagan party.
+With the user, 2026-12-27: the table as it is; Slavic priests count for the Christian path; master spells from books only, no
+master stones. The grandmasters of the weapon, armour and other skills are not part of this plan.
 
 ## Play-test
 

@@ -20,6 +20,11 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
 * The mine's mouth in the hill's side, its door from plan [vilkakalnis-mine](vilkakalnis-mine.feature.draft.opus.md).
 * Level 8 to 10 on arrival: the village easy, the fort fair. Tests: mapcheck clean, the quests; a scenario a step. Docs: design.md, where-is-x.md.
 
+## Decided
+
+With the user, 2026-12-27: the steward is not built yet, so this plan builds the map, the monsters and the clues; the steward's
+quests (the village, the fort) come with plan [fort-steward](fort-steward.feature.draft.opus.md). The edge from Pagirys stays locked by `dukes_errand`.
+
 ## Play-test
 
 * `at` the way in, a party of level 9 with the deed: the village first, then the hill. Does the place make you want to rebuild it?
