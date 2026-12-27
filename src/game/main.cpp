@@ -341,6 +341,7 @@ GameState NewGameState(const Session& s, Party party, const Camera& start) {
 	n.seed = run ? 1U : SDL_GetTicksNS(); // the fight (plan monster-combat): a run's random stream the same every time
 	GameState game = newGameState(s.partyTables, std::move(party), n);
 	Scenario::markVisited(s.tables, game, s.errors);
+	Scenario::setPlots(s.tables, game, s.errors);
 	return game;
 }
 
@@ -360,7 +361,7 @@ Play(const Session& s, GameState& game, std::unique_ptr<World> world, int& statu
 	std::vector<std::string>& errors = s.errors;
 	if (!world) {
 		const LoadPhase phase("LoadWorld");
-		world = LoadWorld(tables, game.mapDir, errors, &game.maps);
+		world = LoadWorld(tables, game.mapDir, errors, &game.maps, stageTimeOf(game.party, game.time));
 		if (!world) {
 			status = printErrors(errors);
 			return GameEnd::Quit;
@@ -611,6 +612,8 @@ int main(int argc, char* argv[]) {
 					break;
 				}
 				*game = NewGameState(session, std::move(game->party), *start);
+				if (StagesStale(*world, game->maps, stageTimeOf(game->party, game->time))) // a script's plots, quests
+					world.reset();
 			}
 			std::unique_ptr<GameState> loaded;
 			switch (Play(session, *game, std::exchange(world, nullptr), status, loaded)) {

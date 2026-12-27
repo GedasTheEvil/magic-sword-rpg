@@ -150,3 +150,14 @@ door 198 410.4 screen earth_guild
 door 212.5 410.65 screen body_guild
 door 225 409.25 screen spirit_guild
 door 238 410.25 screen mind_guild
+
+# Building plots (plan map-stages) in a row in the south-west, facing south, on ground flattened for them; the last
+# takes the tavern alone. A cart and a rat until the elder's rats are dead, a haystack and another rat once they are.
+plot west 24 328 yaw 0
+plot mid 44 328 yaw 0
+plot east 64 328 yaw 0
+plot inn 84 328 yaw 0 fixed tavern
+decor cart 54 340 until granary_rats
+decor haystack 54 340 from granary_rats
+monster rat 24 290 until granary_rats
+monster rat 84 290 from granary_rats

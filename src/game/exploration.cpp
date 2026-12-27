@@ -134,7 +134,13 @@ Exploration::Exploration(const Parts& parts)
 	// travel prompt; the rest screen; the map screen (plan map-screen); the character's screen (plan inventory-screen);
 	// the spellbook.
 	p_.links.setSelect([this](int wanted) { select(wanted); }); // who trades (plan village-shops)
-	p_.links.setPassTime([this](double minutes) { p_.game.time.minutes += minutes; }); // plans tavern-bed, pirtis
+	p_.links.setPassTime([this](double minutes) { // plans tavern-bed, pirtis
+		p_.game.time.minutes += minutes;
+		timePassed_ = true;
+	});
+	p_.links.setCraftsman([this](const std::string& building) { // plan map-stages
+		return craftsmanOf(p_.game.maps[mapName(p_.game.mapDir)].plots, building);
+	});
 	screens_.add(menu_);
 	screens_.add(p_.links);
 	screens_.add(p_.rest);
@@ -988,24 +994,60 @@ void Exploration::mouse(const SDL_Event& event) {
 	}
 }
 
+// The world just loaded entered: its state, its monsters and people; nothing near yet.
+void Exploration::enterWorld() {
+	EnterMap(p_.game, p_.fight, p_.villagers, *p_.world, p_.tables, p_.errors);
+	for (const std::string& e : p_.errors)
+		LOG_ERROR("fight", e);
+	animals_.enter();
+	edgeWatch_ = EdgeWatch{};
+	doorNear_ = -1;
+	switchNear_ = -1;
+	markNear_ = -1;
+	plantNear_ = -1;
+	sacredNear_ = nullptr;
+	timePassed_ = false;
+}
+
+// Plan map-stages: time has passed out of the party's sight (a rest, a wait, a night at the inn). What was built or
+// burnt meanwhile, or a quest changed, stands there now.
+bool Exploration::restage() {
+	GameState& g = p_.game;
+	timePassed_ = false;
+	const StageTime time = stageTimeOf(g.party, g.time);
+	if (!StagesStale(*p_.world, g.maps, time))
+		return true;
+	bool quit = false;
+	StoreMap(g, *p_.world);
+	if (Restage(p_.window, quit, p_.tables, g.maps, time, g.mapDir, p_.world, p_.scene, g.cam, p_.models, p_.errors))
+		enterWorld();
+	for (const std::string& e : p_.errors)
+		LOG_ERROR("stages", e);
+	p_.errors.clear();
+	return !quit;
+}
+
 bool Exploration::takeTrip(const Trip& trip) {
 	GameState& g = p_.game;
 	bool quit = false; // the window closed while the loading screen was up (plan loading-screen)
 	StoreMap(g, *p_.world); // plan game-state-complete: what the party leaves here kept
-	const bool took =
-		TakeTrip(p_.window, quit, trip, p_.tables, g.maps, g.mapDir, p_.world, p_.scene, g.cam, p_.models, p_.errors);
+	const bool took = TakeTrip(
+		p_.window,
+		quit,
+		trip,
+		p_.tables,
+		g.maps,
+		stageTimeOf(g.party, g.time, journeyDays(g.party, trip)),
+		g.mapDir,
+		p_.world,
+		p_.scene,
+		g.cam,
+		p_.models,
+		p_.errors
+	);
 	if (took) {
 		const std::string way = makeJourney(g.party, g.time, trip); // the days, the food or the fare (plan coach)
-		EnterMap(g, p_.fight, p_.villagers, *p_.world, p_.tables, p_.errors);
-		for (const std::string& e : p_.errors)
-			LOG_ERROR("fight", e);
-		animals_.enter();
-		edgeWatch_ = EdgeWatch{};
-		doorNear_ = -1;
-		switchNear_ = -1;
-		markNear_ = -1;
-		plantNear_ = -1;
-		sacredNear_ = nullptr;
+		enterWorld();
 		const std::string place = mapTitle(g.mapDir);
 		const std::string hate = hated(g.party, g.faction) ? ". The people here hate the party" : "";
 		ui::message((way.empty() ? place : place + ": " + way) + hate);
@@ -1047,6 +1089,9 @@ bool Exploration::update(int frame) {
 		trip_.reset();
 		running = takeTrip(trip);
 	}
+	timePassed_ = timePassed_ || p_.rest.running();
+	if (timePassed_ && !p_.rest.running() && (screens_.top() == nullptr || screens_.top() == &p_.rest))
+		running = restage() && running;
 	now_ = GameClock::now();
 	updateWorld(static_cast<float>(now_ - last_) / 1000.f, now_);
 	return running;

@@ -23,6 +23,9 @@
 // A coach's tile: "Coach to Kernavė: 1 day, 30 gold".
 [[nodiscard]] std::string coachTitle(const CoachRoute& route, const std::string& place);
 
+// The days the trip takes this party.
+[[nodiscard]] int journeyDays(const Party& party, const Trip& trip);
+
 // The journey made, once the party stands at its end: the days on the clock, the coach's fare from the purse, or the
 // meals eaten on foot; short of them, everyone who eats is weak. What the message line says of the way ("5 days on the
 // road"; empty: no days).

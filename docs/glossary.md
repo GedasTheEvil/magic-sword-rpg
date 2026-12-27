@@ -439,3 +439,5 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | vanta | vanta, vantos | a bath whisk of dried birch or oak twigs, hung in rows under the pirtis' eave | `vanta` in `tools/blender/models/village.py` |
 | banya | Banya | the Slavic bathhouse, a log house with a stove and a chimney; its keeper the banshchik; the pirtis' service ([design.md](design.md#links), Bathhouse) | decor `banya`, `build_banya` in `tools/blender/models/village.py` |
 | off hand | | the hand of the shield; from expert in dagger and master in sword it can hold a second weapon, from master in spear a shield beside the spear (plan weapon-armour-ranks) | `Slot::OffHand`, `offHandWeapon`, `takesSlot` |
+| plot | | a place on a region where the party can have a building put up (`plot` line; plan map-stages): a ruin, a scaffold, built or burnt | `PlacedPlot`, `PlotWork`, `PlotState`, `world/map_stages.h`, `plot_buildings.tsv` |
+| stage (a map's) | | what stands on a region now, by the plots, the day and the quests done (`from`, `until`; plan map-stages); a quest's stages are another thing | `stageRegion`, `stageMark`, `Restage` |

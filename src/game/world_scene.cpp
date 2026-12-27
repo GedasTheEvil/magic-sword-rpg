@@ -13,6 +13,7 @@
 #include "../render/shadow_maps.h"
 #include "../render/sky.h"
 #include "../render/textures.h"
+#include "../rules/quests.h"
 #include "../world/decor_row.h"
 #include "../world/item_row.h"
 #include "../world/monster_row.h"
@@ -624,10 +625,33 @@ std::optional<Camera> StartIndoors(const Indoors& indoors, const Options& o) {
 	return cam;
 }
 
+// What was done on the map's plots (plan map-stages).
+PlotWorks plotWorksOf(const MapStates* maps, const std::string& map) {
+	if (maps == nullptr)
+		return {};
+	const auto it = maps->find(map);
+	return it == maps->end() ? PlotWorks{} : it->second.plots;
+}
+
+StageTime stageTimeOf(const Party& party, GameTime time, int days) {
+	time.passDays(days);
+	return {time.day(), [&party](const std::string& quest) { return questDone(party, quest); }};
+}
+
+bool StagesStale(const World& world, const MapStates& maps, const StageTime& time) {
+	const auto* out = std::get_if<Outdoors>(&world);
+	return out != nullptr && stageMark(out->region.text, plotWorksOf(&maps, out->common.name), time) != out->staged;
+}
+
 // Loads the map in `dir`: an indoor map or a region, with its ground (made where the world stays: it holds the map by
 // reference). Null, with the errors, on any.
-std::unique_ptr<World>
-LoadWorld(const Tables& tables, const std::string& dir, std::vector<std::string>& errors, const MapStates* maps) {
+std::unique_ptr<World> LoadWorld(
+	const Tables& tables,
+	const std::string& dir,
+	std::vector<std::string>& errors,
+	const MapStates* maps,
+	const StageTime& time
+) {
 	if (std::filesystem::exists(dir + "/indoor.map")) {
 		std::optional<IndoorMap> map = loadIndoor(dir, tables, errors);
 		if (!map)
@@ -648,8 +672,11 @@ LoadWorld(const Tables& tables, const std::string& dir, std::vector<std::string>
 	std::optional<Region> region = loadRegion(dir, tables, errors);
 	if (!region)
 		return nullptr;
+	const PlotWorks works = plotWorksOf(maps, mapName(dir));
+	stageRegion(region->text, tables, works, time);
 	auto world = std::make_unique<World>(Outdoors{{mapName(dir), region->text.header, {}, {}}, std::move(*region)});
 	auto* outdoors = std::get_if<Outdoors>(world.get());
+	outdoors->staged = stageMark(outdoors->region.text, works, time);
 	outdoors->ground = std::make_unique<OutdoorGround>(outdoors->region);
 	return world;
 }
@@ -844,6 +871,7 @@ bool TakeTrip(
 	const Trip& trip,
 	const Tables& tables,
 	const MapStates& maps,
+	const StageTime& time,
 	std::string& mapDir,
 	std::unique_ptr<World>& world,
 	Scene& scene,
@@ -859,7 +887,7 @@ bool TakeTrip(
 	std::unique_ptr<World> next;
 	{
 		const LoadPhase phase("LoadWorld");
-		next = LoadWorld(tables, dir, errors, &maps);
+		next = LoadWorld(tables, dir, errors, &maps, time);
 	}
 	if (!next)
 		return false;
@@ -889,6 +917,44 @@ bool TakeTrip(
 	mapDir = dir;
 	cam.body = *body;
 	cam.yawDeg = spot->yawDeg;
+	cam.eyeLag = 0.f;
+	return true;
+}
+
+bool Restage(
+	const GlWindow& window,
+	bool& quit,
+	const Tables& tables,
+	const MapStates& maps,
+	const StageTime& time,
+	const std::string& mapDir,
+	std::unique_ptr<World>& world,
+	Scene& scene,
+	Camera& cam,
+	std::map<std::string, std::unique_ptr<Shared>>& models,
+	std::vector<std::string>& errors
+) {
+	LoadingScreen loading(window, mapTitle(mapDir), 0);
+	loading.draw();
+	std::unique_ptr<World> next = LoadWorld(tables, mapDir, errors, &maps, time);
+	if (!next)
+		return false;
+	loading.setTotal(ShowWorldSteps(*next));
+	Scene shown = ShowWorld(*next, tables, models, errors, &loading);
+	quit = loading.quit();
+	const auto* outdoors = std::get_if<Outdoors>(next.get());
+	const ObstacleGround ground(groundOf(*next), common(*next).obstacles);
+	const std::optional<Body> body =
+		standNear(ground, outdoors != nullptr ? &outdoors->region : nullptr, cam.body.x, cam.body.z, cam.body.feet);
+	if (!body) {
+		errors.push_back(std::format("{}: no walkable ground near {:.1f} {:.1f}", mapDir, cam.body.x, cam.body.z));
+		return false;
+	}
+	if (!errors.empty())
+		return false;
+	scene = std::move(shown);
+	world = std::move(next);
+	cam.body = *body;
 	cam.eyeLag = 0.f;
 	return true;
 }

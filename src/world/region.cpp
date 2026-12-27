@@ -2,6 +2,7 @@
 
 #include "png_grid.h"
 #include "decor_row.h"
+#include "map_stages.h"
 #include "item_row.h"
 #include "people_row.h"
 #include "monster_row.h"
@@ -193,6 +194,43 @@ void readSound(const MapLine& line, RegionText& text, MapErrors& errors) {
 	}
 }
 
+void readPlot(const MapLine& line, RegionText& text, MapErrors& errors) {
+	LineReader r(line, errors, "plot ID X Z yaw DEG [fixed BUILDING]");
+	PlacedPlot
+		p{r.word(1), r.number(2, "x"), r.number(3, "z"), r.number(5, "yaw"), r.optionWord("fixed", ""), line.number};
+	if (!r.ok())
+		return;
+	const auto same = std::ranges::find(text.plots, p.id, &PlacedPlot::id);
+	if (same != text.plots.end())
+		errors.add(line.number, "plot " + p.id + " again (first on line " + std::to_string(same->line) + ")");
+	else
+		text.plots.push_back(std::move(p));
+}
+
+// Plan map-stages: the line without its `from QUEST` and `until QUEST`, those kept in text.gates.
+MapLine takeGate(const MapLine& line, RegionText& text, MapErrors& errors) {
+	static constexpr std::array<std::string_view, 4> GATED = {"decor", "monster", "walker", "door"};
+	if (!std::ranges::contains(GATED, line.words[0]))
+		return line;
+	MapLine rest{line.number, {}};
+	LineGate gate;
+	for (size_t i = 0; i < line.words.size(); i++) {
+		const std::string& word = line.words[i];
+		if (word != "from" && word != "until") {
+			rest.words.push_back(word);
+			continue;
+		}
+		std::string& quest = word == "from" ? gate.from : gate.until;
+		if (i + 1 == line.words.size() || !quest.empty())
+			errors.add(line.number, word + " needs one quest");
+		else
+			quest = line.words[++i];
+	}
+	if (!gate.from.empty() || !gate.until.empty())
+		text.gates[line.number] = std::move(gate);
+	return rest;
+}
+
 } // namespace
 
 const SacredForest* sacredForestAt(const RegionText& text, float x, float z) {
@@ -205,7 +243,8 @@ const SacredForest* sacredForestAt(const RegionText& text, float x, float z) {
 RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 	RegionText text;
 	Seen seen;
-	for (const MapLine& line : splitMapLines(source)) {
+	for (const MapLine& whole : splitMapLines(source)) {
+		const MapLine line = takeGate(whole, text, errors);
 		const std::string& keyword = line.words[0];
 		if (readHeaderLine(line, "region", text.header, errors))
 			continue;
@@ -255,6 +294,8 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 				text.chests.push_back(std::move(*chest));
 		} else if (keyword == "door")
 			readDoor(line, text, errors);
+		else if (keyword == "plot")
+			readPlot(line, text, errors);
 		else if (keyword == "sacred")
 			readSacred(line, text, errors);
 		else if (keyword == "sound")
@@ -485,6 +526,8 @@ std::optional<Region> loadRegion(const std::string& dir, const Tables& tables, s
 				indices.height,
 				fileErrors
 			);
+		if (fileErrors.empty())
+			checkPlots(region, tables, fileErrors); // plan map-stages
 	}
 	errors.insert(errors.end(), fileErrors.all().begin(), fileErrors.all().end());
 	if (!fileErrors.empty())

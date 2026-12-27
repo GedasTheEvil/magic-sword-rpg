@@ -182,6 +182,8 @@ void putMap(Out& out, const std::string& name, const MapState& s) {
 		out.put("mover", key, m.height, static_cast<int>(m.phase), m.waited);
 	for (const std::string& id : s.marks)
 		out.put("mark", id);
+	for (const auto& [id, w] : s.plots)
+		out.put("plot", id, w.building, w.craftsman, w.readyDay, w.burnt);
 	for (const auto& [key, t] : s.traps)
 		out.put("trap", key, t.seen, t.spent);
 	for (const auto& [id, items] : s.chests) {
@@ -733,6 +735,20 @@ class Reader {
 			return has(1) ? (s.picked.emplace(at(1)), true) : bad();
 		if (tag == "mark") // plan fire-proving-grounds; an older save has none: nothing struck
 			return has(1) ? (s.marks.emplace(at(1)), true) : bad();
+		if (tag == "plot") { // plan map-stages; an older save has none: ruins
+			PlotWork w;
+			int burnt = 0;
+			if (!has(5) || !num(4, w.readyDay) || !num(5, burnt))
+				return bad();
+			w.building = at(2);
+			w.craftsman = at(3);
+			w.burnt = burnt != 0;
+			if (t_.tables.plotBuilding(w.building) == nullptr)
+				warn(std::format("plot {}: no building {} any more", at(1), at(2)));
+			else
+				s.plots[std::string(at(1))] = std::move(w);
+			return true;
+		}
 		if (tag == "trap") { // plan traps-secret-doors; an older save has none: all armed, nothing seen
 			int seen = 0, spent = 0;
 			if (!has(3) || !num(2, seen) || !num(3, spent))

@@ -1,6 +1,6 @@
 # The fort's buildings: plots, common craftsmen, prosperity and taxes
 
-Status: draft 2026-12-26, size L, needs [map-stages](map-stages.feature.draft.opus.md), [fort-steward](fort-steward.feature.draft.opus.md), [tavern-food-days](tavern-food-days.feature.draft.opus.md) first.
+Status: draft 2026-12-26, size L, needs [map-stages](map-stages.feature.md), [fort-steward](fort-steward.feature.draft.opus.md), [tavern-food-days](tavern-food-days.feature.draft.opus.md) first.
 
 ## Idea
 

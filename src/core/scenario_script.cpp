@@ -41,6 +41,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Hire, "hire", "NPC", true, false},
 	CommandDef{Cmd::Follow, "follow", "NPC", true, false},
 	CommandDef{Cmd::Visited, "visited", "MAP", true, false},
+	CommandDef{Cmd::Plot, "plot", "ID BUILDING built|burnt|DAYS", true, false},
 	CommandDef{Cmd::Time, "time", "HH:MM", true, false},
 	CommandDef{Cmd::Date, "date", "DAY MONTH YEAR", true, false},
 	CommandDef{Cmd::Day, "day", "N", true, false},
@@ -308,6 +309,15 @@ std::string parseSetupArgs(Command& c) {
 			return "one word";
 		c.word = w[0];
 		return {};
+	case Cmd::Plot: { // plan map-stages; member: the days left, 0 built, -1 burnt
+		const std::optional<int> days = w.size() == 3 ? whole<int>(w[2]) : std::nullopt;
+		if (w.size() != 3 || (w[2] != "built" && w[2] != "burnt" && (!days || *days < 1)))
+			return "ID BUILDING built|burnt|DAYS (1 or more, till it is ready)";
+		c.word = w[0];
+		c.value = w[1];
+		c.member = w[2] == "built" ? 0 : days.value_or(-1);
+		return {};
+	}
 	case Cmd::Quest: // member 1: done (plan travel-locks), 2: met (plan promotion-quests)
 		if (w.empty() || w.size() > 2 || (w.size() == 2 && w[1] != "done" && w[1] != "met"))
 			return "ID [met|done]";

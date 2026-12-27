@@ -42,10 +42,16 @@ std::vector<HomeTown> homeTowns(const Tables& tables, const MapStates& maps, con
 	return out;
 }
 
+int journeyDays(const Party& party, const Trip& trip) {
+	if (trip.days <= 0)
+		return 0;
+	return trip.byCoach() ? trip.days : roadDays(party, trip.days);
+}
+
 std::string makeJourney(Party& party, GameTime& time, const Trip& trip) {
 	if (trip.days <= 0)
 		return {};
-	const int days = trip.byCoach() ? trip.days : roadDays(party, trip.days);
+	const int days = journeyDays(party, trip);
 	time.passDays(days);
 	if (trip.byCoach()) {
 		party.gold = std::max(0, party.gold - trip.fare);

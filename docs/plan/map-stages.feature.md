@@ -1,6 +1,6 @@
 # Map content that follows the story: plots, scaffolds, buildings that burn
 
-Status: draft 2026-12-26, size L, needs nothing first.
+Status: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-26, size L, needs nothing first.
 
 ## Idea
 
@@ -23,3 +23,13 @@ disappears with a quest or the time today. This plan is the system alone, shown 
 ## Play-test
 
 * A play script on the test region with four plots, one a state; rest until the scaffold is a building and go in.
+
+## As built
+
+* The plot is 13 x 13 m, not 12: the tavern is 12.5 m wide.
+* No way to order a building in the game yet: `orderBuilding`, `burnPlot` and the craftsman wait for the steward's plan. A script's `plot` line sets them.
+* `mapcheck` does not try every building on every plot: the table's check holds each building's boxes to the plot and its door's way free, and the map is
+  checked with every plot as one solid block and its front in reach, which covers them all.
+* `plot_buildings.tsv` has three rows for the test region (smithy, tavern, the herb woman's house); the fort's own come with its plan.
+* The four plots stand in a row in the test region's south-west; a cart, a haystack and two rats there show `from` and `until`.
+

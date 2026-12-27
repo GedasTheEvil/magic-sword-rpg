@@ -178,6 +178,8 @@ class Exploration {
 	void takeMenuRequest();
 	// The trip taken (plan map-links): false when the window closed during its loading.
 	bool takeTrip(const Trip& trip);
+	void enterWorld();
+	bool restage(); // plan map-stages: the same
 	// The frame's systems in turn (plan exploration-split); the GL-free rules in src/rules/world_update.h.
 	void updateWorld(float seconds, int now);
 	void updateObstacles();
@@ -213,6 +215,7 @@ class Exploration {
 	MainMenuScreen menu_; // plan main-menu: over the paused game
 	ScreenStack screens_;
 	ScreenContext context_; // this frame's, for the events
+	bool timePassed_ = false; // out of the party's sight, not looked at yet (restage)
 	std::optional<Trip> trip_; // a door's or the travel prompt's, taken before the next move (plan map-links)
 	EdgeWatch edgeWatch_;
 	const SacredForest* sacredNear_ = nullptr; // the one the party is in (plan reputation): its name shows on entering

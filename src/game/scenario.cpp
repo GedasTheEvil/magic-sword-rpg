@@ -594,7 +594,7 @@ void foldSetup() {
 			break;
 		}
 		default: // give, without, wear, spell, quick: giveItems; award, know, forget, quest, gold, food, health, hire,
-				 // follow: grantAwards; visited: markVisited
+				 // follow: grantAwards; visited: markVisited; plot: setPlots
 			break;
 		}
 	}
@@ -750,6 +750,28 @@ void markVisited(const Tables& tables, GameState& game, std::vector<std::string>
 		if (const Command& c = gRun.script.commands[i]; c.cmd == Cmd::Visited)
 			if (const std::optional<Region> region = loadRegion(siblingMap(game.mapDir, c.word), tables, errors))
 				enterExplored(game.maps[c.word], *region);
+}
+
+void setPlots(const Tables& tables, GameState& game, std::vector<std::string>& errors) {
+	std::optional<Region> region;
+	for (size_t i = 0; i < gRun.script.setupEnd; i++) {
+		const Command& c = gRun.script.commands[i];
+		if (c.cmd != Cmd::Plot)
+			continue;
+		if (!region)
+			region = loadRegion(game.mapDir, tables, errors);
+		if (!region)
+			return;
+		PlotWorks& works = game.maps[mapName(game.mapDir)].plots;
+		const int day = game.time.day();
+		if (orderBuilding(region->text, tables, works, c.word, c.value, {}, day) != PlotCheck::Ok) {
+			errors.push_back(std::format("{} line {}: {}: the plot can't hold it", gRun.path, c.line, c.text));
+			continue;
+		}
+		works[c.word].readyDay = day + std::max(c.member, 0);
+		if (c.member < 0)
+			burnPlot(works, c.word, day);
+	}
 }
 
 void grantAwards(

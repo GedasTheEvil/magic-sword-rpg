@@ -47,6 +47,7 @@ struct MonthRow; // calendar_row.h
 struct WeekdayRow;
 struct FactionRow;
 struct TrapRow; // trap_row.h
+struct PlotBuildingRow; // plot_row.h
 struct SpellRow; // spell_row.h
 struct SpellAmount;
 struct SpellLength;
@@ -63,6 +64,7 @@ struct Tables {
 	std::vector<WeekdayRow> weekdays; // the week's seven, Monday first (plan weekdays)
 	std::vector<FactionRow> factions; // plan reputation
 	std::vector<TrapRow> traps; // plan traps-secret-doors
+	std::vector<PlotBuildingRow> plotBuildings; // plan map-stages
 	std::vector<SpellRow> spells; // plan magic-normal-spells
 	std::vector<AlchemyRow> alchemy; // plan alchemy-base
 	std::vector<RuneSignRow> runeSigns; // plan letters-runes
@@ -87,6 +89,7 @@ struct Tables {
 	[[nodiscard]] const SpellRow* spell(std::string_view id) const;
 	[[nodiscard]] const FactionRow* faction(std::string_view id) const;
 	[[nodiscard]] const TrapRow* trap(std::string_view id) const;
+	[[nodiscard]] const PlotBuildingRow* plotBuilding(std::string_view id) const; // by its building
 	// A rune sign's row index, its atlas cell; -1: none.
 	[[nodiscard]] int runeSign(std::string_view id) const;
 	// The mix of the two (either order); null: none (it explodes, alchemy.h).
@@ -121,6 +124,7 @@ std::vector<MonthRow> parseMonths(std::string_view text, MapErrors& errors);
 std::vector<WeekdayRow> parseWeekdays(std::string_view text, MapErrors& errors);
 std::vector<FactionRow> parseFactions(std::string_view text, MapErrors& errors);
 std::vector<TrapRow> parseTraps(std::string_view text, MapErrors& errors); // plan traps-secret-doors
+std::vector<PlotBuildingRow> parsePlotBuildings(std::string_view text, MapErrors& errors); // plan map-stages
 // The `faction` line of a map's header (plan reputation) names a row of factions.tsv; one inherited is checked where it
 // is written.
 void checkFaction(const MapHeader& header, const Tables& tables, MapErrors& errors);

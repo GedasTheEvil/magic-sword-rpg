@@ -66,6 +66,8 @@ class LinkScreens : public Screen {
 	// A yes or no question over the view (plan hirelings: send a hired helper home?): Yes calls `yes`.
 	void ask(std::string title, std::string question, std::function<void()> yes);
 	// Passes minutes on the clock: a rented room's night (plan tavern-bed), a steam bath (plan pirtis).
+	// Who keeps a building the party had built (plan map-stages; empty: everyone npcs.tsv puts there).
+	void setCraftsman(std::function<std::string(const std::string&)> of) { craftsman_ = std::move(of); }
 	void setPassTime(std::function<void(double)> passTime) { passTime_ = std::move(passTime); }
 	// Which of the options, over the view, `none` the last tile (plan magic-master: where to?): `pick` gets its number.
 	void askWhich(
@@ -131,6 +133,7 @@ class LinkScreens : public Screen {
 	const int* selected_ = nullptr;
 	const GameTime* time_ = nullptr;
 	const std::string* faction_ = nullptr;
+	std::function<std::string(const std::string&)> craftsman_;
 	const std::string* mapDir_ = nullptr;
 	std::function<void(int)> answer_; // the prompt's options but the last, when it is no journey (ask, askWhich)
 	std::string title_, text_;

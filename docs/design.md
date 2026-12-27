@@ -1339,6 +1339,22 @@ WEEKDAYS needs QUEST`) names the quest that opens it: until that quest is done t
 and no message, as if there were no neighbour. Opened, it stays open (the quests done are saved). First use: the way to
 Vilkakalnis, the party's fort; until its region is there only the test region's east edge has one.
 
+**Plots and stages** (plan map-stages; the user, 2026-12-26: the party builds a village and a fort at Vilkakalnis, a building
+takes 5 to 30 days, a raid can burn it). Map content that follows the story, on regions only:
+
+* `plot ID X Z yaw DEG [fixed BUILDING]`: a place for a building, 13 x 13 m, level (half a metre at most), nothing else on it, its front to the
+  south at yaw 0. It is a `ruin` until a building is ordered, a `scaffold` until its day comes, then `built`: its door, keeper and picture are the
+  building's (buildings.tsv). It can burn (`burnt`) and be built again. Which buildings, their models and days:
+  [plot_buildings.tsv](../content/tables/plot_buildings.tsv); one of each on a map; a `fixed` plot takes its own alone. A craftsman set for the
+  building is the only one inside; none set: whoever npcs.tsv puts there.
+* `from QUEST` and `until QUEST` at the end of a `decor`, `monster`, `walker` or `door` line: there once the quest is done, until it is done.
+* What stands changes when the party arrives or has let time pass (a rest, a wait, a night at an inn), never before its eyes: the map is then
+  loaded anew round it, so the boxes, the walk grid and the monsters' ways follow. Orders and raids come with the fort's plans; the rules are
+  `orderBuilding` and `burnPlot` (`src/world/map_stages.h`).
+* `bin/mapcheck` checks such a region twice: as a new game finds it (ruins, no quest done), and with every quest done and a house as large as the
+  plot on every plot, its front in reach. The table's check holds each building to that: its boxes on the plot, the way to its door free.
+* The save keeps each plot's building, craftsman, day and fire (`plot`); an older save has ruins.
+
 **Link details** (plan map-links). Maps name each other by their directory in `content/maps/`. Outdoors `door X Z
 screen ID [yaw DEG]` or `door X Z map NAME entrance ID [yaw DEG]`: the yaw is the way out, the party coming back out
 stands 2 m in front of the door that way, looking that way. Indoors on a sector's wall: `door SECTOR EDGE screen ID`,

@@ -2,8 +2,10 @@
 // region or an indoor map, with the maps its links name, from beside it) and runs the checker (src/world/map_check.h):
 // the links and their ways back, the arrivals, what the party reaches from them with the movement's own body, the
 // movers' triggers, the lights. Prints the errors and warnings (`file:line: message`), with -v the notes too (the
-// places only a jump reaches, the places reached). `make check` runs it on content/maps/: no warnings on any shipped
-// map. Runs from the repo root (Paths::enterRootDir); the directories are relative to where it was started.
+// places only a jump reaches, the places reached). A region with plots or quests' lines (plan map-stages) twice: as a
+// new game finds it, and with every quest done and every plot built on. `make check` runs it on content/maps/: no
+// warnings on any shipped map. Runs from the repo root (Paths::enterRootDir); the directories are relative to where it
+// was started.
 //
 // Usage: bin/mapcheck [-v] MAPDIR...
 // Exit: 0 all well, 1 an error or a warning, 2 usage or the tables do not load.
@@ -15,14 +17,17 @@
 #include "../../src/rules/quests.h"
 #include "../../src/world/links.h"
 #include "../../src/world/map_check.h"
+#include "../../src/world/map_stages.h"
 #include "../../src/world/tables.h"
 #include "../../src/world/decor_row.h"
+#include <algorithm>
 #include <filesystem>
 #include <map>
 #include <memory>
 #include <optional>
 #include <print>
 #include <string>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -63,6 +68,15 @@ void addDecor(CheckedMap& map, const Tables& tables, const PlacedDecor& d, float
 		map.lights.push_back({f->x, f->y + FLAME_LIGHT_LIFT, f->z, lightOf(f->kind).radius});
 }
 
+// What stands on the region: its decor's and its chests' boxes and lights.
+void blockRegion(CheckedMap& map, const Region& region, const Tables& tables) {
+	for (const PlacedDecor& d : region.text.decor)
+		if (const DecorRow* row = tables.decorRow(d.id)) // the loader reported a missing one
+			addDecor(map, tables, d, decorHeight(region, *row, d.x, d.z));
+	for (const PlacedChest& c : region.text.chests)
+		addDecor(map, tables, {CHEST, c.x, c.z, c.yawDeg, c.line}, region.heightAt(c.x, c.z));
+}
+
 // The map in `dir` loaded for the check; none (its errors added) when it does not load.
 std::unique_ptr<CheckedMap> loadMap(const std::string& dir, const Tables& tables, std::vector<std::string>& errors) {
 	auto map = std::make_unique<CheckedMap>();
@@ -84,12 +98,39 @@ std::unique_ptr<CheckedMap> loadMap(const std::string& dir, const Tables& tables
 	map->region = loadRegion(dir, tables, errors);
 	if (!map->region)
 		return nullptr;
-	for (const PlacedDecor& d : map->region->text.decor)
-		if (const DecorRow* row = tables.decorRow(d.id)) // the loader reported a missing one
-			addDecor(*map, tables, d, decorHeight(*map->region, *row, d.x, d.z));
-	for (const PlacedChest& c : map->region->text.chests)
-		addDecor(*map, tables, {CHEST, c.x, c.z, c.yawDeg, c.line}, map->region->heightAt(c.x, c.z));
+	stageRegion(map->region->text, tables, {}, {}); // plan map-stages: as a new game finds it
+	blockRegion(*map, *map->region, tables);
 	return map;
+}
+
+// Plan map-stages: a region with plots or quests' lines once more at the story's other end: every quest done, every
+// plot taken by a building as large as may be. None: no such line on it.
+std::unique_ptr<CheckedMap> fullMap(const CheckedMap& start, const Tables& tables) {
+	if (!start.region || (start.region->text.plots.empty() && start.region->text.gates.empty()))
+		return nullptr;
+	std::vector<std::string> known; // it loaded before
+	auto map = std::make_unique<CheckedMap>();
+	map->dir = start.dir;
+	map->tables = &tables;
+	map->maxLights = start.maxLights;
+	map->region = loadRegion(start.dir, tables, known);
+	if (!map->region)
+		return nullptr;
+	RegionText& text = map->region->text;
+	const std::vector<Obstacle> blocks = plotBlocks(*map->region);
+	fillPlots(text, tables);
+	const std::vector<PlacedPlot> plots = std::exchange(text.plots, {}); // the blocks stand for them
+	stageRegion(text, tables, {}, {1, [](const std::string&) { return true; }});
+	text.plots = plots;
+	blockRegion(*map, *map->region, tables);
+	map->obstacles.insert(map->obstacles.end(), blocks.begin(), blocks.end());
+	return map;
+}
+
+void addNew(std::vector<std::string>& all, const std::vector<std::string>& more) {
+	for (const std::string& m : more)
+		if (!std::ranges::contains(all, m))
+			all.push_back(m);
 }
 
 } // namespace
@@ -138,7 +179,12 @@ int main(int argc, char** argv) {
 		if (map == nullptr)
 			continue;
 		const FindMap find = [&](const std::string& name) { return load(siblingMap(dir, name), linkedErrors); };
-		const MapReport report = checkMap(*map, find);
+		MapReport report = checkMap(*map, find);
+		if (const auto full = fullMap(*map, *tables)) { // plan map-stages
+			const MapReport more = checkMap(*full, find);
+			addNew(report.errors, more.errors);
+			addNew(report.warnings, more.warnings);
+		}
 		checkCoaches(*map, *tables, find, errors);
 		checkMusic(*map, MEDIA_DIR "sounds/music/", errors); // plan map-music
 		checkAmbience(*map, MEDIA_DIR "sounds/nature/", errors); // plan nature-ambience

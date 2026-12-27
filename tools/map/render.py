@@ -100,6 +100,8 @@ def parse(text):
                 out["forage"].append((w[1], float(w[2]), float(w[3]), 1, 0.0))
             elif k == "door":
                 out["doors"].append((float(w[1]), float(w[2]), " ".join(w[3:])))
+            elif k == "plot":  # plan map-stages: drawn as its ruin
+                out["decor"].append(("plot_ruin", float(w[2]), float(w[3]), float(w[5])))
         except (IndexError, ValueError):
             continue
     return out

@@ -3,6 +3,7 @@
 
 #include <array>
 #include <cstdint>
+#include <map>
 #include <optional>
 #include <string>
 #include <string_view>
@@ -47,6 +48,7 @@ struct PlacedWalker {
 	int line = 0;
 	std::optional<float> yaw;
 	std::optional<std::pair<float, float>> practice;
+	std::string key; // its stable key when set (stageRegion); empty: counted from the lines (walkers.cpp)
 };
 
 // Reagents growing in the region (plan foraging): `forage ITEM X Z [count N] [radius METRES] [id KEY]`, a
@@ -59,6 +61,23 @@ struct PlacedForage {
 	float radius = 0.f;
 	int line = 0;
 	std::string key; // its `id` option; empty: none given
+};
+
+// A building plot (plan map-stages, map_stages.h): `plot ID X Z yaw DEG [fixed BUILDING]`, PLOT_METRES a side round its
+// middle, its front (where the door is) to the south at yaw 0, as a house's. `fixed`: only that building
+// (plot_buildings.tsv) goes there, and nowhere else on the map.
+constexpr float PLOT_METRES = 13.f; // the tavern is 12.5 m wide
+struct PlacedPlot {
+	std::string id; // what a save names it by
+	float x = 0.f, z = 0.f, yawDeg = 0.f;
+	std::string fixed;
+	int line = 0;
+};
+
+// `from QUEST` and `until QUEST` on a decor, monster, walker or door line (plan map-stages): it is there once the quest
+// is done, until it is.
+struct LineGate {
+	std::string from, until;
 };
 
 // The spots of a forage line, (x, z) each: its count spread round its point as a monster group (the golden angle, the
@@ -121,6 +140,8 @@ struct RegionText {
 	std::vector<RegionDoor> doors;
 	std::vector<SacredForest> sacred;
 	std::vector<RegionSound> sounds; // plan nature-ambience
+	std::vector<PlacedPlot> plots; // plan map-stages
+	std::map<int, LineGate> gates; // by the line's number (plan map-stages)
 };
 
 // The first sacred forest the point lies in; null: none.

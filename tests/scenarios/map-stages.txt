@@ -1,0 +1,35 @@
+# Plan map-stages: four plots on the test region, one in each state; the scaffold is a building after a rest, not before,
+# and the party goes in at its door.
+map test-region
+at 44 341
+face 0
+size 640x400
+plot west herb_woman burnt
+plot mid smith 1
+plot inn tavern built
+time 20:00
+food 20
+wait 2
+expect screen == game
+shot evening
+# At the scaffold, as near as the door will be: no door yet.
+walk forward 7.8
+expect z < 333.25
+use
+wait 2
+expect screen == game
+key R
+wait 1
+expect screen == rest
+click 43.2 65.5
+wait 4s
+expect day == 2
+shot rested
+key Escape
+wait 2
+expect screen == game
+shot morning
+use
+wait 2
+expect screen == building
+shot smithy

@@ -3,7 +3,9 @@
 #include "decor_row.h"
 #include "item_row.h"
 #include "monster_row.h"
+#include "map_stages.h"
 #include "people_row.h"
+#include "plot_row.h"
 #include "spell_row.h"
 #include "trap_row.h"
 #include "../core/paths.h"
@@ -426,6 +428,8 @@ constexpr const char* MONTH_IDS[] = {
 };
 constexpr TsvColumn WEEKDAY_COLUMNS[] = {{"id", true}, {"lithuanian", true}, {"name", true}}; // plan weekdays
 constexpr TsvColumn FACTION_COLUMNS[] = {{"id", true}, {"name", true}}; // plan reputation
+constexpr TsvColumn PLOT_COLUMNS[] = // plan map-stages
+	{{"building", true}, {"built", true}, {"burnt"}, {"days", true}, {"door", true}};
 constexpr TsvColumn TRAP_COLUMNS[] = // plan traps-secret-doors
 	{{"id", true}, {"name", true}, {"in_chest", true}, {"type", true}, {"damage", true}, {"hits", true}, {"condition"}};
 constexpr const char* WEEKDAY_IDS[] = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"};
@@ -468,6 +472,10 @@ const FactionRow* Tables::faction(std::string_view id) const {
 	return it == factions.end() ? nullptr : &*it;
 }
 
+const PlotBuildingRow* Tables::plotBuilding(std::string_view id) const {
+	const auto it = std::ranges::find(plotBuildings, id, &PlotBuildingRow::building);
+	return it == plotBuildings.end() ? nullptr : &*it;
+}
 const TrapRow* Tables::trap(std::string_view id) const { return findRow(traps, id); }
 
 const SpellRow* Tables::spell(std::string_view id) const { return findRow(spells, id); }
@@ -1166,6 +1174,28 @@ std::vector<TrapRow> parseTraps(std::string_view text, MapErrors& errors) {
 	return rows;
 }
 
+std::vector<PlotBuildingRow> parsePlotBuildings(std::string_view text, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, PLOT_COLUMNS, errors);
+	std::vector<PlotBuildingRow> rows;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		PlotBuildingRow
+			p{.building = r.id("building"), .built = r.id("built"), .burnt = r.text("burnt"), .line = row.line};
+		if (p.burnt.empty())
+			p.burnt = PLOT_BURNT;
+		p.days = r.integer("days", 1, 1000, 1);
+		p.door = r.number("door", 0.f, 100.f, 0.f);
+		if (r.rowOk() && std::ranges::contains(rows, p.building, &PlotBuildingRow::building))
+			r.error("building", "'" + p.building + "' again");
+		if (r.rowOk())
+			rows.push_back(std::move(p));
+	}
+	return rows;
+}
+
 std::vector<WeekdayRow> parseWeekdays(std::string_view text, MapErrors& errors) {
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, WEEKDAY_COLUMNS, errors);
@@ -1331,6 +1361,15 @@ loadTables(const std::string& dir, std::vector<std::string>& errors, const std::
 	tables.weekdays = loadFile(dir + "/weekdays.tsv", parseWeekdays, errors); // plan weekdays
 	tables.factions = loadFile(dir + "/factions.tsv", parseFactions, errors); // plan reputation
 	tables.traps = loadFile(dir + "/traps.tsv", parseTraps, errors); // plan traps-secret-doors
+	tables.plotBuildings = loadFile( // plan map-stages, after the buildings and the decor
+		dir + "/plot_buildings.tsv",
+		[&tables](std::string_view text, MapErrors& e) {
+			std::vector<PlotBuildingRow> rows = parsePlotBuildings(text, e);
+			checkPlotBuildings(rows, tables, e);
+			return rows;
+		},
+		errors
+	);
 	tables.spells = loadFile(dir + "/spells.tsv", parseSpells, errors); // plan magic-normal-spells, before the items
 	tables.runeSigns = loadFile(dir + "/rune_signs.tsv", parseRuneSigns, errors); // plan letters-runes, too
 	for (int k = 0; k < ITEM_KINDS; k++) {

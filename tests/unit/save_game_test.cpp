@@ -14,6 +14,7 @@
 #include "../../src/rules/save_game.h"
 #include "../../src/rules/save_slots.h"
 #include "../../src/rules/world_update.h"
+#include "../../src/world/map_stages.h"
 #include "../../src/world/monsters.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
@@ -114,6 +115,10 @@ GameState playedGame() {
 	g.maps["test-dungeon"].movers["gate:ceil"] = {.height = 2.5f, .phase = MoverPhase::AtTo, .waited = 1.25f};
 	g.talkRng.next();
 	g.talkRng.next();
+	g.maps["pagirys"].plots = {
+		{"a", {"smith", "vaidotas", 12, false}},
+		{"b", {"tavern", "", 4, true}}
+	}; // plan map-stages
 	return g;
 }
 
@@ -749,4 +754,37 @@ TEST_CASE("water-walk: the shore kept saves and loads; an older save has none") 
 	REQUIRE_MESSAGE(old, error);
 	CHECK_FALSE(old->shore);
 	CHECK(warnings.empty());
+}
+
+TEST_CASE(
+	"map-stages: a plot's building saves and loads on its way; an older save has ruins, an unknown one is a ruin"
+) {
+	const GameState g = playedGame();
+	const std::string text = writeSave(g, headOf(g));
+	std::vector<std::string> warnings;
+	std::string error;
+	std::unique_ptr<GameState> back = load(text, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(warnings.empty());
+	CHECK(back->maps.at("pagirys").plots == g.maps.at("pagirys").plots);
+	CHECK(plotState(back->maps.at("pagirys").plots.at("a"), 11) == PlotState::Scaffold);
+	CHECK(plotState(back->maps.at("pagirys").plots.at("a"), 12) == PlotState::Built);
+	back = load(without(text, "plot"), warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(back->maps.at("pagirys").plots.empty());
+	std::string gone = text;
+	gone.replace(gone.find("plot\ta\tsmith") + 7, 5, "kiosk");
+	back = load(gone, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	CHECK(warnings.size() == 1);
+	CHECK(back->maps.at("pagirys").plots.size() == 1);
+	// The first format's save, and the one written with this plan: tests/saves/.
+	for (const auto& [path, plots] : {std::pair{"tests/saves/v1.sav", 0U}, std::pair{"tests/saves/v1-plots.sav", 2U}}) {
+		CAPTURE(path);
+		std::string file;
+		REQUIRE(readWholeFile(path, file));
+		back = load(file, warnings, error);
+		REQUIRE_MESSAGE(back, error);
+		CHECK(back->maps.at("pagirys").plots.size() == plots);
+	}
 }

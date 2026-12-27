@@ -8,6 +8,7 @@
 
 #include "explored.h"
 #include "indoor.h"
+#include "map_stages.h"
 #include "movers.h"
 #include "region.h"
 #include <map>
@@ -51,6 +52,7 @@ struct MapState {
 	std::map<std::string, std::vector<std::string>> chests;
 	std::map<std::string, TrapMark> traps; // its traps and secret doors, by TrapState::Thing::key: none, all unknown
 	std::set<std::string> marks; // its spell marks struck, by their ids (plan fire-proving-grounds)
+	PlotWorks plots; // what was built on its plots, by their ids (plan map-stages); none: ruins
 };
 
 using MapStates = std::map<std::string, MapState>; // by map name

@@ -48,7 +48,8 @@ void checkQuests(
 // Whether its `needs` are all done (plan quest-deliver), and its `during` quest given and not done (plan errand-gifts).
 [[nodiscard]] bool questOpen(const Party& party, const QuestRow& quest);
 
-// The ways a quest opens (plan travel-locks) name one of quests.tsv: a region's `edge ... needs QUEST` lines (errors as
+// The ways a quest opens (plan travel-locks) name one of quests.tsv: a region's `edge ... needs QUEST` lines and its
+// lines' `from` and `until QUEST` (plan map-stages; errors as
 // `<dir>/region.map:20: ...`), the coaches of buildings.tsv (as `<tablesDir>/buildings.tsv:9: ...`).
 void checkEdgeQuests(
 	const PartyTables& partyTables,

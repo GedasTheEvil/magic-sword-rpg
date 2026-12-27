@@ -33,7 +33,7 @@ Walkers::Walkers(const Region& region, const Tables& tables, const std::vector<O
 			continue;
 		Walker w;
 		w.row = row;
-		w.key = lineKey(ordinals, row->id, "");
+		w.key = lineKey(ordinals, row->id, p.key);
 		w.x = w.homeX = w.goalX = p.x;
 		w.z = w.homeZ = w.goalZ = p.z;
 		w.y = region.heightAt(w.x, w.z);

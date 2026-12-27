@@ -277,3 +277,8 @@ horse_rail	Horse rail	horse_rail	town_fences			3.4 0.3 1.2; 2.5 0.6 0.65 0 -0.37
 market_cross	Market cross	market_cross	town_order			1.7 1.7 0.2; 1.15 1.15 0.42; 0.62 0.62 3.9
 hide_rack	Hides	hide_rack	town_order			3.7 0.3 1.9
 market_table_eggs	Eggs and mushrooms	market_table_eggs	town_order			2.2 0.85 1.1
+# The plots (plan map-stages, tools/blender/models/plots.py): the heap and the stumps of an old ruin; the walls going up
+# with their scaffold, the pile of logs; the charred walls. Within 13 m a side (plot_buildings.tsv).
+plot_ruin	Burnt ruin	plot_ruin				2.0 2.0 0.9 1.5 -0.9; 0.4 0.4 1.5 -3.45 2.5; 0.4 0.4 1.05 3.5 -2.45; 0.4 0.4 0.7 -3.45 -2.5
+plot_scaffold	A house going up	plot_scaffold				7.6 5.4 4; 7.8 2.4 2 0 3.5; 1.2 4 0.8 5 -0.1; 0.6 0.6 0.5 -4.9 1
+plot_burnt	Burnt house	plot_burnt				7.6 5.4 2

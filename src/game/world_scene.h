@@ -28,6 +28,7 @@
 #include "../world/flames.h"
 #include "../world/indoor.h"
 #include "../world/links.h"
+#include "../world/map_stages.h"
 #include "../world/map_state.h"
 #include "../world/movement.h"
 #include "../world/movers.h"
@@ -94,6 +95,7 @@ struct Outdoors {
 	Region region;
 	std::unique_ptr<TerrainView> view;
 	std::unique_ptr<OutdoorGround> ground; // over region: made once the world stands where it stays
+	std::string staged; // what stands on it (plan map-stages, stageMark)
 	std::vector<Obstacle> withMonsters; // its obstacles and its living monsters' this frame (plan monster-combat): the
 										// party's
 };
@@ -175,13 +177,34 @@ Camera StartOutdoors(const Outdoors& outdoors, const Options& o);
 // (with the error printed) for an unknown entrance or a point in no sector.
 std::optional<Camera> StartIndoors(const Indoors& indoors, const Options& o);
 // Loads the map in `dir`: an indoor map or a region, with its ground (made where the world stays: it holds the map by
-// reference), its movers where its state in `maps` left them (plan game-state-complete; none: at FROM). Null, with the
-// errors, on any.
+// reference), its movers where its state in `maps` left them (plan game-state-complete; none: at FROM), a region's
+// plots and quests' lines as they stand at `time` (plan map-stages). Null, with the errors, on any.
 std::unique_ptr<World> LoadWorld(
 	const Tables& tables,
 	const std::string& dir,
 	std::vector<std::string>& errors,
-	const MapStates* maps = nullptr
+	const MapStates* maps = nullptr,
+	const StageTime& time = {}
+);
+// The day and the quests done a map is staged by (plan map-stages), `days` from now. It reads `party` when asked: it
+// must outlive it.
+StageTime stageTimeOf(const Party& party, GameTime time, int days = 0);
+// Whether something else would stand on the map were it loaded now (plan map-stages).
+bool StagesStale(const World& world, const MapStates& maps, const StageTime& time);
+// The map loaded and shown anew where the party stands (plan map-stages), moved off what now stands there. False, with
+// the errors: the world stays as it was.
+bool Restage(
+	const GlWindow& window,
+	bool& quit,
+	const Tables& tables,
+	const MapStates& maps,
+	const StageTime& time,
+	const std::string& mapDir,
+	std::unique_ptr<World>& world,
+	Scene& scene,
+	Camera& cam,
+	std::map<std::string, std::unique_ptr<Shared>>& models,
+	std::vector<std::string>& errors
 );
 // The map's forage spots on its ground (plan foraging: forageSpots with their heights; none indoors) and its lying
 // items (plan promotion-quests: lyingSpots).
@@ -229,6 +252,7 @@ bool TakeTrip(
 	const Trip& trip,
 	const Tables& tables,
 	const MapStates& maps,
+	const StageTime& time,
 	std::string& mapDir,
 	std::unique_ptr<World>& world,
 	Scene& scene,
