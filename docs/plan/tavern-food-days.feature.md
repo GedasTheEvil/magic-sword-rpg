@@ -1,6 +1,6 @@
 # Tavern food: filled up to the tavern's days, never stacked
 
-Status: draft 2026-12-26, size S, needs nothing first.
+Status: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-26, size S, needs nothing first.
 
 ## Idea
 
@@ -31,6 +31,11 @@ can carry food for a year.
 
 ## Play-test
 
-* `bin/game --play tests/play/tavern-food-days.txt`: before Rimgailė's tavern with a little food. The tile says the days and the price; buy: the
-  food by the clock goes up to 5 days' worth. The tile is grey now.
-* Rest once, go back: only the eaten day is asked for.
+* `bin/game --play tests/play/tavern-food-days.txt`: at the door of Rimgailė's tavern with 6 food and 100 gold. F, then her portrait: the tile says
+  "Food for 5 days: 28 gold". Click it: the food by the clock goes from 6 to 20, the gold to 72. The tile is grey now: "You have food enough".
+* Leave, rest once (R), go back: only the eaten day is asked for, 8 gold.
+
+## Done
+
+2026-12-27. Days: Laumkiemis 5; Kernavė, Ritterburg, Belozersk 7; Medvėgalis 7 (a village's 5, raised: its road to Kernavė takes 7).
+A meal's price has no haggling, tongue or reputation in it, as before this plan ("the tongue and the reputation as now" changes nothing).

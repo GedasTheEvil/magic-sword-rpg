@@ -12,6 +12,7 @@
 #include "../../src/world/map_lines.h"
 #include "../../src/world/tables.h"
 #include "../../src/rules/quest_row.h"
+#include "../../src/rules/rest.h"
 #include <algorithm>
 #include <map>
 #include <optional>
@@ -297,12 +298,14 @@ TEST_CASE("act: a topic says its text, a quest goes a step on, Learn teaches, Tr
 	CHECK(take(options.back(), zieda, p).then == TalkAct::Then::Leave);
 
 	const Talker tavern = talker("rimgaile");
-	const int food = p.food;
 	const TalkAct meal = take(tileOf(tavern, p, Kind::Food), tavern, p);
 	CHECK(meal.then == TalkAct::Then::Stay);
-	CHECK(p.food > food);
+	CHECK(p.food == 5 * restFood(p)); // filled up to her days (plan tavern-food-days)
 	CHECK(meal.message.starts_with("Bought "));
 	CHECK(meal.minutes == 0.0);
+	const TalkAct full = take(tileOf(tavern, p, Kind::Food), tavern, p); // greyed: nothing
+	CHECK(full.message.empty());
+	CHECK(p.food == 5 * restFood(p));
 
 	const int fed = p.food, gold = p.gold; // plan tavern-bed
 	p.members[0].health = 1;

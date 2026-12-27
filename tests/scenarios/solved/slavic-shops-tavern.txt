@@ -14,11 +14,13 @@ expect npc == lyubava
 shot inside
 tile food
 wait 2
-expect gold == 488
+# 7 days for four, less the 12 a new party has: 16 meals at 3 gold (plan tavern-food-days).
+expect gold == 452
+expect food == 28
 shot fed
 expect talk_page == 1
 tile bed
 wait 2
-expect gold == 480
+expect gold == 444
 wait 30
 shot slept

@@ -4,13 +4,18 @@
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/rules/knowledge.h"
+#include "../../src/rules/rest.h"
 #include "../../src/rules/shops.h"
 #include "../../src/world/item_row.h"
 #include "../../src/world/rule_names.h"
 #include "../../src/rules/party_tables.h"
 #include "../../src/rules/shop_row.h"
 #include "../../src/world/map_lines.h"
+#include "../../src/world/people_row.h"
+#include "../../src/world/region.h"
 #include "../../src/world/tables.h"
+#include <algorithm>
+#include <filesystem>
 #include <optional>
 #include <string>
 #include <vector>
@@ -54,7 +59,7 @@ Party party(int gold) {
 const ShopRow& smith() { return *shopOf(partyTables(), "tautvydas"); }
 const ItemRow& row(const char* id) { return *tables().item(id); }
 
-const std::string HEAD = "id\tkeeper\tstock\tbuys\tidentify\tmeal\n";
+const std::string HEAD = "id\tkeeper\tstock\tbuys\tidentify\tmeal\tdays\n";
 
 std::vector<std::string> errorsOf(const std::string& line) {
 	MapErrors errors("s");
@@ -67,7 +72,7 @@ std::vector<std::string> errorsOf(const std::string& line) {
 TEST_CASE("shops.tsv: a row's stock, kinds, fee and meal; the bad ones say why") {
 	MapErrors errors("s");
 	const std::vector<ShopRow> rows = parseShops(
-		HEAD + "a\tzieda\tdagger 2 sword 1\tmelee armour\t20\t\nb\trimgaile\t\t\t\t3\n",
+		HEAD + "a\tzieda\tdagger 2 sword 1\tmelee armour\t20\t\nb\trimgaile\t\t\t\t3\t5\n",
 		errors
 	);
 	REQUIRE(errors.all().empty());
@@ -78,6 +83,7 @@ TEST_CASE("shops.tsv: a row's stock, kinds, fee and meal; the bad ones say why")
 	CHECK_FALSE(rows[0].buys[static_cast<size_t>(ItemKind::Potion)]);
 	CHECK(rows[0].identify == 20);
 	CHECK(rows[1].meal == 3);
+	CHECK(rows[1].days == 5);
 	CHECK_FALSE(trades(rows[1]));
 	CHECK(trades(rows[0]));
 
@@ -86,6 +92,8 @@ TEST_CASE("shops.tsv: a row's stock, kinds, fee and meal; the bad ones say why")
 	CHECK(errorsOf("a\tzieda\tdagger 1 dagger 2\t\t\t").size() == 1); // again
 	CHECK(errorsOf("a\tzieda\t\tswords\t\t").size() == 1); // not a kind
 	CHECK(errorsOf("a\tzieda\t\t\t\t\na\tvaidotas\t\t\t\t").size() == 1); // the id again
+	CHECK(errorsOf("a\trimgaile\t\t\t\t3\t").size() == 1); // plan tavern-food-days: a meal price, no days
+	CHECK(errorsOf("a\trimgaile\t\t\t\t\t5").size() == 1); // days, no meal price
 }
 
 TEST_CASE("shops: the cross checks: a keeper in npcs.tsv once, the stock's items with a value; the shipped ones pass") {
@@ -217,18 +225,90 @@ TEST_CASE("identifying for a fee: the shop's kinds only, the gold, once") {
 	CHECK(p.gold == 0);
 }
 
-TEST_CASE("food at the tavern: a meal for each who eats at a rest, for the purse") {
+TEST_CASE("tavern-food-days: Buy food fills the party's food up to the tavern's days, for the meals missing alone") {
 	const ShopRow& tavern = *shopOf(partyTables(), "rimgaile");
-	Party p = party(10);
-	const int food = p.food;
-	CHECK(foodTitle(tavern, p) == "Buy food for 8");
+	REQUIRE(tavern.days == 5);
+	Party p = party(100);
+	REQUIRE(restFood(p) == 4);
+	p.food = 0;
+	CHECK(foodTitle(tavern, p) == "Food for 5 days: 40 gold");
+	p.food = 6;
+	CHECK(mealsMissing(tavern, p) == 14);
+	CHECK(foodTitle(tavern, p) == "Food for 5 days: 28 gold");
 	const Trade bought = buyFood(tavern, p);
 	CHECK(bought.done);
-	CHECK(bought.message == "Bought 4 meals for 8 gold");
-	CHECK(p.food == food + 4);
-	CHECK(p.gold == 2);
-	CHECK_FALSE(buyFood(tavern, p).done);
-	CHECK(p.food == food + 4);
+	CHECK(bought.message == "Bought 14 meals for 28 gold");
+	CHECK(p.food == 20);
+	CHECK(p.gold == 72);
+	eatForRest(p); // a day eaten: a day asked for
+	CHECK(foodPrice(tavern, p) == 8);
+	p.food = 19;
+	CHECK(buyFood(tavern, p).message == "Bought 1 meal for 2 gold");
+}
+
+TEST_CASE("tavern-food-days: a party with food enough buys and pays nothing, and keeps what is above the days") {
+	const ShopRow& tavern = *shopOf(partyTables(), "rimgaile");
+	Party p = party(100);
+	for (const int food : {20, 28, 400}) { // full; seven days' at a tavern of five; an old save's
+		CAPTURE(food);
+		p.food = food;
+		CHECK(mealsMissing(tavern, p) == 0);
+		CHECK(foodPrice(tavern, p) == 0);
+		CHECK(foodTitle(tavern, p) == "You have food enough");
+		const Trade refused = buyFood(tavern, p);
+		CHECK_FALSE(refused.done);
+		CHECK(refused.message == "You have food enough");
+		CHECK(p.food == food);
+		CHECK(p.gold == 100);
+	}
+}
+
+TEST_CASE("tavern-food-days: too little gold for the whole fill: refused, no part of it sold") {
+	const ShopRow& tavern = *shopOf(partyTables(), "rimgaile");
+	Party p = party(27);
+	p.food = 6;
+	const Trade refused = buyFood(tavern, p);
+	CHECK_FALSE(refused.done);
+	CHECK(refused.message == "Not enough gold: 14 meals cost 28");
+	CHECK(p.food == 6);
+	CHECK(p.gold == 27);
+	p.gold = 28;
+	CHECK(buyFood(tavern, p).done);
+	CHECK(p.gold == 0);
+}
+
+TEST_CASE("tavern-food-days: the dead and stoned eat no meal, a cook saves some: a smaller fill") {
+	const ShopRow& tavern = *shopOf(partyTables(), "rimgaile");
+	Party p = party(100);
+	p.food = 0;
+	p.members[3].conditions.set(static_cast<size_t>(Condition::Dead));
+	CHECK(foodTitle(tavern, p) == "Food for 5 days: 30 gold");
+	p.members[2].conditions.set(static_cast<size_t>(Condition::Stoned));
+	CHECK(mealsMissing(tavern, p) == 10);
+	p.help.meals = 1; // a cook's (hirelings.h)
+	CHECK(buyFood(tavern, p).done);
+	CHECK(p.food == 5);
+	CHECK(p.gold == 90);
+}
+
+TEST_CASE("tavern-food-days: every tavern fills up to the longest road on foot out of its region, or more") {
+	int taverns = 0;
+	for (const auto& entry : std::filesystem::directory_iterator(CONTENT_DIR "maps/regions")) {
+		std::vector<std::string> errors;
+		const std::optional<Region> region = loadRegion(entry.path().string(), tables(), errors);
+		CAPTURE(entry.path().string());
+		REQUIRE(region.has_value());
+		const int longest = std::ranges::max(region->text.edges, {}, &RegionEdge::days).days;
+		for (const ShopRow& s : partyTables().shops) {
+			const std::string& building = tables().npc(s.keeper)->building;
+			if (s.meal == 0 || !std::ranges::contains(region->text.doors, building, &RegionDoor::screen))
+				continue;
+			CAPTURE(s.id);
+			CHECK(s.days >= longest);
+			taverns++;
+		}
+	}
+	CHECK(taverns == std::ranges::count_if(partyTables().shops, [](const ShopRow& s) { return s.meal > 0; }));
 }
 
 TEST_CASE("tavern-bed: a night for gold and no meal; refused when the purse is short; no beds at a smithy") {

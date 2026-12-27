@@ -1,0 +1,9 @@
+# Play-test of plan tavern-food-days: at the door of Rimgailė's tavern in Laumkiemis with food for a day and a half and
+# 100 gold: F goes in, Rimgailė's portrait shows her tiles.
+map pagirys
+at 242.96 263.49
+face 325
+time 10:00
+weather clear
+food 6
+gold 100

@@ -81,6 +81,7 @@ TEST_CASE("pagan-shops: each house has a door and one person inside") {
 TEST_CASE("pagan-shops: food at the tavern, a village's trade at the trader and the smith") {
 	CHECK(std::ranges::contains(tilesOf("ringaile", &shop("ringaile")), TalkOption::Kind::Food, &TalkOption::kind));
 	CHECK(shop("ringaile").bed == shop("rimgaile").bed);
+	CHECK(shop("ringaile").days == 7); // the road to Kernavė (plan tavern-food-days)
 	for (const char* id : {"rimtautas", "gailius"}) {
 		CAPTURE(id);
 		CHECK(std::ranges::contains(tilesOf(id, &shop(id)), TalkOption::Kind::Trade, &TalkOption::kind));

@@ -160,6 +160,7 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 | `slavic-shops`, `-tavern`, `-smith`, `-church` | Belozersk's stores (a fox fur sold to the party, a sale), a meal and a bed, the forge, the church heals and takes a donation (plan slavic-shops) |
 | `slavic-kremlin`, `-corner`, `-yard`, `-walk`, `-door`, `-bank` | the kremlin on its test map: from the road, a corner, the yard; through the gate, up to the terem's door; the bank keeps the party out (plan slavic-kremlin) |
 | `reputation`, `-hated`, `-grove` | a villager attacked: Unfriendly, on the Stats page; Kernavė's people attack a party the duke hates; a sacred grove named on entering (plan reputation) |
+| `tavern-food-days` | Rimgailė fills the food up to 5 days for the missing meals; greyed when full; after a rest the eaten day alone (plan tavern-food-days) |
 | `coach-walk` | on foot to Kernavė short of food: 5 days, the food gone, the party weak (plan coach) |
 | `free-look-screen-turn` | free look: the mouse leaves the view alone under the inventory and the spellbook; Tab with the book open keeps the pointer (plan free-look-screen-turn) |
 | `free-look-load-pointer` | a save made in free look loaded from the fixed camera captures the mouse, and the other way lets it go (plan free-look-load-pointer) |

@@ -1844,8 +1844,7 @@ count, the pointed one's price and stock in the heading; a click buys one into t
 (identified: the keeper says what it is), refused without the gold, the room or the stock. Sell and Identify: the
 selected character's pack (14 x 9, the doll's items stay on); what the shop does not buy (or cannot identify) is dim; a
 click sells it for its price, or identifies it for the fee. 1 to 4 or a click on a party bar portrait picks who trades.
-Escape goes back to the talk. A keeper with a meal price has a **Buy food for N** tile: a meal for each who eats at
-a rest. The message line says each trade or why not ("Not enough gold: the Sword costs 100", "No room in Egle's pack
+Escape goes back to the talk. A keeper with a meal price sells food (below). The message line says each trade or why not ("Not enough gold: the Sword costs 100", "No room in Egle's pack
 for the Sword", "Tautvydas does not buy the Healing potion").
 
 Prices: a shop asks the item's value and pays 30 % of it (`itemValue`; an unidentified one its base row's value alone,
@@ -1880,6 +1879,14 @@ Restocking (plan [quest-goods-sold-out](plan/solved/quest-goods-sold-out.bug.md)
 its whole stock again, and other enchanted pieces. The shelf changes when Trade is taken; what the party sold is not put
 on it. So nothing a quest needs from a shop runs out for longer than a week.
 
+Food (the user, 2026-12-26; plan tavern-food-days; the numbers are the agent's, approved): a tavern has a number of
+`days`. Buy food fills the party's food **up to** that many days, a day being the meals a rest eats ([Time](#time)), and
+never stacks: "Food for 5 days: 28 gold" is the price of the missing meals alone. A party with as much or more sees the tile
+greyed, "You have food enough", and keeps what it has. Too little gold for the whole fill: refused, no part is sold. A meal's price
+is fixed: no haggling, tongue or reputation moves it. Laumkiemis' tavern fills up to 5 days; the towns' inns (Kernavė,
+Ritterburg, Belozersk) and the tavern at Medvėgalis to 7. No tavern has fewer days than the longest road on foot out of
+its region takes (a unit test): that is why Medvėgalis, a village's, has 7.
+
 A keeper with a `bed` price has a **Rent a room for N** tile after Buy food (plan
 [tavern-bed](plan/solved/tavern-bed.feature.md); the agent's choices): the gold, then a night as a rest gives it
 (health, mana, the conditions a rest cures) with no meal eaten and no look for enemies. It takes 8 hours, or on until dawn
@@ -1904,7 +1911,7 @@ Implemented 2026-12-15 (plan calendar): day 1 is 25 May 1250; the real months, n
 highest at 12:20 at midwinter, 13:20 at midsummer (a smooth turn between, the user's clock: up 4:38 to 22:01 at
 midsummer, 8:45 to 15:54 at midwinter). Dawn and dusk: 45 minutes either side of sunrise and sunset; noon an hour
 either side of the sun's highest. A rest eats a meal for each character not dead or stoned (a new party has 12: three
-rests), heals every one of them to full health and mana and clears weak, afraid and unconscious; no rest or wait with a
+rests; a tavern fills the store up to its days: [Trade](#trade)), heals every one of them to full health and mana and clears weak, afraid and unconscious; no rest or wait with a
 hostile monster within 30 m or any chasing the party. The rest screen runs the clock at 160 game minutes a real second
 (8 hours in 3 s). Calendar is taught by Vaidotas until monks come (plan languages).
 

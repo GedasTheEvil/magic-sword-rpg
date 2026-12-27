@@ -16,8 +16,8 @@
 // Shops (plan village-shops, design.md Trade): shops.tsv's rows (ShopRow, shop_row.h), what the party bought
 // (Party::bought). A shop's keeper shows a Trade tile (its wares on the shelf: a click buys one into the selected
 // character's grid; that character's grid: a click sells an item, or has it identified for a fee) and, with a meal
-// price, a Buy food tile (a meal for each who eats at a rest). Prices by the item's value, haggled by the selected
-// character's Merchant skill. GL-free; tests/unit/shops_test.cpp.
+// price, a Buy food tile (the party's food filled up to so many days). Prices by the item's value, haggled by the
+// selected character's Merchant skill. GL-free; tests/unit/shops_test.cpp.
 
 // The shelf the wares lie on: a grid of the inventory's cells (MM's shop shelves), one picture per item for sale.
 constexpr int SHELF_WIDTH = 16, SHELF_HEIGHT = GRID_HEIGHT;
@@ -175,16 +175,20 @@ Trade repairFor(
 	int y,
 	const PriceTerms& terms
 );
-// A meal for each who eats at a rest (restFood, rest.h; at least one), into the party's food, for the purse.
+// The meals the party's food is short of the shop's days (plan tavern-food-days): a day is a rest's meals (restFood,
+// rest.h). 0: it has as much or more.
+[[nodiscard]] int mealsMissing(const ShopRow& shop, const Party& party);
+// Fills the party's food up to the shop's days: mealsMissing, for the purse. Refused when none is missing or the gold
+// is short of them all.
 Trade buyFood(const ShopRow& shop, Party& party);
 // A night in the tavern's room (plan tavern-bed), for the purse: the party rested (rest.h), no meal eaten. The caller
 // passes the time (bedMinutes, rest.h).
 Trade rentBed(const ShopRow& shop, Party& party);
 // The room's tile: "Rent a room for 5".
 [[nodiscard]] std::string bedTitle(const ShopRow& shop);
-// What buyFood asks: the meal price times the meals.
+// What buyFood asks: the meal price times the meals missing.
 [[nodiscard]] int foodPrice(const ShopRow& shop, const Party& party);
-// The Buy food tile's title: "Buy food for 8".
+// The Buy food tile's title: "Food for 5 days: 28 gold"; "You have food enough" when none is missing.
 [[nodiscard]] std::string foodTitle(const ShopRow& shop, const Party& party);
 
 #endif

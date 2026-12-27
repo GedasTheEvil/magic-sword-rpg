@@ -145,8 +145,9 @@ struct TalkAct {
 // Takes it: a topic says its text, a quest goes a step on (talkQuest, quests.h; `cells` the reward item's cells,
 // `selected` gets it first), a Learn tile has `selected` learn it (learn, knowledge.h; a skill: learnSkill,
 // skill_teachers.h; a rank: learnRank, rank_trainers.h), a Train tile has `selected` train a level (trainLevel,
-// training.h), Buy food buys a meal each, Rent a room rests the party, Cure cures it, Heal heals the party, Donate
-// gives the gold (temple.h), Steam bathes the party (bathhouse.h). A tile not `enabled` does nothing.
+// training.h), Buy food fills the party's food up to the shop's days, Rent a room rests the party, Cure cures it, Heal
+// heals the party, Donate gives the gold (temple.h), Steam bathes the party (bathhouse.h). A tile not `enabled` does
+// nothing.
 TalkAct
 act(const TalkOption& option,
 	const Talker& talker,

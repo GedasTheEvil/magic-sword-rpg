@@ -194,11 +194,16 @@ TEST_CASE("talk-tile-icons: a skill teacher's tile (plan skill-teachers) as a kn
 	checkRefused(tile("ugne", p, 2, Kind::Skill, "meditation"), p.members[2].name + " is not a member");
 }
 
-TEST_CASE("talk-tile-icons: Buy food says its price, in red when the purse is short") {
-	Party p = party(8);
-	checkPayable(tile("rimgaile", p, 0, Kind::Food), "Buy food for 8");
-	p.gold = 7;
-	checkGoldShort(tile("rimgaile", p, 0, Kind::Food), "Buy food for 8", "8");
+TEST_CASE("talk-tile-icons: Buy food says its price, in red when the purse is short; enough: greyed, no coin") {
+	Party p = party(28);
+	p.food = 6;
+	checkPayable(tile("rimgaile", p, 0, Kind::Food), "Food for 5 days: 28 gold");
+	p.gold = 27;
+	checkGoldShort(tile("rimgaile", p, 0, Kind::Food), "Food for 5 days: 28 gold", "28 gold");
+	p.food = 20; // plan tavern-food-days
+	checkRefused(tile("rimgaile", p, 0, Kind::Food), "You have food enough");
+	p.gold = 0; // the purse does not matter then
+	checkRefused(tile("rimgaile", p, 0, Kind::Food), "You have food enough");
 }
 
 TEST_CASE("talk-tile-icons: a tile that cannot be taken now does nothing") {

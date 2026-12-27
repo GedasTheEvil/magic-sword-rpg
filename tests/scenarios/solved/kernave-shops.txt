@@ -17,4 +17,5 @@ shot inside
 tile food
 wait 2
 expect gold < 1500
+expect food == 28
 shot fed
