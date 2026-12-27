@@ -81,7 +81,7 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   runs on HEAD in `tmp/baseline` (`baseline.sh`), a commit and push by the rules (`commit.sh`, its tests `commit_test.sh`; what a push must pass, `push_check.sh`), a
   worktree task started and finished (`lane.sh`, its tests `lane_test.sh`), the unit test shards (`unit_shards.sh`), the docs drift check
   (`docs_check.py`), the map picture (`map/render.py`, its test `map/render_test.py`), a region's first draft and its terrain
-  edits (`map/region_gen.py`, `map/terrain.py`), its decor scattered by surface and area or placed as a set
+  edits (`map/region_gen.py`, `map/terrain.py`), a dungeon's first draft (`map/dungeon_gen.py`), a region's decor scattered by surface and area or placed as a set
   (`map/decor.py`, the sets in `map/sets/`; their tests `map/*_test.py`), the terrain textures
   (`textures/terrain.py`), the indoor textures (`textures/surfaces.py`), the UI pictures
   (`textures/ui.py`, first painting only), the spell pictures (`textures/spells.py`), the letters (`textures/letters.py`), the furs (`textures/fur.py`), the wax and honey (`textures/wares.py`), the rune signs (`textures/runes.py`), the duke's sign (`textures/duke_sign.py`),

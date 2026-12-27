@@ -1,0 +1,22 @@
+# An example plan for tools/map/dungeon_gen.py: eight rooms, every shape, every kind of link. The map drafted from it is
+# content/maps/test/test-draft (scenario dungeon-draft walks it from the entrance to the vault).
+title The drafted halls
+music none
+ambient 0.4
+
+room mouth 20,60 size 8x8 floor 0 ceil 3.5
+entrance south mouth south
+room hall 20,42 size 16x12 floor 0 ceil 5 tex floor_slabs ceiling_rough wall_stone
+passage mouth hall
+room pool 44,42 size 14x12 floor -2 ceil 3 shape cave
+slope hall pool
+room well 44,20 size 10x10 floor 1 ceil 5 shape round
+stairs pool well
+room guard 20,20 size 10x8 floor 0 ceil 3.5 tex floor_slabs ceiling_rough wall_stone
+door hall guard
+room cell 4,20 size 6x6 floor 0 ceil 3
+secret guard cell
+room den 66,30 size 12x10 floor -2 ceil 2 shape cave
+crawl pool den
+room vault 66,8 size 10x8 floor 1.2 ceil 5
+passage well vault first x

@@ -1,0 +1,49 @@
+# Plan dungeon-draft: the map drafted from tools/map/dungeons/eight_rooms.txt walked from its entrance to the vault by
+# every kind of link: a passage, a door, a secret door, a slope down, a crawl, stairs up, a passage round a corner.
+map test-draft
+entrance south
+size 640x400
+quick 4 torchlight
+wait 2
+expect y == 0
+walk forward 20.5
+shot hall
+walk forward 10
+use
+wait 3s
+walk forward 11.5
+expect z < 21
+face 90
+walk forward 4
+use
+wait 4s
+walk forward 11
+expect x < 6
+shot cell
+face 270
+walk forward 15
+walk right 21
+expect z > 41
+walk forward 24.5
+expect y < -1.9
+shot pool
+walk forward 21.4
+face 0
+walk forward 11
+expect z < 31.5
+shot den
+face 180
+walk forward 11
+face 90
+walk forward 21.9
+face 0
+walk forward 21.5
+expect y > 0.9
+shot well
+face 270
+walk forward 22
+face 0
+walk forward 12
+expect y > 1.1
+expect z < 9.5
+shot vault

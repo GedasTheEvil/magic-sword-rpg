@@ -65,6 +65,7 @@ whole quest. Before writing or changing a quest: [docs/design.md](docs/design.md
 Outdoor regions: `tools/map/region_gen.py` writes a region's first draft once. From then on its PNGs (`heights.png`,
 `surfaces.png`) are the source, edited in place with `tools/map/terrain.py` (raise, lower, flatten, smooth, paint):
 never generate a region again unless asked, that drops every edit since. See it with `tools/map/render.py`.
+Dungeons: `tools/map/dungeon_gen.py` writes an `indoor.map` once from a text of rooms and links; from then on edit the map.
 Decor: `tools/map/decor.py scatter` (a forest by surface and area) and `place` (a set such as a farmstead), not by hand.
 
 ## Command whitelist

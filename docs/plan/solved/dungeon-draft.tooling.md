@@ -1,13 +1,13 @@
 # A dungeon drafting tool: rooms and passages to an indoor.map
 
-Status: draft 2026-12-26, size M, needs nothing first.
+Status: solved 2026-12-27. Was: draft 2026-12-26, size M, needs nothing first.
 
 ## Problem
 
 The user, 2026-12-26 (from the state of the game: dungeons are its biggest content gap). `tools/map/region_gen.py` drafts
 outdoor regions; an `indoor.map` is written by hand, vertex by vertex. Shared edges must match point for point, polygons
 wind clockwise, doors and exits count edges by number. At least four dungeons are to come (three proofs of plan
-[sorcerer-proofs](sorcerer-proofs.feature.draft.opus.md), Vilkakalnis).
+[sorcerer-proofs](../sorcerer-proofs.feature.draft.opus.md), Vilkakalnis).
 
 ## Plan
 
@@ -18,7 +18,7 @@ wind clockwise, doors and exits count edges by number. At least four dungeons ar
   A `--seed` only roughens cave walls.
 * Run once a dungeon, as `region_gen.py`: it refuses to write over a map; from then on `indoor.map` is the source.
 * Monsters, chests, traps and decor stay the author's, as comments with a place a room.
-* Syntax of the file: [design.md](../design.md#maps), Indoor details, Mover details. Look with `python3 tools/map/render.py`.
+* Syntax of the file: [design.md](../../design.md#maps), Indoor details, Mover details. Look with `python3 tools/map/render.py`.
 * Tests beside the tool, as `region_gen_test.py`: each room shape and link kind; the written map passes `bin/mapcheck`.
 * Docs: development.md or design.md (Maps, Tools), where-is-x.md, AGENTS.md (Maps) one line.
 

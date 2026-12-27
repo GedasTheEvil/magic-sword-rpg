@@ -10,7 +10,7 @@ agent's proposal, not refused). The last load has already gone: whatever the par
 
 ## Plan
 
-* An indoor map (plan [dungeon-draft](dungeon-draft.tooling.draft.opus.md) helps, not needed): the villagers' old galleries, the nykštukai's workshops, the
+* An indoor map (plan [dungeon-draft](solved/dungeon-draft.tooling.md) helps, not needed): the villagers' old galleries, the nykštukai's workshops, the
   crater of the stone, and at the bottom the **shut gate of the nykštukai's city**: no key, no way in before the path choice.
 * Hard for level 10 to 12. Traps and a secret door. A real treasure: about 5000 gold, most of a tavern (plan fort-buildings).
 * The clues are things, not talk: foreign coins and cloth in the hoards, a tally of loads, wire half drawn, a small **black cube**. Nobody can

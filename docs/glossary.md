@@ -24,6 +24,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | map common | | what every loaded map has in the game, outdoors or in: its name, header, decor boxes and looks; `common(world)` (plan map-common) | `MapCommon`, `game/world_scene.h` |
 | heightmap | | a region's 16-bit grey PNG: a height sample per cell corner, metres = base + grey x scale | `Region::heights`, `heightAt` |
 | region draft | | a region's first heightmap, surface map and skeleton region.map, generated once from a seed (flat spots, lakes, rivers, roads); its PNGs are then edited, never generated again (plan map-tools) | `tools/map/region_gen.py`, `tools/map/terrain.py` |
+| dungeon draft | | an indoor map's first indoor.map, written once from a short text of rooms and the ways between them (plan dungeon-draft); the file is then edited, never drafted again | `tools/map/dungeon_gen.py`, `tools/map/dungeons/` |
 | decor block | | a marked run of `decor` lines in region.map written by `tools/map/decor.py` (`# decor.py <command> <args>` to `# end decor.py`); a rerun with the same `--block` name or arguments replaces it, the hand-placed lines stay (plan decor-tool) | `tools/map/decor.py` |
 | decor set | | a group of decor with offsets from its centre and the ground to flatten under each (a farmstead: house, barn, haystack, cart), placed turned at a spot (plan decor-tool) | `tools/map/sets/*.tsv`, `decor.py place` |
 | surface map | | a region's indexed PNG: a surface kind per cell through the `surface N kind` legend | `Region::surfaces`, `readIndexedPng` |

@@ -1383,7 +1383,9 @@ check`. No map needs an `intended` mark yet; it comes with the first one-way dro
 filter). `tools/map/region_gen.py` makes a region's first draft from a seed; from then on its PNGs are the source,
 edited with `tools/map/terrain.py` (raise, flatten, smooth, paint), never generated again. Its decor: `tools/map/decor.py`
 scatters trees and bushes by surface and area and places a set of decor (a farmstead) at a spot, each run in a marked
-block of region.map that a rerun replaces (plan decor-tool); hand-placed lines stay. `bin/game --map PATH --at X Z`
+block of region.map that a rerun replaces (plan decor-tool); hand-placed lines stay. `tools/map/dungeon_gen.py` makes an
+indoor map's first draft from a short text of rooms and the ways between them (passage, slope, stairs, door, secret door, crawl;
+plan dungeon-draft): run once too, then `indoor.map` is the source; the monsters, chests and decor are the author's. `bin/game --map PATH --at X Z`
 (with `--shot`) shows a place at ground level.
 
 ## Items

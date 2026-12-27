@@ -142,6 +142,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Terrain textures and normal maps (grass, dirt, sand, road, rock, lakebed, field, forest, moss) | `tools/textures/terrain.py`, `media/textures/terrain/` |
 | Top-down map picture (regions; indoor maps by floor height, `--from --to`; collision boxes, `--boxes`) | `tools/map/render.py` |
 | Region first draft (seeded hills, flat spots, lakes, rivers, roads, surfaces by height and slope) | `tools/map/region_gen.py` |
+| Dungeon first draft (plan dungeon-draft): rooms and links in a short text to an indoor.map | `tools/map/dungeon_gen.py`, the example `tools/map/dungeons/eight_rooms.txt` |
 | Terrain edits of a region's PNGs (raise, lower, flatten, smooth, paint) | `tools/map/terrain.py` |
 | Region decor by tool: a forest scatter by surface and area, a house set (farmstead) at a spot; marked blocks in region.map | `tools/map/decor.py`, `tools/map/sets/` |
 | First region Pagirys (village Laumkiemis with its gardens, boats and stable yard (plan laumkiemis-yard), lake, river, fields, hill fort, grove, forest, bog; the game's default map) | `content/maps/regions/pagirys/`, `game/options.h` |
