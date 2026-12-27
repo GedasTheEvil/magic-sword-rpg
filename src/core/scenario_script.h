@@ -41,6 +41,7 @@ enum class Cmd : std::uint8_t {
 	Forget,
 	Quest,
 	Reputation,
+	Path,
 	Gold,
 	Food,
 	Hire,

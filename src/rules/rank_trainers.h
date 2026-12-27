@@ -14,8 +14,8 @@
 // RANK` lines (talk.h) teaches a character the skill's next rank for gold, once its level reaches the rank's, up to
 // the class's maximum (canRaiseRank, character.h). The price: the rank's in skill_ranks.tsv, fixed (the user,
 // 2026-12-22): no Merchant haggle, no tongue, nothing makes it cheaper or dearer. A guild teaches its members alone.
-// Master and above of a magic school: refused until the party can choose its path (plan path-choice). GL-free;
-// tests/unit/rank_trainers_test.cpp.
+// Master and above of a magic school only on the lesson's path (lessonPath, plan path-choice). GL-free;
+// tests/unit/rank_trainers_test.cpp, path_choice_test.cpp.
 
 // The talk's rank lessons (null: none) in skills the character's class can learn at all (skills.tsv), whatever its
 // highest rank: a tile each, the others are not listed.
@@ -25,10 +25,16 @@
 // What the rank costs: its price in skill_ranks.tsv, the same for everyone.
 [[nodiscard]] int rankPrice(const PartyTables& tables, Rank rank);
 
+// The path a party must be on for the lesson (plan path-choice; design.md, The path): master of an elemental or a self
+// school its teacher's, their grandmaster the Pagan and the Christian, Light and Dark their own at any rank; none: open
+// to all.
+[[nodiscard]] Path lessonPath(const RankTeaching& lesson);
+
 // Why member `member` can or cannot learn the rank: NoOne (no such member), Unable (not conscious), ClassCannot (above
 // the class's maximum), Has (at that rank or above), NotMember (`shop` is a guild's and the member not in it),
-// NotKnown (the skill itself), RankBefore (the rank below it is missing), Path (master or above of a magic school),
-// Level (the skill's too low), Gold. Checked in that order.
+// NotKnown (the skill itself), RankBefore (the rank below it is missing), Path (the lesson is a
+// path's and the party has chosen none), OtherPath (it chose the other one), Level (the skill's too low), Gold. Checked
+// in that order.
 enum class RankLearnCheck : std::uint8_t {
 	Ok,
 	NoOne,
@@ -39,6 +45,7 @@ enum class RankLearnCheck : std::uint8_t {
 	NotKnown,
 	RankBefore,
 	Path,
+	OtherPath,
 	Level,
 	Gold
 };
@@ -66,8 +73,8 @@ RankLesson learnRank(
 );
 // The character's tile, after canLearnRank: "Expert Fire magic for 500" (Ok, Gold), else why not: "Expert needs Fire
 // magic level 4", "No Hunter is an expert in Air magic", "Egle is an expert in Fire magic", "Egle does not know Fire
-// magic", "Egle is no expert in Fire magic", "Not before the party chooses its path", "Egle is not a member", "Egle
-// cannot learn now".
+// magic", "Egle is no expert in Fire magic", "Not before the party chooses its path", "Only on the Pagan path", "Egle
+// is not a member", "Egle cannot learn now".
 [[nodiscard]] std::string
 learnRankTitle(const PartyTables& tables, const Character& c, const RankTeaching& lesson, RankLearnCheck check);
 

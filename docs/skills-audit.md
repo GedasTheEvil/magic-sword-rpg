@@ -10,8 +10,8 @@ Towns: L Laumkiemis, K Kernavė, M Medvėgalis, R Ritterburg, B Belozersk.
 ## Ranks and classes
 
 N, E, M, G: the highest rank for tier 1, tier 2, tier 3 Light, tier 3 Dark (`skills.tsv`). Grandmaster is a third tier
-class's alone, and the third tier waits for plan [path-choice](plan/path-choice.feature.draft.opus.md): nobody reaches it
-today. Master takes a second tier class. Master of a magic school is always refused (`rank_trainers.cpp:71`, the path).
+class's alone, and the third tier waits for plan [third-promotions](plan/third-promotions.feature.draft.opus.md): nobody reaches it
+today. Master takes a second tier class. Master of a magic school asks a teacher of the party's path (`lessonPath`), and there is none yet.
 
 | Skill | Fighter | Hunter | Missionary | Sorcerer | Herbalist |
 |---|---|---|---|---|---|

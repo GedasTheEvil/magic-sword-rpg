@@ -523,6 +523,13 @@ class Reader {
 				party.standing[std::string(at(1))] = s;
 			return true;
 		}
+		if (tag == "path") { // plan path-choice: missing in an older save, none chosen
+			const auto* path = std::ranges::find(PATH_WORDS, at(1));
+			if (path == PATH_WORDS.end())
+				return bad();
+			party.path = static_cast<Path>(path - PATH_WORDS.begin());
+			return true;
+		}
 		if (tag == "bought") {
 			int count = 0;
 			if (!num(3, count))
@@ -859,6 +866,8 @@ std::string writeSave(const GameState& g, const SaveHead& head) {
 			out.put("quest-piece", id, piece);
 	for (const auto& [id, s] : g.party.standing)
 		out.put("reputation", id, s.points, s.donations, s.donatedFrom);
+	if (g.party.path != Path::None)
+		out.put("path", PATH_WORDS[static_cast<size_t>(g.party.path)]);
 	for (const auto& [shop, items] : g.party.bought)
 		for (const auto& [item, count] : items)
 			out.put("bought", shop, item, count);

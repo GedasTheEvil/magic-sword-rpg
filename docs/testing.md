@@ -203,6 +203,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `know ID` | Setup. Every member knows ID (`knowledge.tsv`; plan knowledge; `know cartography`); one member: `award N ID`. |
 | `forget ID` | Setup. No member knows ID (`knowledge.tsv`; plan foraging-knowledge; `forget foraging`: a party without a herbalist's). |
 | `reputation FACTION N` | Setup. The party's reputation with the faction (`factions.tsv`), below 0 too (plan reputation; `reputation duke -30`: Hated). |
+| `path christian\|pagan` | Setup. The party has chosen its path, as by the oath: the reputations with the Order and the Balts move too (plan path-choice; a `reputation` line after it wins). |
 | `quest ID [met\|done]` | Setup. The party has quest ID (`quests.tsv`) given, its goal not met (plan village-quests; `quest bat_cave`); with `met`, a kill goal met, the reward to fetch (plan promotion-quests); with `done`, done, without its rewards (plan travel-locks). |
 | `gold N` | Setup. The party's purse holds N gold (plan knowledge; `gold 600`). |
 | `food N` | Setup. The party's food (plan calendar; `food 2`: too little for a rest). A new party has 12. |

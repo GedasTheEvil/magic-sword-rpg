@@ -7,8 +7,8 @@
 Edges, from the quest that comes first: `needs` (done before this is offered), `during` (offered while that one runs),
 `with` (taken together with it), `item ID` (that one rewards or hands over what this goal brings).
 Notes: a quest item a goal asks for that no quest, map or shop gives; a rewarded or handed over quest item nothing
-uses (a goal, a talk `needs`, a map's `key` lock); a `later` piece; a tier 2 class no quest promotes to (tier 3 follows the party's path, no quest). Notes are not
-errors: an unfinished story has dead ends on purpose (not in `make check`; bin/tablecheck checks the tables).
+uses (a goal, a talk `needs`, a map's `key` lock); a `later` piece; a tier 2 class no quest promotes to (tier 3,
+`promote CLASS path`, is not checked). Notes are not errors: an unfinished story has dead ends on purpose (not in `make check`; bin/tablecheck checks the tables).
 """
 
 import argparse
@@ -153,6 +153,8 @@ def details(content, q):
         reward.append(q["item"])
     if q.get("promote"):
         reward.append(f"promote {q['promote']}")
+    if q.get("path"):
+        reward.append(f"path {q['path']}")
     out = [f"giver: {giver}", f"goal: {q['goal']}", f"reward: {', '.join(reward) or '-'}"]
     taken = [f"{q['advance']} gold"] if q.get("advance") else []
     taken += q.get("gives", "").split()

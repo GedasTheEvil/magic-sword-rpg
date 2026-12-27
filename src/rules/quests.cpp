@@ -6,6 +6,7 @@
 #include "../world/item_row.h"
 #include "../world/people_row.h"
 #include "../world/rule_names.h"
+#include "party_path.h"
 #include "party_tables.h"
 #include "quest_row.h"
 #include "../world/map_lines.h"
@@ -247,7 +248,9 @@ std::string reward(
 	for (int m = 0; m < PARTY_SIZE; m++)
 		grant(partyTables, party, m, quest.award);
 	std::string message = rewardText(tables, quest, experience);
-	if (const ClassRow* to = partyTables.classRow(quest.promote))
+	for (const std::string& text : choosePath(tables, party, quest.path)) // plan path-choice: before a promotion by it
+		message += ". " + text;
+	if (const ClassRow* to = promotionOf(partyTables, quest, party.path))
 		if (const std::string text = promoteParty(partyTables, party, *to); !text.empty())
 			message += ". " + text;
 	std::vector<std::pair<std::string, int>> moved = quest.reputation; // plan reputation
@@ -257,6 +260,14 @@ std::string reward(
 		if (const std::string text = changeReputation(tables, party, whose, by); !text.empty())
 			message += ". " + text;
 	return message;
+}
+
+// Why the party's path stops the quest now (plan path-choice): it sets a path and the party has one, or promotes by it
+// and the party has none; empty: it does not.
+std::string pathRefusal(const Party& party, const QuestRow& quest) {
+	if (quest.path != Path::None)
+		return party.path != Path::None ? "The party has chosen " + pathName(party.path) + " already" : "";
+	return quest.promoteByPath && party.path == Path::None ? "Not before the party chooses its path" : "";
 }
 
 // A quest in pieces asked about: every missing piece the party holds whole is taken and pays its share; the last one
@@ -350,7 +361,8 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 									 {"advance"},	  {"reputation"}, // plan reputation
 									 {"promote"}, // plan promotion-quests
 									 {"part"},		  {"with"}, // plan dukes-errand
-									 {"gives"},		  {"during"}}; // plan errand-gifts
+									 {"gives"},		  {"during"}, // plan errand-gifts
+									 {"path"}}; // plan path-choice
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
 	std::vector<QuestRow> rows;
@@ -383,7 +395,13 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 			q.reputation = *moved;
 		else
 			r.error("reputation", why);
-		q.promote = r.id("promote");
+		if (const std::vector<std::string> promote = r.ids("promote"); !promote.empty()) {
+			q.promote = promote[0];
+			q.promoteByPath = promote.size() == 2 && promote[1] == "path"; // plan path-choice
+			if (promote.size() > 1 && !q.promoteByPath)
+				r.error("promote", "CLASS or CLASS path");
+		}
+		q.path = static_cast<Path>(r.choice("path", PATH_WORDS, 0));
 		q.part = r.text("part");
 		if (const auto pieces = static_cast<int>(q.goal.pieces.size()); pieces > 0) {
 			if (q.part.empty())
@@ -503,6 +521,8 @@ bool questDone(const Party& party, std::string_view quest) {
 }
 
 bool questOpen(const Party& party, const QuestRow& quest) {
+	if (!pathRefusal(party, quest).empty())
+		return false;
 	if (!quest.during.empty()) {
 		const auto it = party.quests.find(quest.during);
 		if (it == party.quests.end() || !it->second.given || it->second.done)
@@ -613,6 +633,15 @@ std::string questLogLine(const Party& party, const QuestRow& quest) {
 	);
 }
 
+const ClassRow* promotionOf(const PartyTables& tables, const QuestRow& quest, Path path) {
+	if (!quest.promoteByPath)
+		return tables.classRow(quest.promote);
+	const auto row = std::ranges::find_if(tables.classes, [&](const ClassRow& c) {
+		return c.from == quest.promote && c.path == path;
+	});
+	return row != tables.classes.end() ? &*row : nullptr;
+}
+
 std::string promoteParty(const PartyTables& tables, Party& party, const ClassRow& to) {
 	const ClassRow& base = tables.baseClass(to);
 	std::string names;
@@ -648,7 +677,11 @@ QuestTalk talkQuest(
 	const std::function<ItemCells(const ItemRow&)>& cells,
 	std::string_view faction
 ) {
-	switch (questStep(party, quest)) {
+	const QuestStep step = questStep(party, quest);
+	if (step != QuestStep::Done) // plan path-choice: the other side's oath once one is sworn
+		if (std::string why = pathRefusal(party, quest); !why.empty())
+			return {quest.waiting, std::move(why)};
+	switch (step) {
 	case QuestStep::Offer:
 		return takeQuest(tables, partyTables, party, selected, quest, cells, faction);
 	case QuestStep::Waiting:

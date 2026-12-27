@@ -31,10 +31,6 @@ constexpr std::array<const char*, 4> SKILL_GROUP_NAMES = {"weapon", "armour", "m
 enum class Casting : std::uint8_t { None, Intellect, Personality, Both };
 constexpr std::array<const char*, 4> CASTING_NAMES = {"none", "intellect", "personality", "both"};
 
-// The third tier's choice, the party's path: the Christian (Light) or the Pagan (Dark).
-enum class Path : std::uint8_t { None, Light, Dark };
-constexpr std::array<const char*, 3> PATH_NAMES = {"", "light", "dark"};
-
 // Where a character comes from (plan class-homelands, game-lore.md Classes and homelands): its names (names.tsv) and
 // what it knows from birth (knowledge.tsv's start).
 enum class Homeland : std::uint8_t { Baltic, Germanic, Slavic };

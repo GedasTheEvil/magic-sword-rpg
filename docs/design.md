@@ -385,6 +385,12 @@ promotion follows the party's path. The path gates:
   before the choice, as far as the character's class and promotions allow (the user, 2026-12-15).
 * Light and Dark are learned only after the third promotion: Light on the Christian path, Dark on the Pagan path,
   never both.
+* Built (plan [path-choice](plan/path-choice.feature.md); the agent's choices): the party's path is none until a
+  quest with the reward `path christian|pagan` (quests.tsv) sets it, once; the reputations move with it. Such a quest is
+  not offered, and not rewarded, to a party that has a path. A talk file's master of an elemental or a self school names
+  its teacher's side (`trains fire master pagan`). The Awards page shows the path to everyone, first under Promotions. No
+  quest sets it yet (plan [path-envoys](plan/path-envoys.feature.draft.opus.md)), and no one teaches master of magic yet
+  (plan [magic-master-teachers](plan/magic-master-teachers.feature.draft.opus.md)).
 * Light targets the undead and the demons above all (the user, 2026-12-20; [game-lore.md](game-lore.md#creatures)):
   its spells hit them hardest or work only on them. A demon is marked like an undead (a `demon` column beside
   `undead` in monsters.tsv, when the first demon comes). Spirit's Turn Undead is the weak version; Light's are far
@@ -1100,7 +1106,7 @@ refused, nothing changes. A potion dropped on the doll is drunk by that characte
 `effect` and `amount`: heal, cure_poison; might and resist for a time, [Alchemy](#alchemy)), even when it does nothing now (MM's way); on
 a portrait it goes into that character's pack. The dead cannot drink. Stats and Skills show their page in the grid's place (plans
 character-stats-page, character-skills-page). A portrait shows that character. An Awards page (plan [awards-page](plan/solved/awards-page.feature.md), MM's; the fourth button, key A): the character's
-own knowledge (plan knowledge-per-person), promotions and quests done, a heading per kind, each in the order earned; a
+own knowledge (plan knowledge-per-person), the party's path (plan path-choice), promotions and quests done, a heading per kind, each in the order earned; a
 right-click on a row its longer text; a long list scrolls with the wheel. A quest done is awarded to all four, a
 promotion to the one promoted (`content/tables/awards.tsv`; granted by the quest and promotion code; `honorary_*` to all four of a party without the class).
 
@@ -1765,6 +1771,10 @@ A whole quest pays 8000 experience each, about what a party of level 10 needs fo
   bought from Skaistė in Kernavė (plan [alchemy-master](plan/solved/alchemy-master.feature.md)), who is no master
   yet. Promoted, they learn the master's rank from Milda.
 
+**Promotions** to the third tier: the reward `promote CLASS path` (a tier 2 class; plan path-choice) moves its members on
+to the tier 3 row of the party's path, with that row's awards; it is offered only once the party has a path. The
+quests and their givers: plan [third-promotions](plan/third-promotions.feature.draft.opus.md).
+
 The first map's: the herb woman Žieda, 5 chanterelles and 5 bilberries (60 gold, 150 experience, a healing potion);
 the elder Vaidotas, the rats round the granary and the barns (150 gold, 300 experience); the hunter Eitvilas, every
 bat in the bat cave (200 gold, 500 experience, his bow).
@@ -1820,7 +1830,7 @@ the Balts' (the party's own is Vilkakalnis).
 * An animal killed in a sacred forest: -10 with the Balts. Only a kill, and never of a beast that attacked first. A
   forest is a `sacred X Z RADIUS NAME...` line of region.map, its name shown on entering; `animal` in monsters.tsv says what
   counts as one. So far: the grove of Medvėgalis, with three crows (the agent's choice).
-* The path (`pathChosen`, called by nothing until plan [path-choice](plan/path-choice.feature.draft.opus.md)): Christian +20
+* The path (`choosePath`, `pathChosen`; plan [path-choice](plan/path-choice.feature.md)): Christian +20
   with the Order and -20 with the Balts, pagan the other way round.
 
 **What it does.** Prices: 1 % a point, at most 25 %, on buying, selling, repairs and a new skill's fee, on top of the

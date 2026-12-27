@@ -74,7 +74,7 @@ constexpr RankTeaching FIRE_EXPERT{Skill::Fire, Rank::Expert, 0};
 
 TEST_CASE("rank-trainers: a `trains SKILL RANK` line beside a training hall's `trains MAX`; bad ones are errors") {
 	MapErrors errors("t.txt");
-	const Talk t = parseTalk("greeting\nHi.\ntrains 10\ntrains fire expert\ntrains fire  master\n", errors);
+	const Talk t = parseTalk("greeting\nHi.\ntrains 10\ntrains fire expert\ntrains fire  master  pagan\n", errors);
 	CHECK(errors.all().empty());
 	CHECK(t.trains == 10);
 	REQUIRE(t.ranks.size() == 2);
@@ -87,6 +87,11 @@ TEST_CASE("rank-trainers: a `trains SKILL RANK` line beside a training hall's `t
 		  "trains fire normal",
 		  "trains fire great",
 		  "trains fire expert master",
+		  "trains fire master", // plan path-choice: whose master?
+		  "trains fire master light",
+		  "trains fire expert pagan",
+		  "trains fire grandmaster pagan",
+		  "trains sword master pagan",
 		  "trains air expert\ntrains air expert"}) {
 		CAPTURE(bad);
 		MapErrors found("t.txt");
@@ -207,8 +212,8 @@ TEST_CASE("rank-trainers: each refusal says why and changes nothing") {
 TEST_CASE("rank-trainers: up to the class's maximum; the rank before first; no master of magic before the path") {
 	Party p = party(100000);
 	Character& c = p.members[0];
-	const auto check = [&](Skill skill, Rank rank) {
-		return canLearnRank(shipped().party, p, 0, {skill, rank, 0}, nullptr);
+	const auto check = [&](Skill skill, Rank rank, Path path = Path::None) {
+		return canLearnRank(shipped().party, p, 0, {skill, rank, 0, path}, nullptr);
 	};
 	setSkill(c, Skill::Sword, 10, Rank::Normal);
 	CHECK(check(Skill::Sword, Rank::Expert) == RankLearnCheck::Ok);
@@ -228,9 +233,9 @@ TEST_CASE("rank-trainers: up to the class's maximum; the rank before first; no m
 
 	c.classId = "sorcerer_elementalist";
 	setSkill(c, Skill::Fire, 7, Rank::Expert);
-	CHECK(check(Skill::Fire, Rank::Master) == RankLearnCheck::Path);
+	CHECK(check(Skill::Fire, Rank::Master, Path::Dark) == RankLearnCheck::Path);
 	CHECK(
-		learnRankTitle(shipped().party, c, {Skill::Fire, Rank::Master, 0}, RankLearnCheck::Path) ==
+		learnRankTitle(shipped().party, c, {Skill::Fire, Rank::Master, 0, Path::Dark}, RankLearnCheck::Path) ==
 		"Not before the party chooses its path"
 	);
 }

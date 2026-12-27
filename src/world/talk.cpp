@@ -240,19 +240,31 @@ class Reader {
 		talk.trains = level;
 	}
 
-	// `trains SKILL RANK` (plan rank-trainers).
-	void trainsRank(int number, std::string_view skillId, std::string_view rankName) {
+	// `trains SKILL RANK [PATH]` (plans rank-trainers, path-choice).
+	void trainsRank(int number, std::string_view skillId, std::string_view rankAndPath) {
+		const std::string_view rankName = rankAndPath.substr(0, rankAndPath.find_first_of(" \t"));
+		const std::string_view pathName = trimmed(rankAndPath.substr(rankName.size()));
 		const auto* skill = std::ranges::find(SKILL_NAMES, skillId);
 		const auto* rank = std::ranges::find(RANK_NAMES, rankName);
 		if (skill == SKILL_NAMES.end() || rank == RANK_NAMES.end() || rank == RANK_NAMES.begin()) {
 			errors.add(number, "'trains SKILL RANK': a skill id of skills.tsv, then expert, master or grandmaster");
 			return;
 		}
+		const auto* path = std::ranges::find(PATH_WORDS, pathName);
+		if (path == PATH_WORDS.end()) {
+			errors.add(number, "'trains SKILL RANK PATH': the path is christian or pagan");
+			return;
+		}
 		const RankTeaching lesson{
 			static_cast<Skill>(skill - SKILL_NAMES.begin()),
 			static_cast<Rank>(rank - RANK_NAMES.begin()),
-			number
+			number,
+			static_cast<Path>(path - PATH_WORDS.begin())
 		};
+		if (taughtByPath(lesson.skill, lesson.rank) != (lesson.path != Path::None)) {
+			errors.add(number, "'trains': master of an elemental or a self school, and only it, names a path");
+			return;
+		}
 		const bool again = std::ranges::any_of(talk.ranks, [&](const RankTeaching& t) {
 			return t.skill == lesson.skill && t.rank == lesson.rank;
 		});

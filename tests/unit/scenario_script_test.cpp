@@ -55,6 +55,15 @@ TEST_CASE("Scenario script: forget ID, a setup line (plan foraging-knowledge)") 
 	CHECK(s.setupEnd == 1);
 }
 
+TEST_CASE("Scenario script: path christian|pagan, a setup line (plan path-choice)") {
+	const script::Script s = good("path pagan\nwait 1\n");
+	CHECK(s.commands[0].cmd == Cmd::Path);
+	CHECK(s.commands[0].word == "pagan");
+	CHECK(s.setupEnd == 1);
+	CHECK(bad("path dark\nwait 1\n").contains("christian or pagan"));
+	CHECK(bad("path\nwait 1\n").contains("christian or pagan"));
+}
+
 TEST_CASE("Scenario script: an example of every command, the setup before the run") {
 	const script::Script s = good(
 		"# a comment line\n"

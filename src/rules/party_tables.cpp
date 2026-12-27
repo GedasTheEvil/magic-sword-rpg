@@ -1,4 +1,5 @@
 #include "party_tables.h"
+#include "party_path.h"
 #include "../world/rule_names.h"
 
 #include "character.h"
@@ -803,10 +804,23 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 			continue;
 		if (const ClassRow* to = tables.classRow(q.promote); to == nullptr || to->tier != 2)
 			questErrors.add(q.line, "promote: '" + q.promote + "' is not a tier 2 class in classes.tsv");
-		for (const std::string& id : {"promotion_" + q.promote, "honorary_" + q.promote})
-			if (const AwardRow* a = tables.award(id);
-				a == nullptr || a->kind != AwardKind::Promotion || a->classId != q.promote)
-				questErrors.add(q.line, "promote: no promotion award '" + id + "' in awards.tsv");
+		for (const Path path : {Path::Light, Path::Dark}) { // the same row on both, or one for each (plan path-choice)
+			const ClassRow* to = promotionOf(tables, q, path);
+			if (to == nullptr) {
+				if (q.promoteByPath)
+					questErrors.add(
+						q.line,
+						"promote: no tier 3 class after '" + q.promote + "' on " + pathName(path) + " in classes.tsv"
+					);
+				continue;
+			}
+			if (path == Path::Dark && !q.promoteByPath)
+				break;
+			for (const std::string& id : {"promotion_" + to->id, "honorary_" + to->id})
+				if (const AwardRow* a = tables.award(id);
+					a == nullptr || a->kind != AwardKind::Promotion || a->classId != to->id)
+					questErrors.add(q.line, "promote: no promotion award '" + id + "' in awards.tsv");
+		}
 	}
 	keep(errors, questErrors);
 	MapErrors partyErrors(dir + "/party_default.tsv");

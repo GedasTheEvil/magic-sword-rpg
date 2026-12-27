@@ -36,6 +36,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Forget, "forget", "ID", true, false},
 	CommandDef{Cmd::Quest, "quest", "ID [met|done]", true, false},
 	CommandDef{Cmd::Reputation, "reputation", "FACTION N", true, false},
+	CommandDef{Cmd::Path, "path", "christian|pagan", true, false},
 	CommandDef{Cmd::Gold, "gold", "N", true, false},
 	CommandDef{Cmd::Food, "food", "N", true, false},
 	CommandDef{Cmd::Hire, "hire", "NPC", true, false},
@@ -332,6 +333,11 @@ std::string parseSetupArgs(Command& c) {
 		c.a = static_cast<float>(*n);
 		return {};
 	}
+	case Cmd::Path: // plan path-choice
+		if (w.size() != 1 || (w[0] != "christian" && w[0] != "pagan"))
+			return "christian or pagan";
+		c.word = w[0];
+		return {};
 	case Cmd::Time: {
 		const std::optional<int> minute = w.size() == 1 ? parseClock(w[0]) : std::nullopt;
 		if (!minute)

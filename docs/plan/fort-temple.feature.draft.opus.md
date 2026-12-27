@@ -1,6 +1,6 @@
 # The fort's temple by the path: a priest or a Krivis, the Missionary's third promotion
 
-Status: draft 2026-12-20, size M, needs [fort-church](fort-church.feature.draft.opus.md), [path-choice](path-choice.feature.draft.opus.md) first. On hold: waits for the fort arc and the path-choice event; the user, 2026-12-20.
+Status: draft 2026-12-20, size M, needs [fort-church](fort-church.feature.draft.opus.md), [path-choice](path-choice.feature.md) first. On hold: waits for the fort arc and the path-choice event; the user, 2026-12-20.
 
 ## Idea
 

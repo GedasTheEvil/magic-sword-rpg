@@ -51,6 +51,9 @@ struct QuestRow {
 	std::vector<std::string> gives; // items/ ids handed to the party when it is taken (plan dukes-errand)
 	int gold = 0, experience = 0; // the reward: gold to the purse, experience to each member not dead
 	std::string promote; // the tier 2 class row it promotes the party's members of the class to (plan promotion-quests)
+	// `promote` names a tier 2 row, and its members go on to the tier 3 row of the party's path (plan path-choice).
+	bool promoteByPath = false;
+	Path path = Path::None; // the path it sets for the party (plan path-choice); none: it sets none
 	std::string item; // the reward's item (an items/ row), to the selected one's grid or the next one's; empty: none
 	// How it moves the reputations (plan reputation), each faction id and by how much; empty: REPUTATION_QUEST up with
 	// the faction of the land it was given in.

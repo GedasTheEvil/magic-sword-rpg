@@ -26,7 +26,8 @@
 // (quests done before it is offered) advance (gold when it is taken) and
 // reputation (`FACTION:+N[,FACTION:-N]...`, plan reputation), promote and part (plan promotion-quests), with (taken
 // together with that quest) and gives (items handed over when it is taken; both plan dukes-errand), during (offered
-// while that quest is given and not done, plan errand-gifts). The goal is `bring ITEM N [ITEM N]...`, `kill MAP
+// while that quest is given and not done, plan errand-gifts), path (christian or pagan: the party takes it, plan
+// path-choice). The goal is `bring ITEM N [ITEM N]...`, `kill MAP
 // [MONSTER]...` or `pieces NAME WHAT | NAME WHAT...` (QuestPiece). Its own errors (a bad goal, an id again) into
 // `errors`.
 std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors);
@@ -45,7 +46,9 @@ void checkQuests(
 // Whether the quest is done (rewarded): what a quest's `needs`, a region's locked edge and a locked coach ask (plan
 // travel-locks).
 [[nodiscard]] bool questDone(const Party& party, std::string_view quest);
-// Whether its `needs` are all done (plan quest-deliver), and its `during` quest given and not done (plan errand-gifts).
+// Whether its `needs` are all done (plan quest-deliver), and its `during` quest given and not done (plan errand-gifts),
+// and its path rule holds (plan path-choice): one that sets the path only while the party has none, one that promotes
+// by it only once it has one.
 [[nodiscard]] bool questOpen(const Party& party, const QuestRow& quest);
 
 // The ways a quest opens (plan travel-locks) name one of quests.tsv: a region's `edge ... needs QUEST` lines and its
@@ -93,9 +96,12 @@ pieceHeld(const Tables& tables, const Party& party, const QuestPiece& piece);
 // The quest's line in the log: its `log`, with "(1 of 4)" for one in pieces.
 [[nodiscard]] std::string questLogLine(const Party& party, const QuestRow& quest);
 
-// The promotion to the tier 2 row `to` (MM's: every member of the class at once): each member of the row it promotes
-// from, changed (changeClass) and given the award `promotion_<row>`; a party with no member of the class: all four
-// the award `honorary_<row>`. The message line's text; empty when its members of the class were promoted before.
+// The class row the quest promotes to, for a party on `path`: its `promote` row, or by the path the tier 3 row after it
+// (plan path-choice). Null: it promotes to none, or not without a path.
+[[nodiscard]] const ClassRow* promotionOf(const PartyTables& tables, const QuestRow& quest, Path path);
+// The promotion to the tier 2 or 3 row `to` (MM's: every member of the class at once): each member of the row it
+// promotes from, changed (changeClass) and given the award `promotion_<row>`; a party with no member of the class: all
+// four the award `honorary_<row>`. The message line's text; empty when its members of the class were promoted before.
 std::string promoteParty(const PartyTables& tables, Party& party, const ClassRow& to);
 
 // The quest's tile clicked: a step on (questStep). What the giver says, and the message line's text (empty: none).

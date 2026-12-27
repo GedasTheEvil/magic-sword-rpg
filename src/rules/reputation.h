@@ -48,7 +48,7 @@ constexpr int DONATION_POINTS = 10;
 std::string donated(const Tables& tables, Party& party, std::string_view faction, double now);
 
 // The third tier's choice (Path): Light, the Christian: up with the Order, down with the Balts; Dark, the pagan: the
-// other way round. The quest line calls it once it is in the game (plan path-choice). A message each.
+// other way round. choosePath (party_path.h) calls it. A message each.
 std::vector<std::string> pathChosen(const Tables& tables, Party& party, Path path);
 
 #endif

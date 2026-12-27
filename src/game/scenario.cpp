@@ -8,6 +8,7 @@
 #include "../core/timer.h"
 #include "../render/ui_draw.h"
 #include "../render/gl/gl_includes.h"
+#include "../rules/party_path.h"
 #include "../rules/reputation.h"
 #include "../rules/awards.h"
 #include "../rules/character_screen.h"
@@ -596,8 +597,8 @@ void foldSetup() {
 			s.startDate = std::array<int, 3>{date.day, date.month, date.year};
 			break;
 		}
-		default: // give, without, wear, spell, quick: giveItems; award, know, forget, quest, gold, food, health, hire,
-				 // follow: grantAwards; visited: markVisited; plot: setPlots
+		default: // give, without, wear, spell, quick, reputation, path: giveItems; award, know, forget, quest, gold,
+				 // food, health, hire, follow: grantAwards; visited: markVisited; plot: setPlots
 			break;
 		}
 	}
@@ -706,6 +707,13 @@ void giveItems(const Tables& tables, Party& party, std::vector<std::string>& err
 				);
 			else
 				party.standing[c.word].points = static_cast<int>(c.a);
+			continue;
+		}
+		if (c.cmd == Cmd::Path) { // plan path-choice: as the oath, the reputations too
+			if (choosePath(tables, party, c.word == "pagan" ? Path::Dark : Path::Light).empty())
+				errors.push_back(
+					std::format("{} line {}: {}: the party has a path already", gRun.path, c.line, c.text)
+				);
 			continue;
 		}
 		if (c.cmd == Cmd::Without) { // as --without (plan kernave-duke: the steward without the duke's letter)

@@ -4,6 +4,7 @@
 #include "knowledge.h"
 #include "../world/rule_names.h"
 #include "class_row.h"
+#include "party_path.h"
 #include "party_tables.h"
 #include "shop_row.h"
 #include <algorithm>
@@ -18,8 +19,6 @@ std::optional<Rank> classMaximum(const PartyTables& tables, const Character& c, 
 	const ClassRow* row = tables.classRow(c.classId);
 	return row != nullptr ? row->maxRank[static_cast<size_t>(skill)] : std::nullopt;
 }
-
-bool isMagic(Skill skill) { return skill >= Skill::Fire && schoolIndex(skill) < MAGIC_SCHOOLS; }
 
 // "an expert", "a master": the rank's id is the word.
 std::string withArticle(Rank rank) {
@@ -47,6 +46,18 @@ std::string rankId(const RankTeaching& lesson) {
 
 int rankPrice(const PartyTables& tables, Rank rank) { return tables.rankPrice[static_cast<size_t>(rank)]; }
 
+Path lessonPath(const RankTeaching& lesson) {
+	if (lesson.skill == Skill::Light)
+		return Path::Light;
+	if (lesson.skill == Skill::Dark)
+		return Path::Dark;
+	if (lesson.skill < Skill::Fire || lesson.skill > Skill::Dark || lesson.rank < Rank::Master)
+		return Path::None;
+	if (lesson.rank == Rank::Master)
+		return lesson.path;
+	return lesson.skill < Skill::Spirit ? Path::Dark : Path::Light;
+}
+
 RankLearnCheck canLearnRank(
 	const PartyTables& tables,
 	const Party& party,
@@ -71,8 +82,8 @@ RankLearnCheck canLearnRank(
 		return RankLearnCheck::NotKnown;
 	if (std::to_underlying(known.rank) + 1 < std::to_underlying(lesson.rank))
 		return RankLearnCheck::RankBefore;
-	if (isMagic(lesson.skill) && lesson.rank >= Rank::Master)
-		return RankLearnCheck::Path;
+	if (const Path path = lessonPath(lesson); path != Path::None && party.path != path)
+		return party.path == Path::None ? RankLearnCheck::Path : RankLearnCheck::OtherPath;
 	// The class and the rank before are fine: only the level is left to refuse.
 	if (canRaiseRank(tables, *tables.classRow(c.classId), lesson.skill, known) != RankCheck::Ok)
 		return RankLearnCheck::Level;
@@ -133,6 +144,8 @@ learnRankTitle(const PartyTables& tables, const Character& c, const RankTeaching
 		return std::format("{} is no {} in {}", c.name, RANK_NAMES[rank - 1], skill);
 	case RankLearnCheck::Path:
 		return "Not before the party chooses its path";
+	case RankLearnCheck::OtherPath:
+		return "Only on " + pathName(lessonPath(lesson));
 	case RankLearnCheck::Level:
 		return std::format("{} needs {} level {}", tables.rankName[rank], skill, tables.rankLevel[rank]);
 	case RankLearnCheck::Unable:

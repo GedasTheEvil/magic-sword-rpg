@@ -134,6 +134,7 @@ struct Party {
 	// quest-goods-sold-out): `bought` counts in it. None: week 0.
 	std::map<std::string, int> stockWeeks;
 	std::map<std::string, FactionStanding> standing; // by factions.tsv id (plan reputation); none: 0
+	Path path = Path::None; // the story's one choice (plan path-choice): set by choosePath (party_path.h), once
 	std::vector<Hireling> hirelings; // plan hirelings: at most HIRELING_SLOTS
 	std::vector<std::string> followers; // npcs.tsv ids: a quest's people walking with the party
 	std::map<std::string, SettledAt> settled; // by npcs.tsv id: followers who stayed somewhere, not at their old place

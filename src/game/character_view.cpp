@@ -9,6 +9,7 @@
 #include "../world/item_row.h"
 #include "../world/rule_names.h"
 #include "../rules/class_row.h"
+#include "../rules/party_path.h"
 #include "../rules/party_tables.h"
 #include "../rules/quest_row.h"
 #include "../world/tables.h"
@@ -364,9 +365,10 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 	ui::strokeRect(page.panel, ui::WOOD, 1.f, 1.5f);
 	const AwardLine* pointed = frame.pointer && frame.held == nullptr ? awardLineAt(page, frame.x, frame.y) : nullptr;
 	for (const AwardLine& line : page.lines) {
-		if (line.award == nullptr && line.quest == nullptr && !line.following) // a rule under each heading
+		if (!line.isRow() && !line.following) // a rule under each heading
 			ui::line(line.rect.x, line.rect.y, line.rect.x + line.rect.w, line.rect.y, ink.rule, 1.f, 1.f);
-		else if (pointed != nullptr && line.award == pointed->award && line.quest == pointed->quest)
+		else if (pointed != nullptr && line.award == pointed->award && line.quest == pointed->quest &&
+				 line.path == pointed->path)
 			ui::hoverFill(line.rect); // every line of the text
 	}
 	ui::beginText();
@@ -380,7 +382,7 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 		ui::textCenteredIn(heading_, page.panel, "No awards yet", ink.inkDim);
 	for (const AwardLine& line : page.lines) {
 		const Rect& r = line.rect;
-		if (line.quest != nullptr || line.award != nullptr)
+		if (line.isRow())
 			ui::textMiddle(
 				body_,
 				r.x + AWARD_INDENT + (line.more ? AWARD_MORE_INDENT : 0.f),
@@ -427,6 +429,13 @@ void CharacterView::pointedInfo(const CharacterViewFrame& frame, const Character
 		if (const AwardLine* line = awardLineAt(page, frame.x, frame.y)) {
 			// Its row, then the longer text (a current quest: what its giver asked) wrapped to a readable width.
 			const bool quest = line->quest != nullptr;
+			if (line->path != Path::None) { // plan path-choice
+				std::string text = pathTitle(line->path);
+				for (const std::string& part : ui::wrap(small_, pathInfo(line->path), 60.f))
+					text += "\n" + part;
+				ui::info(line->rect, text);
+				return;
+			}
 			std::string text = quest ? questLogLine(*frame.party, *line->quest)
 									 : awardText(*frame.partyTables, c, *line->award);
 			for (const std::string& part : ui::wrap(

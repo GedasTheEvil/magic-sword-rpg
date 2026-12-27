@@ -11,7 +11,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import quest_graph  # noqa: E402
 
-COLUMNS = ["id", "giver", "to", "title", "goal", "experience", "item", "needs", "promote", "with", "gives", "during"]
+COLUMNS = ["id", "giver", "to", "title", "goal", "experience", "item", "needs", "promote", "with", "gives", "during", "path"]
 QUESTS = [
     {"id": "call", "title": "Call", "goal": "bring letter 1", "to": "duke"},
     {"id": "errand", "giver": "duke", "title": "Errand", "goal": "bring answer 1", "needs": "call", "item": "deed"},
@@ -19,7 +19,7 @@ QUESTS = [
      "with": "errand", "gives": "seal"},
     {"id": "favour", "giver": "chief", "title": "Favour", "goal": "bring coal 1", "item": "pot", "during": "carry",
      "gives": "coal"},
-    {"id": "proofs", "giver": "chief", "title": "Proofs", "experience": "400", "promote": "mage",
+    {"id": "proofs", "giver": "chief", "title": "Proofs", "experience": "400", "promote": "mage", "path": "pagan",
      "goal": "pieces fire ember 1 amber 1 | air later | herbs colours 5 | stone rock 1 bell 1 idol 1"},
 ]
 FILES = {
@@ -79,7 +79,7 @@ class QuestGraphTest(unittest.TestCase):
         self.assertIn("    [needs] errand: Errand\n      giver: duke (north)\n", out)
         self.assertIn("[item answer] errand (above)", out)
         self.assertIn("giver: chief (north)", out)
-        self.assertIn("reward: 400 xp, promote mage", out)
+        self.assertIn("reward: 400 xp, promote mage, path pagan", out)
 
     def test_dot_has_the_edges(self):
         out = self.output("--dot")

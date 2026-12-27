@@ -139,6 +139,16 @@ enum class Rank : std::uint8_t { Normal, Expert, Master, Grandmaster };
 constexpr std::array<const char*, 4> RANK_NAMES = {"normal", "expert", "master", "grandmaster"};
 constexpr int RANKS = static_cast<int>(RANK_NAMES.size());
 
+// The party's path (plan path-choice), the third tier's choice: the Christian (Light) or the Pagan (Dark).
+enum class Path : std::uint8_t { None, Light, Dark };
+constexpr std::array<const char*, 3> PATH_NAMES = {"", "light", "dark"}; // a tier 3 class row's (classes.tsv)
+constexpr std::array<const char*, 3> PATH_WORDS = {"", "christian", "pagan"}; // the party's: tables, talk, saves
+// Whether each path has its own teacher of the rank, who teaches no other party: master of an elemental or a self
+// school. Light and Dark have but one path each.
+[[nodiscard]] constexpr bool taughtByPath(Skill skill, Rank rank) {
+	return rank == Rank::Master && skill >= Skill::Fire && skill < Skill::Light;
+}
+
 // A timed condition on a monster (plans monster-condition-timers, monster-conditions), real seconds; Monsters::update
 // counts them down. A new one adds a value, its name, its phrase and its effect in the queries of monsters.h (canAct,
 // helpless, speedFactor, recoveryFactor, flees(m), calmed).

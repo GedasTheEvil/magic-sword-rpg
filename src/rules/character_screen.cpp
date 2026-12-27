@@ -14,6 +14,7 @@
 #include "../world/spell_row.h"
 #include "../world/tsv.h"
 #include "class_row.h"
+#include "party_path.h"
 #include "party_tables.h"
 #include "../world/tables.h"
 
@@ -305,11 +306,20 @@ AwardsPageLayout awardsPage(
 			all.push_back({.current = true});
 		all.push_back({.following = true, .current = true});
 	}
+	auto addPath = [&, added = false](AwardKind before) mutable { // plan path-choice
+		if (added || party.path == Path::None || before < AwardKind::Promotion)
+			return;
+		added = true;
+		all.push_back({.kind = AwardKind::Promotion});
+		add({.kind = AwardKind::Promotion, .path = party.path}, pathTitle(party.path));
+	};
 	for (const AwardRow* row : awardsOf(tables, party, member)) {
+		addPath(row->kind);
 		if (all.empty() || all.back().current || all.back().kind != row->kind)
 			all.push_back({nullptr, row->kind, {}});
 		add({row, row->kind, {}}, awardText(tables, party.members[static_cast<size_t>(member)], *row));
 	}
+	addPath(AwardKind::Quest);
 	p.empty = all.empty();
 	const int fits = std::max(1, static_cast<int>((p.panel.h - 2 * STAT_PAD) / STAT_LINE));
 	p.maxScroll = std::max(0, static_cast<int>(all.size()) - fits);
@@ -326,7 +336,7 @@ AwardsPageLayout awardsPage(
 
 const AwardLine* awardLineAt(const AwardsPageLayout& page, float x, float y) {
 	for (const AwardLine& line : page.lines)
-		if ((line.award != nullptr || line.quest != nullptr) && line.rect.contains(x, y))
+		if (line.isRow() && line.rect.contains(x, y))
 			return &line;
 	return nullptr;
 }

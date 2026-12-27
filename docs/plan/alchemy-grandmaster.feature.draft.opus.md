@@ -1,6 +1,6 @@
 # Alchemy: the grandmaster's rare mixes and the memory of failures
 
-Status: draft 2026-12-20, size M, prio low, needs [alchemy-base](solved/alchemy-base.feature.md) first. On hold: only a third tier Herbalist reaches grandmaster (skills.tsv), so nobody can use it before [path-choice](path-choice.feature.draft.opus.md); the rare rows wait for the user.
+Status: draft 2026-12-20, size M, prio low, needs [alchemy-base](solved/alchemy-base.feature.md) first. On hold: only a third tier Herbalist reaches grandmaster (skills.tsv), so nobody can use it before [third-promotions](third-promotions.feature.draft.opus.md); the rare rows wait for the user.
 
 ## Idea
 

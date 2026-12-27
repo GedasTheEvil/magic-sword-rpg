@@ -115,7 +115,8 @@ skillsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const
 
 // The Awards page in the grid's place (plan awards-page, MM's): the header (name and class) and one field panel of
 // lines: first the quest log (plan village-quests: "Current quests", the quests given and not done, their log lines),
-// then a heading per kind that has awards (Knowledge, Guilds, Promotions, Quests; awardsOf's order), then its rows.
+// then a heading per kind that has awards (Knowledge, Guilds, Promotions, Quests; awardsOf's order), then its rows;
+// the party's path, once chosen, is the first row of Promotions on every member's page (plan path-choice).
 // More lines than fit scroll: `scroll` lines down from the top, clamped to what there is.
 constexpr std::array<const char*, 4> AWARD_KIND_TITLES =
 	{"Knowledge", "Guilds", "Promotions", "Quests"}; // by AwardKind
@@ -129,6 +130,9 @@ struct AwardLine {
 	bool current = false; // in the quest log: its heading (no quest) or a quest's line
 	std::string text; // what it says (an award's or a quest's), or its part of a text too long for one line
 	bool more = false; // the text goes on from the line above (plan errand-gifts)
+	Path path = Path::None; // the party's path, first under Promotions (plan path-choice; pathTitle)
+	// A row with a right-click text, not a heading nor the followers' line.
+	[[nodiscard]] bool isRow() const { return award != nullptr || quest != nullptr || path != Path::None; }
 };
 // A text's parts no wider than a width (canvas units), a line each: the font's ui::wrap; none: never cut.
 using AwardSplit = std::function<std::vector<std::string>(const std::string&, float)>;
@@ -151,7 +155,7 @@ struct AwardsPageLayout {
 );
 // The award of the row under a canvas point; none off them (and on a heading, and on a current quest).
 [[nodiscard]] const AwardRow* awardAt(const AwardsPageLayout& page, float x, float y);
-// The line with a right-click text (an award or a current quest) under a canvas point; none off them.
+// The line with a right-click text (an award, a current quest or the path) under a canvas point; none off them.
 [[nodiscard]] const AwardLine* awardLineAt(const AwardsPageLayout& page, float x, float y);
 
 // --- The item pictures ---

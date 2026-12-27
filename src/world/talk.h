@@ -26,7 +26,8 @@
 //   trains MAX             alone on its line: a training hall's master, who trains a character's next level for
 //                          gold up to level MAX (plan training-hall; src/rules/training.h)
 //   trains SKILL RANK      alone on its line: they teach that skill's rank (expert, master, grandmaster) for gold (plan
-//                          rank-trainers; src/rules/rank_trainers.h)
+//                          rank-trainers; src/rules/rank_trainers.h); master of an elemental or a self school goes on
+//                          with the teacher's path, `trains fire master pagan` (christian or pagan; plan path-choice)
 //   needs GATE...          right under a greeting or a topic line, before its text (plan talk-options): it shows
 //                          only while every gate holds; `quest:ID` (given), `quest:ID:done` (rewarded), `item:ID` (a
 //                          member carries it), `follower:ID` (person ID follows the party; plan hirelings). Evaluated
@@ -83,6 +84,7 @@ struct RankTeaching {
 	Skill skill = Skill::None;
 	Rank rank = Rank::Expert;
 	int line = 0;
+	Path path = Path::None; // the teacher's, where each path has its own (taughtByPath)
 };
 
 struct Talk {
