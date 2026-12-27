@@ -2,6 +2,7 @@
 // enchantments, the shipped tables and the files they name, and region.map's ids against them.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
+#include "../../src/rules/party_tables.h"
 #include "../../src/world/body.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
@@ -387,6 +388,36 @@ TEST_CASE("the shipped tables load, and every file they name exists") {
 	CHECK(anyHas(missing, "t/monsters.tsv:4: model: no file media/models/monsters/no_such_model.md3"));
 	CHECK(anyHas(missing, "t/monsters.tsv:4: model: no file media/models/monsters/no_such_model_att.md3"));
 	CHECK(anyHas(missing, "t/monsters.tsv:4: texture: no file media/textures/monsters/no_such_texture.png"));
+}
+
+// Plan building-pictures: a home's inside only behind a home's door.
+TEST_CASE("building-pictures: no trade, church, bath, guild or hall shows a home") {
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables.has_value());
+	const std::optional<PartyTables> party = loadPartyTables(TABLES_DIR, errors);
+	REQUIRE(party.has_value());
+	const auto isHome = [&](const std::string& id) {
+		const BuildingRow* b = tables->building(id);
+		REQUIRE_MESSAGE(b != nullptr, id);
+		return b->picture.starts_with("home_");
+	};
+	for (const BuildingRow& b : tables->buildings) {
+		CAPTURE(b.id);
+		if (!b.coaches.empty() || b.heal > 0 || b.donate > 0 || b.cure > 0 || b.steam > 0 || b.id.ends_with("_guild") ||
+			b.id.ends_with("_hall") || b.id.ends_with("_church"))
+			CHECK_FALSE(isHome(b.id));
+	}
+	for (const ShopRow& shop : party->shops) {
+		CAPTURE(shop.id);
+		const NpcRow* keeper = tables->npc(shop.keeper);
+		REQUIRE(keeper != nullptr);
+		if (!keeper->building.empty()) // a walker trades in the street
+			CHECK_FALSE(isHome(keeper->building));
+	}
+	for (const char* id : {"granary", "prince_terem", "grove_sanctuary", "scriptorium"})
+		CHECK_FALSE(isHome(id));
+	CHECK(isHome("elder"));
 }
 
 TEST_CASE("cows-from-set: the herds' cow (id kept for maps and saves) is the ready-made set's, the trial row gone") {

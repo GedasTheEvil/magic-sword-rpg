@@ -16,7 +16,7 @@ smith	The smithy	smithy_baltic
 house_1	Butvilė's house	home_baltic
 house_2	Gaudrimas's house	home_baltic
 house_3	Vaiva's house	home_baltic
-herb_woman	The herb woman's house	home_baltic					30
+herb_woman	The herb woman's house	herb_house					30
 granary	The granary	granary	The door is barred from outside. Behind it something scratches and squeaks in the dark: rats.
 fire_guild	The Guild of Fire	guild_fire
 air_guild	The Guild of Air	guild_air
@@ -30,7 +30,7 @@ mind_guild	The Guild of Mind	guild_mind
 town_church	The church	church_planks			50	50
 town_temple	The temple	temple_baltic			50	50
 germanic_merchant	Wendel's trading house	store_germanic
-drill_hall	The drill hall	home_baltic
+drill_hall	The drill hall	drill_hall
 fur_trader	Radko's fur store	store_slavic
 interpreter_house	Milena's house	home_slavic
 laumkiemis_stable	The stable	stable_baltic		kernave kernave_stable 1 30 1357
@@ -40,7 +40,7 @@ ritterburg_stable	The stable	stable_germanic		kernave kernave_stable 2 40 246
 belozersk_stable	The stable	stable_slavic		kernave kernave_stable 2 40 246
 kernave_fire_guild	The Guild of Fire	guild_fire
 kernave_air_guild	The Guild of Air	guild_air
-magic_shop	The charm house	home_baltic
+magic_shop	The charm house	charm_house
 town_inn	The inn by the square	tavern_baltic
 town_market	The market house	store_baltic
 town_smithy	The town smithy	smithy_baltic
@@ -57,10 +57,10 @@ kernave_pirtis	The pirtis	pirtis						15
 medvegalis_pirtis	The pirtis	pirtis						10
 belozersk_banya	The banya	banya						15
 sorcerer_house	Tarvydas's house	home_baltic
-wise_woman_house	Milda's house	home_baltic
+wise_woman_house	Milda's house	herb_house
 hunter_house	Tikhon's izba	home_slavic
 brick_church	The church	church_brick			50	50
-scriptorium	Ambrosius' writing room	home_baltic
+scriptorium	Ambrosius' writing room	scriptorium
 crossed_keys	The Crossed Keys	tavern_germanic
 merchant_store	Dieter's store	store_germanic
 armoury	Reinhold's armoury	smithy_germanic
