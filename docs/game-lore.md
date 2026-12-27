@@ -191,8 +191,8 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
 * **The nykštukai after the oath:** on the Pagan path the chief offers them peace; after a quest they are neutral and their underground city receives the
   party as a delegation. On the Christian path the Order breaks its gate: complete extermination, for loot and gold alone.
 
-Plans, in order: [map-stages](plan/solved/map-stages.feature.md), [nykstukai](plan/nykstukai.feature.md),
-[vilkakalnis-region](plan/vilkakalnis-region.feature.md), [fort-steward](plan/fort-steward.feature.draft.opus.md),
+Plans, in order: [map-stages](plan/solved/map-stages.feature.md), [nykstukai](plan/solved/nykstukai.feature.md),
+[vilkakalnis-region](plan/solved/vilkakalnis-region.feature.md), [fort-steward](plan/fort-steward.feature.draft.opus.md),
 [vilkakalnis-mine](plan/vilkakalnis-mine.feature.draft.opus.md), [fort-buildings](plan/fort-buildings.feature.draft.opus.md),
 [fort-masters](plan/fort-masters.feature.draft.opus.md), [saturn-signs](plan/saturn-signs.feature.draft.opus.md),
 [fort-raid](plan/fort-raid.feature.draft.opus.md), [path-envoys](plan/path-envoys.feature.draft.opus.md),

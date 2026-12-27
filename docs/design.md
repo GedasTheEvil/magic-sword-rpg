@@ -1380,7 +1380,7 @@ takes 5 to 30 days, a raid can burn it). Map content that follows the story, on 
   plot on every plot, its front in reach. The table's check holds each building to that: its boxes on the plot, the way to its door free.
 * The save keeps each plot's building, craftsman, day and fire (`plot`); an older save has ruins.
 
-**Vilkakalnis** (plan [vilkakalnis-region](plan/vilkakalnis-region.feature.md); the user, 2026-12-26 and 2026-12-27; the layout and numbers
+**Vilkakalnis** (plan [vilkakalnis-region](plan/solved/vilkakalnis-region.feature.md); the user, 2026-12-26 and 2026-12-27; the layout and numbers
 the agent's, open to change): the party's own land, east of Pagirys, 5 days on foot, no coach. Its story: [game-lore.md](game-lore.md#vilkakalnis).
 
 * **The road.** Old, from the ford of Pagirys round the bog to its east edge. Until the duke's errand is done young trees stand on it (`until`)
@@ -1659,7 +1659,7 @@ blocking nothing, until the party is that near or hits it; it stands up in 2.4 s
 down again where it lay once it lost the party. Killed in the water, its body floats up, to be searched. `hover`: a flyer that floats that high over ground and water, no swoop; `opacity`:
 see-through, with a pale light (the "lights over the bog" at night) and no shadow.
 
-**The nykštukai** (plan [nykstukai](plan/nykstukai.feature.md), 2026-12-27; the numbers and looks the agent's, open to change):
+**The nykštukai** (plan [nykstukai](plan/solved/nykstukai.feature.md), 2026-12-27; the numbers and looks the agent's, open to change):
 the little people who hold Vilkakalnis ([game-lore.md](game-lore.md#vilkakalnis)), 1.1 m tall, broad, long-bearded, in felt and leather. A
 family of three for a party of level 8 to 12, a digger between a drowned man and a bog walker, a fighter and a smith between a bog walker and a bog ghost. All
 hostile; the wounded flee, the digger at half his health, the others at a quarter. Slower than the party walks.

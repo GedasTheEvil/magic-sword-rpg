@@ -1,6 +1,6 @@
 # The steward, the folded tent and the first camp
 
-Status: draft 2026-12-26, size M, needs [vilkakalnis-region](vilkakalnis-region.feature.md) first.
+Status: draft 2026-12-26, size M, needs [vilkakalnis-region](solved/vilkakalnis-region.feature.md) first.
 
 ## Idea
 

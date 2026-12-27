@@ -1,6 +1,6 @@
 # The old mine under Vilkakalnis: sky-iron, black wire and the scouts' trail
 
-Status: draft 2026-12-26, size L, needs [vilkakalnis-region](vilkakalnis-region.feature.md) first.
+Status: draft 2026-12-26, size L, needs [vilkakalnis-region](solved/vilkakalnis-region.feature.md) first.
 
 ## Idea
 
