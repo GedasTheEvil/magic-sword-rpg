@@ -1,0 +1,235 @@
+// Vilkakalnis, the party's own land (plan vilkakalnis-region), on the shipped map: the way up to the fort is walked,
+// never jumped; the plots the fort's plans build on; who holds the place; the strangers' clues; the road from Pagirys.
+#include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
+#include "../../src/world/body.h"
+#include "../../src/world/collision.h"
+#include "../../src/world/decor_row.h"
+#include "../../src/world/go_way.h"
+#include "../../src/world/item_row.h"
+#include "../../src/world/links.h"
+#include "../../src/world/map_stages.h"
+#include "../../src/world/monster_row.h"
+#include "../../src/world/region.h"
+#include "../../src/world/tables.h"
+#include "../../src/world/walk_grid.h"
+#include <algorithm>
+#include <cmath>
+#include <fstream>
+#include <iterator>
+#include <numbers>
+#include <optional>
+#include <string>
+#include <vector>
+
+namespace {
+
+constexpr PlanPoint FORD{166.f, 250.f};
+constexpr PlanPoint GATE{402.5f, 192.f};
+constexpr PlanPoint TENT{226.f, 308.f}; // kept free for plan fort-steward
+constexpr PlanPoint MINE{330.f, 113.5f}; // before the plank door
+constexpr PlanPoint CAMP{392.f, 80.f};
+
+struct Land {
+	Tables tables;
+	Region region;
+	std::vector<Obstacle> walls;
+};
+
+const Land& vilkakalnis() {
+	static const Land land = [] {
+		Paths::enterRootDir();
+		std::vector<std::string> errors;
+		std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+		REQUIRE(tables);
+		std::optional<Region> region = loadRegion(Paths::findDir(CONTENT_DIR "maps", "vilkakalnis"), *tables, errors);
+		REQUIRE(region);
+		std::vector<Obstacle> walls = plotBlocks(*region);
+		for (const PlacedDecor& d : region->text.decor)
+			if (const DecorRow* row = tables->decorRow(d.id); row->box.solid)
+				for (const CollisionBox& b : row->box.boxes)
+					walls.push_back({b, d.x, region->heightAt(d.x, d.z), d.z, d.yawDeg, true, true});
+		return Land{*std::move(tables), *std::move(region), std::move(walls)};
+	}();
+	return land;
+}
+
+bool leads(PlanPoint from, PlanPoint to, float within) {
+	GoWay way(WalkGrid(vilkakalnis().region, vilkakalnis().walls));
+	return way.find(from, to, within);
+}
+
+int howMany(const std::string& keyPrefix) {
+	int n = 0;
+	for (const PlacedMonster& m : vilkakalnis().region.text.monsters)
+		n += m.key.starts_with(keyPrefix) ? m.count : 0;
+	return n;
+}
+
+} // namespace
+
+TEST_CASE(
+	"vilkakalnis-region: with a house on every plot a way leads from the road to the fort, the mine, the camp and the "
+	"tent's place"
+) {
+	const RegionText& text = vilkakalnis().region.text;
+	REQUIRE(text.start);
+	const PlanPoint start{text.start->x, text.start->z};
+	for (const PlanPoint& to : {FORD, GATE, TENT, MINE, CAMP}) {
+		CAPTURE(to.x);
+		CAPTURE(to.z);
+		CHECK(leads(start, to, 1.5f));
+	}
+	for (const PlacedPlot& p : text.plots) { // 2 m before its front
+		CAPTURE(p.id);
+		const float yaw = p.yawDeg * std::numbers::pi_v<float> / 180.f, out = PLOT_METRES / 2.f + 2.f;
+		CHECK(leads(start, {p.x + out * std::sin(yaw), p.z + out * std::cos(yaw)}, 1.5f));
+	}
+	for (const PlacedChest& c : text.chests) {
+		CAPTURE(c.id);
+		CHECK(leads(start, {c.x, c.z}, 2.f));
+	}
+}
+
+TEST_CASE(
+	"vilkakalnis-region: the fort is climbed by its ramp alone, never steeper than 20 degrees on its middle line"
+) {
+	const Region& region = vilkakalnis().region;
+	GoWay way(WalkGrid(region, vilkakalnis().walls));
+	CHECK(region.heightAt(354.f, 184.f) - region.heightAt(231.f, 277.f) > 28.f);
+	// The ramp's middle line, as the map's head draws it.
+	const PlanPoint line[] = {
+		{270.f, 253.f},
+		{296.f, 243.f},
+		{328.f, 235.f},
+		{362.f, 228.f},
+		{393.f, 218.f},
+		{409.f, 204.f},
+		{402.f, 191.f}
+	};
+	for (std::size_t i = 0; i + 1 < std::size(line); i++) {
+		const float length = std::hypot(line[i + 1].x - line[i].x, line[i + 1].z - line[i].z);
+		for (float s = 0.f; s + 2.f <= length; s += 1.f) {
+			const auto at = [&](float along) {
+				const float t = along / length;
+				return region.heightAt(
+					line[i].x + t * (line[i + 1].x - line[i].x),
+					line[i].z + t * (line[i + 1].z - line[i].z)
+				);
+			};
+			CAPTURE(line[i].x + s / length * (line[i + 1].x - line[i].x));
+			CHECK(std::atan2(std::abs(at(s + 2.f) - at(s)), 2.f) * 180.f / std::numbers::pi_v<float> < 20.f);
+		}
+	}
+	// The gate walled up, nobody comes to the yard.
+	std::vector<Obstacle> shut = vilkakalnis().walls;
+	shut.push_back(
+		{CollisionBox{14.f, 3.f, 0.f, 0.f, 6.f}, GATE.x, region.heightAt(GATE.x, GATE.z), GATE.z, 53.f, true, true}
+	);
+	GoWay closed(WalkGrid(region, shut));
+	CHECK_FALSE(closed.find({270.f, 253.f}, {384.f, 184.f}, 1.5f));
+}
+
+TEST_CASE(
+	"vilkakalnis-region: seven plots for any building, four below and three above, the dwelling's in the fort, the "
+	"church's by the village"
+) {
+	const Region& region = vilkakalnis().region;
+	int village = 0, fort = 0;
+	for (const PlacedPlot& p : region.text.plots) {
+		CAPTURE(p.id);
+		const bool high = region.heightAt(p.x, p.z) > 35.f;
+		CHECK((p.id == "dwelling" || p.id.starts_with("fort_")) == high);
+		village += p.id.starts_with("village_") ? 1 : 0;
+		fort += p.id.starts_with("fort_") ? 1 : 0;
+	}
+	CHECK(village == 4);
+	CHECK(fort == 3);
+	CHECK(std::ranges::count(region.text.plots, "dwelling", &PlacedPlot::id) == 1);
+	CHECK(std::ranges::count(region.text.plots, "church", &PlacedPlot::id) == 1);
+	CHECK(region.text.plots.size() == 9);
+}
+
+TEST_CASE(
+	"vilkakalnis-region: every enemy of the village, the fort and the mine has its key; the headman sits in the fort"
+) {
+	const Land& land = vilkakalnis();
+	for (const PlacedMonster& m : land.region.text.monsters) {
+		CAPTURE(m.id);
+		CAPTURE(m.x);
+		if (const MonsterRow* row = land.tables.monster(m.id);
+			row->temper == Temper::Hostile && row->family != "wolf") {
+			const bool high = land.region.heightAt(m.x, m.z) > 14.f;
+			CHECK(m.key.starts_with(high ? "fort_" : m.z < 150.f ? "mine_" : "village_"));
+		}
+	}
+	CHECK(howMany("village_") >= 10);
+	CHECK(howMany("fort_") >= 8);
+	const auto& all = land.region.text.monsters;
+	const auto headman = std::ranges::find(all, "nykstukas_headman", &PlacedMonster::id);
+	REQUIRE(headman != all.end());
+	CHECK(headman->key == "fort_headman");
+	const MonsterRow *chief = land.tables.monster("nykstukas_headman"),
+					 *fighter = land.tables.monster("nykstukas_fighter");
+	CHECK(chief->hp > fighter->hp);
+	CHECK(chief->xp > fighter->xp);
+	CHECK(chief->model == fighter->model);
+	CHECK(chief->nerve == Nerve::Reckless);
+}
+
+TEST_CASE(
+	"vilkakalnis-region: the strangers left a buckle by their fire and a scroll in the hoard, no word of who they are"
+) {
+	const Land& land = vilkakalnis();
+	const RegionText& text = land.region.text;
+	const auto buckle = std::ranges::find(text.items, "foreign_buckle", &LyingItem::item);
+	REQUIRE(buckle != text.items.end());
+	const auto fire = std::ranges::find(text.decor, "camp_fire_old", &PlacedDecor::id);
+	REQUIRE(fire != text.decor.end());
+	CHECK(std::hypot(buckle->x - fire->x, buckle->z - fire->z) < 4.f);
+	CHECK(std::ranges::any_of(text.chests, [](const PlacedChest& c) {
+		return std::ranges::contains(c.holds, "foreign_scroll");
+	}));
+	std::ifstream in(Paths::find(CONTENT_DIR "texts", "foreign_scroll.txt"));
+	std::string words, line;
+	while (std::getline(in, line))
+		words += line.starts_with("#") ? "" : line + "\n";
+	words += land.tables.item("foreign_buckle")->description + land.tables.item("foreign_scroll")->description;
+	CHECK(words.find("unknown tongue") != std::string::npos);
+	for (const char* secret : {"devil", "Devil", "Saturn", "south", "worship"}) {
+		CAPTURE(secret);
+		CHECK(words.find(secret) == std::string::npos);
+	}
+}
+
+TEST_CASE(
+	"vilkakalnis-region: the road from Pagirys, five days, is there once the duke's errand is done, the wood on it "
+	"until then"
+) {
+	std::vector<std::string> errors;
+	const std::optional<Region> pagirys = loadRegion(
+		Paths::findDir(CONTENT_DIR "maps", "pagirys"),
+		vilkakalnis().tables,
+		errors
+	);
+	REQUIRE(pagirys);
+	const auto to = [](const Region& region, const char* name) {
+		const auto& edges = region.text.edges;
+		const auto e = std::ranges::find(edges, name, &RegionEdge::region);
+		REQUIRE(e != edges.end());
+		return *e;
+	};
+	CHECK(to(*pagirys, "vilkakalnis").needs == "dukes_errand");
+	CHECK(to(*pagirys, "vilkakalnis").days == 5);
+	CHECK(to(vilkakalnis().region, "pagirys").needs.empty());
+	CHECK(to(vilkakalnis().region, "pagirys").days == 5);
+	const auto onTheRoad = [&](bool done) { // trees within 1.5 m of its last, straight stretch
+		RegionText text = pagirys->text;
+		stageRegion(text, vilkakalnis().tables, {}, {.day = 1, .done = [done](const std::string&) { return done; }});
+		return std::ranges::count_if(text.decor, [](const PlacedDecor& d) {
+			return d.id.starts_with("tree_") && d.x > 474.f && std::abs(d.z - 250.f) < 1.5f;
+		});
+	};
+	CHECK(onTheRoad(false) >= 3);
+	CHECK(onTheRoad(true) == 0);
+}

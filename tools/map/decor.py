@@ -14,7 +14,7 @@ tree), each with an optional weight (`tree_pine:3,tree_birch`; default 1). It pi
 surface is one of --surface; off the water (WATER_MARGIN over it), off roads (ROAD_MARGIN to a road cell), off slopes
 steeper than --max-slope (default 25), CLEAR_METRES from the start and every door, walker, monster group and forage
 spot; at least --spacing metres (default 4) from each other, and from every decor already there by both footprints
-(the model's collision box) and GAP_METRES between. A random yaw each, in whole degrees.
+(the model's collision box) and GAP_METRES between; off the building plots. A random yaw each, in whole degrees.
 
 place: a set is a TSV (`tools/map/sets/<name>.tsv`, or a path): `id dx dz yaw flatten` per decor, its offset from the
 set's centre as it stands at --turn 0 (dx east, dz south; the sets' fronts face south). --turn turns the whole set
@@ -54,6 +54,7 @@ ROAD_MARGIN = 3.0  # metres from a road cell's centre
 CLEAR_METRES = 5.0  # from the start, a door, a walker, a monster group, a forage line
 GAP_METRES = 1.0  # between two footprints: room for the body (radius 0.4, src/world/body.h) to pass
 TRIES_PER_DECOR = 30
+PLOT_RADIUS = 9.2  # a building plot's, 13 m a side with its corners (PLOT_METRES, src/world/region.h): it holds only its building
 
 
 # ---------------------------------------------------------------- the marked blocks
@@ -224,7 +225,8 @@ def scatter(region, info, args, footprints):
     keep_clear += [(m[1], m[2]) for m in info["monsters"]] + [(f[1], f[2]) for f in info["forage"]]
     if info["start"]:
         keep_clear.append(info["start"][:2])
-    there = [(x, z, footprints.radius(d)) for d, x, z, _ in info["decor"]]
+    # a plot is read as its ruin (render.py), smaller than the plot
+    there = [(x, z, PLOT_RADIUS if d == "plot_ruin" else footprints.radius(d)) for d, x, z, _ in info["decor"]]
 
     rng = np.random.default_rng(args.seed)
     ids, weights = [k for k, _ in kinds], np.array([w for _, w in kinds])

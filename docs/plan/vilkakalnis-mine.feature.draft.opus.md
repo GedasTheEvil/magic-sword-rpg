@@ -1,6 +1,6 @@
 # The old mine under Vilkakalnis: sky-iron, black wire and the scouts' trail
 
-Status: draft 2026-12-26, size L, needs [vilkakalnis-region](vilkakalnis-region.feature.draft.opus.md) first.
+Status: draft 2026-12-26, size L, needs [vilkakalnis-region](vilkakalnis-region.feature.md) first.
 
 ## Idea
 
@@ -18,6 +18,8 @@ agent's proposal, not refused). The last load has already gone: whatever the par
 * A quest of the steward's, with an award. It must be **done before the raid** can come (plan [fort-raid](fort-raid.feature.draft.opus.md)).
 * The same metal turns up in other places later: single pieces, no plan yet.
 * Tests: mapcheck clean; the quest; a scenario to the gate. Docs: design.md, game-lore.md, glossary.md.
+
+* On the map already (plan vilkakalnis-region): the mouth, a plank door at 330 117.6 in the hill's north side, no `door` line yet; its guards are keyed `mine_*`.
 
 ## Play-test
 

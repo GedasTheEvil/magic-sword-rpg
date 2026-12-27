@@ -1,0 +1,33 @@
+# Plan vilkakalnis-region: from the ramp's foot in the village up to the fort's gate on foot, no jump. The enemies near the way are
+# killed first by the debug key.
+map vilkakalnis
+size 480x270
+at 262 258
+face 300
+time 11:00
+weather clear
+kill
+kill
+kill
+kill
+kill
+kill
+kill
+kill
+kill
+kill
+kill
+kill
+kill
+expect y < 12
+go 330 235
+expect y > 20
+kill
+kill
+go 393 217
+expect y > 30
+kill
+kill
+go 396 187
+expect y > 37
+shot gate

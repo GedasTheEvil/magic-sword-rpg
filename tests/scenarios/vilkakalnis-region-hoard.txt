@@ -1,0 +1,27 @@
+# Plan vilkakalnis-region: in at the fort's gate, over the yard into the old hall: the headman's hoard holds the strangers' scroll.
+# The enemies are killed first by the debug key.
+map vilkakalnis
+size 480x270
+at 396 188
+face 80
+time 11:00
+weather clear
+kill
+kill
+kill
+kill
+kill
+kill
+kill
+kill
+kill
+go chest hoard
+expect y > 37
+expect chests == 2
+expect items 1 == 4
+use
+wait 2
+expect chests == 1
+expect gold > 200
+expect items 1 > 4
+shot hoard

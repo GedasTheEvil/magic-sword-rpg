@@ -9,3 +9,12 @@ the wall, one more who walks down to our well and back, and they call it a garri
 topic bats The bats
 The bats are back in the cave under the hill. They were there in my father's time too. The old ones say the cave goes
 deeper than anyone has walked.
+
+# Plan vilkakalnis-region: what the old people think of the fire 35 years ago; nobody knows (game-lore.md, Vilkakalnis).
+topic vilkakalnis Vilkakalnis
+needs quest:dukes_errand:done
+The wolf's hill? It burned. Thirty-five years ago, at the end of a summer, the village and the fort in one night. We saw the
+sky red from here and thought it was the dawn on the wrong side.
+
+Nobody came out to say how. I say it was the Order. My wife said lightning, and she was right more often than I am. Our
+men went to look, once. They found no one to bury and nothing to bring home, and they never talked of it.

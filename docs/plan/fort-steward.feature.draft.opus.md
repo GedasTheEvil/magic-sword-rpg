@@ -1,6 +1,6 @@
 # The steward, the folded tent and the first camp
 
-Status: draft 2026-12-26, size M, needs [vilkakalnis-region](vilkakalnis-region.feature.draft.opus.md) first.
+Status: draft 2026-12-26, size M, needs [vilkakalnis-region](vilkakalnis-region.feature.md) first.
 
 ## Idea
 
@@ -20,7 +20,12 @@ Once the place is cleared the tent is put up, and the steward gives the next que
 * `folded_tent`: an item of its own picture, several cells large. Used on the tent's plot once the **village** is cleared (the agent's reading of "once cleaned"), no days: the
   steward stays there. Rest at the tent without a look for enemies.
 * An old save whose errand is done already: the steward stands in the hall and asks for the tent.
-* His quests: clear the fort; hire the engineers (Kernavė, gold alone; the fort cleared first); hire guards; then the dwelling and the
+* **Both quests of the clearing are this plan's** (plan vilkakalnis-region built the map without a steward): "The village" (every
+  enemy keyed `village_*` dead) and "The fort" (every `fort_*`, the headman `fort_headman` among them), each with its experience, gold and line in the log. The same kinds live in both
+  and by the mine (`mine_*`), so a goal by monster id cannot tell them apart: count the keys of the map. A party that cleared them before asking is paid at once.
+* What the map has ready: the tent's place 226 308, front south, level and kept clear (a comment in `region.map`; no plot line yet); the edge of Pagirys
+  `needs dukes_errand`, to be changed here to quest one; the talk topics `old_road` (Rimvydas) and `vilkakalnis` (Butrimas); the clues `foreign_buckle`, `foreign_scroll`.
+* His other quests, after the fort: hire the engineers (Kernavė, gold alone; the fort cleared first); hire guards; then the dwelling and the
   tavern (plan [fort-buildings](fort-buildings.feature.draft.opus.md)).
 * The deed's talk with the duke says so; the texts of `vytenis.txt` are changed with it.
 * Tests: no road without the steward, none without the tent, open once it stands; follow, stay, the old save, no tent before the village is clear. Docs: design.md (Quests, Hired help), game-lore.md.

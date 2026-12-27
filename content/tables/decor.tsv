@@ -282,3 +282,16 @@ market_table_eggs	Eggs and mushrooms	market_table_eggs	town_order			2.2 0.85 1.1
 plot_ruin	Burnt ruin	plot_ruin				2.0 2.0 0.9 1.5 -0.9; 0.4 0.4 1.5 -3.45 2.5; 0.4 0.4 1.05 3.5 -2.45; 0.4 0.4 0.7 -3.45 -2.5
 plot_scaffold	A house going up	plot_scaffold				7.6 5.4 4; 7.8 2.4 2 0 3.5; 1.2 4 0.8 5 -0.1; 0.6 0.6 0.5 -4.9 1
 plot_burnt	Burnt house	plot_burnt				7.6 5.4 2
+# Vilkakalnis burnt 35 years ago (plan vilkakalnis-region, tools/blender/models/ruins.py): the old hall, walked into by the gap in its
+# front (its walls, the taller posts, the hearth); two houses, the low one hardly more than its ring of stones; the palisade in pieces of
+# 6 m as `palisade`; the gate's posts, the way between them free. Too high to jump onto where it should stop, the low
+# ones jumped over. The strangers' cold fire, their belt (quest.tsv `lies`). Young birches: what grows on fields nobody ploughs.
+hall_ruin	Burnt hall	hall_ruin				6.6 0.4 1.3 -4.8 4; 6.6 0.4 1.1 4.8 4; 16.4 0.4 1.7 0 -4; 0.4 8 2 -8 0; 0.4 8 1.2 8 0; 0.45 0.45 3 -5.6 1.9; 0.45 0.45 3 -5.6 -1.9; 0.45 0.45 2.6 -2 1.9; 4.8 1.4 0.45
+house_ruin	Burnt house	house_ruin				3.9 0.4 1.1 -1.75 2.5; 2.2 0.4 1.1 2.6 2.5; 7.3 0.4 1.1 0 -2.5; 0.4 5 1.6 -3.5 0; 0.4 5 1.1 3.5 0; 1.6 1.6 1 -2 -1.2
+house_ruin_low	Burnt house	house_ruin_low				6.8 5.2 0.75; 0.4 0.4 2.4 3.1 0
+palisade_burnt	Burnt palisade	palisade_burnt				6 0.45 2.2
+palisade_burnt_low	Burnt palisade	palisade_burnt_low				5.6 0.45 1.05
+gate_burnt	Burnt gate	gate_burnt				0.8 1.2 4 -2.25 -0.5; 0.8 1.2 3.4 2.25 -0.5; 0.5 3 1.8 2.85 1.6
+camp_fire_old	Cold camp fire	camp_fire_old				none
+belt_foreign	Torn belt	belt_foreign				none
+tree_birch_young	Young birch	tree_birch_young				0.35 0.35 3

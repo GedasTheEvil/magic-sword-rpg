@@ -158,7 +158,7 @@ TEST_CASE("forest-wildlife: a fox carries its fur now and then, a deer nothing")
 }
 
 TEST_CASE("forest-wildlife: every region has a herd and a fox, all clear of the wolves, one herd in the sacred grove") {
-	for (const char* name : {"pagirys", "kernave", "ritterburg", "belozersk", "medvegalis"}) {
+	for (const char* name : {"pagirys", "kernave", "ritterburg", "belozersk", "medvegalis", "vilkakalnis"}) {
 		CAPTURE(name);
 		std::vector<std::string> errors;
 		const std::optional<Region> region = loadRegion(

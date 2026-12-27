@@ -1362,7 +1362,7 @@ leaves at any hour.
 granted yet is not offered. An edge (`edge SIDE REGION DAYS needs QUEST`) or a coach route (`REGION STABLE DAYS GOLD
 WEEKDAYS needs QUEST`) names the quest that opens it: until that quest is done there is no prompt, no name on the map, no tile
 and no message, as if there were no neighbour. Opened, it stays open (the quests done are saved). First use: the way to
-Vilkakalnis, the party's fort; until its region is there only the test region's east edge has one.
+Vilkakalnis, the party's own land (`dukes_errand`): Pagirys' east edge.
 
 **Plots and stages** (plan map-stages; the user, 2026-12-26: the party builds a village and a fort at Vilkakalnis, a building
 takes 5 to 30 days, a raid can burn it). Map content that follows the story, on regions only:
@@ -1379,6 +1379,24 @@ takes 5 to 30 days, a raid can burn it). Map content that follows the story, on 
 * `bin/mapcheck` checks such a region twice: as a new game finds it (ruins, no quest done), and with every quest done and a house as large as the
   plot on every plot, its front in reach. The table's check holds each building to that: its boxes on the plot, the way to its door free.
 * The save keeps each plot's building, craftsman, day and fire (`plot`); an older save has ruins.
+
+**Vilkakalnis** (plan [vilkakalnis-region](plan/vilkakalnis-region.feature.md); the user, 2026-12-26 and 2026-12-27; the layout and numbers
+the agent's, open to change): the party's own land, east of Pagirys, 5 days on foot, no coach. Its story: [game-lore.md](game-lore.md#vilkakalnis).
+
+* **The road.** Old, from the ford of Pagirys round the bog to its east edge. Until the duke's errand is done young trees stand on it (`until`)
+  and nothing is offered; then stumps and stacked wood lie beside it (`from`), and Rimvydas and Butrimas speak of it.
+* **The place.** A stream (Vilkupis, waded knee-deep), old fields under young birches, the burnt village round its green, the hill 32 m above it
+  with a burnt palisade on its rampart, one ramp along its south flank (9 degrees; walked, never jumped) to one gate, the old hall on top. Burnt
+  35 years ago: black beams, moss, birches inside the houses, no ash.
+* **Plots** (all empty now, the ground level and kept clear by `decor.py`): `village_west`, `village_road`, `village_north`, `village_east`, `fort_west`,
+  `fort_south`, `fort_east` for any building; `dwelling` on the hilltop; `church` by the village, on the burnt holy building's place. The tent's place: 226 308.
+  `fixed` is added to `dwelling` and `church` by the plans that bring their buildings.
+* **Who holds it.** The village (easy at level 9): rats, bats, three diggers. The ramp, the gate, the yard and the hall (fair, a rest between two
+  fights): diggers, fighters, smiths, the headman. By the mine's mouth two diggers and a fighter. Wolves in the north-east. Every enemy has a key that begins
+  with `village_`, `fort_` or `mine_`: a quest that wants a place cleared asks for the keys, since the same kinds live in all three.
+* **Clues of the scouts**, no name to them: a fire a year or two old in the wood behind the hill, by it a foreign buckle; a scroll in an unknown
+  tongue in the headman's hoard.
+* **The mine's mouth**: a plank door in the hill's north side (330 118), shut and without a link until plan [vilkakalnis-mine](plan/vilkakalnis-mine.feature.draft.opus.md).
 
 **Link details** (plan map-links). Maps name each other by their directory in `content/maps/`. Outdoors `door X Z
 screen ID [yaw DEG]` or `door X Z map NAME entrance ID [yaw DEG]`: the yaw is the way out, the party coming back out
@@ -1653,7 +1671,10 @@ hostile; the wounded flee, the digger at half his health, the others at a quarte
 | wire-smith | bald, pale grey beard, leather apron, a coil of copper wire, a hammer, a pan of embers | flings a Shower of sparks from 13 m | polished garnet 40 % |
 
 One model for all (`nykstukai.py`): it wears the gear of all three, and a tier's texture leaves the others' gear clear, so the alpha
-test cuts it away. They are on the test region alone until plan vilkakalnis-region.
+test cuts it away. They hold Vilkakalnis (Maps, Vilkakalnis).
+
+Their **headman** (plan vilkakalnis-region; `nykstukas_headman`, a family of his own) sits in the old hall of the fort: the fighter's model
+with a face and colours of his own, 120 hit points, armour 18, never flees, a treasure of the third tier for certain.
 
 NPCs and villagers are MPFB humans like the party's (`doll_body.py` presets).
 Items (`media/models/items/`): weapons, missiles, potions, chests, rings, amulets.
@@ -1841,8 +1862,8 @@ duke's one tile, "The errand", gives three letters and 300 gold for the road, an
 Skirmantas in Medvėgalis, to Konrad in Ritterburg and to Mstislav in Belozersk, in any order, and their answers to the
 duke. Each lord understands only his own tongue; he takes his letter, gives a sealed answer, 1500 experience each and
 +3 reputation with his people. The three answers bring 1500 more and the deed of Vilkakalnis (a quest item to read), no
-gold: the land is the reward. The way there is not in the game yet, and the duke says so (the forest has closed the
-road). With each letter goes something the lord wants (plan [errand-gifts](plan/solved/errand-gifts.feature.md)); without it he
+gold: the land is the reward. The way there opens with it: Laumkiemis' woodcutters have cut the old
+road free (plan vilkakalnis-region). With each letter goes something the lord wants (plan [errand-gifts](plan/solved/errand-gifts.feature.md)); without it he
 asks for it and answers nothing, and the letter stays with the party: Konrad a piece of amber (60 gold at Rimtautas', the trader
 of Medvėgalis), Mstislav a sable fur (Radko in Kernavė); the log and the duke say so before the party leaves. Skirmantas
 wants no gift but a favour, asked on the spot: his clay pot to Vaidotas in Laumkiemis for embers from the oak's altar and

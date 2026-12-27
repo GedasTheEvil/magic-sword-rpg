@@ -1,0 +1,31 @@
+# Plan vilkakalnis-region: with the duke's errand done the woodcutters' road leads from the bog over Pagirys' east edge to
+# Vilkakalnis, five days; and back.
+map pagirys
+size 480x270
+at 500 250
+face 270
+quest dukes_errand done
+food 40
+time 10:00
+wait 2
+shot road
+hold W 4s
+wait 2
+expect screen == travel
+shot prompt
+key Space
+wait 30
+expect map == vilkakalnis
+expect day == 6
+expect x < 6
+expect y > 0
+shot arrival
+turn right 180
+hold W 1s
+wait 2
+expect screen == travel
+key Space
+wait 30
+expect map == pagirys
+expect day == 11
+expect x > 506

@@ -99,7 +99,7 @@ class DecorTest(unittest.TestCase):
         placed = self.placed()
         self.assertGreater(len(placed), 100)
         self.assertEqual({d[0] for d in placed} - {"tree_oak", "tree_pine", "tree_oak_old", "tree_birch", "tree_spruce",
-                                                   "tree_linden", "tree_dead"}, set())
+                                                   "tree_linden", "tree_dead", "tree_birch_young"}, set())
         for _, x, z, _ in placed:
             self.assertGreaterEqual(abs(z - ROAD_Z), 4, (x, z))  # the road cells and those within ROAD_MARGIN
             self.assertFalse(x < 32 and z > 96, (x, z))  # the lake hole
@@ -107,6 +107,15 @@ class DecorTest(unittest.TestCase):
             self.assertGreaterEqual(math.hypot(x - 100, z - 100), decor.CLEAR_METRES)
             self.assertGreaterEqual(math.hypot(x - 10, z - 120), decor.CLEAR_METRES)
             self.assertGreater(math.hypot(x - 20, z - 20), 5)  # the tavern's footprint and a gap
+
+    def test_scatter_keeps_off_a_building_plot(self):  # plan vilkakalnis-region
+        with open(os.path.join(self.root, "region.map"), "a") as f:
+            f.write("plot west 50 24 yaw 0\n")
+        self.scatter()
+        near = [d for d in self.placed() if d[0] != "plot_ruin" and max(abs(d[1] - 50), abs(d[2] - 24)) < 16]
+        self.assertGreater(len(near), 0)
+        for _, x, z, _ in near:
+            self.assertGreater(max(abs(x - 50), abs(z - 24)), 6.5, (x, z))
 
     def test_scatter_is_seeded(self):
         self.scatter()

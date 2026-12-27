@@ -14,6 +14,8 @@ box in decor.tsv (a tree blocks with its trunk only, its crown above the party's
   ground, buttress roots) splitting at 3.5 m into five crooked limbs that reach out before they rise.
 * tree_birch: ~14 m, a slender white trunk with black dashes and a dark fissured foot, leaning a little; a light, airy
   crown of small yellow-green clumps high up, gaps between them.
+* tree_birch_young: ~5.5 m, a birch of ten to twenty years, two thin stems from one foot, leafy from 1.5 m up: what grows on fields
+  nobody ploughs (plan vilkakalnis-region).
 * tree_spruce: ~16 m, dark blue-green, conical, its drooping tiers down to 0.6 m off the ground. Its box is the skirt's
   middle, not only the trunk: the low boughs would brush the camera.
 * tree_linden: the village's linden, ~13 m, a straight grey trunk under a dense, rounded dome of a crown.
@@ -51,7 +53,7 @@ from common import REPO, Builder, ellipsoid, tube  # noqa: E402
 from trees import ROOT_DEPTH, colour_ramp, flare, fresh, lumpy, multiply, noise_ramp, normal_z, revolve  # noqa: E402
 
 COLL = "flora_new"
-MODELS = ["tree_oak_old", "tree_birch", "tree_spruce", "tree_linden", "tree_dead", "reeds", "bush_hazel", "fern", "roots_hanging"]
+MODELS = ["tree_oak_old", "tree_birch", "tree_spruce", "tree_linden", "tree_dead", "reeds", "bush_hazel", "fern", "roots_hanging", "tree_birch_young"]
 TEX_SIZE = {"tree_oak_old": 1024}  # default 512
 AO = {"reeds": 0.3, "fern": 0.3, "bush_hazel": 0.5, "roots_hanging": 0.3}  # default 1.2 (trees)
 SPACING = 16.0  # spread along X in the scene (bake/review only; export is at the origin)
@@ -312,6 +314,29 @@ def build_birch(b, M):
     crown(b, M["birch_leaves"], blobs, amp=0.25, freq=1.8, n=10, rings=6)
 
 
+def build_birch_young(b, M):
+    rnd = random.Random(37)
+    blobs = []
+    for k, (top, lean) in enumerate(((5.4, V((0.35, 0.1, 0))), (4.3, V((-0.75, -0.3, 0))))):
+        foot = V((0.05 - 0.14 * k, 0.03, 0))
+
+        def axis(z, top=top, lean=lean, foot=foot):
+            return foot + V((0, 0, z)) + lean * (z / top) ** 1.2
+
+        keys = [(foot - V((0, 0, ROOT_DEPTH)), 0.075, 0.075, 0.0), (axis(1.0), 0.06, 0.06, 0.0), (axis(top * 0.6), 0.038, 0.038, 0.0), (axis(top - 0.3), 0.014, 0.014, 0.0)]
+        b.add(tube(keys, sub=3, n=6, ref=V((1, 0, 0)), caps=(True, True)), M["birch_bark"], "root", "trunk")
+        n = 7 - 2 * k
+        for j in range(n):
+            z = 1.7 + (top - 2.3) * j / (n - 1)
+            out = out_dir(k * 60 + j * 137.5 + rnd.uniform(-15, 15))
+            reach = 0.75 * (1 - z / top) + 0.25
+            end = axis(z) + out * reach + V((0, 0, reach * 0.9))
+            limb(b, M["birch_bark"], [axis(z), axis(z) + out * reach * 0.5 + V((0, 0, reach * 0.55)), end], 0.02, 0.008, n=4)
+            blobs.append((end - V((0, 0, 0.12)), (0.46 + rnd.uniform(-0.06, 0.08), 0.44 + rnd.uniform(-0.06, 0.08), 0.6)))
+        blobs.append((axis(top - 0.15), (0.34, 0.34, 0.6)))
+    crown(b, M["birch_leaves"], blobs, amp=0.28, freq=3.2, n=8, rings=5)
+
+
 def build_spruce(b, M):
     rnd = random.Random(41)
     top = 16.0
@@ -476,6 +501,7 @@ def build_fern(b, M):
 BUILDERS = {
     "tree_oak_old": build_oak_old,
     "tree_birch": build_birch,
+    "tree_birch_young": build_birch_young,
     "tree_spruce": build_spruce,
     "tree_linden": build_linden,
     "tree_dead": build_dead,

@@ -110,6 +110,8 @@ bear_old	Old giant bear	bear_old	1	bear		3			260	14	22	4d8	4.2	1500												h
 nykstukas	Nykštukas digger	nykstukas	1	nykstukas		1.22		thrower	42	9	12	2d6	2.4	130					25							hostile	coward	16	1.6	4d10		4																		hits		0.6	rough_garnet 25%	
 nykstukas_fighter	Nykštukas fighter	nykstukas	2	nykstukas	nykstukas_fighter	1.22		thrower	70	17	16	3d6	2.4	240					25							hostile	wary	18	1.6	6d10		4																		hits		0.6	foreign_coins 40%	
 nykstukas_smith	Nykštukas wire-smith	nykstukas	3	nykstukas	nykstukas_smith	1.22		thrower	60	12	15	2d8	2.2	330		50			25							hostile	wary	20	1.6	8d10		4								4d4	13	fire	Shower of sparks							hits		0.6	garnet 40%	
+# The headman (plan vilkakalnis-region) of those who hold the hill fort: the fighter's gear in bronze (tools/textures/nykstukas_headman.py), never flees.
+nykstukas_headman	Nykštukas headman	nykstukas_headman	1	nykstukas	nykstukas_headman	1.38		thrower	120	18	18	4d6	2.4	700					25							hostile	reckless	18	1.6	15d10		4														100% 3				hits		0.6		
 # For the test map test-foes alone (plan monsters-fight-monsters): each other's enemies. No other row has any yet.
 test_wolf	Test wolf	test_wolf	1	wolf		1.68			26	4	8	2d4	4.5	55												peaceful	wary	18	2			8															yes				test_rat
 test_rat	Test rat	test_rat	1	rat		1.2			6	2	3	1d3	3	10												peaceful	wary	12	2.4	1d3		4															yes				test_wolf

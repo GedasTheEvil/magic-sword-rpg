@@ -1,0 +1,902 @@
+# Plan vilkakalnis-region: the fort is fair: the headman and his fighter in the old hall against a party of level 9 that stands and
+# strikes, no healing: they lose, and the party is well marked. The yard is cleared first by the debug key.
+map vilkakalnis
+size 480x270
+at 354 186
+face 60
+time 11:00
+weather clear
+class 1 fighter 9
+class 2 herbalist 9
+class 3 missionary 9
+class 4 sorcerer 9
+skill 1 sword expert 6
+skill 1 shield normal 4
+skill 1 medium_armour normal 4
+skill 1 bow normal 4
+skill 2 mace normal 4
+skill 2 light_armour normal 4
+skill 3 mace normal 4
+skill 3 medium_armour normal 4
+skill 4 fire expert 6
+skill 4 light_armour normal 3
+wear 1 sword
+wear 1 mail_hauberk
+wear 1 iron_helm
+wear 1 round_shield
+wear 1 leather_boots
+wear 1 bow
+wear 2 mace
+wear 2 leather_armour
+wear 2 iron_helm
+wear 2 leather_boots
+wear 3 mace
+wear 3 mail_hauberk
+wear 3 iron_helm
+wear 3 leather_boots
+wear 4 leather_armour
+wear 4 leather_boots
+quick 4 fire_bolt
+wait 1
+kill
+kill
+kill
+go 338 176
+face 45
+expect alive == 40
+shot before
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+attack
+key Z
+attack
+turn right 60
+wait 500ms
+expect alive < 40
+expect hostile == 0
+expect hp 1 > 40
+expect hp 2 > 0
+shot after

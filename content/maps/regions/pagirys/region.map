@@ -358,7 +358,6 @@ decor tree_birch 416.41 489.09 yaw 278.3
 decor tree_pine 478.48 5.63 yaw 62.9
 decor tree_spruce 484.93 485.25 yaw 3.7
 decor tree_birch 378.36 303.46 yaw 303.1
-decor tree_pine 381.5 244.34 yaw 3.8
 decor tree_birch 213.4 442.31 yaw 275.2
 decor tree_spruce 357.94 108.38 yaw 60.9
 decor tree_spruce 452.23 185.7 yaw 127.6
@@ -416,7 +415,6 @@ decor tree_birch 458.94 455.68 yaw 301.2
 decor tree_linden 278.77 227.04 yaw 54
 decor tree_linden 18.04 276.12 yaw 319
 decor tree_oak 439.69 187.15 yaw 101.1
-decor tree_spruce 452.51 249.46 yaw 99.1
 decor tree_pine 483.64 414.89 yaw 154.5
 decor tree_birch 495.42 321.25 yaw 171.3
 decor tree_pine 465.25 142.37 yaw 156.5
@@ -490,7 +488,6 @@ decor tree_oak 499.7 380.28 yaw 44.7
 decor tree_pine 346.1 503.37 yaw 70.7
 decor tree_spruce 256.37 94.53 yaw 348.8
 decor tree_oak 84.28 16.25 yaw 57.9
-decor tree_birch 471.49 251.96 yaw 118.4
 decor tree_pine 464.63 476.36 yaw 159.8
 decor tree_birch 120.51 438.83 yaw 353
 decor tree_pine 337.97 8.51 yaw 120.1
@@ -505,7 +502,6 @@ decor tree_oak 483.7 371.91 yaw 118.5
 decor tree_oak 56.26 423.68 yaw 76.2
 decor tree_pine 294.29 128.43 yaw 97.2
 decor tree_pine 483.12 65.35 yaw 7.5
-decor tree_birch 436.41 244.01 yaw 223.3
 decor tree_birch 229.91 475.5 yaw 180
 decor tree_oak 461.22 393.88 yaw 227
 decor tree_pine 283.4 47.44 yaw 305.4
@@ -739,7 +735,6 @@ decor tree_pine 436.42 170.52 yaw 17.7
 decor tree_oak 451.11 227.38 yaw 113.1
 decor tree_pine 333.69 445.44
 decor tree_oak 219.67 228.01 yaw 115.4
-decor tree_pine 483.85 250.33 yaw 12.3
 decor tree_oak 464.61 304.3 yaw 198.1
 decor tree_pine 456.12 215.2 yaw 319.4
 decor tree_spruce 462.57 281.22 yaw 146.3
@@ -911,7 +906,6 @@ decor tree_pine 411.17 53.28 yaw 258.3
 decor tree_spruce 401.96 264.17 yaw 170.1
 decor tree_pine 359.09 508.14 yaw 130.3
 decor tree_oak 16.64 256.81 yaw 250.6
-decor tree_spruce 497.85 251.36 yaw 179.2
 decor tree_pine 264.33 144.69 yaw 148.3
 decor tree_pine 370.6 42.29 yaw 182.9
 decor tree_pine 398.34 97.18 yaw 46
@@ -936,7 +930,6 @@ decor tree_pine 405.99 312.56 yaw 259
 decor tree_oak 158.18 179.46 yaw 324.9
 decor tree_linden 51.84 167.29 yaw 19.6
 decor tree_birch 303.97 242.7 yaw 275.3
-decor tree_oak 351.27 193.03 yaw 7.6
 decor tree_spruce 398.88 74.63 yaw 50.5
 decor tree_oak 346.77 53.15 yaw 330.4
 decor tree_spruce 251.36 151.98 yaw 12.4
@@ -1107,7 +1100,6 @@ decor tree_pine 230.17 110.19 yaw 291.6
 decor tree_oak 109.7 159.62 yaw 154.2
 decor tree_birch 400.97 407.88 yaw 276.8
 decor tree_birch 508.93 243.26 yaw 142.7
-decor tree_birch 356.79 216.24 yaw 343.9
 decor tree_birch 472.6 203.61 yaw 355
 decor tree_birch 10.67 96.22 yaw 132.9
 decor tree_spruce 479.83 477.32 yaw 98.2
@@ -1310,7 +1302,6 @@ decor tree_birch 396.41 308.68 yaw 195.5
 decor tree_spruce 393.4 275.88 yaw 261.3
 decor tree_pine 479.18 193.45 yaw 216
 decor tree_pine 405.86 46.34 yaw 72.3
-decor tree_spruce 350.35 176.85 yaw 51
 decor tree_linden 493.01 276.9 yaw 269.9
 decor tree_oak 338.1 304.34 yaw 124.5
 decor tree_pine 428.73 318.52 yaw 131.8
@@ -1324,7 +1315,6 @@ decor tree_pine 437.24 59.5 yaw 258.8
 decor tree_oak 47.63 122.32 yaw 280.3
 decor tree_oak 331.51 180.88 yaw 173.9
 decor tree_oak 466.45 415.08 yaw 253.6
-decor tree_spruce 416.97 244.37 yaw 169.6
 decor tree_oak 495.64 330.24 yaw 63.1
 decor tree_oak 462.76 373.81 yaw 42.9
 decor tree_spruce 412.92 225.68 yaw 75.8
@@ -1683,3 +1673,66 @@ monster fox 367 315
 monster fox 411 31
 # Hinds just out of sight of the north-east pack (plan wolves-hunt-deer): wandering brings them together.
 monster deer 481 101 count 3 radius 3 wander 7
+
+# The old road to Vilkakalnis (plan vilkakalnis-region): from the ford south round the bog and east to the edge, five days on foot. Closed until
+# the duke's errand is done: the wood stands on it, and there is no word of a way. Then Laumkiemis' woodcutters have cut it free: stumps, stacked wood.
+# Levelled and painted with a one-off script not kept.
+edge east vilkakalnis 5 needs dukes_errand
+decor tree_pine 381.5 244.34 yaw 3.8 until dukes_errand
+decor tree_spruce 452.51 249.46 yaw 99.1 until dukes_errand
+decor tree_birch 471.49 251.96 yaw 118.4 until dukes_errand
+decor tree_birch 436.41 244.01 yaw 223.3 until dukes_errand
+decor tree_pine 483.85 250.33 yaw 12.3 until dukes_errand
+decor tree_spruce 497.85 251.36 yaw 179.2 until dukes_errand
+decor tree_oak 351.27 193.03 yaw 7.6 until dukes_errand
+decor tree_birch 356.79 216.24 yaw 343.9 until dukes_errand
+decor tree_spruce 350.35 176.85 yaw 51 until dukes_errand
+decor tree_spruce 416.97 244.37 yaw 169.6 until dukes_errand
+decor tree_spruce 349.62 184.97 yaw 20 until dukes_errand
+decor bush_hazel 352.51 199.69 yaw 32 until dukes_errand
+decor tree_birch_young 352.57 207.13 yaw 215 until dukes_errand
+decor tree_birch 356.32 211.67 yaw 174 until dukes_errand
+decor tree_birch_young 359.29 220.98 yaw 217 until dukes_errand
+decor tree_spruce 361.42 226.15 yaw 305 until dukes_errand
+decor bush_hazel 362.99 230.93 yaw 169 until dukes_errand
+decor tree_birch_young 368.40 232.58 yaw 43 until dukes_errand
+decor tree_birch 370.94 236.35 yaw 101 until dukes_errand
+decor tree_birch_young 376.63 238.89 yaw 296 until dukes_errand
+decor tree_spruce 385.41 245.50 yaw 76 until dukes_errand
+decor bush_hazel 390.78 246.76 yaw 294 until dukes_errand
+decor tree_birch_young 395.83 245.52 yaw 206 until dukes_errand
+decor tree_birch 400.32 246.27 yaw 312 until dukes_errand
+decor tree_birch_young 410.11 247.26 yaw 289 until dukes_errand
+decor tree_spruce 419.14 248.08 yaw 299 until dukes_errand
+decor bush_hazel 424.46 245.94 yaw 101 until dukes_errand
+decor tree_birch_young 431.56 247.24 yaw 9 until dukes_errand
+decor tree_birch 444.02 247.37 yaw 45 until dukes_errand
+decor tree_birch_young 459.48 249.61 yaw 219 until dukes_errand
+decor tree_spruce 464.90 250.43 yaw 127 until dukes_errand
+decor bush_hazel 475.91 248.85 yaw 205 until dukes_errand
+decor tree_birch_young 492.83 250.80 yaw 132 until dukes_errand
+decor tree_birch 505.40 249.31 yaw 84 until dukes_errand
+decor tree_birch_young 510.30 250.36 yaw 6 until dukes_errand
+decor stump 380.23 245.27 yaw 24 from dukes_errand
+decor stump 452.01 249.56 yaw 31 from dukes_errand
+decor stump 471.76 252.31 yaw 230 from dukes_errand
+decor stump 436.41 244.01 yaw 106 from dukes_errand
+decor stump 484.24 250.35 yaw 199 from dukes_errand
+decor stump 497.07 252.05 yaw 150 from dukes_errand
+decor stump 353.02 193.85 yaw 313 from dukes_errand
+decor stump 356.39 214.45 yaw 7 from dukes_errand
+decor stump 351.97 177.18 yaw 181 from dukes_errand
+decor stump 416.97 244.37 yaw 145 from dukes_errand
+decor stump 352.29 179.01 yaw 246 from dukes_errand
+decor stump 347.33 193.11 yaw 70 from dukes_errand
+decor stump 356.20 205.68 yaw 284 from dukes_errand
+decor stump 355.30 221.21 yaw 356 from dukes_errand
+decor stump 368.12 229.74 yaw 33 from dukes_errand
+decor stump 377.92 244.76 yaw 231 from dukes_errand
+decor stump 398.95 244.02 yaw 287 from dukes_errand
+decor stump 424.81 249.97 yaw 301 from dukes_errand
+decor stump 450.15 245.47 yaw 339 from dukes_errand
+decor stump 475.41 253.24 yaw 305 from dukes_errand
+decor stump 504.44 253.17 yaw 178 from dukes_errand
+decor woodpile 357.2 205.6 yaw 70 from dukes_errand
+decor woodpile 404 251.5 yaw 184 from dukes_errand

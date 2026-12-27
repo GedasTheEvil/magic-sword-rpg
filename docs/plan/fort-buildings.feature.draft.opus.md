@@ -39,6 +39,9 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
 * Save: tags for the chest and the storage, defaults for old saves. Tests: prices, days, cap, prosperity, burnt, pulled down.
 * Models: the storage of looks a people exists ([design.md](../design.md#buildings-of-the-peoples)); each must fit the plot. Docs: design.md, a section of its own.
 
+* The plots are on the map (plan vilkakalnis-region): `village_west`, `village_road`, `village_north`, `village_east`, `fort_west`, `fort_south`, `fort_east`;
+  `dwelling` on the hilltop gets its `fixed` here, with the row in `plot_buildings.tsv`.
+
 ## Play-test
 
 * A cleared fort, the engineers hired, 40000 gold: order the dwelling and the tavern, find a cook, rest until they stand, take the taxes after two weeks.

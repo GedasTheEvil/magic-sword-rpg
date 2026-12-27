@@ -8,3 +8,12 @@ did it.
 
 topic rats The rats
 They live under the granary and the barns. Little ones, and some as big as a dog. My cat will not go near them.
+
+# Plan vilkakalnis-region: the way is open once the duke's errand is done.
+topic old_road The road east
+needs quest:dukes_errand:done
+My two sons are woodcutters, and the duke's man paid them for it: they have cut the old road free. Over the ford, south
+round the bog, then straight east. Five days to Vilkakalnis, if nothing holds you up.
+
+They did not go to the end of it. They saw the hill, and smoke on it, and turned round. Nobody lives there. So who makes a
+fire?

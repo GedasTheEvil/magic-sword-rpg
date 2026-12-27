@@ -38,6 +38,8 @@ on the Pagan path ([game-lore.md](../game-lore.md#the-path-and-betrayal)).
 * Terms: walkers' roles say their trade ("a carpenter"); "a townsman" in towns, "a villager" in villages, "a peasant"
   for the Order's rural Balts (the user, 2026-12-20; glossary).
 
+* On the map already (plan vilkakalnis-region): the plot `church` at 284 312 by the village, among the burnt holy building's beams; its `fixed` comes here.
+
 ## Play-test
 
 * A play script at Vilkakalnis with the stonemason and a carpenter following: the bare church stands, the Missionary

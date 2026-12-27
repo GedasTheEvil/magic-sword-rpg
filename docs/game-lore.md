@@ -176,6 +176,9 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
   from many places, and what the **nykštukai** make of the metal (black wire: the agent's name for it), who trade with them. The party finds the
   clues of the last visit, without a name for whom they belong to.
 * **The nykštukai** hold the village, the fort and the mine: enemies through the whole arc.
+* **What is left** (plan vilkakalnis-region; names the agent's): the stream Vilkupis, black beams under moss, birches in the houses. Old people in
+  Laumkiemis blame the Order, or lightning; nobody saw it. Of the last scouts: a cold fire a year or two old, a buckle of foreign make, and a scroll in an
+  unknown tongue that the nykštukai's headman keeps in his hoard.
 * **The order of things:**
   1. The duke gives the deed and a steward, whose first quest is a tent: without one they refuse to go ("I'm not a wildling"). No road leads there without the steward and the tent.
   2. The village is cleared, the tent put up; the steward gives the next quests. Then the fort, then the old mine under the hill.
@@ -189,7 +192,7 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
   party as a delegation. On the Christian path the Order breaks its gate: complete extermination, for loot and gold alone.
 
 Plans, in order: [map-stages](plan/solved/map-stages.feature.md), [nykstukai](plan/nykstukai.feature.md),
-[vilkakalnis-region](plan/vilkakalnis-region.feature.draft.opus.md), [fort-steward](plan/fort-steward.feature.draft.opus.md),
+[vilkakalnis-region](plan/vilkakalnis-region.feature.md), [fort-steward](plan/fort-steward.feature.draft.opus.md),
 [vilkakalnis-mine](plan/vilkakalnis-mine.feature.draft.opus.md), [fort-buildings](plan/fort-buildings.feature.draft.opus.md),
 [fort-masters](plan/fort-masters.feature.draft.opus.md), [saturn-signs](plan/saturn-signs.feature.draft.opus.md),
 [fort-raid](plan/fort-raid.feature.draft.opus.md), [path-envoys](plan/path-envoys.feature.draft.opus.md),
