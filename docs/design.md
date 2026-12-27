@@ -1609,7 +1609,7 @@ picture of the building's inside (`buildings.tsv` `picture`), from the window's 
 party bar; nobody is in it, the portraits say who is there. Right the action bar behind an iron band: the building's name, its people's
 portraits side by side, their names under them, the buttons one below the other, Leave always at the bottom.
 
-**The insides** (plan [building-pictures](plan/building-pictures.feature.draft.opus.md); the list and the grouping are the
+**The insides** (plan [building-pictures](plan/building-pictures.feature.md); the list and the grouping are the
 agent's choice): 37 pictures, a trade's told from another's at a glance, and the people by how they build. The user,
 2026-12-26: Balts and Slavs are equally well off, both above poverty, the Germans may be a bit richer. The higher the status, the
 better the room and its floor: clay in the common people's homes, of every people, and in every stable (tiles or boards there never: the horses would not like them); tiles or boards may lie in shops;

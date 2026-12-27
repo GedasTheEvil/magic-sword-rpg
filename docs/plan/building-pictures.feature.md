@@ -1,6 +1,6 @@
 # Pictures of the insides: every trade, church, guild and hall its own
 
-Status: draft 2026-12-26, size L. Plan [building-screen](solved/building-screen.feature.md), which it needs, is solved.
+Status: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-26, size L. Plan [building-screen](solved/building-screen.feature.md), which it needs, is solved.
 
 ## Idea
 
@@ -46,4 +46,4 @@ for each kind below. The user, 2026-12-26: `home_baltic` is OK as everyone's pic
 
 * `bin/game --play tests/play/building-pictures.txt`: Kernavė, at the market house. Visit the smithy, the inn, the church, the
   temple, the pirtis, the guilds and the duke's hall: each shows its own inside.
-* The contact sheet of all 37: one style, the three peoples told apart at a glance.
+* The contact sheet of all 37 (`python3 tools/interiors.py --sheet tmp/interiors.png`): one style, the three peoples told apart at a glance.
