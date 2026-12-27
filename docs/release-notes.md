@@ -550,3 +550,9 @@ Features:
 Bugs:
 
 * `sun-glare-stall`: Looking at a low sun halts the CPU until the GPU is done
+
+## 0.58.0 (2026-12-27)
+
+Features:
+
+* `map-stages`: Map content that follows the story: plots, scaffolds, buildings that burn

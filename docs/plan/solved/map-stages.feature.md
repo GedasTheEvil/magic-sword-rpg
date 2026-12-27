@@ -1,10 +1,10 @@
 # Map content that follows the story: plots, scaffolds, buildings that burn
 
-Status: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-26, size L, needs nothing first.
+Status: solved 2026-12-27 (play-tested by the user). Was: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-26, size L, needs nothing first.
 
 ## Idea
 
-The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](../game-lore.md#vilkakalnis)): the party builds a village and a fort on plots, a building takes 5 to 30 days, the raid can burn it. No map content appears or
+The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](../../game-lore.md#vilkakalnis)): the party builds a village and a fort on plots, a building takes 5 to 30 days, the raid can burn it. No map content appears or
 disappears with a quest or the time today. This plan is the system alone, shown on a test map.
 
 ## Plan
