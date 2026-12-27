@@ -15,6 +15,10 @@ topic donations Donations
 Wax, linen, bread for whoever knocks. The poor of this city have three faiths and one hunger. What you give goes to
 that.
 
+topic masters Healing hands
+Hedwig's guild takes a healer as far as an expert goes. I go on from there, to the master and beyond, but only with a
+party sworn to the Christian side. Ritterburg forgives me the oak and the company I keep. That rule it checks.
+
 # design.md Party, Skills: what a church teaches.
 learn merchant
 
@@ -29,3 +33,7 @@ topic guild The Guild of Body
 Hedwig heals more in a week than I do in a month. I send her my worst cases, and I keep her roll. Fifty gold.
 
 teaches guild_body
+
+# Plan magic-master-teachers: the Christian master of body, and its grandmaster.
+trains body master christian
+trains body grandmaster

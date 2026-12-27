@@ -11,7 +11,7 @@ Towns: L Laumkiemis, K Kernavė, M Medvėgalis, R Ritterburg, B Belozersk.
 
 N, E, M, G: the highest rank for tier 1, tier 2, tier 3 Light, tier 3 Dark (`skills.tsv`). Grandmaster is a third tier
 class's alone, and the third tier waits for plan [third-promotions](plan/third-promotions.feature.draft.opus.md): nobody reaches it
-today. Master takes a second tier class. Master of a magic school asks a teacher of the party's path (`lessonPath`), and there is none yet.
+today. Master takes a second tier class. Master of a magic school asks a teacher of the party's path (`lessonPath`): the table in [design.md](design.md#party), The path.
 
 | Skill | Fighter | Hunter | Missionary | Sorcerer | Herbalist |
 |---|---|---|---|---|---|
@@ -65,10 +65,10 @@ Learning costs `learn_price` (75 to 400 gold), the ranks 500 and 2000. "Ranks" s
 | medium armour | same | same (allows Leitis armour, master) | Kuzma B | Kuzma B / Kęstas K | works |
 | heavy armour | same | same (allows the knight's plate, expert) | Reinhold R | Reinhold R / Reinhold R | works |
 | shield | same | same (allows the Leitis shield, master) | Reinhold R | Kuzma B / Sieghard R | works |
-| fire, air | spells | each spell's cells | Ugnė, Audrius L; Gintarė, Vėjas K | expert: the same four | no expert spell |
-| water, body | spells | same | Rusnė, Hedwig K | expert: the same two | no expert spell |
-| earth | spells | same | Žygaudas K, Visvaldas M | expert: Visvaldas M | no expert spell |
-| spirit, mind | spells | same | Morta, Lubomir K | expert: spirit Father Gerold R, Austėja M; mind Brother Ludger R | no expert spell |
+| fire, air | spells | each spell's cells | Ugnė, Audrius L; Gintarė, Vėjas K | expert: the same four; above: by the path | no expert spell |
+| water, body | spells | same | Rusnė, Hedwig K | expert: the same two; above: by the path | no expert spell |
+| earth | spells | same | Žygaudas K, Visvaldas M | expert: Visvaldas M; above: by the path | no expert spell |
+| spirit, mind | spells | same | Morta, Lubomir K | expert: spirit Father Gerold R, Austėja M; mind Brother Ludger R; above: by the path | no expert spell |
 | light, dark | no spell exists | **dead** | nobody | none | on hold: the path |
 | alchemy | `alchemy.cpp:31` | power x 1, 2, 3, 5; the mixes; the kept bottle | Žieda L | expert Žieda, master Milda M | whole but grey (master) and grandmaster |
 | identify item | `character.cpp:659` | power x 1, 2, 3, all | 12 people | Saulius K / Dieter R | level 5 at normal knows every item: **unused** above |
@@ -145,9 +145,8 @@ a speed-up, a missile guard, regeneration (plan magic-expert-effects), any state
 | [dungeon-chests](plan/solved/dungeon-chests.feature.md) | nothing to find, nothing to trap |
 | [traps-secret-doors](plan/solved/traps-secret-doors.feature.md) | dead: perception, disarm traps |
 | [alchemy-grey](plan/solved/alchemy-grey.feature.md) | the rest of alchemy at master |
-| [magic-master](plan/solved/magic-master.feature.md), [magic-master-self](plan/solved/magic-master-self.feature.md) | 18 master spells, from scrolls until the path |
+| [magic-master](plan/solved/magic-master.feature.md), [magic-master-self](plan/solved/magic-master-self.feature.md) | 18 master spells, from scrolls; from books too since plan [magic-master-teachers](plan/magic-master-teachers.feature.md) |
 
-On hold, tied to the path or the third tier: [magic-master-teachers](plan/magic-master-teachers.feature.draft.opus.md),
-[magic-grandmaster](plan/magic-grandmaster.feature.draft.opus.md),
+On hold, tied to the path or the third tier: [magic-grandmaster](plan/magic-grandmaster.feature.draft.opus.md),
 [magic-light-dark](plan/magic-light-dark.feature.draft.opus.md),
 [alchemy-grandmaster](plan/alchemy-grandmaster.feature.draft.opus.md).

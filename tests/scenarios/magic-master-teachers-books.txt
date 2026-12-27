@@ -1,0 +1,21 @@
+# Plan magic-master-teachers: a pagan party buys a master's book at Wendel's in Kernavė.
+map kernave
+path pagan
+time 11:00
+weather clear
+gold 12000
+size 1280x720
+at 360 305.5
+face 0
+wait 3
+use
+wait 3
+expect npc == wendel
+tile trade
+wait 2
+expect topic == buy
+shot shelf
+click 21 30.5
+wait 2
+expect gold < 12000
+shot bought

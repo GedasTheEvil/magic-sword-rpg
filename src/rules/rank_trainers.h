@@ -73,8 +73,8 @@ RankLesson learnRank(
 );
 // The character's tile, after canLearnRank: "Expert Fire magic for 500" (Ok, Gold), else why not: "Expert needs Fire
 // magic level 4", "No Hunter is an expert in Air magic", "Egle is an expert in Fire magic", "Egle does not know Fire
-// magic", "Egle is no expert in Fire magic", "Not before the party chooses its path", "Only on the Pagan path", "Egle
-// is not a member", "Egle cannot learn now".
+// magic", "Egle is no expert in Fire magic", "Master Fire magic: not before the party chooses its path", "Master Fire
+// magic: only on the Pagan path", "Egle is not a member", "Egle cannot learn now".
 [[nodiscard]] std::string
 learnRankTitle(const PartyTables& tables, const Character& c, const RankTeaching& lesson, RankLearnCheck check);
 

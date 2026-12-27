@@ -1,0 +1,36 @@
+# Plan magic-master-teachers: a pagan party at Father Gerold's: both masters are the other path's, in words too.
+map ritterburg
+path pagan
+time 11:00
+weather clear
+gold 12000
+class 3 missionary_cleric 15
+skill 3 spirit expert 7
+skill 3 mind expert 7
+skill 3 body expert 7
+class 4 sorcerer_elementalist 15
+skill 4 fire expert 7
+skill 4 air expert 7
+skill 4 water expert 7
+skill 4 earth expert 7
+know letters
+know latin
+know germanic
+give 3 book_shared_bread
+give 4 book_sea_of_flames
+at 313.7 243
+face 270
+size 1280x720
+wait 3
+use
+wait 3
+expect npc == gerold
+key 3
+wait 2
+shot tiles
+tile spirit:master
+wait 2
+expect gold == 12000
+tile masters
+wait 2
+shot words

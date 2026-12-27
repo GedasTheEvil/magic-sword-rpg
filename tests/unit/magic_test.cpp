@@ -723,7 +723,8 @@ TEST_CASE("monster-conditions: the info box's words; which spells may bring a co
 }
 
 TEST_CASE(
-	"magic-master: each spell has a scroll at level 7, the four elements a stick too, no book yet; the two without use "
+	"magic-master: each spell has a scroll at level 7, the four elements a stick too, a book, no stone; the two "
+	"without use "
 	"sold "
 	"and found nowhere"
 ) {
@@ -734,8 +735,14 @@ TEST_CASE(
 			continue;
 		CAPTURE(s.id);
 		master++;
-		CHECK(teacherOf(t, s.id) == nullptr); // plan magic-master-teachers
 		const std::string school = SKILL_NAMES[static_cast<size_t>(s.school)];
+		// Plan magic-master-teachers: from books alone (the user, 2026-12-27).
+		const ItemRow* book = t.item("book_" + s.id);
+		REQUIRE(book != nullptr);
+		CHECK(teacherOf(t, s.id) == book);
+		CHECK(t.item("rune_" + s.id) == nullptr);
+		CHECK(book->picture == "book_" + school + "_master");
+		CHECK(book->value == std::max(160, 40 * s.mana));
 		const ItemRow* scroll = t.item("scroll_" + s.id);
 		const ItemRow* stick = t.item("rune_stick_" + s.id);
 		REQUIRE(scroll != nullptr);

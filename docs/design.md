@@ -154,7 +154,7 @@ mark. Both speak the Olden tongue.
 **Ritterburg's church and trades** (plan [order-shops](plan/solved/order-shops.feature.md); names, stock and prices the agent's):
 the church (Father Gerold, Germanic and Latin; heals 50, donation 50, teaches what a church does), and in the square's and
 the main street's houses four traders who speak Germanic and the Olden tongue: Ambrosius the scrivener (a spell book of
-every normal spell of the elemental and self schools, two of each, and of every expert one, one of each, to anyone: the Order keeps no guilds; a book still
+every normal spell of the elemental and self schools, two of each, and of every expert and master one, one of each, to anyone: the Order keeps no guilds; a book still
 needs the school's skill, letters and Latin), Kunigunde's inn the Crossed Keys (meal 3, bed 8, disarm traps), the
 merchant Dieter (potions, clothes, jewellery, prayer books; identify item), the armourer Reinhold (crossbows, plate, the
 knight's plate, mail hauberks; repairs and buys armour and bows; teaches crossbow, heavy armour and shield, the
@@ -389,8 +389,23 @@ promotion follows the party's path. The path gates:
   quest with the reward `path christian|pagan` (quests.tsv) sets it, once; the reputations move with it. Such a quest is
   not offered, and not rewarded, to a party that has a path. A talk file's master of an elemental or a self school names
   its teacher's side (`trains fire master pagan`). The Awards page shows the path to everyone, first under Promotions. No
-  quest sets it yet (plan [path-envoys](plan/path-envoys.feature.draft.opus.md)), and no one teaches master of magic yet
-  (plan [magic-master-teachers](plan/magic-master-teachers.feature.draft.opus.md)).
+  quest sets it yet (plan [path-envoys](plan/path-envoys.feature.draft.opus.md)).
+* The teachers (the user, 2026-12-27; plan [magic-master-teachers](plan/magic-master-teachers.feature.md); towns as
+  in the table of [who teaches which rank](#party)). Slavic priests count for the Christian path.
+
+  | School | Pagan master | Christian master | Grandmaster |
+  |---|---|---|---|
+  | fire | Tarvydas M | Brother Ludger R | Tarvydas M |
+  | air | Tarvydas M | Brother Ludger R | Tarvydas M |
+  | water | Tarvydas M | Father Savva B | Almantas M |
+  | earth | Visvaldas M (members) | Ambrosius R | Visvaldas M (members) |
+  | spirit | Almantas M | Father Gerold R | Father Gerold R |
+  | mind | Austėja M | Father Gerold R | Brother Ludger R |
+  | body | Milda M | Father Dietmar K | Father Dietmar K |
+
+  A refused tile names its lesson: "Master Fire magic: only on the Pagan path", "Master Fire magic: not before the party
+  chooses its path"; each teacher has a topic that says whom they teach. The grandmasters of the weapon, armour and other
+  skills are not there yet.
 * Light targets the undead and the demons above all (the user, 2026-12-20; [game-lore.md](game-lore.md#creatures)):
   its spells hit them hardest or work only on them. A demon is marked like an undead (a `demon` column beside
   `undead` in monsters.tsv, when the first demon comes). Spirit's Turn Undead is the weak version; Light's are far
@@ -471,9 +486,9 @@ armour Radko (K). Fire, air, water and body at expert: their guilds; alchemy: Ž
 | medium armour | Kuzma B | Kęstas K |
 | heavy armour | Reinhold R | Reinhold R |
 | shield | Kuzma B | Sieghard R |
-| earth | Visvaldas M | path |
-| spirit | Father Gerold R, Austėja M | path |
-| mind | Brother Ludger R | path |
+| earth | Visvaldas M | [by the path](#party) |
+| spirit | Father Gerold R, Austėja M | by the path |
+| mind | Brother Ludger R | by the path |
 | identify item | Saulius K | Dieter R |
 | identify monster | Radko K | Tikhon B |
 | repair | Skaistė K | Gailius M |
@@ -485,7 +500,7 @@ armour Radko (K). Fire, air, water and body at expert: their guilds; alchemy: Ž
 | learning | Ambrosius R | Austėja M |
 | armsmaster | Hartwig K | Sieghard R |
 
-Master of a magic school waits for the path, grandmaster of any skill for the third tier. Every rank up to there has a
+Master of a magic school is taught by the path (The path, above), grandmaster of any skill waits for the third tier. Every rank up to there has a
 teacher in a house (`skill_trainers_test.cpp`): no walker, no one for hire.
 
 **What the ranks of the weapon and armour skills do** (plan
@@ -581,7 +596,7 @@ Skirgaudas Earth and Spirit, Father Dietmar Body; one bought in Laumkiemis count
 sides, Baltic ones only in larger Baltic towns. Whether the other path's guild refuses after the path choice: plan
 [path-hostility](plan/path-hostility.feature.draft.opus.md). Membership shows on the Awards page, under Guilds.
 Medvėgalis (plan [pagan-shops](plan/solved/pagan-shops.feature.md); the agent's choice) has the Guild of Earth, the school of
-its proving grounds: Visvaldas sells the Stone Skin and Tremor rune stones and rune sticks, no books; Gedvydė, in her
+its proving grounds, its rank grandmaster (he teaches so far; its wares stay at expert): Visvaldas sells the Stone Skin and Tremor rune stones and rune sticks, no books; Gedvydė, in her
 house by the green, sells the membership (the same one as Kernavė's).
 Chief Skirmantas sits in his hall on the fort; the krivis Almantas and the vaidilutė Austėja in the sanctuary, an oak
 temple behind the grove's eternal fire, where the young Rasa keeps the day watch (plan
@@ -890,9 +905,9 @@ change): learned and cast by an expert of the school and above.
   forgotten once it has been free of that kind for 60 seconds: no boss is held without end (a stun 3 + 1.5 seconds a
   minute). A slow does not wear off so: it still fights.
 * Ice Spear and Icy Breath slow whom they hurt by half for 5 seconds.
-* The master rank (plan [magic-master](plan/solved/magic-master.feature.md); names and numbers the agent's, open to change): no
-  one can learn one yet (plan [magic-master-teachers](plan/magic-master-teachers.feature.draft.opus.md)), they are cast from
-  scrolls and rune sticks at level 7, master.
+* The master rank (plan [magic-master](plan/solved/magic-master.feature.md); names and numbers the agent's, open to change): learned
+  from books only, no master stones (the user, 2026-12-27; plan [magic-master-teachers](plan/magic-master-teachers.feature.md)), or cast
+  from scrolls and rune sticks at level 7, master.
 
 | School | Spells |
 |---|---|
@@ -922,7 +937,10 @@ change): learned and cast by an expert of the school and above.
   one less, counted for each character alone. The haste's weakness still comes.
 * Great Dread leaves out beasts, guards and villagers that mean no harm.
 * Left out of MM's list on purpose: the great leap (a dungeon's way must stay the checker's) and recharging wands (none).
-* Rune stones: fire, air, earth, water and Cure Poison; each has a rune stick too. Books and scrolls: all. A book costs 40
+* Rune stones, up to expert: fire, air, earth, water and Cure Poison; each has a rune stick too. Books and scrolls: all. A
+  master's book, under gilt bands, is sold by Ambrosius in Ritterburg and, for a party that would rather not go to the Order, by
+  the merchant Wendel in Kernavė, one of each a week, whatever the party's path (the agent's choice); no shop has Soften
+  Stone's and Clear Mind's while nothing turns to stone or insane. A book costs 40
   gold a mana, at least 160; a stone 15 % less; a scroll or a stick a third of the book or the stone. A master's scroll
   costs 13 gold a mana (Crushing Air and Stone Rain, bought as they can be, 20: a week's one must not fell the old bear
   cheaply), its stick 15 % less, and has a look of its own (gilt). The charm house in Kernavė has one each of Way Home, Sea of Flames, Crushing Air, Great Dread and the Stone Rain stick,
@@ -1880,7 +1898,7 @@ Tautvydas (weapons and armour; buys and identifies melee, ranged and armour for 
 potions, antidotes and three herbs; buys and identifies potions and reagents for 10), the tavern keeper Rimgailė (food,
 2 gold a meal). Without a shared tongue with the keeper the prices are 30 % worse ([Party](#party), Knowledge; plan
 [languages](plan/solved/languages.feature.md)); the party's [reputation](#reputation) moves them up to 25 % either way. Kernavė's (plan kernave-districts; the agent's choice): the Germanic
-merchant Wendel (swords, maces, helmets, shields, plate, jewellery, prayer books; buys and identifies those kinds for 25 gold)
+merchant Wendel (swords, maces, helmets, shields, plate, jewellery, prayer books, the master's spell books; buys and identifies those kinds for 25 gold)
 and the Slavic fur trader Radko (sable furs at 80 gold, a gift for plan
 [errand-gifts](plan/solved/errand-gifts.feature.md); leather and wool, a composite bow; buys and identifies armour,
 ranged and misc for 20). The smith and the herb woman mend broken items for 20 % of their value (a
@@ -2009,7 +2027,8 @@ menu over a game keeps the map's track, a house its region's. Tracks fade into e
    (letters and a tongue to read them). The Baltic magic shops sell **rune stones** (rune lore to read them) for
    fire, air, water and earth at normal and expert rank, for the normal spells of spirit, mind and body (the user,
    2026-12-20) and for Cure Poison (an expert spell, the user 2026-12-15). Done: plan magic-expert.
-   Mind, spirit and body from expert rank up (Cure Poison aside) come only from the Christian books. Grandmaster ranks and Light / Dark follow the
+   Mind, spirit and body from expert rank up (Cure Poison aside) come only from the Christian books; the master spells
+   of every school come from books only, no stones (the user, 2026-12-27). Grandmaster ranks and Light / Dark follow the
    party's path ([The path](#party)). Magic starts with the normal-rank spells of the elemental and self schools
    (the user, 2026-12-15; plan [magic-normal-spells](plan/solved/magic-normal-spells.feature.md)); Light and Dark come
    late in the game and are not refined yet. The first spells: [Magic](#magic) (each magic school a class starts with brings its cheapest

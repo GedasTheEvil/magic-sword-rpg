@@ -16,5 +16,9 @@ topic neighbours The neighbours
 The Balts pay in amber and complain about the price. The Slavs pay in fur and enjoy the haggling. I have learned to
 like both. Do not tell my wife's brother in Ritterburg.
 
+topic gilt The gilt books
+Spell books for masters, copied in the west, in Latin. A guild here will not carry them and a monk asks too many
+questions. I ask for the price. What you swore, and to whom, is between you and your gods.
+
 # design.md Party, Skills: a trader teaches identify item, never merchant.
 learn identify_item

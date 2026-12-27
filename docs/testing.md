@@ -118,6 +118,7 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 | `magic-expert-effects` | Bursting Flame, Circle of Flames and Icy Breath at the rats, the fire page (plan magic-expert-effects) |
 | `magic-master`, `-unseen`, `-home` | Falling Fire, Burning Cloak and Crushing Air at the wolves; Unseen up to the old bear, an arrow ends it; Way Home out of the fire proving grounds with a cook, a follower and a quest, and on (plan magic-master) |
 | `magic-master-self` | Call Back raises the dead fighter, Ward of the Flesh, Great Dread turns the wolves (plan magic-master-self) |
+| `magic-master-teachers`, `-christian`, `-none`, `-other`, `-books` | Tarvydas makes a pagan party's Eglė a master of fire, she reads Sea of Flames; Father Gerold a Christian Bruno of spirit and mind; the refusals with no path and on the other one; a pagan party buys a master's book at Wendel's (plan magic-master-teachers) |
 | `monster-conditions` | the old bear stunned, frightened off and back, calmed home, killed (plan monster-conditions) |
 | `spell-scrolls` | Darius, no magic: a Fire Bolt scroll refused (no letters), a rune stick aimed, dropped with Escape, aimed again and cast with Q (plan spell-scrolls) |
 | `training-hall` | Gedgaudas trains the selected character's next level for gold, up to 10; refuses without the experience (plan training-hall) |

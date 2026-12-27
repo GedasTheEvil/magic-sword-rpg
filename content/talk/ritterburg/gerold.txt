@@ -18,6 +18,12 @@ topic spirit Blessings
 People think a priest only buries. But a blessing is work, and whoever gives one must mean it. If you have learned
 the first of it, in whatever house, I can take you further.
 
+topic masters A master's blessing
+Spirit and mind are one work, seen from two ends of the bench. I make masters of both, and in spirit I go on as far as a
+man can be led, for a party that has sworn to the Christian side. Everyone else gets soup, and gets it just as gladly.
+
+For the last of the mind ask Brother Ludger. He has more of it than he needs.
+
 # design.md Party, Skills: what a church teaches.
 learn merchant
 learn meditation
@@ -26,3 +32,7 @@ learn identify_item
 
 # Plan skill-trainers (design.md Party, Skills: who teaches which rank).
 trains spirit expert
+# Plan magic-master-teachers: the Christian master of spirit and mind, the grandmaster of spirit.
+trains spirit master christian
+trains mind master christian
+trains spirit grandmaster

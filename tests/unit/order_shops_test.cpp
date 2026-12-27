@@ -95,13 +95,14 @@ TEST_CASE("order-shops: they speak Germanic, the traders the Olden tongue too") 
 	}
 }
 
-TEST_CASE("order-shops: every normal and expert spell of the elemental and self schools as a book, all on the shelf") {
+TEST_CASE("order-shops: every spell of the elemental and self schools as a book, all on the shelves") {
 	const ShopRow& books = shop("ambrosius");
 	CHECK(books.guild.empty());
 	size_t n = 0;
 	for (const SpellRow& spell : shipped().tables.spells) {
-		if (spell.rank > Rank::Expert || spell.school == Skill::Light || spell.school == Skill::Dark)
-			continue;
+		if (spell.school == Skill::Light || spell.school == Skill::Dark || spell.id == "soften_stone" ||
+			spell.id == "clear_mind")
+			continue; // plan magic-master-teachers: nothing turns to stone or insane yet
 		CAPTURE(spell.id);
 		CHECK(sells(books, "book_" + spell.id));
 		n++;

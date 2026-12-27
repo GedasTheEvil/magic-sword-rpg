@@ -19,5 +19,16 @@ topic learning How to learn
 Most people read a page and think they have it. Close the book, say it aloud, then open it and be ashamed. I can
 teach that, once you have made a habit of learning.
 
+topic masters The book of stones
+What every stone does, and who says so. I have copied it eleven times, and at the fourth the stones began to do as I
+read. I teach a master's hand in earth, to a party sworn to the Christian side. The commander made that rule, and I rent
+my roof from him.
+
+topic gilt The gilt books
+Master's work, and priced like it. Buy one, by all means. Without a master's rank in its school you will own a handsome
+book.
+
 # Plan skill-trainers (design.md Party, Skills: who teaches which rank).
 trains learning expert
+# Plan magic-master-teachers: the Christian master of earth.
+trains earth master christian

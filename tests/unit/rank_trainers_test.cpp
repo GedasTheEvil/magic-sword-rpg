@@ -115,26 +115,49 @@ TEST_CASE("rank-trainers: skill_ranks.tsv prices each rank above the one before"
 	CHECK(errors.all()[0].find("price: not above normal's") != std::string::npos);
 }
 
-TEST_CASE("rank-trainers: who teaches the ranks of the schools and of alchemy, no school above expert") {
+TEST_CASE("rank-trainers: who teaches the ranks of the schools and of alchemy (plan magic-master-teachers)") {
 	std::vector<std::string> all;
 	for (const auto& [id, t] : shipped().talk)
 		for (const RankTeaching& r : t.ranks)
 			if (r.skill == Skill::Alchemy || shipped().party.skill(r.skill).group == SkillGroup::Magic)
-				all.push_back(id + " " + rankId(r));
+				all.push_back(
+					id + " " + rankId(r) + (r.path == Path::None ? "" : " ") + PATH_WORDS[static_cast<size_t>(r.path)]
+				);
 	std::ranges::sort(all);
 	CHECK(
 		all == std::vector<std::string>{
+				   "almantas spirit:master pagan",
+				   "almantas water:grandmaster",
+				   "ambrosius earth:master christian",
 				   "audrius air:expert",
+				   "austeja mind:master pagan",
 				   "austeja spirit:expert",
+				   "dietmar body:grandmaster",
+				   "dietmar body:master christian",
+				   "gerold mind:master christian",
 				   "gerold spirit:expert",
+				   "gerold spirit:grandmaster",
+				   "gerold spirit:master christian",
 				   "gintare fire:expert",
 				   "hedwig body:expert",
+				   "ludger air:master christian",
+				   "ludger fire:master christian",
 				   "ludger mind:expert",
+				   "ludger mind:grandmaster",
 				   "milda alchemy:master",
+				   "milda body:master pagan",
 				   "rusne water:expert",
+				   "savva water:master christian",
+				   "tarvydas air:grandmaster",
+				   "tarvydas air:master pagan",
+				   "tarvydas fire:grandmaster",
+				   "tarvydas fire:master pagan",
+				   "tarvydas water:master pagan",
 				   "ugne fire:expert",
 				   "vejas air:expert",
 				   "visvaldas earth:expert",
+				   "visvaldas earth:grandmaster",
+				   "visvaldas earth:master pagan",
 				   "zieda alchemy:expert"
 			   }
 	);
@@ -236,7 +259,7 @@ TEST_CASE("rank-trainers: up to the class's maximum; the rank before first; no m
 	CHECK(check(Skill::Fire, Rank::Master, Path::Dark) == RankLearnCheck::Path);
 	CHECK(
 		learnRankTitle(shipped().party, c, {Skill::Fire, Rank::Master, 0, Path::Dark}, RankLearnCheck::Path) ==
-		"Not before the party chooses its path"
+		"Master Fire magic: not before the party chooses its path"
 	);
 }
 

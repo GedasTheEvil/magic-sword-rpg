@@ -17,6 +17,13 @@ topic songs The songs
 There are three hundred, and none is written down. First a girl learns to remember them, and then they begin to help
 her. Whoever has called the ancestors already, or learns quickly, may sit with us.
 
+topic masters The quiet mind
+Watch one fire through enough nights and you learn which thoughts are yours and which only came in to get warm. I can
+bring you as far as a master in that, once your party has sworn to the old gods. Before that there are two roads in your
+head, and I would only be a third voice.
+
 # Plan skill-trainers (design.md Party, Skills: who teaches which rank).
 trains spirit expert
 trains learning master
+# Plan magic-master-teachers: the pagan master of mind.
+trains mind master pagan

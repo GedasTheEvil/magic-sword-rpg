@@ -27,6 +27,16 @@ topic mind The mind
 A man who copies letters all day learns to keep his thoughts on a short rein, and to notice where other men let
 theirs run. That is most of mind magic. What is left over is useful for prices.
 
+topic masters Fire and air
+Our library has a shelf that needs the prior's leave and a good candle. I have read fire and air there to the master's
+page, and I teach both, but only to a party sworn to the Christian side: I have to answer for my pupils in confession.
+
+In the magic of the mind I can take a master to the very end of it. It is a short shelf. Most of it I wrote.
+
 # Plan skill-trainers (design.md Party, Skills: who teaches which rank).
 trains mind expert
 trains merchant master
+# Plan magic-master-teachers: the Christian master of fire and air, the grandmaster of mind.
+trains fire master christian
+trains air master christian
+trains mind grandmaster

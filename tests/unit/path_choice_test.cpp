@@ -117,7 +117,7 @@ TEST_CASE("path-choice: master of a school from a teacher of the party's path al
 	CHECK(check(p, 3, pagan) == RankLearnCheck::Ok);
 	CHECK(check(p, 3, christian) == RankLearnCheck::OtherPath);
 	const RankLesson no = learnRank(shipped().tables, shipped().party, p, 3, christian, nullptr);
-	CHECK(no.message == "Only on the Christian path");
+	CHECK(no.message == "Master Fire magic: only on the Christian path");
 	CHECK(p.gold == 100000);
 	p.path = Path::Light;
 	CHECK(check(p, 3, pagan) == RankLearnCheck::OtherPath);

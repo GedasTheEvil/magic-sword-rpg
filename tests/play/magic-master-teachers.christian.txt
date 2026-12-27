@@ -1,0 +1,24 @@
+# Play-test of plan magic-master-teachers, a Christian party: before Father Gerold's church in Ritterburg. Bruno (3) a
+# Cleric, expert of spirit, mind and body at level 7; Eglė (4) an Elementalist, expert of fire, air, water and earth. In
+# their packs a master book each; gold for the ranks and a book.
+map ritterburg
+path christian
+time 11:00
+weather clear
+gold 12000
+class 3 missionary_cleric 15
+skill 3 spirit expert 7
+skill 3 mind expert 7
+skill 3 body expert 7
+class 4 sorcerer_elementalist 15
+skill 4 fire expert 7
+skill 4 air expert 7
+skill 4 water expert 7
+skill 4 earth expert 7
+know letters
+know latin
+know germanic
+give 3 book_shared_bread
+give 4 book_sea_of_flames
+at 313.7 243
+face 270

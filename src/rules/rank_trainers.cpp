@@ -143,9 +143,9 @@ learnRankTitle(const PartyTables& tables, const Character& c, const RankTeaching
 	case RankLearnCheck::RankBefore:
 		return std::format("{} is no {} in {}", c.name, RANK_NAMES[rank - 1], skill);
 	case RankLearnCheck::Path:
-		return "Not before the party chooses its path";
+		return std::format("{} {}: not before the party chooses its path", tables.rankName[rank], skill);
 	case RankLearnCheck::OtherPath:
-		return "Only on " + pathName(lessonPath(lesson));
+		return std::format("{} {}: only on {}", tables.rankName[rank], skill, pathName(lessonPath(lesson)));
 	case RankLearnCheck::Level:
 		return std::format("{} needs {} level {}", tables.rankName[rank], skill, tables.rankLevel[rank]);
 	case RankLearnCheck::Unable:

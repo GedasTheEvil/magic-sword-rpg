@@ -19,6 +19,12 @@ topic fifth The fifth dome
 How do you think I got it? Three winters of asking men who count their nails. I know what a thing costs, and what
 its owner says it costs, and I can teach you the way from one to the other.
 
+topic masters The blessing of the water
+At Epiphany we cut a cross in the lake's ice, bless the water under it, and go in. I have gone in every year since I was
+ordained. What the water knows I can teach, up to a master's measure, to a party sworn to the Christian side.
+
+Yes, the Latins' side too. Nobody quarrels about bread with his beard frozen.
+
 # design.md Party, Skills: what a church teaches.
 learn merchant
 
@@ -30,3 +36,5 @@ learn identify_item
 
 # Plan skill-trainers (design.md Party, Skills: who teaches which rank).
 trains merchant expert
+# Plan magic-master-teachers: the Christian master of water.
+trains water master christian

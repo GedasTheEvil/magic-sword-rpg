@@ -629,6 +629,9 @@ def book(school, rank):
         d.rectangle([17 * SS, 7 * SS, 48 * SS, 55 * SS], outline=gold, width=int(1.5 * SS))
         for x, y, u, v in ((50, 5, -1, 1), (50, 57, -1, -1), (15, 5, 1, 1), (15, 57, 1, -1)):
             d.polygon([(x * SS, y * SS), ((x + 10 * u) * SS, y * SS), (x * SS, (y + 10 * v) * SS)], fill=gold, outline=dark)
+    if RANK_MARKS[rank] >= 3:  # plan magic-master-teachers: from master up two gilt bands over the whole cover
+        for y in (11, 47):
+            d.rectangle([8 * SS, y * SS, 52 * SS, (y + 4) * SS], fill=gold, outline=dark, width=SS // 2)
     school_sign(d, school, 18 * SS, 16 * SS, 28 * SS, WHITE, 3 * SS)
     return pic
 

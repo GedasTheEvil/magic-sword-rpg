@@ -12,9 +12,17 @@ topic deeper Deeper
 At first you ask the stone to hold. Later you may ask more of it, but it has to know your voice by then. I teach
 that too, to a member who has practised until it bored him.
 
+topic masters A master's hand
+Women carried this hill up in their aprons, for the old gods and nobody else. If your party has sworn to them, I take you
+to the master's hand, and one day past it. If it has not, or has sworn to the cross, the stones will hear it in your
+voice. I can sell you a stick.
+
 # Plan skill-teachers: the school, and the quiet a caster needs, for members.
 learn earth
 learn meditation
 
 # Plan skill-trainers (design.md Party, Skills: who teaches which rank).
 trains earth expert
+# Plan magic-master-teachers: the pagan master of earth, and its grandmaster.
+trains earth master pagan
+trains earth grandmaster

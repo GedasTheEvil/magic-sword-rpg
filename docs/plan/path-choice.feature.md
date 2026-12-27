@@ -25,7 +25,7 @@ which the user drafts over time.
 * The Awards page shows the path.
 * Unit tests: set once, refused twice; each gate; the tier-3 row by path.
 
-* The teachers of magic from master on: plan [magic-master-teachers](magic-master-teachers.feature.draft.opus.md).
+* The teachers of magic from master on: plan [magic-master-teachers](magic-master-teachers.feature.md).
 
 ## The event
 
@@ -49,7 +49,8 @@ Decided by the agent:
 * A quest that sets the path is not offered once there is one, and one already taken is not rewarded: "The party has chosen
   the Pagan path already". A quest that promotes by the path is not offered before it.
 * Light and Dark need no check of their own: skills.tsv gives them to the tier 3 rows of their path alone (a test holds it).
-* No master of magic teaches yet (plan magic-master-teachers), so a refusal by the path is in the unit tests, not in play.
+* No master of magic teaches yet (plan magic-master-teachers), so a refusal by the path is in the unit tests, not in play. Since
+  then that plan has added them.
 
 ## Play-test
 

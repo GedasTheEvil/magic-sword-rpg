@@ -80,7 +80,7 @@ TEST_CASE("skill-trainers: every skill and every rank up to master that a class 
 		CHECK_FALSE(teachers(skill, Rank::Normal).empty());
 		REQUIRE(reached(skill, Rank::Expert));
 		CHECK_FALSE(teachers(skill, Rank::Expert).empty());
-		if (reached(skill, Rank::Master) && !isMagic(skill)) // a school's master waits for the path
+		if (reached(skill, Rank::Master))
 			CHECK_FALSE(teachers(skill, Rank::Master).empty());
 	}
 }

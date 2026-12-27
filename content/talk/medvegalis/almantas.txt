@@ -1,5 +1,5 @@
 # Almantas, the krivis of Medvėgalis' grove (plan pagan-chief): the high priest of the old gods, he speaks Baltic and the
-# Olden tongue. Later the pagan path's teacher; no services yet.
+# Olden tongue. A teacher of the Pagan path (plan magic-master-teachers).
 greeting
 Sit. The fire has already told me you are tired; you may tell me the rest, or not. I am in no hurry. At my age one is
 either in no hurry or a fool.
@@ -24,6 +24,16 @@ topic staff The crooked staff
 It is bent because the branch was bent. I have walked with it for sixty years and struck with it perhaps nine times.
 Sit still long enough, and you will see a blow before it is meant.
 
+topic masters What he teaches
+How to bless, and how to speak with those who went before: that is a master's work, and I teach it when a party has
+sworn to the old gods. Not out of spite. You cannot hold a door open for the dead while you stand in somebody else's
+house.
+
+The deep water I keep for whoever is a master of it already. Bring patience. I will bring the lake.
+
 # Plan skill-trainers (design.md Party, Skills: who teaches which rank).
 trains staff master
 trains meditation master
+# Plan magic-master-teachers: the pagan master of spirit, and the grandmaster of water.
+trains spirit master pagan
+trains water grandmaster

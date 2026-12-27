@@ -18,7 +18,22 @@ topic staff His staff
 Hazel, as tall as I am, or as I was. People think it is for magic. It is for dogs. Keep it between yourself and the
 teeth, and you have learned most of what I can teach about it.
 
+topic masters A master's hand
+Fire, air and water: I bring a pupil to the master's hand in all three, and in fire and air as far as there is any road.
+But only one whose party has sworn to the old gods. Until then you are the storm's guests, and I do not hand a guest the
+lightning. Those who swore to the cross get a chair, some soup, and nothing else.
+
+topic last_water Water, at the end
+There I stop. Water does not like being argued with. Go up to the grove, to Almantas: he can sit still for as long as
+she wants.
+
 learn staff
 
 # Plan skill-trainers (design.md Party, Skills: who teaches which rank).
 trains staff expert
+# Plan magic-master-teachers: the pagan master of three elements, the grandmaster of two.
+trains fire master pagan
+trains air master pagan
+trains water master pagan
+trains fire grandmaster
+trains air grandmaster

@@ -14,5 +14,12 @@ Two potions poured together make a third, or a hole in the table. Anyone can bre
 need a teacher, and a table you do not love. The master's hand is mine to teach, to those the craft has taken for its
 own. My own bottles I sell to nobody.
 
+topic masters The other way
+Herbs first, always. When herbs are not enough there is the hand on the sick place, and Laima's name said quietly. I make
+masters of the body's magic, but only from a party that has sworn to the old gods. Laima comes when I call because she
+knows whose house this is.
+
 # Plan alchemy-master: she makes a master brewer; a Herbalist is one only once promoted (skills.tsv).
 trains alchemy master
+# Plan magic-master-teachers: the pagan master of body.
+trains body master pagan
