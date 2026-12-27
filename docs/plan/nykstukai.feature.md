@@ -1,6 +1,6 @@
 # The nykštukai: the little people of the abandoned fort
 
-Status: draft 2026-12-26, size M, needs nothing first.
+Status: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-26, size M, needs nothing first.
 
 ## Idea
 
@@ -18,4 +18,8 @@ folklore. Enemies all through the fort's arc; a peace comes only later, on the P
 
 ## Play-test
 
-* A play script with the three tiers before the party. Told apart at a glance? Little people, not children and not goblins?
+* `bin/game --play tests/play/nykstukai.txt`: a level-10 party on the test region's southern grass, the three in a row 24 m ahead.
+* Walk up: about 18 m away they come. Digger (pointed felt hat, pick), fighter (iron helm, axe, round shield), wire-smith (bald, leather apron,
+  hammer). Told apart at a glance? Little people, not children and not goblins?
+* The smith flings sparks from afar; the wounded run, the digger first. Fight fair at level 10?
+* Loot: gold, now and then a garnet or foreign coins.

@@ -161,3 +161,8 @@ decor cart 54 340 until granary_rats
 decor haystack 54 340 from granary_rats
 monster rat 24 290 until granary_rats
 monster rat 84 290 from granary_rats
+
+# The nykštukai (plan nykstukai) side by side on open grass in the south, far from the rest: digger, fighter, wire-smith.
+monster nykstukas 258.5 440 yaw 180 wander 0
+monster nykstukas_fighter 262 440 yaw 180 wander 0
+monster nykstukas_smith 265.5 440 yaw 180 wander 0

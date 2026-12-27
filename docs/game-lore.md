@@ -66,7 +66,7 @@ force whose traces lie under the myths. To decide with the story.
 | ragana | Baltic | witch; alchemy, curses |
 | žaltys | Baltic | the sacred grass snake: never to be harmed, a sign of luck |
 | Velnias | Baltic | the folk trickster of the tales; deals, tricks; no foe of the story |
-| nykštukai | Baltic | little underground people, dwarf-like; squat in the abandoned fort and village (proposal) |
+| nykštukai | Baltic | little underground people, half a man's height, broad and bearded, in felt and leather: diggers, fighters, wire-smiths (plan nykstukai); they hold the abandoned village, fort and mine ([Vilkakalnis](#vilkakalnis)), carry garnets they dig and coins of no land known here |
 | devil worshippers | foreign (our own) | people, foes of all; fought in the midgame |
 | devils | Saturn (our own) | the servants of the great one; the late game's main foes |
 | the dead, ghosts | Baltic, Christian | from the graves and the bogs; the bog's dead (plan bog-dead): men once given to Raganų raistas with a rope round the neck, and those who went astray in it; the peat keeps them; they fear fire |
@@ -188,7 +188,7 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
 * **The nykštukai after the oath:** on the Pagan path the chief offers them peace; after a quest they are neutral and their underground city receives the
   party as a delegation. On the Christian path the Order breaks its gate: complete extermination, for loot and gold alone.
 
-Plans, in order: [map-stages](plan/solved/map-stages.feature.md), [nykstukai](plan/nykstukai.feature.draft.opus.md),
+Plans, in order: [map-stages](plan/solved/map-stages.feature.md), [nykstukai](plan/nykstukai.feature.md),
 [vilkakalnis-region](plan/vilkakalnis-region.feature.draft.opus.md), [fort-steward](plan/fort-steward.feature.draft.opus.md),
 [vilkakalnis-mine](plan/vilkakalnis-mine.feature.draft.opus.md), [fort-buildings](plan/fort-buildings.feature.draft.opus.md),
 [fort-masters](plan/fort-masters.feature.draft.opus.md), [saturn-signs](plan/saturn-signs.feature.draft.opus.md),

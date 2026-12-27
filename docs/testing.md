@@ -124,6 +124,7 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 | `archer-practice` | the hill fort's archer shoots at his target, the arrows stick in it (plan archer-practice) |
 | `animals-fight-back` | a cow in Pagirys' pen struck lightly butts the party, below half its health it runs (plan animals-fight-back) |
 | `bull` | the bull of test-animals beside the party: calm, a click refused; struck, he butts (plan bull) |
+| `nykstukai` | the three nykštukai of the test region come at the party of level 10 and fight; killed, they leave corpses, experience and gold (plan nykstukai) |
 | `forest-wildlife` | the herd at Pagirys' forest edge: the stag shot at comes with its antlers, the hinds run (plan forest-wildlife) |
 | `wolves-hunt-deer` | Pagirys' north-eastern pack runs at the deer while the party looks on, the hunt ends, the party is left alone (plan wolves-hunt-deer) |
 | `monsters-fight-monsters` | wolves and rats on test-foes fight each other, the party is left alone (plan monsters-fight-monsters) |

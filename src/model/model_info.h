@@ -103,7 +103,8 @@ inline const ClipFiles SAND_BURROWER_CLIPS = {
 	{ModelState::Rise, "_rise", false, false}
 };
 // Walkers that throw (the baboon and its king): the ranged clip is its own file, _att_ranged, played once
-// (RangedRules::ownClip); a walk-jumper's leap (the king's) _jump.
+// (RangedRules::ownClip); a walk-jumper's leap (the king's) _jump; _run as MONSTER_CLIPS' (the nykštukai's, plan
+// nykstukai).
 inline const ClipFiles THROWER_CLIPS = {
 	{ModelState::Move, "", true, true},
 	{ModelState::Attack, "_att", true, true},
@@ -111,7 +112,8 @@ inline const ClipFiles THROWER_CLIPS = {
 	{ModelState::Idle, "_idle", false, true},
 	{ModelState::Jump, "_jump", false, false},
 	{ModelState::AttackRanged, "_att_ranged", true, false},
-	{ModelState::Climb, "_climb", false, true}
+	{ModelState::Climb, "_climb", false, true},
+	{ModelState::Run, "_run", false, true}
 };
 // Ambushers (the mimic): the idle clip is the disguise and the reference, so the awake loop never has to show it.
 inline const ClipFiles AMBUSH_CLIPS = {

@@ -1,6 +1,6 @@
 # Vilkakalnis: the region, the burnt village and the fort full of nykštukai
 
-Status: draft 2026-12-26, size L, needs [nykstukai](nykstukai.feature.draft.opus.md), [map-stages](solved/map-stages.feature.md) first.
+Status: draft 2026-12-26, size L, needs [nykstukai](nykstukai.feature.md), [map-stages](solved/map-stages.feature.md) first.
 
 ## Idea
 

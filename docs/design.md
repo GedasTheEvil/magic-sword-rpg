@@ -728,6 +728,7 @@ devils.
 | bog ghost | Cold breath | water | 3d4 | 12 | paralysed 10 % |
 | withered keeper | Handful of embers | fire | 3d4 | 12 | cursed 15 % |
 | vampire bat | Shriek | air | 2d6 | 10 | |
+| nykštukas wire-smith | Shower of sparks | fire | 4d4 | 13 | |
 | ooze | Spittle | body | 1d8 | 6 | breaks gear 10 % |
 | thorn bush | Volley of thorns | poison | 1d8 | 8 | poisoned 25 % |
 
@@ -1604,6 +1605,20 @@ of the physical too; **weak to fire**: a resistance below 0 is a weakness, -50 %
 blocking nothing, until the party is that near or hits it; it stands up in 2.4 seconds, then comes, slowly; it lies
 down again where it lay once it lost the party. Killed in the water, its body floats up, to be searched. `hover`: a flyer that floats that high over ground and water, no swoop; `opacity`:
 see-through, with a pale light (the "lights over the bog" at night) and no shadow.
+
+**The nykštukai** (plan [nykstukai](plan/nykstukai.feature.md), 2026-12-27; the numbers and looks the agent's, open to change):
+the little people who hold Vilkakalnis ([game-lore.md](game-lore.md#vilkakalnis)), 1.1 m tall, broad, long-bearded, in felt and leather. A
+family of three for a party of level 8 to 12, a digger between a drowned man and a bog walker, a fighter and a smith between a bog walker and a bog ghost. All
+hostile; the wounded flee, the digger at half his health, the others at a quarter. Slower than the party walks.
+
+| | Looks | Fights | Carries |
+|---|---|---|---|
+| digger | pointed felt cap, a sack, a pick | the weakest, comes near | rough garnet 25 % |
+| fighter | iron cap, scales, a fur, a black and ochre round shield, an axe | hard to hit, hits hardest | foreign coins 40 % |
+| wire-smith | bald, pale grey beard, leather apron, a coil of copper wire, a hammer, a pan of embers | flings a Shower of sparks from 13 m | polished garnet 40 % |
+
+One model for all (`nykstukai.py`): it wears the gear of all three, and a tier's texture leaves the others' gear clear, so the alpha
+test cuts it away. They are on the test region alone until plan vilkakalnis-region.
 
 NPCs and villagers are MPFB humans like the party's (`doll_body.py` presets).
 Items (`media/models/items/`): weapons, missiles, potions, chests, rings, amulets.

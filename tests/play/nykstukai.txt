@@ -1,0 +1,24 @@
+# Play-test of plan nykstukai: on the test region's southern grass, a digger, a fighter and a wire-smith stand in a row 24 m
+# to the north; they come once the party is about 18 m away. A party of level 10.
+map test-region
+at 262 464
+face 0
+time 14:00
+weather clear
+class 1 fighter 10
+class 2 herbalist 10
+class 3 missionary 10
+class 4 sorcerer 10
+skill 1 sword expert 6
+skill 1 medium_armour normal 4
+skill 1 bow normal 4
+skill 3 mace normal 4
+wear 1 sword
+wear 1 mail_hauberk
+wear 1 iron_helm
+wear 1 bow
+wear 3 mace
+quick 4 fire_bolt
+give 1 potion_healing
+give 2 potion_healing
+give 3 potion_healing

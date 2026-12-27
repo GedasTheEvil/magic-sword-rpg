@@ -1,0 +1,53 @@
+# Plan nykstukai: the test region's three nykštukai notice a party of level 10, come at it and fight: the smith flings
+# sparks, the others hit; the dead leave gold.
+size 640x360
+map test-region
+at 262 452
+face 0
+time 14:00
+weather clear
+class 1 fighter 10
+class 2 herbalist 10
+class 3 missionary 10
+class 4 sorcerer 10
+skill 1 sword expert 6
+skill 1 medium_armour normal 4
+skill 1 bow normal 4
+skill 3 mace normal 4
+wear 1 sword
+wear 1 mail_hauberk
+wear 1 iron_helm
+wear 1 bow
+wear 3 mace
+quick 4 fire_bolt
+give 1 potion_healing
+give 2 potion_healing
+give 3 potion_healing
+wait 1
+shot row
+expect hostile > 0
+wait 6s
+expect hostile >= 1
+shot fight
+attack
+attack
+wait 2s
+attack
+attack
+wait 2s
+attack
+attack
+wait 2s
+shot blows
+kill
+kill
+kill
+wait 3s
+expect corpses == 3
+expect xp 1 > 0
+expect gold == 200
+use
+wait 1
+expect corpses == 2
+expect gold > 200
+shot looted

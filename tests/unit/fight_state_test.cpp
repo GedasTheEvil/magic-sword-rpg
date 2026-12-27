@@ -1762,7 +1762,7 @@ TEST_CASE("monster-spells: no shipped spell fells a healthy character of level 9
 			casters++;
 			CHECK(m.shot.count * m.shot.sides + m.shot.bonus < weakest);
 		}
-	CHECK(casters == 6);
+	CHECK(casters == 7);
 }
 
 // --- The expert spells with a new effect (plan magic-expert-effects) ---

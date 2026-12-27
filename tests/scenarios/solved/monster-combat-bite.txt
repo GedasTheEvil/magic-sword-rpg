@@ -6,8 +6,8 @@ at 150 262
 face 321
 wait 1
 # Longer than it took once: since plan passive-skills a later bite is the first to reach Darius; his full health is 42
-# now (Bodybuilding, 4 more).
-wait 9s
+# now (Bodybuilding, 4 more). Other dice since plan nykstukai put three more monsters on the map: 11 s, not 9.
+wait 11s
 expect hostile > 0
 expect hp 1 < 42
 shot bitten
@@ -26,10 +26,11 @@ attack
 wait 2s
 expect xp 1 > 0
 expect xp 2 > 0
-# Bruno and Eglė are out cold by then: no experience for them.
+# Bruno is out cold by then: no experience for him. Eglė still stands: hers.
 expect hp 3 < 1
-expect hp 4 < 1
+expect hp 4 > 0
 expect xp 3 == 0
+expect xp 4 > 0
 expect corpses == 1
 # A new party has 200 gold (plan knowledge-per-person).
 expect gold == 200
