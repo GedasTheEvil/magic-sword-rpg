@@ -27,7 +27,7 @@ bool partySees(const MonsterGround& world, const PartySpot& party, const Monster
 bool Monsters::startHunt(const MonsterGround& world, int i, const PartySpot& party, Rng& rng) {
 	const Monster& m = all[static_cast<size_t>(i)];
 	int prey = THE_PARTY;
-	float nearest = m.row->sight;
+	float nearest = sight(m);
 	for (size_t k = 0; k < all.size(); k++) {
 		const Monster& o = all[k];
 		if (!o.alive() || !std::ranges::contains(m.row->hunts, o.row->family))

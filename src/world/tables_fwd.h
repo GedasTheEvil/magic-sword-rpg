@@ -9,6 +9,7 @@
 struct Tables; // tables.h
 struct MonsterRow; // monster_row.h
 struct Inflicts;
+struct HourSteps;
 struct DecorRow; // decor_row.h
 struct TextureRow;
 struct ItemRow; // item_row.h

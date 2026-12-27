@@ -100,6 +100,8 @@ std::vector<MonthRow> parseMonths(std::string_view text, MapErrors& errors);
 // The weekdays (plan weekdays): seven rows, Monday first (their ids `monday` to `sunday`, in order).
 std::vector<WeekdayRow> parseWeekdays(std::string_view text, MapErrors& errors);
 std::vector<FactionRow> parseFactions(std::string_view text, MapErrors& errors);
+// monster_hours.tsv (plan monster-time-of-day): what `stronger` and `weaker` do.
+HourSteps parseMonsterHours(std::string_view text, MapErrors& errors);
 std::vector<TrapRow> parseTraps(std::string_view text, MapErrors& errors); // plan traps-secret-doors
 std::vector<PlotBuildingRow> parsePlotBuildings(std::string_view text, MapErrors& errors); // plan map-stages
 // The `faction` line of a map's header (plan reputation) names a row of factions.tsv; one inherited is checked where it

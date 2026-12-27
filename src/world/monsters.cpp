@@ -221,9 +221,13 @@ float Monsters::distanceTo(const Spot& from, int i) const {
 	return std::max(0.f, planDistance(m.x, m.z, from.x, from.z) - m.radius - from.radius);
 }
 
+float Monsters::sight(const Monster& m) const { return m.row->sight * strengthAt(*m.row, hour).senses; }
+
+float Monsters::riseRange(const Monster& m) const { return m.row->rise * strengthAt(*m.row, hour).senses; }
+
 bool Monsters::sees(const MonsterGround& world, int i, float x, float eye, float z) const {
 	const Monster& m = all[static_cast<size_t>(i)];
-	if (planDistance(m.x, m.z, x, z) > m.row->sight)
+	if (planDistance(m.x, m.z, x, z) > sight(m))
 		return false;
 	return world.clear(m.x, m.y + m.row->size * 0.5f, m.z, x, eye, z);
 }
@@ -349,7 +353,7 @@ bool Monsters::isEnemy(const Monster& a, const Monster& b) {
 
 int Monsters::nearestFoe(const MonsterGround& world, int i, float& away) const {
 	int best = THE_PARTY;
-	away = all[static_cast<size_t>(i)].row->sight;
+	away = sight(all[static_cast<size_t>(i)]);
 	for (size_t k = 0; k < all.size(); k++) {
 		const Monster& o = all[k];
 		if (!isEnemy(all[static_cast<size_t>(i)], o))
@@ -820,7 +824,7 @@ void Monsters::Step::think() {
 
 // Hidden until the party comes near (plan bog-dead).
 void Monsters::Step::thinkLying(const Look& look) {
-	if (m.hostile && m.fightsFor <= 0.f && look.seen && look.toParty <= row.rise && !flees(m)) {
+	if (m.hostile && m.fightsFor <= 0.f && look.seen && look.toParty <= them.riseRange(m) && !flees(m)) {
 		m.state = MonsterState::Rise;
 		events.push_back({MonsterEvent::Kind::Noticed, i});
 	}
@@ -933,7 +937,7 @@ void Monsters::Step::thinkFighting() {
 // Whether it has run far enough, and where it goes then.
 void Monsters::Step::thinkFleeing() {
 	const float away = planDistance(m.x, m.z, target.x, target.z);
-	const float farOff = std::max(row.sight, row.shy * 2.f); // an animal's
+	const float farOff = std::max(them.sight(m), row.shy * 2.f); // an animal's
 	if (row.temper == Temper::Timid && !row.flies) {
 		// From a hunter that gave up it need not run as far (plan wolves-hunt-deer).
 		const bool chased = m.foe == THE_PARTY || after(them.all[static_cast<size_t>(m.foe)]);
@@ -946,7 +950,7 @@ void Monsters::Step::thinkFleeing() {
 			m.homeZ = m.z;
 			m.timer = WANDER_PAUSE;
 		}
-	} else if (away <= row.sight) {
+	} else if (away <= them.sight(m)) {
 		return;
 	} else if (row.rise > 0.f) {
 		enter(m, MonsterState::Home); // back to its bed (plan bog-dead)

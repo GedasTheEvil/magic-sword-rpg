@@ -1,0 +1,7 @@
+# What the time of day does to a monster (plan monster-time-of-day, design.md Monsters): one row for its `stronger` hours,
+# one for its `weaker` (monsters.tsv's columns, which say when). Percents added to its row's numbers, below 0 taken off:
+# sight: how far it notices the party, and from how near one that lies hidden stands up (`rise`); attack; damage: of the
+# average of its bite and its shot or spell, on their bonus (2d4, 15 % stronger: 2d4+1). Rounded.
+id	sight	attack	damage
+stronger	30	20	15
+weaker	-25	-20	-15

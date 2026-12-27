@@ -1,0 +1,18 @@
+# Plan monster-time-of-day: at midnight the wolf 21 m to the north notices the party (it sees 23 m) and comes. Its info
+# box tells the night's attack (10) and damage (2d4+1).
+map test-animals
+at 64 57
+face 0
+time 00:00
+weather clear
+skill 2 identify_monster expert 4
+key 2
+wait 1s
+expect hostile == 1
+wait 2s
+shot night
+press 50 52 right
+wait 2
+expect screen == monster
+shot info
+release right

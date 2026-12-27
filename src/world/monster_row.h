@@ -71,6 +71,21 @@ struct AnimalVoice {
 	bool operator==(const AnimalVoice&) const = default;
 };
 
+// When a monster is stronger or weaker (plan monster-time-of-day, monster_hours.h), and by how much: the percents of
+// monster_hours.tsv, put into the rows by loadTables.
+enum class HourOf : std::uint8_t { Never, Night, Day, Dusk, Daylight };
+constexpr std::array<const char*, 5> HOUR_OF_NAMES = {"never", "night", "day", "dusk", "daylight"};
+struct HourStep {
+	int sight = 0, attack = 0, damage = 0; // percent added, below 0 taken off
+};
+struct HourSteps { // the table
+	HourStep stronger, weaker;
+};
+struct HourChange {
+	HourOf when = HourOf::Never;
+	HourStep step;
+};
+
 struct MonsterRow {
 	std::string id, name;
 	std::string family; // the base tier's id; the others start with it and `_`
@@ -127,6 +142,7 @@ struct MonsterRow {
 	[[nodiscard]] bool casts() const { return shotRange > 0.f && shotType != DamageType::Physical; }
 	int breaks = 0; // percent: a hit that lands breaks one of the victim's worn items (plan repair-skill); 0 never
 	Inflicts inflicts; // plan party-conditions: a hit that lands gives the victim this condition by the percent
+	HourChange stronger, weaker; // plan monster-time-of-day; Never: the same at any hour
 	int line = 0;
 };
 

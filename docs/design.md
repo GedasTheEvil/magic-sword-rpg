@@ -1519,8 +1519,25 @@ halved; an identified one at its value (`itemValue`: the row's value times the e
 
 **No hidden monsters** (the user, 2026-12-20): every monster of a map is there at any time of day; only a special
 event makes one appear. A monster may look hidden (under water, in the grass, still as a stone) but attacks once the
-party comes in range, day or night. Time-of-day bonuses and penalties: plan
-[monster-time-of-day](plan/monster-time-of-day.feature.draft.opus.md).
+party comes in range, day or night.
+
+**By the time of day** (plan [monster-time-of-day](plan/monster-time-of-day.feature.md); the user, 2026-12-27: wolves and
+the dead stronger at night, bats weaker by day, the dead weaker in full daylight, mild numbers; the numbers and hours the
+agent's, open to change). When: the columns `stronger` and `weaker` of monsters.tsv; how much:
+[monster_hours.tsv](../content/tables/monster_hours.tsv), the same steps for all.
+
+| | Sight | Attack | Damage | Who |
+|---|---|---|---|---|
+| stronger | +30 % | +20 % | +15 % | wolves and the dead (the bog's, the withered) at night |
+| weaker | -25 % | -20 % | -15 % | bats by day, the dead in daylight |
+
+Night is the clock's (45 minutes after sunset to 45 before sunrise), day the sun fully up; at dawn and dusk everyone is as the
+table's row says. Indoors night and day count by the clock too (a bat sleeps in its cave by day, the dead of the bog cave are stronger
+at night), but there is no daylight: the dead are never weaker there. Sight also moves how near the party comes before
+one that lies hidden stands up (`rise`). Damage: that share of the average, rounded, as a bonus on the dice (a wolf's 2d4 is 2d4+1 at
+night), for shots and spells too. Speed, health, armour and resistances do not change. An empty column: the same at any hour. The
+hour is read from the clock at each look and each blow, nothing is saved. The monster info box shows the hour's attack and
+damage and, from expert Identify monster as they are, "Stronger: at night", "Weaker: in daylight".
 
 Tables (plan data-tables): one row per tier, MM's families of three (`rat`, `rat_giant`, `rat_plague`); ids stay
 fixed, names may change; maps name monsters and decor by id. A row: model, texture, size (largest dimension, metres),

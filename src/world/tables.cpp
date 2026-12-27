@@ -103,8 +103,10 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"hover"},			 {"opacity"},	  {"inflicts"},		 {"shot"},			{"shot_range"},
 	{"shot_type"},		 {"shot_name"},	  {"shot_inflicts"}, {"shot_break"},	{"treasure"},
 	{"voice"},			 {"verb"},		  {"enemies"},		 {"walk"},			{"carries"},
-	{"hunts"},
+	{"hunts"},			 {"stronger"},	  {"weaker"},
 };
+
+constexpr TsvColumn MONSTER_HOUR_COLUMNS[] = {{"id", true}, {"sight"}, {"attack"}, {"damage"}};
 
 // A family's base tier is its name alone, the others the family, `_` and a descriptor; each tier once.
 void checkFamilies(const std::vector<MonsterRow>& rows, MapErrors& errors) {
@@ -679,6 +681,15 @@ std::vector<std::string> readFamilies(const TsvReader& r, const char* column) {
 	return out;
 }
 
+// The `stronger` and `weaker` hours (plan monster-time-of-day), never the same.
+void readHours(TsvReader& r, MonsterRow& m) {
+	m.stronger.when = static_cast<HourOf>(r.choice("stronger", HOUR_OF_NAMES, 0));
+	m.weaker.when = static_cast<HourOf>(r.choice("weaker", HOUR_OF_NAMES, 0));
+	const auto kind = [](HourOf when) { return when == HourOf::Daylight ? HourOf::Day : when; };
+	if (m.stronger.when != HourOf::Never && kind(m.stronger.when) == kind(m.weaker.when))
+		r.error("weaker", "at the hours it is stronger");
+}
+
 } // namespace
 
 std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) {
@@ -743,6 +754,7 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		readVoice(r, m.voice);
 		m.enemies = readFamilies(r, "enemies");
 		m.hunts = readFamilies(r, "hunts");
+		readHours(r, m);
 		if (r.has("verb"))
 			m.verb = r.cell("verb");
 		if (m.verb.empty())
@@ -1196,6 +1208,34 @@ std::vector<PlotBuildingRow> parsePlotBuildings(std::string_view text, MapErrors
 	return rows;
 }
 
+HourSteps parseMonsterHours(std::string_view text, MapErrors& errors) {
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, MONSTER_HOUR_COLUMNS, errors);
+	HourSteps steps;
+	IdSet ids;
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		const std::string id = r.id("id");
+		const bool stronger = id == "stronger";
+		if (!stronger && id != "weaker")
+			r.error("id", "'" + id + "' is not stronger or weaker");
+		// A step goes one way: the stronger's up, the weaker's down.
+		const int lo = stronger ? 0 : -90, hi = stronger ? 200 : 0;
+		const HourStep step{
+			r.integer("sight", lo, hi, 0),
+			r.integer("attack", lo, hi, 0),
+			r.integer("damage", lo, hi, 0)
+		};
+		if (r.rowOk() && ids.add(r, id))
+			(stronger ? steps.stronger : steps.weaker) = step;
+	}
+	if (r.headerOk() && tsv.rows.size() < 2)
+		errors.addFile("needs its rows stronger and weaker");
+	return steps;
+}
+
 std::vector<WeekdayRow> parseWeekdays(std::string_view text, MapErrors& errors) {
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, WEEKDAY_COLUMNS, errors);
@@ -1348,6 +1388,11 @@ loadTables(const std::string& dir, std::vector<std::string>& errors, const std::
 	const size_t before = errors.size();
 	Tables tables;
 	tables.monsters = loadFile(dir + "/monsters.tsv", parseMonsters, errors);
+	const HourSteps hours = loadFile(dir + "/monster_hours.tsv", parseMonsterHours, errors);
+	for (MonsterRow& m : tables.monsters) { // plan monster-time-of-day
+		m.stronger.step = hours.stronger;
+		m.weaker.step = hours.weaker;
+	}
 	tables.decor = loadFile(dir + "/decor.tsv", parseDecor, errors);
 	tables.textures = loadFile(dir + "/textures.tsv", parseTextures, errors);
 	tables.enchantments = loadFile(dir + "/enchantments.tsv", parseEnchantments, errors);

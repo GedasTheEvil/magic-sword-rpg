@@ -384,7 +384,7 @@ TalkTextView talkTextView(const Rect& field, bool heading, const std::vector<boo
 }
 
 MonsterInfoLayout monsterInfoLayout(int numbers, int resistances) {
-	constexpr float PICTURE = 36.f, NUMBERS_W = 34.f, RESISTANCES_W = 30.f, HEALTH_H = 2.2f;
+	constexpr float PICTURE = 36.f, NUMBERS_W = 35.f, RESISTANCES_W = 30.f, HEALTH_H = 2.2f;
 	constexpr float PAD = 1.5f; // a field's edge to its text
 	MonsterInfoLayout l;
 	const float w = MARGIN + PICTURE + GAP + NUMBERS_W + GAP + RESISTANCES_W + MARGIN;

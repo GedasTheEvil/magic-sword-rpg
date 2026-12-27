@@ -7,6 +7,7 @@
 // What the active character does not know shows "?" (plan identify-monster, hideUnknown).
 
 #include "character.h"
+#include "../world/monster_hours.h"
 #include "../world/tables_fwd.h"
 #include "../world/rule_names.h"
 #include <optional>
@@ -27,9 +28,15 @@ struct MonsterInfo {
 	std::vector<MonsterInfoLine> resistances; // one per damage type, physical last (MM8's order: the schools first)
 };
 
-// What the screen knows of a monster: its row, the name it goes by (a villager's own), its live health and effects.
-[[nodiscard]] MonsterInfo
-monsterInfo(const MonsterRow& row, const std::string& name, int health, std::vector<std::string> effects);
+// What the screen knows of a monster: its row, the name it goes by (a villager's own), its live health and effects. Its
+// attack and damage are the hour's; when it is stronger or weaker has its own lines (plan monster-time-of-day).
+[[nodiscard]] MonsterInfo monsterInfo(
+	const MonsterRow& row,
+	const std::string& name,
+	int health,
+	std::vector<std::string> effects,
+	const MonsterHour& hour
+);
 // Without See Life (plan magic-normal-spells) the health left is not known: hides it.
 void hideHealth(MonsterInfo& info);
 // What the active character's Identify monster rank tells (plan identify-monster, MM's; none: not known): nothing

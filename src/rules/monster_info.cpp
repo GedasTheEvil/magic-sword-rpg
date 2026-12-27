@@ -45,7 +45,14 @@ std::string resistanceText(int percent) {
 	return std::format("{} %", percent);
 }
 
-MonsterInfo monsterInfo(const MonsterRow& row, const std::string& name, int health, std::vector<std::string> effects) {
+MonsterInfo monsterInfo(
+	const MonsterRow& row,
+	const std::string& name,
+	int health,
+	std::vector<std::string> effects,
+	const MonsterHour& hour
+) {
+	const MonsterStrength now = strengthAt(row, hour);
 	MonsterInfo info;
 	info.name = name;
 	info.health = std::max(health, 0);
@@ -54,17 +61,21 @@ MonsterInfo monsterInfo(const MonsterRow& row, const std::string& name, int heal
 	info.numbers = {
 		{"Hit points", std::format("{} / {}", info.health, row.hp)},
 		{"Armour class", std::to_string(row.armour)},
-		{"Attack", std::to_string(row.attack)},
-		{"Damage", diceText(row.damage)},
+		{"Attack", std::to_string(now.attack)},
+		{"Damage", diceText(now.damage)},
 		{"Spell", row.casts() ? row.shotName : "None"},
 	};
 	if (row.casts()) // plan monster-spells
 		info.numbers.push_back(
 			{"Spell damage",
-			 std::format("{} {}", diceText(row.shot), DAMAGE_TYPE_NAMES[static_cast<size_t>(row.shotType)])}
+			 std::format("{} {}", diceText(now.shot), DAMAGE_TYPE_NAMES[static_cast<size_t>(row.shotType)])}
 		);
 	else if (row.shotRange > 0.f) // plan village-guards: under its damage
-		info.numbers.insert(info.numbers.end() - 1, {"Shot", diceText(row.shot)});
+		info.numbers.insert(info.numbers.end() - 1, {"Shot", diceText(now.shot)});
+	if (row.stronger.when != HourOf::Never)
+		info.numbers.push_back({"Stronger", hoursText(row.stronger.when)});
+	if (row.weaker.when != HourOf::Never)
+		info.numbers.push_back({"Weaker", hoursText(row.weaker.when)});
 	for (const DamageType t : resistanceOrder())
 		info.resistances.push_back(
 			{capitalised(DAMAGE_TYPE_NAMES[static_cast<size_t>(t)]), resistanceText(row.resist[static_cast<size_t>(t)])}
@@ -73,7 +84,7 @@ MonsterInfo monsterInfo(const MonsterRow& row, const std::string& name, int heal
 }
 
 std::optional<Rank> rankToKnow(const std::string& label) {
-	static const std::array<std::pair<const char*, Rank>, 7> NEEDS = {{
+	static const std::array<std::pair<const char*, Rank>, 9> NEEDS = {{
 		{"Hit points", Rank::Normal},
 		{"Armour class", Rank::Normal},
 		{"Attack", Rank::Expert},
@@ -81,6 +92,8 @@ std::optional<Rank> rankToKnow(const std::string& label) {
 		{"Shot", Rank::Expert},
 		{"Spell", Rank::Expert},
 		{"Spell damage", Rank::Expert},
+		{"Stronger", Rank::Expert}, // plan monster-time-of-day
+		{"Weaker", Rank::Expert},
 	}};
 	for (const auto& [name, rank] : NEEDS)
 		if (label == name)

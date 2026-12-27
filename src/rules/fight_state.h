@@ -288,6 +288,8 @@ class FightState {
 	[[nodiscard]] Rng& rng() { return rng_; }
 	// Whether nothing of the map stands between the party's eye and the point (walls, spell marks, a hill).
 	[[nodiscard]] bool sees(const FightParty& p, float x, float y, float z) const;
+	// The hour as the map's monsters feel it (plan monster-time-of-day), from the party's clock.
+	[[nodiscard]] MonsterHour hour(const FightParty& p) const;
 
 	[[nodiscard]] int alive() const;
 	// The living monster nearest the party; null: none.

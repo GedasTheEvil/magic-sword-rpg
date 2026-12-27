@@ -16,6 +16,8 @@
 
 namespace {
 
+constexpr MonsterHour NOON{DayPart::Noon, true};
+
 MonsterRow oozeRow() {
 	MonsterRow row;
 	row.id = "ooze";
@@ -51,7 +53,7 @@ float widthOf(const std::vector<MonsterInfoLine>& lines) {
 } // namespace
 
 TEST_CASE("monster-info: the numbers and resistances come from the row, the health from the monster") {
-	const MonsterInfo info = monsterInfo(oozeRow(), "Ooze", 12, {});
+	const MonsterInfo info = monsterInfo(oozeRow(), "Ooze", 12, {}, NOON);
 	CHECK(info.name == "Ooze");
 	CHECK(info.health == 12);
 	CHECK(info.healthMax == 30);
@@ -69,8 +71,8 @@ TEST_CASE("monster-info: the numbers and resistances come from the row, the heal
 }
 
 TEST_CASE("monster-info: a villager goes by their own name; a corpse has no health and is dead") {
-	CHECK(monsterInfo(oozeRow(), "Butrimas", 30, {}).name == "Butrimas");
-	const MonsterInfo dead = monsterInfo(oozeRow(), "Ooze", -4, {"Dead"});
+	CHECK(monsterInfo(oozeRow(), "Butrimas", 30, {}, NOON).name == "Butrimas");
+	const MonsterInfo dead = monsterInfo(oozeRow(), "Ooze", -4, {"Dead"}, NOON);
 	CHECK(dead.health == 0);
 	CHECK(valueOf(dead.numbers, "Hit points") == "0 / 30");
 	CHECK(dead.effects == std::vector<std::string>{"Dead"});
@@ -89,7 +91,7 @@ TEST_CASE("monster-info: the box's parts lie inside it, above the party bar; the
 	wide.armour = 500;
 	wide.attack = 500;
 	wide.damage = {10, 20, 50};
-	const MonsterInfo info = monsterInfo(wide, "Ooze", 9999, {});
+	const MonsterInfo info = monsterInfo(wide, "Ooze", 9999, {}, NOON);
 	const ui::MonsterInfoLayout l = ui::monsterInfoLayout(
 		static_cast<int>(info.numbers.size()),
 		static_cast<int>(info.resistances.size())
@@ -111,7 +113,7 @@ TEST_CASE("monster-info: the box's parts lie inside it, above the party bar; the
 
 TEST_CASE("identify-monster: each rank tells more, the rest shows ?") {
 	const auto seen = [](std::optional<Rank> rank, bool effectsSeen = false) {
-		MonsterInfo info = monsterInfo(oozeRow(), "Ooze", 12, {"Afraid"});
+		MonsterInfo info = monsterInfo(oozeRow(), "Ooze", 12, {"Afraid"}, NOON);
 		hideUnknown(info, rank, effectsSeen);
 		return info;
 	};
@@ -161,12 +163,12 @@ TEST_CASE("identify-monster: each rank tells more, the rest shows ?") {
 		CHECK(valueOf(info.numbers, "Attack") == "?");
 	}
 	SUBCASE("a corpse is Dead whatever the rank") {
-		MonsterInfo info = monsterInfo(oozeRow(), "Ooze", 0, {"Dead"});
+		MonsterInfo info = monsterInfo(oozeRow(), "Ooze", 0, {"Dead"}, NOON);
 		hideUnknown(info, std::nullopt, false);
 		CHECK(info.effects == std::vector<std::string>{"Dead"});
 	}
 	SUBCASE("hidden health stays ? / max at normal") {
-		MonsterInfo info = monsterInfo(oozeRow(), "Ooze", 12, {});
+		MonsterInfo info = monsterInfo(oozeRow(), "Ooze", 12, {}, NOON);
 		hideHealth(info);
 		hideUnknown(info, Rank::Normal, false);
 		CHECK(valueOf(info.numbers, "Hit points") == "? / 30");
@@ -187,11 +189,11 @@ TEST_CASE("monster-spells: a caster's spell, its damage and its type, from exper
 	MonsterRow ghost = oozeRow();
 	ghost.shot = {3, 4, 0};
 	ghost.shotRange = 12.f;
-	CHECK(valueOf(monsterInfo(ghost, "Guard", 30, {}).numbers, "Spell") == "None");
-	CHECK(valueOf(monsterInfo(ghost, "Guard", 30, {}).numbers, "Shot") == "3d4");
+	CHECK(valueOf(monsterInfo(ghost, "Guard", 30, {}, NOON).numbers, "Spell") == "None");
+	CHECK(valueOf(monsterInfo(ghost, "Guard", 30, {}, NOON).numbers, "Shot") == "3d4");
 	ghost.shotType = DamageType::Water;
 	ghost.shotName = "Cold breath";
-	const MonsterInfo info = monsterInfo(ghost, "Bog ghost", 30, {});
+	const MonsterInfo info = monsterInfo(ghost, "Bog ghost", 30, {}, NOON);
 	CHECK(valueOf(info.numbers, "Spell") == "Cold breath");
 	CHECK(valueOf(info.numbers, "Spell damage") == "3d4 water");
 	CHECK(std::ranges::none_of(info.numbers, [](const MonsterInfoLine& l) { return l.label == "Shot"; }));
@@ -207,13 +209,14 @@ TEST_CASE("monster-spells: a caster's spell, its damage and its type, from exper
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
 	REQUIRE(tables);
-	for (const MonsterRow& m : tables->monsters) {
-		CAPTURE(m.id);
-		const MonsterInfo shown = monsterInfo(m, m.name, m.hp, {});
-		const ui::MonsterInfoLayout l = ui::monsterInfoLayout(
-			static_cast<int>(shown.numbers.size()),
-			static_cast<int>(shown.resistances.size())
-		);
-		CHECK(widthOf(shown.numbers) + 3.f <= l.numbers.w);
-	}
+	for (const MonsterRow& m : tables->monsters)
+		for (const MonsterHour& hour : {NOON, MonsterHour{DayPart::Night, true}}) { // plan monster-time-of-day
+			CAPTURE(m.id);
+			const MonsterInfo shown = monsterInfo(m, m.name, m.hp, {}, hour);
+			const ui::MonsterInfoLayout l = ui::monsterInfoLayout(
+				static_cast<int>(shown.numbers.size()),
+				static_cast<int>(shown.resistances.size())
+			);
+			CHECK(widthOf(shown.numbers) + 3.f <= l.numbers.w);
+		}
 }

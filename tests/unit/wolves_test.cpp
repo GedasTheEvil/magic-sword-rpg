@@ -6,6 +6,7 @@
 #include "../../src/rules/party_tables.h"
 #include "../../src/world/collision.h"
 #include "../../src/world/map_state.h"
+#include "../../src/world/monster_hours.h"
 #include "../../src/world/monsters.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
@@ -45,11 +46,13 @@ Region regionOf(const char* name) {
 
 bool wolf(const PlacedMonster& m) { return rowOf(m.id).family == "wolf"; }
 
-// How near to (x, z) a wolf of this group can come without having seen the party, and still see it.
+// How near to (x, z) a wolf of this group can come without having seen the party, and still see it, at night, when it
+// sees farthest (plan monster-time-of-day).
 float slack(const PlacedMonster& m, float x, float z) {
 	const MonsterRow& row = rowOf(m.id);
 	const float wander = m.wander.value_or(row.wander);
-	return std::hypot(m.x - x, m.z - z) - m.radius - wander - row.sight;
+	return std::hypot(m.x - x, m.z - z) - m.radius - wander -
+		   row.sight * strengthAt(row, {DayPart::Night, true}).senses;
 }
 
 } // namespace

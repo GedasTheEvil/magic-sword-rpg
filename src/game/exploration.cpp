@@ -418,6 +418,7 @@ void Exploration::drawMonsterInfo(int w, int h) {
 	if (infoWalker_ >= p_.villagers.count())
 		infoWalker_ = -1; // the walkers joined the fight
 	const MonsterRow* villager = p_.tables.monster("villager");
+	const MonsterHour hour = fight.hour(fightParty()); // plan monster-time-of-day
 	if (infoMonster_ >= 0) {
 		const auto i = static_cast<size_t>(infoMonster_);
 		const Monster& m = fight.monsters()[i];
@@ -436,14 +437,14 @@ void Exploration::drawMonsterInfo(int w, int h) {
 			if (m.state == MonsterState::Flee && !flees(m))
 				effects.emplace_back("Afraid");
 		}
-		MonsterInfo info = monsterInfo(*m.row, m.row->name, m.alive() ? m.health : 0, std::move(effects));
+		MonsterInfo info = monsterInfo(*m.row, m.row->name, m.alive() ? m.health : 0, std::move(effects), hour);
 		if (seeLife == nullptr && m.alive())
 			hideHealth(info);
 		hideUnknown(info, identify, statesSeen);
 		infoView_.draw(info, [&](float yaw) { return p_.fight.showPortrait(i, yaw); }, w, h, now_);
 	} else if (infoWalker_ >= 0 && villager != nullptr) {
 		const auto i = static_cast<size_t>(infoWalker_);
-		MonsterInfo info = monsterInfo(*villager, p_.villagers.walker(infoWalker_).row->name, villager->hp, {});
+		MonsterInfo info = monsterInfo(*villager, p_.villagers.walker(infoWalker_).row->name, villager->hp, {}, hour);
 		hideUnknown(info, identifyMonsterRank(p_.game.party, p_.game.selected), false);
 		infoView_.draw(info, [&](float yaw) { return p_.villagers.showPortrait(i, yaw); }, w, h, now_);
 	}

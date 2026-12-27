@@ -247,6 +247,8 @@ PartySpot FightState::spot(const FightParty& p) const {
 	};
 }
 
+MonsterHour FightState::hour(const FightParty& p) const { return monsterHour(p.minutes, world_.openSky()); }
+
 float FightState::recovering(int member) const {
 	const auto m = static_cast<size_t>(member);
 	return recovery_[m] <= 0.f ? 0.f : std::clamp(ready_[m] / recovery_[m], 0.f, 1.f);
@@ -260,6 +262,7 @@ void FightState::update(const Ground& ground, const FightParty& p, float seconds
 		return;
 	}
 	const PartySpot party = spot(p);
+	monsters_.hour = hour(p);
 	// Families already on the party before this update: they called when the first of them noticed it.
 	std::set<std::string> called;
 	for (const Monster& m : monsters_.all)
@@ -365,17 +368,18 @@ std::string FightState::breaks(const FightParty& p, Character& c, int percent) {
 
 void FightState::bite(const FightParty& p, int i) {
 	const Monster& m = monsters_.all[static_cast<size_t>(i)];
+	const MonsterStrength now = strengthAt(*m.row, hour(p));
 	Party& party = *p.party;
 	const int victim = pickVictim(*p.partyTables, party, rng_);
 	if (victim < 0)
 		return;
 	Character& c = party.members[static_cast<size_t>(victim)];
 	sound(FightEvent::Kind::Bite, i);
-	if (!rollHit(m.row->attack, armourClass(*p.tables, *p.partyTables, c).total(), rng_)) {
+	if (!rollHit(now.attack, armourClass(*p.tables, *p.partyTables, c).total(), rng_)) {
 		say(std::format("{} misses {}", m.row->name, c.name));
 		return;
 	}
-	const int damage = damageCharacter(*p.tables, c, DamageType::Physical, std::max(0, rollDice(m.row->damage, rng_)));
+	const int damage = damageCharacter(*p.tables, c, DamageType::Physical, std::max(0, rollDice(now.damage, rng_)));
 	const std::string ill =
 		inflict(*p.tables, *p.partyTables, c, m.row->inflicts, p.minutes, rng_); // plan party-conditions
 	say(std::format("{} {} {} for {}{}{}", m.row->name, m.row->verb, c.name, damage, ill, breaks(p, c, m.row->breaks)));
@@ -386,6 +390,7 @@ void FightState::bite(const FightParty& p, int i) {
 
 void FightState::shoot(const FightParty& p, int i) {
 	const Monster& m = monsters_.all[static_cast<size_t>(i)];
+	const MonsterStrength now = strengthAt(*m.row, hour(p));
 	const bool atParty = m.foe == THE_PARTY;
 	const int victim = atParty ? pickVictim(*p.partyTables, *p.party, rng_) : -1;
 	if (atParty && victim < 0)
@@ -413,8 +418,8 @@ void FightState::shoot(const FightParty& p, int i) {
 	const int armour = atParty ? armourClass(*p.tables, *p.partyTables, p.party->members[static_cast<size_t>(victim)])
 									 .total()
 							   : monsters_.all[static_cast<size_t>(m.foe)].row->armour;
-	arrow.hits = m.row->casts() || rollHit(m.row->attack, armour, rng_);
-	arrow.damage = std::max(0, rollDice(m.row->shot, rng_));
+	arrow.hits = m.row->casts() || rollHit(now.attack, armour, rng_);
+	arrow.damage = std::max(0, rollDice(now.shot, rng_));
 	if (atParty || near(p, m))
 		sound(m.row->casts() ? FightEvent::Kind::Cast : FightEvent::Kind::Release, i);
 	launch(arrow);
@@ -426,16 +431,17 @@ bool FightState::near(const FightParty& p, const Monster& m) const {
 
 void FightState::maul(const FightParty& p, int i, int foe) {
 	const Monster& m = monsters_.all[static_cast<size_t>(i)];
+	const MonsterStrength now = strengthAt(*m.row, hour(p));
 	const Monster& o = monsters_.all[static_cast<size_t>(foe)];
 	if (!m.alive() || !o.alive()) // killed a moment ago, in the same update
 		return;
 	if (near(p, m))
 		sound(FightEvent::Kind::Bite, i);
-	if (!rollHit(m.row->attack, o.row->armour, rng_)) {
+	if (!rollHit(now.attack, o.row->armour, rng_)) {
 		monsters_.hit(world_, foe, 0, i);
 		return;
 	}
-	wound(p, i, foe, DamageType::Physical, std::max(0, rollDice(m.row->damage, rng_)));
+	wound(p, i, foe, DamageType::Physical, std::max(0, rollDice(now.damage, rng_)));
 }
 
 void FightState::landOnMonster(const FightParty& p, const Missile& shot) {

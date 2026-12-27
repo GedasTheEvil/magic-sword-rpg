@@ -3,6 +3,7 @@
 
 #include "collision.h"
 #include "indoor.h"
+#include "monster_hours.h"
 #include "movement.h"
 #include "region.h"
 #include "spell_marks.h"
@@ -263,6 +264,11 @@ class Monsters {
 	Monsters(const MonsterGround& world, const Tables& tables, const std::vector<Obstacle>& decor, std::uint64_t seed);
 
 	std::vector<Monster> all;
+	// The hour now (plan monster-time-of-day): what they notice hangs on it. The game sets it before each update.
+	MonsterHour hour;
+	// Metres monster m notices within at this hour: its row's `sight`; `rise` for one that lies hidden.
+	[[nodiscard]] float sight(const Monster& m) const;
+	[[nodiscard]] float riseRange(const Monster& m) const;
 
 	// The ways over the map found anew (plan fire-proving-grounds): a door stands open, roots are burnt away.
 	void findWays(const MonsterGround& world, const std::vector<Obstacle>& decor);
