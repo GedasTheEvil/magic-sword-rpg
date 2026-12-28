@@ -50,8 +50,8 @@ expert ranks. Master is taught on both paths, each by its own teachers: the paga
 through their patrons (Laima, the žyniai, the herb women), and the monks have studied the elements up to master on
 their own. Each master teaches only a party that has chosen their side.
 
-Above the gods there may be an older power of our own making (the role MM's ancient lore plays): a lost people or
-force whose traces lie under the myths. To decide with the story.
+Under the myths lie the traces of an older power of our own making (the role MM's ancient lore plays): a lost people. They forged
+[the magic sword](#the-magic-sword) of sky-iron (the user, 2026-12-28). What else they were: to decide with the story.
 
 ## Creatures
 
@@ -266,6 +266,22 @@ somewhere like the Middle East of the real world: deserts and steppes, rivers an
 spiders, baboons and sand worms are its natural animals, not monsters of the Baltic lands. The party travels there
 later in the game, not at the beginning. Its people and culture are our own, not ancient Egypt under new names: no
 pharaohs, pyramids, mummies or animal-headed gods.
+
+## The magic sword
+
+The user, 2026-12-28 (confirmed; plan [magic-sword](plan/magic-sword.feature.draft.opus.md)). Towards the end of the game the party seeks a
+magical sword to fight the Saturnians, the devils of Saturn. The lost people forged it of **sky-iron**, the metal the devil worshippers gathered to
+reach Saturn.
+
+* **Its restoring**, in stages: the party finds it, brings it back, finds the master smith who restores its metal, then magicians of the elements who
+  restore its power. Only then can it be wielded.
+* **A key first:** a dungeon in [the south-east land](#the-south-east-land) opens only to the power of the sword.
+* **Everyone's sword:** once it is reforged, every party member who has no skill with swords learns it, whatever their class.
+* **What it is for:** the most powerful sword in the game, best against the main Saturnian bosses. They can be defeated without it.
+
+Open: where it is found, what lies in the dungeon, its name. Proposals (the agent, 2026-12-28): the smith is the nykštukai's on the Pagan path, the
+Order's armourer on the Christian one; the magicians are the masters the party knows, and the refused side's help too, at a price; the first regions
+hint at the sword in a song or on a stone; the great one's servants hunt for it.
 
 ## Reagents
 

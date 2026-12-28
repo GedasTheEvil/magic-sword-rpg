@@ -1,0 +1,52 @@
+# The magic sword against the Saturnians
+
+Status: draft 2026-12-28, size L, needs nothing first. On hold: the late game (the south-east land, the Saturnians) is not drafted yet; open questions to refine with the user.
+
+## Idea
+
+The user, 2026-12-28; lore: [game-lore.md](../game-lore.md#the-magic-sword). Towards the end of the game the party finds a broken magical sword, has
+it restored in stages, and wields it against the Saturnians (the devils of Saturn). It is the most powerful sword in the game, made for their
+main bosses. They can be defeated without it: the sword makes it better, it is never required for them.
+
+## Decided (the user, 2026-12-28)
+
+* The metal is **sky-iron**, forged by the lost people.
+* The stages: find the sword; bring it back; the master smith restores its metal; magicians of the elements restore its power; only then is it an
+  item that can be used.
+* It is a **key first**: a dungeon in the south-east land opens only to the power of the sword.
+* Sword only, no choice of another weapon.
+* Once it is reforged, every party member without the Sword skill learns it at level 1, normal rank, **even if their class does not allow it**.
+
+## Plan
+
+* A quest row per stage, tied by `needs` ([design.md](../design.md#quests), Stages): each pays its share of the experience, the last gives the sword.
+  Until then it is a quest item that cannot be equipped, sold or thrown away.
+* The skill: a new quest reward. A class with no Sword rank in `skills.tsv` holds it at normal and can raise its level, not its rank (the agent's).
+  Someone who has the skill keeps level and rank. Dead members learn it too. Old saves load; the skill page shows it for every class.
+* The weapon: an `items/melee.tsv` row above every other sword, and bonus damage against Saturnians only (the bosses included). Not an instant kill.
+* The locked way: a door that asks for the finished sword in the party's packs or hands; without it a line says what is missing.
+* Balance the bosses for a party without the sword.
+* Tests: each stage; the skill for a class without it, and unchanged for one with it; the door with and without the sword; the bonus against a
+  Saturnian and not against others; an old save. Docs: design.md (Quests, Items, Party), game-lore.md, glossary.md.
+
+## Proposals (the agent's, not confirmed)
+
+* The smith by path: Pagan, the nykštukai's sky-iron smith (plan [nykstukai-city](nykstukai-city.feature.draft.opus.md)); Christian, the Order's
+  armourer with what was taken from the nykštukai, who are exterminated there.
+* The magicians are the master teachers the party knows (Tarvydas, Visvaldas; Ludger, Ambrosius, Savva), one for each element. Their stage is about
+  people, to persuade or to pay, not four dungeons: "The four proofs" is that already.
+* The refused side's magicians help too, at a price: both sides against Saturn once, without uniting.
+* Early hints: the broken blade on a rune stone or in an old song, in the first regions.
+* The great one's servants hunt for it: the way back is a fight.
+* It is whole before the last stretch, with 2 or 3 of the main bosses still to come.
+
+## Open questions (to refine with the user)
+
+* Where the broken sword is found. The dungeon above needs the finished sword, so (the agent's reading) the sword is not in it.
+* What lies in that dungeon. If the main story goes through it, the sword is no longer optional; the agent's proposal: a side dungeon.
+* The proposals above, the sword's name, its numbers.
+* Not built or drafted yet: the south-east land, the Saturnians and their bosses.
+
+## Play-test
+
+* Two scripts: a party with the broken sword before the smith (reforge it: a Sorcerer has Sword 1), and one with the finished sword at the dungeon's door.

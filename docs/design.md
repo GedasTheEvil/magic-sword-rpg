@@ -2081,7 +2081,8 @@ menu over a game keeps the map's track, a house its region's. Tracks fade into e
    ([game-lore.md](game-lore.md#the-world)). The devil worshippers of Saturn, enemies of both sides, not mentioned at the
    beginning, met later, fought midgame, their devils the late game's focus ([game-lore.md](game-lore.md#the-devil-worshippers)). Classes take
    names by their homeland ([game-lore.md](game-lore.md#classes-and-homelands)). The fort's arc up to the path choice is decided
-   (the user, 2026-12-26; [game-lore.md](game-lore.md#vilkakalnis)); open: what follows it. After the path choice the other
+   (the user, 2026-12-26; [game-lore.md](game-lore.md#vilkakalnis)); open: what follows it, but for the late game's magic sword
+   (the user, 2026-12-28; [game-lore.md](game-lore.md#the-magic-sword)). After the path choice the other
    side's guards turn hostile, its villagers do not: betrayal, not enmity
    ([game-lore.md](game-lore.md#the-path-and-betrayal)).
 4. Alchemy: the mixing rules. Decided so far (the user, 2026-12-20): [Alchemy](#alchemy) (five basic colours, white
