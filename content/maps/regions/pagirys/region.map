@@ -14,6 +14,7 @@
 region pagirys
 title Pagirys
 faction baltic # the hill fort too, until it is the party's (plan reputation)
+tax 0 # percent on every lesson (plan lesson-prices)
 music baltic_1 # plan map-music
 ambience nature # birds, crickets, wind by the place, the hour and the season (plan nature-ambience)
 wake pagirys # where the party wakes after it went down: at its start (plan map-common)

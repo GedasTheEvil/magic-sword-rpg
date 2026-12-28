@@ -1,25 +1,25 @@
 # Knowledge (plans knowledge, knowledge-per-person; design.md Party): what a character knows without a level or rank,
-# learned once from a teacher (`teaches ID` in their talk file, content/talk/) for gold, by one character. price: in
-# gold (tongues 100 to 300, the user 2026-12-17; letters and cartography dearer). start: who knows it from birth: the
+# learned once from a teacher (`teaches ID` in their talk file, content/talk/) for gold, by one character. kind: its
+# price's row in lesson_prices.tsv (language, knowledge or membership; empty: never taught). start: who knows it from birth: the
 # homelands' people (baltic, germanic, slavic; `all`: every character) and the tier 1 classes' (herbalist: plan
 # foraging-knowledge), apart by spaces; empty: none. Its name and right-click text: its award row (awards.tsv, kind
 # knowledge). A guild's membership (plan magic-guilds; its award kind guild) is a row here too: joined for its price
 # from a villager who `teaches` it, never known from birth.
-id	price	start
-olden	0	all
-baltic	100	baltic
-slavic	150	slavic
-germanic	200	germanic
-latin	300	missionary
-letters	400	germanic
-rune_lore	300	baltic
-cartography	500	
-calendar	300	
-foraging	150	herbalist
-guild_fire	50	
-guild_air	50	
-guild_water	50	
-guild_earth	50	
-guild_body	50	
-guild_spirit	50	
-guild_mind	50	
+id	kind	start
+olden		all
+baltic	language	baltic
+slavic	language	slavic
+germanic	language	germanic
+latin	language	missionary
+letters	knowledge	germanic
+rune_lore	knowledge	baltic
+cartography	knowledge	
+calendar	knowledge	
+foraging	knowledge	herbalist
+guild_fire	membership	
+guild_air	membership	
+guild_water	membership	
+guild_earth	membership	
+guild_body	membership	
+guild_spirit	membership	
+guild_mind	membership	

@@ -26,6 +26,14 @@ std::string shortName(const PartyTables& tables, std::string_view id) {
 	return name;
 }
 
+// What the member pays; 0: no such knowledge or member, or one never taught.
+int priceOf(const PartyTables& tables, const Party& party, int member, std::string_view id, const LessonTerms& terms) {
+	const KnowledgeRow* row = tables.knowledgeRow(id);
+	if (row == nullptr || !row->kind || member < 0 || member >= PARTY_SIZE)
+		return 0;
+	return lessonPrice(tables, *row->kind, party.members[static_cast<size_t>(member)], terms);
+}
+
 } // namespace
 
 bool isGuild(const PartyTables& tables, std::string_view id) {
@@ -39,32 +47,39 @@ bool knows(const Party& party, std::string_view id) {
 	return std::ranges::any_of(party.members, [&](const Character& c) { return conscious(c) && knows(c, id); });
 }
 
-LearnCheck canLearn(const PartyTables& tables, const Party& party, int member, std::string_view id) {
+LearnCheck
+canLearn(const PartyTables& tables, const Party& party, int member, std::string_view id, const LessonTerms& terms) {
 	const KnowledgeRow* row = tables.knowledgeRow(id);
-	if (row == nullptr || member < 0 || member >= PARTY_SIZE)
+	if (row == nullptr || !row->kind || member < 0 || member >= PARTY_SIZE)
 		return LearnCheck::NotKnowledge;
 	if (!conscious(party.members[static_cast<size_t>(member)]))
 		return LearnCheck::Unable;
 	if (knows(party.members[static_cast<size_t>(member)], id))
 		return LearnCheck::Known;
-	if (party.gold < row->price)
+	if (party.gold < priceOf(tables, party, member, id, terms))
 		return LearnCheck::Gold;
 	return LearnCheck::Ok;
 }
 
-LearnCheck learn(const PartyTables& tables, Party& party, int member, std::string_view id) {
-	const LearnCheck check = canLearn(tables, party, member, id);
+LearnCheck learn(const PartyTables& tables, Party& party, int member, std::string_view id, const LessonTerms& terms) {
+	const LearnCheck check = canLearn(tables, party, member, id, terms);
 	if (check != LearnCheck::Ok)
 		return check;
-	party.gold -= tables.knowledgeRow(id)->price;
+	party.gold -= priceOf(tables, party, member, id, terms);
 	grant(tables, party, member, id);
 	return check;
 }
 
-std::string
-learnText(const PartyTables& tables, const Party& party, int member, std::string_view id, LearnCheck check) {
+std::string learnText(
+	const PartyTables& tables,
+	const Party& party,
+	int member,
+	std::string_view id,
+	LearnCheck check,
+	const LessonTerms& terms
+) {
 	const std::string name = nameOf(tables, id);
-	const KnowledgeRow* row = tables.knowledgeRow(id);
+	const int price = priceOf(tables, party, member, id, terms);
 	const std::string who = member >= 0 && member < PARTY_SIZE ? party.members[static_cast<size_t>(member)].name
 															   : "No one";
 	const bool guild = isGuild(tables, id);
@@ -77,7 +92,7 @@ learnText(const PartyTables& tables, const Party& party, int member, std::string
 			: name.ends_with(" tongue") ? "learns the" // plan languages
 										: "learns",
 			name,
-			row->price
+			price
 		);
 	case LearnCheck::Unable:
 		return std::format("{} cannot {} now", who, guild ? "join" : "learn");
@@ -85,7 +100,7 @@ learnText(const PartyTables& tables, const Party& party, int member, std::string
 		return guild ? std::format("{} is a member of the {} already", who, name)
 					 : std::format("{} knows {} already", who, name);
 	case LearnCheck::Gold:
-		return std::format("{} costs {} gold: the party has {}", name, row->price, party.gold);
+		return std::format("{} costs {} gold: the party has {}", name, price, party.gold);
 	case LearnCheck::NotKnowledge:
 		break;
 	}
@@ -133,8 +148,14 @@ void checkTongues(
 			);
 }
 
-std::string
-learnTitle(const PartyTables& tables, const Party& party, int member, std::string_view id, LearnCheck check) {
+std::string learnTitle(
+	const PartyTables& tables,
+	const Party& party,
+	int member,
+	std::string_view id,
+	LearnCheck check,
+	const LessonTerms& terms
+) {
 	const bool guild = isGuild(tables, id);
 	switch (check) {
 	case LearnCheck::Ok:
@@ -143,7 +164,7 @@ learnTitle(const PartyTables& tables, const Party& party, int member, std::strin
 			"{} {} for {}",
 			guild ? "Join the" : "Learn",
 			shortName(tables, id),
-			tables.knowledgeRow(id)->price
+			priceOf(tables, party, member, id, terms)
 		);
 	case LearnCheck::Known: {
 		const std::string& who = party.members[static_cast<size_t>(member)].name;
@@ -153,12 +174,12 @@ learnTitle(const PartyTables& tables, const Party& party, int member, std::strin
 	case LearnCheck::NotKnowledge:
 		break;
 	}
-	return learnText(tables, party, member, id, check);
+	return learnText(tables, party, member, id, check, terms);
 }
 
-std::string learnOffer(const PartyTables& tables, std::string_view id) {
-	const KnowledgeRow* row = tables.knowledgeRow(id);
-	const int price = row != nullptr ? row->price : 0;
+std::string
+learnOffer(const PartyTables& tables, const Party& party, int member, std::string_view id, const LessonTerms& terms) {
+	const int price = priceOf(tables, party, member, id, terms);
 	if (isGuild(tables, id))
 		return std::format("I can make you a member of the {} for {} gold.", nameOf(tables, id), price);
 	const std::string name = nameOf(tables, id); // a tongue: "the Baltic tongue" (plan languages)
@@ -172,14 +193,18 @@ void checkTeachers(
 	std::vector<std::string>& errors
 ) {
 	for (const auto& [id, t] : talk)
-		for (const Teaching& teach : t.teaches)
-			if (tables.knowledgeRow(teach.id) == nullptr)
-				errors.push_back(
-					std::format(
-						"{}:{}: teaches: no knowledge '{}' in knowledge.tsv",
-						Paths::find(talkDir, id + ".txt"),
-						teach.line,
-						teach.id
-					)
-				);
+		for (const Teaching& teach : t.teaches) {
+			const KnowledgeRow* row = tables.knowledgeRow(teach.id);
+			if (row != nullptr && row->kind)
+				continue;
+			errors.push_back(
+				std::format(
+					"{}:{}: teaches: {} '{}' in knowledge.tsv",
+					Paths::find(talkDir, id + ".txt"),
+					teach.line,
+					row == nullptr ? "no knowledge" : "no kind, so never taught:",
+					teach.id
+				)
+			);
+		}
 }

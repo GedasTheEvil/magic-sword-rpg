@@ -383,7 +383,7 @@ TEST_CASE("magic guilds: the guild column, its cross check; a guild's shop sells
 	CHECK(p.gold == 500);
 	CHECK(stockLeft(p, *fire, "rune_torchlight") == 3);
 	REQUIRE(learn(partyTables(), p, 1, "guild_fire") == LearnCheck::Ok);
-	CHECK(p.gold == 450);
+	CHECK(p.gold == 440);
 	CHECK(admits(*fire, p));
 	CHECK_FALSE(admits(*air, p));
 	CHECK(buy(partyTables(), *fire, p, 1, row("rune_torchlight"), {}, priceTerms(p.members[1])).done);

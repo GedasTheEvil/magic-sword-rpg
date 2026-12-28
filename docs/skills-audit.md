@@ -49,7 +49,8 @@ today. Master takes a second tier class. Master of a magic school asks a teacher
 
 ## What a skill does, and who teaches it
 
-Learning costs `learn_price` (75 to 400 gold), the ranks 500 and 2000. "Ranks" says what expert and above add in code;
+Learning costs 500 gold before Merchant, reputation and tax (Light and Dark 2000;
+[Lesson prices](design/skills.md#lesson-prices)), the ranks 500 and 2000. "Ranks" says what expert and above add in code;
 "Rank teachers" expert / master (plan skill-trainers; one name alone: expert).
 
 | Skill | Effect (level) | Ranks | Learn | Rank teachers | State |
@@ -74,7 +75,7 @@ Learning costs `learn_price` (75 to 400 gold), the ranks 500 and 2000. "Ranks" s
 | identify item | `character.cpp:659` | power x 1, 2, 3, all | 12 people | Saulius K / Dieter R | level 5 at normal knows every item: **unused** above |
 | identify monster | `monster_info.cpp:85` | the info's rows | Eitvilas L | Radko K / Tikhon B | works |
 | repair | `character.cpp:701` | power x 1, 2, 3, all | Skaistė K | Skaistė K / Gailius M | **unused**: only the ooze breaks gear, no map has one |
-| merchant | `shops.cpp:195`, at most 30 % | percent x 1, 2, 3; the most | 5 churches and temples | Father Savva B / Brother Ludger R | works |
+| merchant | `shops.cpp:195`, at most 30 % | percent x 1, 2, 3; the most; lessons too: `price_range.cpp` | 5 churches and temples | Father Savva B / Brother Ludger R | works |
 | perception | `traps.cpp` | power x 1, 2, 3, all | Eitvilas L | Radko K / Tikhon B | works (traps-secret-doors): difficulties 2 to 8 so far |
 | disarm traps | `traps.cpp` | power x 1, 2, 3, all | 5 taverns | Lyubava B / Kunigunde R | works; same |
 | bodybuilding | `character.cpp:46` | x 1, 2, 3, 5 | Hartwig K | Hartwig K / Tverdislav B | works |

@@ -59,8 +59,12 @@ class LinkScreens : public Screen {
 	void setSelect(std::function<void(int)> select) { select_ = std::move(select); }
 	// The clock whose weekday picks a stable's coach (plan coach-schedules).
 	void setClock(const GameTime* time) { time_ = time; }
-	// Whose land the party is in (GameState::faction, plan reputation): its prices, donations, quests.
-	void setFaction(const std::string* faction) { faction_ = faction; }
+	// Whose land the party is in (GameState::faction, plan reputation): its prices, donations, quests; its tax on the
+	// lessons (GameState::tax, plan lesson-prices).
+	void setLand(const std::string* faction, const int* tax) {
+		faction_ = faction;
+		tax_ = tax;
+	}
 	// The folder of the map the party is on (GameState::mapDir): where a follower stays (plan hirelings).
 	void setMap(const std::string* mapDir) { mapDir_ = mapDir; }
 	// A yes or no question over the view (plan hirelings: send a hired helper home?): Yes calls `yes`.
@@ -135,6 +139,7 @@ class LinkScreens : public Screen {
 	const int* selected_ = nullptr;
 	const GameTime* time_ = nullptr;
 	const std::string* faction_ = nullptr;
+	const int* tax_ = nullptr;
 	std::function<std::string(const std::string&)> craftsman_;
 	const std::string* mapDir_ = nullptr;
 	std::function<void(int)> answer_; // the prompt's options but the last, when it is no journey (ask, askWhich)
@@ -143,7 +148,8 @@ class LinkScreens : public Screen {
 	std::vector<const NpcRow*> people_;
 	int picked_ = -1; // in people_
 	TalkMenu menu_ = TalkMenu::Main; // or behind "Learn skills"
-	std::string greeting_;
+	std::string greeting_; // written anew with the tiles (setOptions): the offers' prices are the selected one's
+	unsigned greetingPick_ = 0; // the line of a pool drawn as they were picked
 	bool greeted_ = false; // it shows: a walker's always, in a building after a click on them (or greetsFirst)
 	std::vector<TalkOption> choices_; // the talk's tiles (talkOptions), Leave last
 	std::optional<TalkOption> shown_; // the topic or quest shown, its text said_; none: the greeting

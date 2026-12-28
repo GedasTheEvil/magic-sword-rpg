@@ -95,6 +95,7 @@ void EnterMap(
 	villagers.enter(region, tables, decor, errors);
 	villagers.arrange(game.party, common(world).name, tables); // plan hirelings
 	game.faction = common(world).header.faction.value; // plan reputation
+	game.tax = taxOf(common(world).header); // plan lesson-prices
 	const bool provoked = fight.state().provoked(); // plan village-walkers: attacked once, the villagers stay monsters
 	if (provoked || hated(game.party, game.faction))
 		fight.join(tables, villagers.leave(), -1, provoked);

@@ -52,6 +52,12 @@ struct SkillLevel {
 	Rank rank = Rank::Normal;
 };
 
+// What a teacher sells, by price (plan lesson-prices, lesson_prices.h): a guild's membership, a knowledge, a tongue, a
+// new skill, Light or Dark magic. lesson_prices.tsv has a row each.
+enum class LessonKind : std::uint8_t { Membership, Knowledge, Language, Skill, PathSkill };
+constexpr std::array<const char*, 5> LESSON_KIND_NAMES = {"membership", "knowledge", "language", "skill", "path_skill"};
+constexpr int LESSON_KINDS = static_cast<int>(LESSON_KIND_NAMES.size());
+
 // The party tables' rows (plan party-tables-split): a header that names one by reference needs only this; a file that
 // reads one includes its header, so a new column rebuilds its readers only.
 struct PartyTables; // party_tables.h

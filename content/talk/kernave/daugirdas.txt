@@ -25,7 +25,7 @@ hall. A man who brings a forged one leaves it faster than he came.
 
 # Plan kernave-guilds: he sells the memberships of the Guilds of Fire and Air.
 topic guilds The guild rolls
-Fire and wind can burn a city down, so the duke has me keep those two rolls myself. Fifty gold, and your name goes in.
+Fire and wind can burn a city down, so the duke has me keep those two rolls myself. Pay the fee, and your name goes in.
 
 teaches guild_fire
 

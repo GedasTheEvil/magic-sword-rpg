@@ -158,9 +158,10 @@ the Balts' (the party's own is Vilkakalnis).
 
 ## What it does
 
-Prices: 1 % a point, at most 25 %, on buying, selling, repairs and a new skill's fee, on top of the
-haggle and the tongue's 30 %; a shop never buys for more than it asks. Everything with a fixed price stays (a rank
-trainer, healing, donations, identifying, food, beds, a guild's fee). At Hated the faction's walkers and guards attack on
+Prices: 1 % a point, at most 25 %, on buying, selling and repairs, on top of the
+haggle and the tongue's 30 %; a shop never buys for more than it asks. Lessons and guild memberships by a formula of their own, up to three times the
+base price at Hated ([Lesson prices](skills.md#lesson-prices)). Everything with a fixed price stays (a rank
+trainer, healing, donations, identifying, food, beds). At Hated the faction's walkers and guards attack on
 sight; keepers behind a door still serve. They calm on the party's next arrival once it is Hated no more, but a
 village the party attacked stays hostile (Combat, Monsters' temper).
 

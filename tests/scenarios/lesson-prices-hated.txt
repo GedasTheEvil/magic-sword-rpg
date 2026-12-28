@@ -1,0 +1,25 @@
+# Plan lesson-prices: Kernavė hates the party: a new skill costs Darius, a grandmaster of Merchant, 275, Bruno 1650.
+map kernave
+at 287.6 301
+face 90
+gold 5000
+reputation duke -30
+skill 1 merchant grandmaster
+wait 2
+use
+wait 5
+expect screen == building
+expect npc == skirgaudas
+shot offer-darius
+tile learn
+wait 2
+shot tiles-darius
+tile learning
+wait 2
+expect gold == 4725
+key 3
+wait 2
+shot tiles-bruno
+tile learning
+wait 2
+expect gold == 3075

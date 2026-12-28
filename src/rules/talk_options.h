@@ -27,11 +27,12 @@ struct Talker {
 	const Talk* talk = nullptr;
 	const ShopRow* shop = nullptr;
 	const BuildingRow* building = nullptr; // whose services they give (plan church-temple; servicesOf); null: none
-	// Whose land they are in (plan reputation): a donation's and a quest's faction, a new skill's price; empty:
+	// Whose land they are in (plan reputation): a donation's and a quest's faction, a lesson's price; empty:
 	// nobody's.
 	std::string_view faction = {};
 	double now = 0.0; // the clock's game minutes: a donation's window, how long a night is
 	std::string map = {}; // its folder's name: where a follower stays (plan hirelings)
+	int tax = 0; // the land's, percent on every lesson's price (plan lesson-prices)
 };
 
 // `building` when `person`, on its screen, gives its services (Heal, Donate, Cure, Steam); null for everyone after its
@@ -56,9 +57,10 @@ enum class TalkAccess : std::uint8_t { Open, Foreign, Barred };
 
 // What they say when picked: Foreign, notUnderstood's line; Barred, "Members only."; else the first gated greeting
 // that holds, or the plain one (the pool's line `pick` chooses), "..." without a talk file, and under it a teacher's
-// offers (learnOffer, a line each), a master's (trainOffer) and a hired helper's (hireOffer).
+// offers (learnOffer, a line each, at the price of `selected`), a master's (trainOffer) and a hired helper's
+// (hireOffer).
 [[nodiscard]] std::string
-talkGreeting(const Talker& talker, const Party& party, const PartyTables& tables, unsigned pick);
+talkGreeting(const Talker& talker, const Party& party, const PartyTables& tables, unsigned pick, int selected = 0);
 // Whether that shows by itself on entering their building (plan building-screen): the refusals, and the greeting of one
 // who has several (the rulers and the duke's steward: it follows what the party did). The others' shows on a click on
 // their portrait.
@@ -112,7 +114,7 @@ constexpr const char* NOTHING_TO_TEACH = "I have nothing more to teach you.";
 // 2. "Learn skills", never greyed, where they teach a skill or a knowledge;
 // 3. the quests they give, the finished ones last;
 // 4. the topics whose gates hold, in the talk file's order; Leave last.
-// The Learn menu: the knowledge, then the skills taught (at the price of `selected`: plan skill-teachers) that
+// The Learn menu: the knowledge, then the skills taught (at the price of `selected`: plan lesson-prices) that
 // `selected` does not have and their class can learn; Back, Leave.
 // Without a shared tongue: food to steam bath only. Barred, or no talk file: Leave alone. A lesson says whether
 // `selected` can take it (plan talk-tile-icons).

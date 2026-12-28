@@ -16,6 +16,7 @@
 #include <charconv>
 #include <fstream>
 #include <map>
+#include <span>
 #include <sstream>
 #include <utility>
 
@@ -254,8 +255,7 @@ void readGains(TsvReader& r, ClassRow& c, const ClassRow* from) {
 
 // --- skills.tsv ---
 
-constexpr TsvColumn SKILL_COLUMNS[] =
-	{{"id", true}, {"name", true}, {"group", true}, {"text", true}, {"start_item"}, {"learn_price"}};
+constexpr TsvColumn SKILL_COLUMNS[] = {{"id", true}, {"name", true}, {"group", true}, {"text", true}, {"start_item"}};
 
 // --- party_default.tsv ---
 
@@ -353,7 +353,6 @@ std::vector<SkillRow> parseSkills(std::string_view text, std::vector<ClassRow>& 
 			static_cast<SkillGroup>(r.choice("group", SKILL_GROUP_NAMES, 0)),
 			r.text("text"),
 			r.id("start_item"),
-			r.integer("learn_price", 0, 100'000, 0),
 			row.line
 		};
 		for (ClassRow& c : classes) {
@@ -401,6 +400,35 @@ void parseSkillRanks(std::string_view text, PartyTables& tables, MapErrors& erro
 	}
 }
 
+std::array<PriceRange, LESSON_KINDS> parseLessonPrices(std::string_view text, MapErrors& errors) {
+	constexpr TsvColumn COLUMNS[] = {{"kind", true}, {"lowest", true}, {"base", true}, {"highest", true}};
+	constexpr int MOST = 100'000;
+	const TsvText tsv = splitTsv(text, errors);
+	TsvReader r(tsv, COLUMNS, errors);
+	std::array<PriceRange, LESSON_KINDS> prices{};
+	std::array<int, LESSON_KINDS> lines{};
+	for (const TsvRow& row : tsv.rows) {
+		if (!r.headerOk())
+			break;
+		r.select(row);
+		const int kind = r.choice("kind", LESSON_KIND_NAMES, -1);
+		if (kind < 0)
+			continue;
+		const auto i = static_cast<size_t>(kind);
+		if (lines[i] != 0)
+			r.error("kind", "'" + std::string(LESSON_KIND_NAMES[i]) + "' again");
+		lines[i] = row.line;
+		PriceRange& p = prices[i];
+		p = {r.integer("lowest", 1, MOST, 1), r.integer("base", 1, MOST, 1), r.integer("highest", 1, MOST, 1)};
+		if (r.rowOk() && (p.lowest > p.base || p.base > p.highest))
+			r.error("base", "not between the lowest and the highest");
+	}
+	for (size_t i = 0; i < LESSON_KINDS && r.headerOk(); i++)
+		if (lines[i] == 0)
+			errors.addFile("no row for the lesson '" + std::string(LESSON_KIND_NAMES[i]) + "'");
+	return prices;
+}
+
 std::vector<AwardRow> parseAwards(std::string_view text, MapErrors& errors) {
 	constexpr TsvColumn COLUMNS[] = {{"id", true}, {"kind", true}, {"text", true}, {"info"}, {"class"}};
 	const TsvText tsv = splitTsv(text, errors);
@@ -429,7 +457,7 @@ std::vector<AwardRow> parseAwards(std::string_view text, MapErrors& errors) {
 }
 
 std::vector<KnowledgeRow> parseKnowledge(std::string_view text, MapErrors& errors) {
-	constexpr TsvColumn COLUMNS[] = {{"id", true}, {"price", true}, {"start"}};
+	constexpr TsvColumn COLUMNS[] = {{"id", true}, {"kind"}, {"start"}};
 	constexpr std::array<const char*, HOMELANDS + 1> START_CELLS = {"baltic", "germanic", "slavic", "all"};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
@@ -441,7 +469,10 @@ std::vector<KnowledgeRow> parseKnowledge(std::string_view text, MapErrors& error
 		KnowledgeRow k;
 		k.line = row.line;
 		k.id = r.id("id");
-		k.price = r.integer("price", 0, 1'000'000, 0);
+		// The kinds before Skill: a new skill is no knowledge.
+		const std::span<const char* const> kinds(LESSON_KIND_NAMES.data(), static_cast<size_t>(LessonKind::Skill));
+		if (const int kind = r.choice("kind", kinds, -1); kind >= 0)
+			k.kind = static_cast<LessonKind>(kind);
 		for (const std::string& word : r.ids("start")) { // plan knowledge-per-person: homelands, or all
 			const auto it = std::ranges::find(START_CELLS, word);
 			if (it == START_CELLS.end())
@@ -753,6 +784,7 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 	load("classes.tsv", [&](std::string_view t, MapErrors& e) { tables.classes = parseClasses(t, e); });
 	load("skills.tsv", [&](std::string_view t, MapErrors& e) { tables.skills = parseSkills(t, tables.classes, e); });
 	load("skill_ranks.tsv", [&](std::string_view t, MapErrors& e) { parseSkillRanks(t, tables, e); });
+	load("lesson_prices.tsv", [&](std::string_view t, MapErrors& e) { tables.lessonPrices = parseLessonPrices(t, e); });
 	load("conditions.tsv", [&](std::string_view t, MapErrors& e) { tables.conditions = parseConditions(t, e); });
 	load("attribute_bonus.tsv", [&](std::string_view t, MapErrors& e) {
 		tables.bonusSteps = parseAttributeBonus(t, e);
@@ -787,6 +819,8 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 				k.line,
 				"id: no knowledge or guild award '" + k.id + "' in awards.tsv (its name and text)"
 			);
+		else if ((a->kind == AwardKind::Guild) != (k.kind == LessonKind::Membership))
+			knowledgeErrors.add(k.line, "kind: a guild award's row, and only it, is a membership");
 		for (const std::string& c : k.startClasses)
 			if (const ClassRow* row = tables.classRow(c); row == nullptr || row->tier != 1)
 				knowledgeErrors.add(

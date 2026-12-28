@@ -94,7 +94,8 @@ schools, personality the Spirit, Mind and Body ones, the Herbalist both. An attr
 table (data). Making a character: the class gives base attributes and their min and max, a pool of bonus points is
 spread over them; two starting skills fixed by the class, two picked from its list. The creation screen (plan
 party-create) comes before the game, preset with a default party: Fighter (Baltic), Herbalist, Missionary, Sorcerer.
-A new party has 200 gold (plan [knowledge-per-person](../plan/solved/knowledge-per-person.feature.md): one tongue's price).
+A new party has 200 gold (plan [knowledge-per-person](../plan/solved/knowledge-per-person.feature.md)); a tongue costs more
+([Lesson prices](skills.md#lesson-prices)).
 There a character gets a portrait (any of the 24, its homeland's first, [Looks of the peoples](setting.md#looks-of-the-peoples); it sets the sex and draws a name), a name, a class; Accept needs a
 name and two picks, unspent bonus points are allowed (plan party-create's choice). A character starts with the item of each of its four
 skills (skills.tsv's `start_item`; plan skill-starting-items): a staff for the staff skill, a round shield for shield, ...,

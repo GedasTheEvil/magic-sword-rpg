@@ -3,7 +3,7 @@
 map pagirys
 at 242.96 263.49
 face 325
-gold 504
+gold 124
 food 0
 award 2 cartography
 wait 5

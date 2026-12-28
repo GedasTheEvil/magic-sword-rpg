@@ -1,4 +1,4 @@
-# Plan pagan-shops: Gedvydė sells the Guild of Earth's membership.
+# Plan pagan-shops: Gedvydė sells the Guild of Earth's membership (72 gold: 20 % tax).
 map medvegalis
 time 11:00
 weather clear
@@ -12,5 +12,5 @@ expect npc == gedvyde
 shot inside
 tile guild_earth
 wait 2
-expect gold == 450
+expect gold == 428
 shot joined

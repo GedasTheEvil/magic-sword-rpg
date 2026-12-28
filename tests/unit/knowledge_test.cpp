@@ -109,7 +109,7 @@ TEST_CASE("knowledge: the party knows what a conscious member knows") {
 TEST_CASE("knowledge: learning costs the price once, for one character; refused when known, short of gold or none") {
 	const PartyTables& t = shipped();
 	Party party = defaultParty(t);
-	const int price = t.knowledgeRow("cartography")->price;
+	const int price = 120; // the base of lesson_prices.tsv: reputation 0, no Merchant (plan lesson-prices)
 	party.gold = price - 1;
 	CHECK(learn(t, party, 3, "cartography") == LearnCheck::Gold);
 	CHECK(party.gold == price - 1);
@@ -148,35 +148,31 @@ TEST_CASE("knowledge: learning costs the price once, for one character; refused 
 	party.members[0].conditions.set(static_cast<size_t>(Condition::Unconscious));
 	CHECK(learn(t, party, 0, "latin") == LearnCheck::Unable);
 	CHECK(learn(t, party, 0, "germanic") == LearnCheck::Unable);
-	CHECK(party.gold == 10'000 - price - t.knowledgeRow("germanic")->price);
+	CHECK(party.gold == 10'000 - price - 300);
 	CHECK(learnText(t, party, 0, "latin", LearnCheck::Unable) == "Darius cannot learn now");
 	CHECK(learnText(t, party, 0, "guild_fire", LearnCheck::Unable) == "Darius cannot join now");
 }
 
-TEST_CASE("knowledge: the shipped table, a row per knowledge award; letters and cartography dearer than a tongue") {
+TEST_CASE("knowledge: the shipped table, a row per knowledge award; its kinds (plan lesson-prices)") {
 	const PartyTables& t = shipped();
-	// Tongues 100 to 300 (the user, 2026-12-17); a new party's purse buys one.
-	CHECK(t.knowledgeRow("baltic")->price == 100);
-	CHECK(t.knowledgeRow("slavic")->price == 150);
-	CHECK(t.knowledgeRow("germanic")->price == 200);
-	CHECK(t.knowledgeRow("latin")->price == 300);
+	for (const char* tongue : {"baltic", "slavic", "germanic", "latin"})
+		CHECK(t.knowledgeRow(tongue)->kind == LessonKind::Language);
+	for (const char* known : {"letters", "rune_lore", "cartography", "calendar", "foraging"})
+		CHECK(t.knowledgeRow(known)->kind == LessonKind::Knowledge);
+	CHECK_FALSE(t.knowledgeRow("olden")->kind.has_value()); // never taught
+	Party unborn = defaultParty(t);
+	std::erase(unborn.members[0].awards, "olden");
+	CHECK(canLearn(t, unborn, 0, "olden") == LearnCheck::NotKnowledge);
 	for (const AwardRow& a : t.awards)
 		if (a.kind == AwardKind::Knowledge)
 			CHECK(t.knowledgeRow(a.id) != nullptr);
-	for (const char* tongue : {"slavic", "germanic", "latin"})
-		for (const char* dear : {"letters", "cartography"})
-			CHECK(t.knowledgeRow(tongue)->price < t.knowledgeRow(dear)->price);
-	CHECK(learnTitle(t, defaultParty(t), 0, "cartography", LearnCheck::Ok) == "Learn Cartography for 500");
-	CHECK(
-		learnOffer(t, "cartography") ==
-		std::format("I can teach you Cartography for {} gold.", t.knowledgeRow("cartography")->price)
-	);
+	CHECK(learnTitle(t, defaultParty(t), 0, "cartography", LearnCheck::Ok) == "Learn Cartography for 120");
 }
 
 TEST_CASE("knowledge: a table row's errors") {
 	MapErrors errors("knowledge.tsv");
 	const std::vector<KnowledgeRow> rows = parseKnowledge(
-		"id\tprice\tstart\nolden\t0\tall\nrunes\t1\tbaltic slavic\nlatin\t250\t\n",
+		"id\tkind\tstart\nolden\t\tall\nrunes\tknowledge\tbaltic slavic\nlatin\tlanguage\t\n",
 		errors
 	);
 	CHECK(errors.empty());
@@ -184,13 +180,15 @@ TEST_CASE("knowledge: a table row's errors") {
 	CHECK(rows[0].start == std::array{true, true, true});
 	CHECK(rows[1].start == std::array{true, false, true});
 	CHECK(rows[2].start == std::array{false, false, false});
-	CHECK(rows[2].price == 250);
+	CHECK_FALSE(rows[0].kind.has_value());
+	CHECK(rows[1].kind == LessonKind::Knowledge);
+	CHECK(rows[2].kind == LessonKind::Language);
 	MapErrors bad("knowledge.tsv");
 	const std::vector<KnowledgeRow> classes = parseKnowledge(
-		"id\tprice\tstart\nlatin\t-5\t\nlatin\t10\t\nlatin\t20\t\ngreek\t1\tgreeks slavic\n",
+		"id\tkind\tstart\nlatin\tskill\t\nlatin\tlanguage\t\nlatin\tlanguage\t\ngreek\tlanguage\tgreeks slavic\n",
 		bad
 	);
-	CHECK(bad.all().size() == 2); // a price below 0; latin again (the third row)
+	CHECK(bad.all().size() == 2); // a new skill is no knowledge; latin again (the third row)
 	REQUIRE(classes.size() == 2);
 	CHECK(classes[1].startClasses == std::vector<std::string>{"greeks"}); // not a homeland: a class, checked on load
 	CHECK(classes[1].start == std::array{false, false, true});
@@ -217,6 +215,11 @@ TEST_CASE("knowledge: a teacher's `teaches ID` line; an unknown knowledge or a b
 	checkTeachers(shipped(), all, "talk", unknown);
 	REQUIRE(unknown.size() == 1);
 	CHECK(unknown[0] == "talk/ona.txt:3: teaches: no knowledge 'sorcery' in knowledge.tsv");
+	unknown.clear();
+	const Talk olden = parseTalk("greeting\nHi.\nteaches olden\n", errors); // plan lesson-prices: no kind, no price
+	checkTeachers(shipped(), {{"ona", olden}}, "talk", unknown);
+	REQUIRE(unknown.size() == 1);
+	CHECK(unknown[0] == "talk/ona.txt:3: teaches: no kind, so never taught: 'olden' in knowledge.tsv");
 }
 
 TEST_CASE("knowledge: the shipped teachers name known knowledge; Eitvilas teaches cartography") {
@@ -237,18 +240,18 @@ TEST_CASE("magic guilds: joined as a knowledge is learned, in its own words; the
 	for (const char* id : {"guild_fire", "guild_air"}) {
 		CAPTURE(id);
 		REQUIRE(t.knowledgeRow(id) != nullptr);
-		CHECK(t.knowledgeRow(id)->price == 50);
+		CHECK(t.knowledgeRow(id)->kind == LessonKind::Membership);
 		REQUIRE(t.award(id) != nullptr);
 		CHECK(t.award(id)->kind == AwardKind::Guild);
 	}
 	Party party = defaultParty(t);
 	CHECK_FALSE(knows(party, "guild_fire")); // no one is born a member
-	CHECK(learnTitle(t, party, 0, "guild_fire", LearnCheck::Ok) == "Join the Guild of Fire for 50");
-	CHECK(learnOffer(t, "guild_fire") == "I can make you a member of the Guild of Fire for 50 gold.");
-	party.gold = 60;
+	CHECK(learnTitle(t, party, 0, "guild_fire", LearnCheck::Ok) == "Join the Guild of Fire for 60");
+	CHECK(learnOffer(t, party, 0, "guild_fire") == "I can make you a member of the Guild of Fire for 60 gold.");
+	party.gold = 70;
 	REQUIRE(learn(t, party, 3, "guild_fire") == LearnCheck::Ok);
 	CHECK(party.gold == 10);
-	CHECK(learnText(t, party, 3, "guild_fire", LearnCheck::Ok) == "Eglė joins the Guild of Fire for 50 gold");
+	CHECK(learnText(t, party, 3, "guild_fire", LearnCheck::Ok) == "Eglė joins the Guild of Fire for 60 gold");
 	CHECK(learn(t, party, 3, "guild_fire") == LearnCheck::Known);
 	CHECK(learnText(t, party, 3, "guild_fire", LearnCheck::Known) == "Eglė is a member of the Guild of Fire already");
 	CHECK(learn(t, party, 0, "guild_fire") == LearnCheck::Gold);
@@ -295,9 +298,9 @@ TEST_CASE("tongues (plan languages): talk while a conscious member speaks one of
 	for (Character& c : party.members)
 		std::erase(c.awards, "baltic");
 	CHECK_FALSE(understands(party, villager));
-	party.gold = 100;
+	party.gold = 300;
 	REQUIRE(learn(t, party, 0, "baltic") == LearnCheck::Ok);
-	CHECK(learnText(t, party, 0, "baltic", LearnCheck::Ok) == "Darius learns the Baltic tongue for 100 gold");
+	CHECK(learnText(t, party, 0, "baltic", LearnCheck::Ok) == "Darius learns the Baltic tongue for 300 gold");
 	CHECK(understands(party, villager));
 }
 
@@ -330,8 +333,8 @@ TEST_CASE("tongues: every person's `speaks` names a knowledge row; the shipped o
 TEST_CASE("tongues: a teacher's tile and offer name a tongue short (plan languages)") {
 	const PartyTables& t = shipped();
 	const Party party = defaultParty(t); // Bruno (2) Germanic from birth
-	CHECK(learnTitle(t, party, 0, "germanic", LearnCheck::Ok) == "Learn Germanic for 200");
+	CHECK(learnTitle(t, party, 0, "germanic", LearnCheck::Ok) == "Learn Germanic for 300");
 	CHECK(learnTitle(t, party, 2, "germanic", LearnCheck::Known) == "Bruno knows Germanic");
-	CHECK(learnOffer(t, "baltic") == "I can teach you the Baltic tongue for 100 gold.");
-	CHECK(learnOffer(t, "cartography") == "I can teach you Cartography for 500 gold.");
+	CHECK(learnOffer(t, party, 0, "baltic") == "I can teach you the Baltic tongue for 300 gold.");
+	CHECK(learnOffer(t, party, 0, "cartography") == "I can teach you Cartography for 120 gold.");
 }

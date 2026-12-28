@@ -196,7 +196,7 @@ IndoorMap parseIndoorText(std::string_view text, MapErrors& errors);
 // (their decor and spell, a scroll that casts it, the doors they open).
 void checkIndoor(const IndoorMap& map, const Tables& tables, MapErrors& errors);
 
-// The header lines the map lacks (faction, music, ambience, wake) from the region its first exit leads to, beside
+// The header lines the map lacks (faction, tax, music, ambience, wake) from the region its first exit leads to, beside
 // `dir` (plan map-common); none without an exit or that region.
 void inheritFromExit(IndoorMap& map, const std::string& dir);
 

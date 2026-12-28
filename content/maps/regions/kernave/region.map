@@ -39,6 +39,7 @@
 region kernave
 title Kernavė
 faction duke
+tax 10 # percent on every lesson (plan lesson-prices)
 music baltic_2 # plan map-music
 ambience nature # birds, crickets, wind by the place, the hour and the season (plan nature-ambience)
 wake pagirys # the party down wakes in Laumkiemis (plan map-common)

@@ -946,8 +946,8 @@ void checkBehindSecrets(const CheckedMap& map, const IndoorMap& indoor, const Fi
 }
 
 // The header (plan map-common), the same for both kinds: the map its `wake` names (its own or inherited) is there and
-// has a start. Its faction: checked as it loads (checkFaction, tables.h); its music: checkMusic; its ambience:
-// checkAmbience.
+// has a start; a region that is someone's says its tax (plan lesson-prices). Its faction: checked as it loads
+// (checkFaction, tables.h); its music: checkMusic; its ambience: checkAmbience.
 void checkHeader(const CheckedMap& map, const FindMap& find, MapReport& report) {
 	const IndoorMap* indoor = indoorIn(&map);
 	const Region* region = regionIn(&map);
@@ -955,6 +955,11 @@ void checkHeader(const CheckedMap& map, const FindMap& find, MapReport& report) 
 		return;
 	const MapHeader& header = indoor != nullptr ? indoor->header : region->text.header;
 	MapErrors errors(map.dir + (indoor != nullptr ? "/indoor.map" : "/region.map"));
+	if (region != nullptr && !header.faction.value.empty() && header.tax.line == 0)
+		report.errors.push_back(
+			map.dir + "/region.map:" + std::to_string(header.faction.line) +
+			": a region with a faction needs its `tax N` line (percent on every lesson's price)"
+		);
 	const std::string& wake = header.wake.value;
 	if (wake.empty())
 		return; // it wakes at this map's own start, which the arrivals' checks cover

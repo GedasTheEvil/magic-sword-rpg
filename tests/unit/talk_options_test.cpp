@@ -268,7 +268,7 @@ TEST_CASE("talk gates: no shared tongue, trade only and the refusal's words; a g
 TEST_CASE("talk greeting: the plain one, a teacher's offers under it") {
 	const Party p = party(0);
 	const std::string greeting = talkGreeting(talker("zieda"), p, partyTables(), 0);
-	CHECK(greeting == shippedTalk().at("zieda").greeting + "\n" + learnOffer(partyTables(), "foraging"));
+	CHECK(greeting == shippedTalk().at("zieda").greeting + "\n" + learnOffer(partyTables(), p, 0, "foraging"));
 }
 
 TEST_CASE("act: a topic says its text, a quest goes a step on, Learn teaches, Trade, Buy food, Leave") {

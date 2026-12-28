@@ -147,7 +147,7 @@ St John's wort and wormwood by the fields, linden blossom under the village's li
 [foraging-knowledge](../plan/solved/foraging-knowledge.feature.md)): no levels, no ranks. The party picks while a
 conscious member knows it; without, the hint says "Chanterelle: nobody in the party knows how to pick it" and Space
 says "Nobody in the party knows how to forage the Chanterelle", the plant stays. Every herbalist knows it from birth
-(knowledge.tsv's `start` names a tier 1 class too); a party without one learns it from Žieda the herb woman (150 gold,
-the selected one). Why: in MM6-8 alchemy is strong until about level 20 and then fades; two levelled skills for the
+(knowledge.tsv's `start` names a tier 1 class too); a party without one learns it from Žieda the herb woman (120 gold,
+[Lesson prices](skills.md#lesson-prices); the selected one). Why: in MM6-8 alchemy is strong until about level 20 and then fades; two levelled skills for the
 same reagents (foraging and alchemy) are too much, one purchase that pays off early fits that arc. Rarer reagents in
 later regions need nothing more: a harder one is placed harder to reach, not gated by a level.

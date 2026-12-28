@@ -15,6 +15,7 @@
 region vilkakalnis
 hostile until fort_village # a rest eats 2 food (plan food-as-days) until the village is cleared (plan fort-steward)
 title Vilkakalnis
+tax 20 # percent on every lesson (plan lesson-prices); nobody's land, no faction
 music dungeon_2 # plan map-music
 ambience nature # birds, crickets, wind by the place, the hour and the season (plan nature-ambience)
 wake pagirys # the party down wakes in Laumkiemis: nobody lives here yet

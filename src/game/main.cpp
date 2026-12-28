@@ -415,7 +415,7 @@ Play(const Session& s, GameState& game, std::unique_ptr<World> world, int& statu
 	auto links = std::make_unique<LinkScreens>(); // its fonts too
 	links->setPeople(&tables, &s.talk);
 	links->setClock(&game.time); // plan coach-schedules
-	links->setFaction(&game.faction); // plan reputation
+	links->setLand(&game.faction, &game.tax); // plans reputation, lesson-prices
 	links->setMap(&game.mapDir); // plan hirelings
 	links->setParty(&game.party, &partyTables, &game.selected, &game.talkRng); // a teacher's lessons, the quests
 	loading->step();
@@ -503,7 +503,6 @@ int main(int argc, char* argv[]) {
 	const std::map<std::string, Talk> talk = loadTalk(TALK_DIR, tables, TABLES_DIR, errors); // plan village-npcs
 	if (partyTables) {
 		checkTeachers(*partyTables, talk, TALK_DIR, errors); // plan knowledge
-		checkSkillTeachers(*partyTables, talk, TALK_DIR, errors); // plan skill-teachers
 		checkTalkNeeds(*partyTables, tables, talk, TALK_DIR, errors); // plan talk-options
 		checkHires(*partyTables, tables, talk, TALK_DIR, errors); // plan hirelings
 		checkQuests(*partyTables, tables, TABLES_DIR, CONTENT_DIR "maps", errors); // plan village-quests

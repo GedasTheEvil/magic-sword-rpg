@@ -1,0 +1,8 @@
+# Play-test of plan lesson-prices: Laumkiemis, at the tavern's door, 5000 gold, reputation 0. Darius has no Merchant, Rūta has
+# it at level 6. Eitvilas inside: a skill 500 for Darius, 450 for Rūta. The elder's house is 14 m to the west: Vaidotas asks
+# 60 for the Guild of Fire's membership.
+map pagirys
+at 242.96 263.49
+face 325
+gold 5000
+skill 2 merchant normal 6

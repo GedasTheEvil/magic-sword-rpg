@@ -15,10 +15,9 @@ or the rank before missing, the level too low, the gold; master and above of a m
 skill the class cannot learn at all has no tile.
 A new skill (none to normal) is learned from its trade's teacher, MM7's way, no skill guild (the user, 2026-12-21;
 plan [skill-teachers](../plan/solved/skill-teachers.feature.md)): a person whose talk file has `learn SKILL` lines, a
-"Learn Mace for 100" tile each, for the selected character: level 1, normal rank, no skill points. A shop's keeper
-without such lines teaches the weapon and armour skills of what it sells and no more. The price is a default per skill
-(`skills.tsv`'s `learn_price`, 50 to 400 gold), haggled by the learner's Merchant skill as an item's; reputation
-adjusts it too ([Reputation](quests.md#reputation)). In a guild, learning too needs the membership, the learner's own. A skill known already or too dear is
+"Learn Mace for 500" tile each, for the selected character: level 1, normal rank, no skill points. A shop's keeper
+without such lines teaches the weapon and armour skills of what it sells and no more. The price: [Lesson prices](#lesson-prices),
+the same for every skill but Light and Dark magic. In a guild, learning too needs the membership, the learner's own. A skill known already or too dear is
 refused on its tile ([paid tiles](people.md)). By trade: a magic guild its school and meditation; a smith and an armour merchant the
 skills of their stock; a magic shop identify item and repair; a drill yard armsmaster and bodybuilding; a herb woman
 alchemy; a trader identify item, never merchant; a church, a temple or a monastery merchant (the user, 2026-12-22),
@@ -143,7 +142,7 @@ the Slavic tongue; by class, a Missionary Latin (the clergy's tongue: he reads h
 A new caster's first spell item is one it reads (the rune stone, else the book); reading neither (a Slavic Hunter's
 air and earth), it knows that first spell from the start (plan letters-runes). No Balt in the party: no one speaks Baltic. Learned once from a teacher for gold
 only, by one character (the selected one), no skill points; listed on that character's Awards page, not the Skills
-page. Tongues: Baltic 100 gold, Slavic 150, Germanic 200, Latin 300 (the user, 2026-12-17). A tongue gates talk (plan
+page. Every tongue costs the same, every other knowledge too ([Lesson prices](#lesson-prices)). A tongue gates talk (plan
 [languages](../plan/solved/languages.feature.md): a person speaks the tongues of npcs.tsv's `speaks`, default Baltic;
 the Order's people will speak only Germanic, taught outside their towns). With no conscious member who knows one, the
 person's only words are "You don't understand Baltic." (their first tongue): no topics, quests or Learn tiles, the
@@ -161,14 +160,39 @@ from the start for every party, no cartography needed; a "World map" tile on the
 Pagirys with Laumkiemis, Kernavė, Medvėgalis, Ritterburg, Belozersk and Vilkakalnis (east of Pagirys) and the lands of
 the Order, the free Balts and the Slavs; the far south-east is sand under a haze, without a name. Lore: [game-lore.md](../game-lore.md#tongues-and-letters).
 A teacher is a person whose talk file has a `teaches ID` line: their dialog offers it under the greeting ("I can teach
-you Cartography for 500 gold.") and as a "Learn X" tile; the selected character takes it, the price from the purse, once (known
-already or too little gold: the tile says so, greyed); not while unconscious (plan talk-tile-icons). Prices: 100 to 500 gold to start
-(`knowledge.tsv`), letters and cartography dearer than a tongue. The first teacher: Eitvilas the hunter (cartography).
+you Cartography for 120 gold.", the selected character's price) and as a "Learn X" tile; the selected character takes it, the price from the purse, once (known
+already or too little gold: the tile says so, greyed); not while unconscious (plan talk-tile-icons). The first teacher: Eitvilas the hunter (cartography).
+
+## Lesson prices
+
+What a teacher or a guild's seller asks (the user, 2026-12-28; plan
+[lesson-prices](../plan/lesson-prices.feature.md)), by the learner's own Merchant skill, the reputation with the
+land's faction and the land's tax. In Laumkiemis (`lesson_prices.tsv`):
+
+| Kind | Lowest | Base | Highest |
+|---|---|---|---|
+| Guild membership | 40 | 60 | 150 |
+| Knowledge (letters, rune lore, cartography, calendar, foraging) | 75 | 120 | 250 |
+| Tongue (Baltic, Slavic, Germanic, Latin) | 175 | 300 | 700 |
+| New skill | 250 | 500 | 1500 |
+| Light or Dark magic | 1000 | 2000 | 6000 |
+
+* **Tax:** a region's `tax` line, percent on all three numbers: Pagirys 0 (the starting village is the cheapest place to
+  learn), Kernavė 10, Medvėgalis, Ritterburg, Belozersk and Vilkakalnis 20; indoors the exit region's.
+* **Between them:** the base is reputation 0 without Merchant. The haggle (0 to 30) and a good reputation bring it down to
+  the lowest, a bad one up to the highest: `s = haggle / 30 + (reputation / 50 above 0, reputation / 25 below it)`, the
+  reputation held within -25 to 25 and `s` within -1 to 1; 1 is the lowest price, 0 the base, -1 the highest. Liked without
+  Merchant is half the way down; a full haggle below grandmaster pays the base at Hated.
+* **A grandmaster of Merchant** pays the lowest price in every region, even Hated.
+* Then the tax, then rounded down. One function for any such price: `rangePrice` (`src/rules/price_range.h`).
+* Not by it: the ranks (fixed, no tax), training, healing, food, beds, and the shops' wares ([trade.md](trade.md)).
+* A start without a Balt keeps its 200 gold though Baltic costs 300: it earns the rest first (loot; the shops trade without
+  the tongue; the user, 2026-12-28).
 
 ## Magic guilds
 
 **Magic guilds** (the user, 2026-12-17; plan [magic-guilds](../plan/solved/magic-guilds.feature.md)): a guild per
-school (Guild of Fire, ...); membership per character, cheap (50 gold), flavour: only a member buys or learns
+school (Guild of Fire, ...); membership per character, cheap ([Lesson prices](#lesson-prices)), flavour: only a member buys or learns
 its spells. The guild is the magic shop itself (the user, 2026-12-19): its keeper sells its school's rune stones (books
 in the Christian towns) to members only; a non-member is refused on the message line. A party without a member of the guild
 gets only "Members only." from its keeper and can only leave: no topics, no Learn, no Trade (the user, 2026-12-19). Memberships are sold by other
@@ -180,7 +204,7 @@ highest rank (`shops.tsv` `rank`: no spell above it is sold, no rank above it ta
 Earth, Spirit, Mind normal; its guilds sell rune stones and books, the expert spells too where the rank allows (spirit
 and mind at expert only from Ambrosius's books, plan [magic-expert](../plan/solved/magic-expert.feature.md)). Their keepers (names are the agent's choice): Gintarė fire,
 Vėjas air, Rusnė water, Žygaudas earth, Hedwig body, Morta spirit, Lubomir mind; each teaches its school and meditation,
-the expert guilds the expert rank. The memberships, 50 gold: the steward Daugirdas Fire and Air, Milena Water and Mind,
+the expert guilds the expert rank. The memberships: the steward Daugirdas Fire and Air, Milena Water and Mind,
 Skirgaudas Earth and Spirit, Father Dietmar Body; one bought in Laumkiemis counts here too. Self schools (spirit, mind, body) have guilds on both
 sides, Baltic ones only in larger Baltic towns. The other path's guilds serve on after the path choice, at the
 prices of the party's [reputation](quests.md#reputation). Membership shows on the Awards page, under Guilds.

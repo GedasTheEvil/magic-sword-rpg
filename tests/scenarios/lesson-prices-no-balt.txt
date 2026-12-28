@@ -1,0 +1,39 @@
+# Plan lesson-prices: a party without a Balt and its 200 gold cannot pay Anselm's 300 for Baltic: it earns the rest without
+# the tongue. First the bat cave's bats and chest; then lesson-prices-no-balt-bog.txt.
+map bat-cave
+entrance mouth
+size 640x360
+forget baltic
+quick 4 torchlight
+gold 200
+wait 2
+go 22 5
+kill
+kill
+kill
+wait 2s
+use
+wait 2
+use
+wait 2
+use
+wait 2
+shot bats
+go 25 24
+kill
+kill
+wait 2s
+use
+wait 2
+use
+wait 2
+go chest nook
+use
+wait 2
+use
+wait 2
+use
+wait 2
+expect chests == 0
+expect gold > 230
+shot chest

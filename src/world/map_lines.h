@@ -91,10 +91,11 @@ struct HeaderValue {
 // What both map kinds say about the map as a whole (plan map-common, design.md Maps): `region NAME` / `indoor NAME`,
 // `title WORDS...` (the name shown; none: its name), `faction ID` (plan reputation), `music FILE` (plan map-music),
 // `ambience ID` (plan nature-ambience), `wake MAP` (where the party wakes after it went down: that map's start),
-// `hostile [until QUEST]` (a region's only, plan food-as-days: a rest eats more; the value is the quest). Each
-// once. `none` as faction, music, ambience or wake: none, and not inherited.
+// `hostile [until QUEST]` (a region's only, plan food-as-days: a rest eats more; the value is the quest), `tax N`
+// (percent on every lesson's price, 0 to 100; plan lesson-prices). Each once. `none` as faction, music, ambience or
+// wake: none, and not inherited.
 struct MapHeader {
-	HeaderValue name, title, faction, music, ambience, wake, hostile;
+	HeaderValue name, title, faction, music, ambience, wake, hostile, tax;
 };
 
 // Reads `line` into `header` when it is a header line (true; its errors added), else false. `nameKeyword`: `region` or
@@ -102,7 +103,10 @@ struct MapHeader {
 bool readHeaderLine(const MapLine& line, std::string_view nameKeyword, MapHeader& header, MapErrors& errors);
 // Only the header lines of a map file's text, the other lines skipped, no errors (an indoor map reads its region's).
 MapHeader readMapHeader(std::string_view text, std::string_view nameKeyword);
-// An indoor map's faction, music, ambience and wake from the region its exit leads to, where it has no line of its own.
+// The header's tax in percent; 0 without the line.
+[[nodiscard]] int taxOf(const MapHeader& header);
+// An indoor map's faction, tax, music, ambience and wake from the region its exit leads to, where it has no line of its
+// own.
 void inheritHeader(MapHeader& own, const MapHeader& from);
 
 // The lines of `text` with words in them: blank and comment-only lines left out.

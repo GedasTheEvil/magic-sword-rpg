@@ -340,3 +340,12 @@ TEST_CASE("creatures-fences: a walker's path a fence shuts is an error with its 
 	walled.obstacles.push_back({{1.f, 1.f, 0.f, 0.f, 2.f}, 20.5f, 1.f, 20.f, 0.f, true, true});
 	CHECK(has(checkMap(walled, none).errors, "walker linas at 20,20 stands in a wall"));
 }
+
+TEST_CASE("map check: a region with a faction needs its tax line (plan lesson-prices)") {
+	const auto none = [](const std::string&) { return nullptr; };
+	const std::string_view missing = "needs its `tax N` line";
+	CHECK(has(checkMap(regionOf("r", "faction baltic\n", FLAT), none).errors, missing));
+	CHECK_FALSE(has(checkMap(regionOf("r", "faction baltic\ntax 0\n", FLAT), none).errors, missing));
+	CHECK_FALSE(has(checkMap(regionOf("r", "", FLAT), none).errors, missing));
+	CHECK_FALSE(has(checkMap(regionOf("r", "faction none\n", FLAT), none).errors, missing));
+}

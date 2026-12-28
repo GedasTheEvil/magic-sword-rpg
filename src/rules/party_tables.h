@@ -2,6 +2,7 @@
 #define PARTY_TABLES_H
 
 #include "party_names.h"
+#include "price_range.h"
 #include "../world/map_lines.h"
 #include "../world/rule_names.h"
 #include <array>
@@ -16,6 +17,7 @@
 //   classes.tsv          the five classes, a row per promotion tier (tier 3: a Light and a Dark row)
 //   skills.tsv           every skill, its group, and a column per class row: the highest rank it can reach
 //   skill_ranks.tsv      normal, expert, master, grandmaster: the skill level each needs, a trainer's price
+//   lesson_prices.tsv    what a lesson costs, by kind: the lowest, base and highest price (plan lesson-prices)
 //   conditions.tsv       the conditions, their severity (the worst shows) and colour
 //   attribute_bonus.tsv  MM's stepped table: an attribute's value to its bonus
 //   party_default.tsv    the four characters the game starts with until the creation screen (plan party-create)
@@ -37,6 +39,7 @@ struct PartyTables {
 	std::array<int, RANKS> rankLevel{}; // the skill level a rank needs
 	std::array<int, RANKS> rankPrice{}; // gold a trainer asks for it, never haggled (plan rank-trainers)
 	std::array<std::string, RANKS> rankName{};
+	std::array<PriceRange, LESSON_KINDS> lessonPrices{}; // by LessonKind (plan lesson-prices)
 	std::vector<ConditionRow> conditions; // by Condition
 	std::vector<BonusStep> bonusSteps; // ascending, the first from 0
 	std::vector<CreationChoice> defaultParty;
@@ -72,6 +75,8 @@ std::vector<ClassRow> parseClasses(std::string_view text, MapErrors& errors);
 // Fills `classes`' maxRank: a column per class id.
 std::vector<SkillRow> parseSkills(std::string_view text, std::vector<ClassRow>& classes, MapErrors& errors);
 void parseSkillRanks(std::string_view text, PartyTables& tables, MapErrors& errors);
+// A row per LessonKind, each 0 < lowest <= base <= highest.
+std::array<PriceRange, LESSON_KINDS> parseLessonPrices(std::string_view text, MapErrors& errors);
 std::vector<ConditionRow> parseConditions(std::string_view text, MapErrors& errors);
 std::vector<BonusStep> parseAttributeBonus(std::string_view text, MapErrors& errors);
 std::vector<AwardRow> parseAwards(std::string_view text, MapErrors& errors);

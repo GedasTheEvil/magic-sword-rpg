@@ -19,6 +19,7 @@
 region medvegalis
 title Medvėgalis
 faction baltic
+tax 20 # percent on every lesson (plan lesson-prices)
 music baltic_2 # plan map-music
 ambience nature # birds, crickets, wind by the place, the hour and the season (plan nature-ambience)
 wake pagirys # the party down wakes in Laumkiemis (plan map-common)

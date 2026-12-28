@@ -4,6 +4,7 @@
 #include "party_names.h"
 #include <array>
 #include <cstdint>
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -22,12 +23,12 @@ struct AwardRow {
 	int line = 0;
 };
 
-// A knowledge (plans knowledge, knowledge-per-person; design.md Party): what a teacher asks for it, the homelands that
+// A knowledge (plans knowledge, knowledge-per-person; design.md Party): the kind that prices it, the homelands that
 // know it from birth. Its name and right-click text are its award row's (kind knowledge, or guild: a guild's
 // membership, plan magic-guilds): every knowledge has one, every knowledge or guild award a row here.
 struct KnowledgeRow {
 	std::string id;
-	int price = 0; // gold
+	std::optional<LessonKind> kind; // what a teacher asks for it (plan lesson-prices); none: never taught (Olden)
 	std::array<bool, HOMELANDS> start{}; // by Homeland: a new character of it knows it (all: the Olden tongue)
 	std::vector<std::string> startClasses; // tier 1 class ids: a new character of it knows it (plan foraging-knowledge)
 	int line = 0;

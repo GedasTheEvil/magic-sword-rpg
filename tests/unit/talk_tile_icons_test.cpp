@@ -148,25 +148,26 @@ TEST_CASE("talk-tile-icons: Train says the next level's price, the experience mi
 }
 
 TEST_CASE("talk-tile-icons: Learn a knowledge says its price, who cannot; not to who knows it") {
-	Party p = party(500);
+	Party p = party(300);
 	const auto cartography = [&](int member) { return tile("eitvilas", p, member, Kind::Learn, "cartography"); };
-	checkPayable(cartography(3), "Learn Cartography for 500");
-	p.gold = 499;
-	checkGoldShort(cartography(3), "Learn Cartography for 500", "500");
+	checkPayable(cartography(3), "Learn Cartography for 120");
+	p.gold = 119;
+	checkGoldShort(cartography(3), "Learn Cartography for 120", "120");
 	p.members[3].awards.emplace_back("cartography");
 	CHECK_FALSE(offers("eitvilas", p, 3, "cartography"));
-	checkGoldShort(cartography(0), "Learn Cartography for 500", "500"); // each character's own
+	checkGoldShort(cartography(0), "Learn Cartography for 120", "120"); // each character's own
 	knockOut(p.members[0]);
 	checkRefused(cartography(0), p.members[0].name + " cannot learn now");
-	checkPayable(tile("anselm", p, 1, Kind::Learn, "germanic"), "Learn Germanic for 200");
+	p.gold = 300;
+	checkPayable(tile("anselm", p, 1, Kind::Learn, "germanic"), "Learn Germanic for 300");
 }
 
 TEST_CASE("talk-tile-icons: Join a guild says its price, who is a member, who cannot") {
-	Party p = party(50);
+	Party p = party(60);
 	const auto join = [&](int member) { return tile("vaidotas", p, member, Kind::Learn, "guild_fire"); };
-	checkPayable(join(3), "Join the Guild of Fire for 50");
-	p.gold = 49;
-	checkGoldShort(join(3), "Join the Guild of Fire for 50", "50");
+	checkPayable(join(3), "Join the Guild of Fire for 60");
+	p.gold = 59;
+	checkGoldShort(join(3), "Join the Guild of Fire for 60", "60");
 	p.members[3].awards.emplace_back("guild_fire");
 	checkRefused(join(3), p.members[3].name + " is a member");
 	knockOut(p.members[0]);
@@ -174,15 +175,15 @@ TEST_CASE("talk-tile-icons: Join a guild says its price, who is a member, who ca
 }
 
 TEST_CASE("talk-tile-icons: a skill teacher's tile (plan skill-teachers) as a knowledge's, a guild's to members only") {
-	Party p = party(100);
+	Party p = party(500);
 	for (Character& c : p.members)
 		c.skills[static_cast<size_t>(Skill::Mace)] = {};
 	const auto mace = [&](int member) { return tile("tautvydas", p, member, Kind::Skill, "mace"); };
-	checkPayable(mace(0), "Learn Mace for 100");
-	p.gold = 95;
-	checkGoldShort(mace(0), "Learn Mace for 100", "100");
-	p.members[0].skills[static_cast<size_t>(Skill::Merchant)] = {10, Rank::Normal}; // haggles 10 percent off
-	checkPayable(mace(0), "Learn Mace for 90");
+	checkPayable(mace(0), "Learn Mace for 500");
+	p.gold = 450;
+	checkGoldShort(mace(0), "Learn Mace for 500", "500");
+	p.members[0].skills[static_cast<size_t>(Skill::Merchant)] = {6, Rank::Normal}; // haggles (plan lesson-prices)
+	checkPayable(mace(0), "Learn Mace for 450");
 	p.members[0].skills[static_cast<size_t>(Skill::Mace)] = {1, Rank::Normal};
 	CHECK_FALSE(offers("tautvydas", p, 0, "mace"));
 	p.members[0].skills[static_cast<size_t>(Skill::Mace)] = {};

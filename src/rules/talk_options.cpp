@@ -5,6 +5,7 @@
 #include "character_screen.h"
 #include "hirelings.h"
 #include "knowledge.h"
+#include "lesson_prices.h"
 #include "quests.h"
 #include "rank_trainers.h"
 #include "reputation.h"
@@ -62,7 +63,17 @@ bool admitted(const Talk* talk, const Party& party) {
 		   std::ranges::any_of(talk->admits, [&](const std::vector<TalkNeed>& way) { return holds(way, party); });
 }
 
-std::string talkGreeting(const Talker& talker, const Party& party, const PartyTables& tables, unsigned pick) {
+namespace {
+
+// What the lessons here cost by (plan lesson-prices): the land's faction and its tax.
+LessonTerms lessonTerms(const Talker& talker, const Party& party) {
+	return {reputation(party, talker.faction), talker.tax};
+}
+
+} // namespace
+
+std::string
+talkGreeting(const Talker& talker, const Party& party, const PartyTables& tables, unsigned pick, int selected) {
 	switch (talkAccess(talker, party)) {
 	case TalkAccess::Foreign:
 		return notUnderstood(tables, *talker.person);
@@ -77,7 +88,8 @@ std::string talkGreeting(const Talker& talker, const Party& party, const PartyTa
 	const auto gated = std::ranges::find_if(talk->gated, [&](const GatedGreeting& g) { return holds(g.needs, party); });
 	std::string said = gated != talk->gated.end() ? gated->text : talk->greet(pick);
 	for (const Teaching& t : talk->teaches)
-		said += "\n" + learnOffer(tables, t.id);
+		said += "\n" +
+				learnOffer(tables, party, std::clamp(selected, 0, PARTY_SIZE - 1), t.id, lessonTerms(talker, party));
 	if (talk->trains > 0)
 		said += "\n" + trainOffer(talk->trains);
 	if (const HirelingRow* work = tables.hireling(talk->hire)) // plan hirelings
@@ -138,24 +150,26 @@ void addServices(std::vector<TalkOption>& options, const BuildingRow& building, 
 	}
 }
 
-TalkOption learnTile(const PartyTables& tables, const Party& party, int member, const std::string& id) {
-	const LearnCheck check = canLearn(tables, party, member, id);
+TalkOption
+learnTile(const PartyTables& tables, const Party& party, int member, const std::string& id, const Talker& talker) {
+	const LessonTerms terms = lessonTerms(talker, party);
+	const LearnCheck check = canLearn(tables, party, member, id, terms);
 	return paidTile(
 		TalkOption::Kind::Learn,
 		id,
-		learnTitle(tables, party, member, id, check),
+		learnTitle(tables, party, member, id, check, terms),
 		check == LearnCheck::Ok,
 		check == LearnCheck::Gold
 	);
 }
 
 TalkOption skillTile(const PartyTables& tables, const Party& party, int member, Skill skill, const Talker& talker) {
-	const int price = reputationPrice(party, talker.faction);
-	const SkillLearnCheck check = canLearnSkill(tables, party, member, skill, talker.shop, price);
+	const LessonTerms terms = lessonTerms(talker, party);
+	const SkillLearnCheck check = canLearnSkill(tables, party, member, skill, talker.shop, terms);
 	return paidTile(
 		TalkOption::Kind::Skill,
 		SKILL_NAMES[static_cast<size_t>(skill)],
-		learnSkillTitle(tables, party.members[static_cast<size_t>(member)], skill, check, price),
+		learnSkillTitle(tables, party.members[static_cast<size_t>(member)], skill, check, terms),
 		check == SkillLearnCheck::Ok,
 		check == SkillLearnCheck::Gold
 	);
@@ -247,7 +261,7 @@ void addPaidLessons(
 		options.push_back(rankTile(partyTables, party, member, r, talker.shop));
 	for (const Teaching& t : talk.teaches)
 		if (isGuild(partyTables, t.id))
-			options.push_back(learnTile(partyTables, party, member, t.id));
+			options.push_back(learnTile(partyTables, party, member, t.id, talker));
 	if (const HirelingRow* work = partyTables.hireling(talk.hire))
 		options.push_back(hireTile(party, *work));
 }
@@ -270,7 +284,7 @@ void addLessons(
 	const Character& learner = party.members[static_cast<size_t>(member)];
 	for (const Teaching& t : talker.talk->teaches)
 		if (!isGuild(partyTables, t.id) && !knows(learner, t.id))
-			options.push_back(learnTile(partyTables, party, member, t.id));
+			options.push_back(learnTile(partyTables, party, member, t.id, talker));
 	for (const Skill s : skillsOffered(partyTables, learner, skillsTaught(tables, talker.talk, talker.shop)))
 		if (learner.skill(s).level == 0)
 			options.push_back(skillTile(partyTables, party, member, s, talker));
@@ -380,13 +394,14 @@ act(const TalkOption& option,
 		return {Then::Show, q.said, q.message};
 	}
 	case TalkOption::Kind::Learn: { // plan knowledge-per-person: the selected one learns
-		const LearnCheck check = learn(partyTables, party, selected, option.id);
-		return {Then::Stay, {}, learnText(partyTables, party, selected, option.id, check)};
+		const LessonTerms terms = lessonTerms(talker, party);
+		const LearnCheck check = learn(partyTables, party, selected, option.id, terms);
+		return {Then::Stay, {}, learnText(partyTables, party, selected, option.id, check, terms)};
 	}
 	case TalkOption::Kind::Skill: { // plan skill-teachers: the selected one learns
 		const auto skill = static_cast<Skill>(std::ranges::find(SKILL_NAMES, option.id) - SKILL_NAMES.begin());
-		const int price = reputationPrice(party, talker.faction);
-		return {Then::Stay, {}, learnSkill(tables, partyTables, party, selected, skill, talker.shop, price).message};
+		const LessonTerms terms = lessonTerms(talker, party);
+		return {Then::Stay, {}, learnSkill(tables, partyTables, party, selected, skill, talker.shop, terms).message};
 	}
 	case TalkOption::Kind::Rank: { // plan rank-trainers: the selected one learns
 		if (talker.talk == nullptr)

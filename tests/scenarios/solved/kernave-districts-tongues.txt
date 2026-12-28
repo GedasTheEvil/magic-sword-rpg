@@ -1,9 +1,9 @@
 # Plan kernave-districts: Milena, on the Slavic lane across from Radko, speaks the Olden tongue and teaches Germanic
-# (200 gold) and Slavic (150 gold).
+# and Slavic (330 gold each: Kernavė's tax, plan lesson-prices).
 map kernave
 at 329.6 329.8
 face 138
-gold 300
+gold 480
 time 11:00
 wait 5
 walk forward 1.5

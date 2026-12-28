@@ -152,17 +152,20 @@ bool firstTime(int& seenAt, const MapLine& line, MapErrors& errors) {
 namespace {
 
 // A header line: its keyword, its value in MapHeader, its usage; `free` reads the rest of the line as words (title),
-// `inherits` (faction, music, ambience, wake) takes `none` and comes from the region when missing.
+// `inherits` (faction, tax, music, ambience, wake) comes from the region when missing and takes `none`; but the tax, a
+// `percent`, is a whole number from 0 to 100.
 struct HeaderField {
 	const char* keyword;
 	HeaderValue MapHeader::* value;
 	const char* usage;
 	bool free, inherits;
+	bool percent = false;
 };
 
-constexpr std::array<HeaderField, 5> HEADER_FIELDS = {{
+constexpr std::array<HeaderField, 6> HEADER_FIELDS = {{
 	{"title", &MapHeader::title, "title WORDS", true, false},
 	{"faction", &MapHeader::faction, "faction ID", false, true},
+	{"tax", &MapHeader::tax, "tax N", false, true, true},
 	{"music", &MapHeader::music, "music FILE", false, true},
 	{"ambience", &MapHeader::ambience, "ambience ID", false, true},
 	{"wake", &MapHeader::wake, "wake MAP", false, true},
@@ -209,7 +212,15 @@ bool readHeaderLine(const MapLine& line, std::string_view nameKeyword, MapHeader
 		setOnce(at, line, text, errors);
 		return true;
 	}
-	const LineReader r(line, errors, field->usage);
+	LineReader r(line, errors, field->usage);
+	if (field->percent) {
+		const int percent = r.integer(1, field->keyword);
+		if (r.ok() && (percent < 0 || percent > 100))
+			errors.add(line.number, std::string(field->keyword) + " '" + r.word(1) + "' is not from 0 to 100");
+		else if (r.ok())
+			setOnce(at, line, std::to_string(percent), errors);
+		return true;
+	}
 	if (r.ok()) {
 		const bool none = r.word(1) == "none";
 		at.none = at.line == 0 ? none : at.none; // the first line counts, as setOnce has it
@@ -224,6 +235,13 @@ MapHeader readMapHeader(std::string_view text, std::string_view nameKeyword) {
 	for (const MapLine& line : splitMapLines(text))
 		readHeaderLine(line, nameKeyword, header, ignored);
 	return header;
+}
+
+int taxOf(const MapHeader& header) {
+	int percent = 0;
+	const std::string& text = header.tax.value; // readHeaderLine let only a number in
+	std::from_chars(text.data(), text.data() + text.size(), percent);
+	return percent;
 }
 
 void inheritHeader(MapHeader& own, const MapHeader& from) {

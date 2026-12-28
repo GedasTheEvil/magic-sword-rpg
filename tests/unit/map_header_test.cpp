@@ -106,6 +106,30 @@ TEST_CASE("map header: an indoor map inherits the lines it lacks, not those it h
 	CHECK(own.title.value.empty());
 }
 
+TEST_CASE("map header: the tax (plan lesson-prices): a whole percent from 0 to 100, inherited indoors, 0 without") {
+	std::vector<std::string> errors;
+	const MapHeader region = headerOf("region r\nfaction baltic\ntax 20\n", errors);
+	CHECK(taxOf(region) == 20);
+	MapHeader cave = headerOf("indoor cave\n", errors, "indoor");
+	CHECK(taxOf(cave) == 0);
+	inheritHeader(cave, region);
+	CHECK(taxOf(cave) == 20);
+	CHECK(cave.tax.line == 0);
+	MapHeader free = headerOf("tax 0\n", errors, "indoor"); // its own line wins
+	inheritHeader(free, region);
+	CHECK(taxOf(free) == 0);
+	CHECK(errors.empty());
+	for (const char* bad : {"tax", "tax -1", "tax 101", "tax none", "tax 2.5", "tax 5 6"}) {
+		CAPTURE(bad);
+		errors.clear();
+		CHECK(headerOf(bad, errors).tax.line == 0);
+		CHECK(errors.size() == 1);
+	}
+	errors.clear();
+	headerOf("tax 5\ntax 6\n", errors);
+	CHECK(errors.size() == 1);
+}
+
 TEST_CASE("map header: readMapHeader takes the header lines only, without errors") {
 	const MapHeader h = readMapHeader("region r\nwake w\ndecor oak 1 2\nmonster x\nwake again\n", "region");
 	CHECK(h.name.value == "r");
@@ -118,6 +142,10 @@ TEST_CASE("map header: the shipped bat cave and test dungeon inherit the wake pl
 	const std::optional<Region> pagirys = loadRegion(Paths::findDir(maps, "pagirys"), shipped(), errors);
 	REQUIRE(pagirys);
 	CHECK(pagirys->text.header.wake.value == "pagirys");
+	const std::optional<IndoorMap> mine = loadIndoor(Paths::findDir(maps, "vilkakalnis-mine"), shipped(), errors);
+	REQUIRE(mine);
+	CHECK(taxOf(mine->header) == 20); // Vilkakalnis' (plan lesson-prices)
+	CHECK(mine->header.tax.line == 0);
 	for (const char* name : {"bat-cave", "test-dungeon"}) {
 		CAPTURE(name);
 		const std::optional<IndoorMap> map = loadIndoor(Paths::findDir(maps, name), shipped(), errors);

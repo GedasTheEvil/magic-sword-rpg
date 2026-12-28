@@ -34,11 +34,12 @@ door 310 40 map old_mine entrance south
 
 **Header** (plan map-common). Both kinds start with the same lines, read by one parser (`readHeaderLine`,
 `src/world/map_lines.h`), each once: `region NAME` / `indoor NAME`; `title WORDS...` (the name shown: travel prompt, loading
-screen, arrival, map screen; plan kernave-city); `faction ID` (plan reputation); `music FILE` (plan map-music); `ambience ID` (plan nature-ambience); `wake MAP`:
+screen, arrival, map screen; plan kernave-city); `faction ID` (plan reputation); `tax N` (percent on
+every lesson's price, 0 to 100; [Lesson prices](skills.md#lesson-prices)); `music FILE` (plan map-music); `ambience ID` (plan nature-ambience); `wake MAP`:
 where the whole party wakes after it went down, at that map's start (a region's `start`, an indoor map's first
-entrance); without one, at this map's own start. An indoor map without a `faction`, `music`, `ambience` or `wake` line
+entrance); without one, at this map's own start. An indoor map without a `faction`, `tax`, `music`, `ambience` or `wake` line
 takes the one of the region its first `exit` leads to; `none` as the value says none and stops that (a house with no
-birdsong). The checker wants a `wake` map that is there; the faction must be a factions.tsv id; the `music`
+birdsong). The checker wants a `wake` map that is there; the faction must be a factions.tsv id, and a region with one has a `tax`; the `music`
 track a file in `media/sounds/music/`; the ambience `nature` for a region, a file in `media/sounds/nature/` for an indoor
 map (`checkAmbience`). A region's alone:
 `hostile [until QUEST]` (plan food-as-days): a rest there eats 2 food, from the quest's end 1; without `until` always.

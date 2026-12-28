@@ -1,0 +1,11 @@
+# What a lesson costs (plan lesson-prices; design/skills.md, Lesson prices), in gold, by kind: lowest (a grandmaster of
+# Merchant, or a skilled haggler), base (no Merchant skill, reputation 0), highest (Hated, no Merchant skill). In between
+# by the learner's haggle and the reputation; the region's `tax` (region.map) comes on top of all three. 0 < lowest <=
+# base <= highest. Which kind a knowledge or a membership is: knowledge.tsv; path_skill: Light and Dark magic; skill: every
+# other new one. A rank's price: skill_ranks.tsv.
+kind	lowest	base	highest
+membership	40	60	150
+knowledge	75	120	250
+language	175	300	700
+skill	250	500	1500
+path_skill	1000	2000	6000

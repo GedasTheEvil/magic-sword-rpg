@@ -201,16 +201,12 @@ TEST_CASE("reputation: the prices, 1 % a point up to 25, on top of the haggle an
 	}
 }
 
-TEST_CASE("reputation: a new skill's fee follows it, a rank trainer's does not") {
+TEST_CASE("reputation: every lesson's price follows it (plan lesson-prices), a rank trainer's does not") {
 	const PartyTables& t = shipped().party;
 	Party p = party();
-	const Character& c = p.members[0];
-	const int plain = learnerPrice(t, c, Skill::Merchant);
-	CHECK(learnerPrice(t, c, Skill::Merchant, -20) == plain * 120 / 100);
-	CHECK(learnerPrice(t, c, Skill::Merchant, 20) == plain * 80 / 100);
-
-	// Every tile of every teacher, Neutral and Hated: the skills dearer, all other prices (ranks, tongues, guilds) not.
-	int ranks = 0, skills = 0;
+	// Every tile of every teacher, Neutral and Hated: the skills, the knowledge, the guilds dearer, all other prices
+	// not.
+	int ranks = 0, skills = 0, knowledge = 0;
 	for (const auto& [id, talk] : shipped().talk) {
 		const auto npc = std::ranges::find(shipped().tables.npcs, id, &NpcRow::talk);
 		if (npc == shipped().tables.npcs.end())
@@ -229,9 +225,10 @@ TEST_CASE("reputation: a new skill's fee follows it, a rank trainer's does not")
 				const std::vector<TalkOption> hatedBy = talkOptions(who, p, shipped().tables, t, member, menu);
 				REQUIRE(neutral.size() == hatedBy.size());
 				for (size_t i = 0; i < neutral.size(); i++)
-					if (neutral[i].kind == TalkOption::Kind::Skill && neutral[i].title.starts_with("Learn")) {
+					if ((neutral[i].kind == TalkOption::Kind::Skill || neutral[i].kind == TalkOption::Kind::Learn) &&
+						(neutral[i].title.starts_with("Learn") || neutral[i].title.starts_with("Join"))) {
 						CHECK(neutral[i].title != hatedBy[i].title);
-						skills++;
+						(neutral[i].kind == TalkOption::Kind::Skill ? skills : knowledge)++;
 					} else {
 						CHECK(neutral[i].title == hatedBy[i].title);
 						ranks += neutral[i].kind == TalkOption::Kind::Rank ? 1 : 0;
@@ -240,6 +237,7 @@ TEST_CASE("reputation: a new skill's fee follows it, a rank trainer's does not")
 		}
 	}
 	CHECK(skills > 0);
+	CHECK(knowledge > 0);
 	CHECK(ranks > 0);
 }
 

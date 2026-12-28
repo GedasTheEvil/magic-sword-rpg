@@ -134,7 +134,7 @@ TEST_CASE("kernave-guilds: a stranger gets Leave alone; a member trades") {
 	const NpcRow* rusne = world().tables.peopleIn("water_guild")[0];
 	const Talker who{rusne, &world().talk.at(rusne->talk), shopOf(world().party, rusne->id)};
 	Party p = defaultParty(world().party);
-	p.gold = 50;
+	p.gold = 60;
 	CHECK(talkAccess(who, p) == TalkAccess::Barred);
 	CHECK(talkOptions(who, p, world().tables, world().party).size() == 1);
 	REQUIRE(learn(world().party, p, 0, "guild_water") == LearnCheck::Ok);

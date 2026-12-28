@@ -3,7 +3,7 @@ map pagirys
 at 284.63 278.27
 face 34
 size 960x540
-gold 400
+gold 700
 time 11:00
 weather clear
 condition 1 poisoned
@@ -18,10 +18,10 @@ expect npc == girdvainis
 shot screen
 tile heal
 wait 2
-expect gold == 360
+expect gold == 660
 tile donate
 wait 2
-expect gold == 340
+expect gold == 640
 shot donated
 tile learn
 wait 2

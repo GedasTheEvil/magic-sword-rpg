@@ -23,7 +23,7 @@ stranger who greets them in their own words is half a guest already.
 
 # Plan kernave-guilds: she sells the memberships of the Guilds of Water and Mind.
 topic guilds Two guilds
-Rusnė cannot write and Lubomir will not speak, so I keep the rolls for the Guilds of Water and Mind. Fifty gold each.
+Rusnė cannot write and Lubomir will not speak, so I keep the rolls for the Guilds of Water and Mind. Each has its fee.
 
 teaches guild_water
 

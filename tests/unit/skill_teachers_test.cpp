@@ -82,7 +82,7 @@ using Strings = std::vector<std::string>;
 
 } // namespace
 
-TEST_CASE("skill teachers: a `learn SKILL` line; a bad or repeated one is an error; a skill needs its price") {
+TEST_CASE("skill teachers: a `learn SKILL` line; a bad or repeated one is an error") {
 	MapErrors errors("t.txt");
 	const Talk t = parseTalk("greeting\nHi.\n\nlearn mace\nlearn identify_item\n", errors);
 	CHECK(errors.all().empty());
@@ -94,15 +94,6 @@ TEST_CASE("skill teachers: a `learn SKILL` line; a bad or repeated one is an err
 	MapErrors bad("t.txt");
 	parseTalk("greeting\nHi.\nlearn\nlearn sorcery\nlearn mace\nlearn mace\n", bad);
 	CHECK(bad.all().size() == 3);
-
-	PartyTables free = shipped().party;
-	free.skills[static_cast<size_t>(Skill::Mace)].learnPrice = 0;
-	std::vector<std::string> found;
-	checkSkillTeachers(free, {{"ona", t}}, "talk", found);
-	CHECK(found == Strings{"talk/ona.txt:4: learn: 'mace' has no learn_price in skills.tsv"});
-	found.clear();
-	checkSkillTeachers(shipped().party, shipped().talk, TALK_DIR, found);
-	CHECK(found.empty());
 }
 
 TEST_CASE("skill teachers: a shop without `learn` lines teaches the skills of its stock, each once") {
@@ -136,11 +127,11 @@ TEST_CASE("skill teachers: Laumkiemis's, a tile per skill the selected one's cla
 	const std::vector<TalkOption> shown = options("ugne", p, 3);
 	const auto tile = std::ranges::find(shown, std::string("meditation"), &TalkOption::id);
 	REQUIRE(tile != shown.end());
-	CHECK(tile->title == "Learn Meditation for 200");
+	CHECK(tile->title == "Learn Meditation for 500");
 }
 
 TEST_CASE("skill teachers: learning takes the gold and gives the skill at level 1, normal; the maxima follow") {
-	Party p = party(250);
+	Party p = party(550);
 	Character& egle = p.members[3];
 	const int manaMax = egle.manaMax, mana = egle.mana, points = egle.skillPoints;
 	const TalkAct done = act(
@@ -153,7 +144,7 @@ TEST_CASE("skill teachers: learning takes the gold and gives the skill at level 
 		[](const ItemRow&) { return ItemCells{}; }
 	);
 	CHECK(done.then == TalkAct::Then::Stay);
-	CHECK(done.message == egle.name + " learns Meditation for 200 gold");
+	CHECK(done.message == egle.name + " learns Meditation for 500 gold");
 	CHECK(egle.skill(Skill::Meditation).level == 1);
 	CHECK(egle.skill(Skill::Meditation).rank == Rank::Normal);
 	CHECK(p.gold == 50);
@@ -163,16 +154,16 @@ TEST_CASE("skill teachers: learning takes the gold and gives the skill at level 
 }
 
 TEST_CASE("skill teachers: each refusal says why and changes nothing") {
-	Party p = party(99);
+	Party p = party(499);
 	const auto refused =
 		[&](int member, Skill skill, SkillLearnCheck check, const std::string& says, const ShopRow* shop) {
 			const SkillLesson no = learnAt(p, member, skill, shop);
 			CHECK(no.check == check);
 			CHECK(no.message == says);
-			CHECK(p.gold == 99);
+			CHECK(p.gold == 499);
 		};
 	const std::string darius = p.members[0].name, egle = p.members[3].name;
-	refused(0, Skill::Mace, SkillLearnCheck::Gold, "Learning Mace costs 100 gold: the party has 99", nullptr);
+	refused(0, Skill::Mace, SkillLearnCheck::Gold, "Learning Mace costs 500 gold: the party has 499", nullptr);
 	CHECK(p.members[0].skill(Skill::Mace).level == 0);
 	refused(3, Skill::Fire, SkillLearnCheck::Known, egle + " knows Fire magic already", nullptr);
 	refused(0, Skill::Fire, SkillLearnCheck::ClassCannot, darius + " cannot learn Fire magic", nullptr);
@@ -185,12 +176,11 @@ TEST_CASE("skill teachers: each refusal says why and changes nothing") {
 }
 
 TEST_CASE("skill teachers: the learner's own Merchant skill haggles the price, on the tile and from the purse") {
-	Party p = party(90);
-	p.members[0].skills[static_cast<size_t>(Skill::Merchant)] = {10, Rank::Normal}; // 10 percent
-	CHECK(learnerPrice(shipped().party, p.members[0], Skill::Mace) == 90);
+	Party p = party(450);
+	p.members[0].skills[static_cast<size_t>(Skill::Merchant)] = {6, Rank::Normal}; // a fifth of the way down to 250
 	CHECK(options("tautvydas", p, 0).size() > 2);
-	CHECK(learnSkillTitle(shipped().party, p.members[0], Skill::Mace, SkillLearnCheck::Ok) == "Learn Mace for 90");
-	CHECK(learnerPrice(shipped().party, p.members[2], Skill::Mace) == 100);
+	CHECK(learnSkillTitle(shipped().party, p.members[0], Skill::Mace, SkillLearnCheck::Ok) == "Learn Mace for 450");
+	CHECK(learnSkillTitle(shipped().party, p.members[2], Skill::Mace, SkillLearnCheck::Ok) == "Learn Mace for 500");
 	CHECK(learnAt(p, 0, Skill::Mace).check == SkillLearnCheck::Ok);
 	CHECK(p.gold == 0);
 }

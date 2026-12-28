@@ -3,7 +3,6 @@
 #include "character_stats.h"
 #include "knowledge.h"
 #include "shops.h"
-#include "../core/paths.h"
 #include "../world/item_row.h"
 #include "../world/rule_names.h"
 #include "class_row.h"
@@ -37,9 +36,13 @@ std::vector<Skill> skillsOffered(const PartyTables& tables, const Character& c, 
 	return offered;
 }
 
-int learnerPrice(const PartyTables& tables, const Character& c, Skill skill, int reputation) {
-	return askingPrice(tables.skill(skill).learnPrice, priceTerms(c, Tongue::Shared, reputation));
+namespace {
+
+int skillPrice(const PartyTables& tables, const Character& c, Skill skill, const LessonTerms& terms) {
+	return lessonPrice(tables, lessonKind(skill), c, terms);
 }
+
+} // namespace
 
 SkillLearnCheck canLearnSkill(
 	const PartyTables& tables,
@@ -47,7 +50,7 @@ SkillLearnCheck canLearnSkill(
 	int member,
 	Skill skill,
 	const ShopRow* shop,
-	int reputation
+	const LessonTerms& terms
 ) {
 	if (member < 0 || member >= PARTY_SIZE)
 		return SkillLearnCheck::NoOne;
@@ -60,7 +63,7 @@ SkillLearnCheck canLearnSkill(
 		return SkillLearnCheck::Known;
 	if (shop != nullptr && !shop->guild.empty() && !knows(c, shop->guild))
 		return SkillLearnCheck::NotMember;
-	if (party.gold < learnerPrice(tables, c, skill, reputation))
+	if (party.gold < skillPrice(tables, c, skill, terms))
 		return SkillLearnCheck::Gold;
 	return SkillLearnCheck::Ok;
 }
@@ -72,14 +75,14 @@ SkillLesson learnSkill(
 	int member,
 	Skill skill,
 	const ShopRow* shop,
-	int reputation
+	const LessonTerms& terms
 ) {
-	const SkillLearnCheck check = canLearnSkill(partyTables, party, member, skill, shop, reputation);
+	const SkillLearnCheck check = canLearnSkill(partyTables, party, member, skill, shop, terms);
 	if (check == SkillLearnCheck::NoOne)
 		return {check, "No one to teach"};
 	Character& c = party.members[static_cast<size_t>(member)];
 	const std::string& name = partyTables.skill(skill).name;
-	const int price = learnerPrice(partyTables, c, skill, reputation);
+	const int price = skillPrice(partyTables, c, skill, terms);
 	switch (check) {
 	case SkillLearnCheck::Ok:
 		party.gold -= price;
@@ -102,13 +105,18 @@ SkillLesson learnSkill(
 	return {};
 }
 
-std::string
-learnSkillTitle(const PartyTables& tables, const Character& c, Skill skill, SkillLearnCheck check, int reputation) {
+std::string learnSkillTitle(
+	const PartyTables& tables,
+	const Character& c,
+	Skill skill,
+	SkillLearnCheck check,
+	const LessonTerms& terms
+) {
 	const std::string& name = tables.skill(skill).name;
 	switch (check) {
 	case SkillLearnCheck::Ok:
 	case SkillLearnCheck::Gold:
-		return std::format("Learn {} for {}", name, learnerPrice(tables, c, skill, reputation));
+		return std::format("Learn {} for {}", name, skillPrice(tables, c, skill, terms));
 	case SkillLearnCheck::Known:
 		return std::format("{} knows {}", c.name, name);
 	case SkillLearnCheck::NotMember:
@@ -120,23 +128,4 @@ learnSkillTitle(const PartyTables& tables, const Character& c, Skill skill, Skil
 		break;
 	}
 	return std::format("{} cannot learn {}", c.name, name);
-}
-
-void checkSkillTeachers(
-	const PartyTables& tables,
-	const std::map<std::string, Talk>& talk,
-	const std::string& talkDir,
-	std::vector<std::string>& errors
-) {
-	for (const auto& [id, t] : talk)
-		for (const SkillTeaching& teach : t.skills)
-			if (tables.skill(teach.skill).learnPrice < 1)
-				errors.push_back(
-					std::format(
-						"{}:{}: learn: '{}' has no learn_price in skills.tsv",
-						Paths::find(talkDir, id + ".txt"),
-						teach.line,
-						SKILL_NAMES[static_cast<size_t>(teach.skill)]
-					)
-				);
 }

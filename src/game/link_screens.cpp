@@ -46,7 +46,8 @@ Talker LinkScreens::talker() const {
 		tables_ != nullptr ? servicesOf(*tables_, building_, *who) : nullptr,
 		faction_ != nullptr ? std::string_view(*faction_) : std::string_view{},
 		time_ != nullptr ? time_->minutes : 0.0,
-		mapDir_ != nullptr ? mapName(*mapDir_) : std::string{}
+		mapDir_ != nullptr ? mapName(*mapDir_) : std::string{},
+		tax_ != nullptr ? *tax_ : 0
 	};
 }
 
@@ -153,15 +154,15 @@ void LinkScreens::pick(int person) {
 			: nullptr
 	);
 	// The greeting and its gates (plan talk-options): the tongue, a guild's door, the talk file's `needs`.
+	greeting_ = "...";
 	if (!ready()) {
-		greeting_ = "...";
 		setOptions();
 		return;
 	}
 	const Talker who = talker();
 	// A pool's line is drawn only for a talk the party gets to hear (the sequence as before plan talk-options).
 	const bool heard = who.talk != nullptr && talkAccess(who, *party_) == TalkAccess::Open;
-	greeting_ = talkGreeting(who, *party_, *partyTables_, heard && rng_ != nullptr ? rng_->next() : 0);
+	greetingPick_ = heard && rng_ != nullptr ? rng_->next() : 0;
 	setOptions();
 }
 
@@ -170,9 +171,11 @@ void LinkScreens::setOptions() {
 		options_ = shop_.options();
 		return;
 	}
-	if (picked_ >= 0 && ready())
-		choices_ = talkOptions(talker(), *party_, *tables_, *partyTables_, member(), menu_);
-	else // nobody picked yet: Leave alone
+	if (picked_ >= 0 && ready()) {
+		const Talker who = talker();
+		greeting_ = talkGreeting(who, *party_, *partyTables_, greetingPick_, member());
+		choices_ = talkOptions(who, *party_, *tables_, *partyTables_, member(), menu_);
+	} else // nobody picked yet: Leave alone
 		choices_.assign(1, TalkOption{TalkOption::Kind::Leave, {}, "Leave"});
 	if (menu_ == TalkMenu::Main)
 		addCoaches();
