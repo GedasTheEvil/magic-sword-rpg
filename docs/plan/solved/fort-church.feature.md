@@ -1,31 +1,31 @@
 # The fort's church: the Order's investment, the Missionary's promotion to Cleric
 
-Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [hirelings](solved/hirelings.feature.md), [promotion-quests](solved/promotion-quests.feature.md), [fort-steward](solved/fort-steward.feature.md) first.
+Status: solved 2026-12-28 (play-tested by the user). Was: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [hirelings](hirelings.feature.md), [promotion-quests](promotion-quests.feature.md), [fort-steward](fort-steward.feature.md) first.
 
 ## Idea
 
 The user, 2026-12-20, 2026-12-23 and 2026-12-28 (refined; MM6's temple repaired by a carpenter and a stonemason). The second part of the
 Missionary's second promotion. The first is built: the broken bell brought to Father Dietmar in Kernavė (`broken_bell`, plan
-[promotion-quests](solved/promotion-quests.feature.md)). Now he gives the party an allowance to hire craftsmen, and they raise a church in the
+[promotion-quests](promotion-quests.feature.md)). Now he gives the party an allowance to hire craftsmen, and they raise a church in the
 party's own land. It is the Order's investment, which is why the Order feels betrayed on the Pagan path
-([game-lore.md](../game-lore.md#the-path-and-betrayal)). The church stays bare, with no bell, until the path is chosen: plan
-[fort-temple](fort-temple.feature.draft.opus.md) completes it.
+([game-lore.md](../../game-lore.md#the-path-and-betrayal)). The church stays bare, with no bell, until the path is chosen: plan
+[fort-temple](../fort-temple.feature.draft.opus.md) completes it.
 
 ## Rule
 
 * **The giver**: Father Dietmar, to every party. Offered once the bell is brought and the village of Vilkakalnis is cleared (plan
-  [fort-steward](solved/fort-steward.feature.md), its quest "The village"; the agent's reading of "the party's own land").
+  [fort-steward](fort-steward.feature.md), its quest "The village"; the agent's reading of "the party's own land").
 * **The allowance**: 1000 gold when the quest is taken (`advance`).
 * **The mason**: Eckart in Ritterburg (npcs.tsv, there already), 800 gold. He speaks only Germanic, and so does his offer.
 * **The carpenter**, one of two, the party's choice:
   * a plain one, a walker in a town's street, 200 gold: with Eckart exactly the allowance;
   * a master in his house in Medvėgalis, 1000 gold, from the party's own purse. He lives in a house and so cannot die: the quest never locks.
   * What the master gives for the price (the agent's): the church stands in half the days, and his name is in the award's text.
-* Both **follow the party** (`follow ID`, `stays ID X Z`; [design/people.md](../design/people.md#hired-help), Quest followers) to the plot `church`. With both
+* Both **follow the party** (`follow ID`, `stays ID X Z`; [design/people.md](../../design/people.md#hired-help), Quest followers) to the plot `church`. With both
   there the building is ordered; they stay by it until it stands.
 * **The promotion** comes when the church stands, not at the bell: the party's Missionaries become Clerics; a party without one gets the award
   "Honorary Cleric". Both awards are in awards.tsv. Told by Dietmar, in Kernavė.
-* **It is built of stone, so it cannot burn** (the user, 2026-12-28): the raid passes it by, as the dwelling (plan [fort-raid](fort-raid.feature.draft.opus.md)).
+* **It is built of stone, so it cannot burn** (the user, 2026-12-28): the raid passes it by, as the dwelling (plan [fort-raid](../fort-raid.feature.draft.opus.md)).
 
 ## Plan
 

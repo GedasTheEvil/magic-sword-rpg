@@ -25,7 +25,7 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
 
 * **The fish's price** (the user, 2026-12-28): worth 3 gold in the inventory, but the fishermen have debts to pay: base 25, a grandmaster of Merchant pays 15,
   some Merchant skill and a good reputation something in between. The rest is the agent's: lowest 15, base 25, highest 30, the same for all three fish,
-  by the formula of plan [lesson-prices](lesson-prices.feature.md) (its `s`, no region tax, rounded down), not the shops' `askingPrice`:
+  by the formula of plan [lesson-prices](solved/lesson-prices.feature.md) (its `s`, no region tax, rounded down), not the shops' `askingPrice`:
 
   | Buyer and reputation | Price |
   |---|---|

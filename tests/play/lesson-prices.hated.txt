@@ -1,8 +1,0 @@
-# Play-test of plan lesson-prices: Kernavė, Hated by the duke, before the temple's door; Darius is a grandmaster of Merchant.
-# Skirgaudas inside: a skill costs Darius 275, the others 1650. The guards attack on sight: go in at once.
-map kernave
-at 287.6 301
-face 90
-gold 5000
-reputation duke -30
-skill 1 merchant grandmaster

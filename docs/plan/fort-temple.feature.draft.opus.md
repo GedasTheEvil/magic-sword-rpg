@@ -1,11 +1,11 @@
 # The fort's temple by the path: a church or a temple of the old gods, the Missionary's third promotion
 
-Status: draft 2026-12-20, size L, needs [fort-church](fort-church.feature.md), [path-choice](solved/path-choice.feature.md), [path-envoys](path-envoys.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size L, needs [fort-church](solved/fort-church.feature.md), [path-choice](solved/path-choice.feature.md), [path-envoys](path-envoys.feature.draft.opus.md) first.
 
 ## Idea
 
 The user, 2026-12-20, 2026-12-23 and 2026-12-28 (refined). After the oath the bare church at the party's fort (plan
-[fort-church](fort-church.feature.md)) is completed by the path: one stone building, two looks. It is the quest of the Missionary's third
+[fort-church](solved/fort-church.feature.md)) is completed by the path: one stone building, two looks. It is the quest of the Missionary's third
 promotion. Three pieces on either path, brought in any order (goal `pieces`), each paying its share of the experience, the promotion with the last.
 
 ## Rule

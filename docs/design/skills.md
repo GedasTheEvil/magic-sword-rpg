@@ -166,7 +166,7 @@ already or too little gold: the tile says so, greyed); not while unconscious (pl
 ## Lesson prices
 
 What a teacher or a guild's seller asks (the user, 2026-12-28; plan
-[lesson-prices](../plan/lesson-prices.feature.md)), by the learner's own Merchant skill, the reputation with the
+[lesson-prices](../plan/solved/lesson-prices.feature.md)), by the learner's own Merchant skill, the reputation with the
 land's faction and the land's tax. In Laumkiemis (`lesson_prices.tsv`):
 
 | Kind | Lowest | Base | Highest |

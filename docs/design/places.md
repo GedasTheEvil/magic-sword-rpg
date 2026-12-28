@@ -132,7 +132,7 @@ the agent's, open to change): the party's own land, east of Pagirys, 5 days on f
 * **Plots** (all empty now, the ground level and kept clear by `decor.py`): `village_west`, `village_road`, `village_north`, `village_east`, `fort_west`,
   `fort_south`, `fort_east` for any building; `dwelling` on the hilltop; `church` by the village, on the burnt holy building's place. The steward's tent stands on `dwelling` until it is built.
   `church` takes `fort_church` alone (plan fort-church); `dwelling` gets its `fixed` with its building.
-* **The church** (plan [fort-church](../plan/fort-church.feature.md)): field stones, a shingle roof, a plank door, bare inside and out, no sign of either
+* **The church** (plan [fort-church](../plan/solved/fort-church.feature.md)): field stones, a shingle roof, a plank door, bare inside and out, no sign of either
   faith, no keeper and no services, until plan fort-temple dresses it. The arch over its gable is empty. The old fire bowl beside it stays cold.
 * **Who holds it.** The village (plan village-horde; the user, 2026-12-28: "a real infestation"): 17 nykštukai, 15 diggers, a fighter
   and a smith, in groups that do not see each other (each fair at level 9), rats, bats. The ramp, the gate, the yard and the hall (fair, a rest between two

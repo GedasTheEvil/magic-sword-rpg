@@ -24,7 +24,7 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
   | Training hall | 25000 | 20 | levels up to 20, no skill ranks | a gift |
   | Magic shop, after the oath only | 40000 | 20 | scrolls or rune sticks, magic items, by the path | none to find: the ally sends the keeper |
 
-  The church is plan [fort-church](fort-church.feature.md)'s. The masters, a price and a favour more: plan
+  The church is plan [fort-church](solved/fort-church.feature.md)'s. The masters, a price and a favour more: plan
   [fort-masters](fort-masters.feature.draft.opus.md).
 * The workshop, the training hall and the magic shop as above: the user, 2026-12-28. The magic shop's price went up from 25000 (the agent's), since it has no
   master to pay: the whole fort stays over 200 000.

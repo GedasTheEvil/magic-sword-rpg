@@ -152,13 +152,13 @@ Kernavė's river: Šventupė; the duke's steward: Daugirdas. The fort, its monst
 **The Order's people and their ranks** (the user, 2026-12-22; plan
 [order-commander](plan/solved/order-commander.feature.md)): in Ritterburg the commander (komtur) Konrad von Wolfsee
 rules: a crusader, a knight of the Order and no monk, cold and polite, a stranger from a land far west. The prior heads
-the monks (plan [fort-church](plan/fort-church.feature.md)). The commander's scribe Brother Ludger is a monk
+the monks (plan [fort-church](plan/solved/fort-church.feature.md)). The commander's scribe Brother Ludger is a monk
 who serves in his hall; the monks who walk by the church (plan [monk-walker](plan/solved/monk-walker.feature.md)) are
 other people again, each with a name and a rank of his own. Below the knights stand the men-at-arms, paid soldiers. The
 townsfolk came with the first wagons; the Balts outside the walls were beaten a generation ago, keep their houses and
 their tongue and pay a tithe: neither side of the wall is cruel, and neither has forgiven the other.
 
-**The fort's church** (the user, 2026-12-20; plans [fort-church](plan/fort-church.feature.md),
+**The fort's church** (the user, 2026-12-20; plans [fort-church](plan/solved/fort-church.feature.md),
 [fort-temple](plan/fort-temple.feature.draft.opus.md); changed by the user, 2026-12-23): it is the second part of the Missionary's second
 promotion. The first: Father Dietmar in Kernavė asks for a church bell that broke on the north road (a merchant's cart,
 wolves, the horses bolted; the merchant hides for shame and is never met). The bell goes to be mended. Then, once the

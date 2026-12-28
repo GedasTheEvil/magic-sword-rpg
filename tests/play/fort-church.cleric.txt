@@ -1,9 +1,0 @@
-# Plan fort-church: the church stands; Father Dietmar in Kernavė is told.
-map kernave
-quest broken_bell done
-quest fort_village done
-quest fort_church met
-without invitation_letter
-at 336 299
-face 270
-time 09:00
