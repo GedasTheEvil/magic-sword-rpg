@@ -25,6 +25,7 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
 
 * **The fish's price**: value 3 gold each; an inn's day costs 0.7 to 1 coin. Even after the best haggling and reputation a fish costs more than the
   dearest inn's day: raise the value if the test says no. They sell only, and buy nothing.
+* **One fish at a time** (the user, 2026-12-28): a purchase is one fish at the price of one, into the pack; no bundle and no fill as at the tavern.
 * **The apple season**: 15 August to 30 November. Out of it the tree gives nothing and shows no hint.
 * **Picking**: Space, F or a click on the tree within reach, one apple a pick. Anyone can, no foraging knowledge needed. Hints: "Apple tree: Space to pick an
   apple"; already picked today "Apple tree: come back tomorrow"; six picked "Apple tree: no apples left this year". No room: "No room for the Apple", and it
