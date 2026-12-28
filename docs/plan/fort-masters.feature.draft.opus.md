@@ -46,7 +46,7 @@ What each gives over the common one, and the favours: proposed by the agent, con
 
 ## Plan
 
-* Each favour is a quest by the rules of [design.md](../design.md#quests) (Stages); draft them one by one, the five of any path first.
+* Each favour is a quest by the rules of [design/quests.md](../design/quests.md) (Stages); draft them one by one, the five of any path first.
 * A shop's row by its keeper (shops.tsv has a row a keeper already): the master brings a stock of his own.
 * Grandmaster potions do not exist yet: plan [alchemy-grandmaster](alchemy-grandmaster.feature.draft.opus.md). Sky-iron arms: plan
   [nykstukai-city](nykstukai-city.feature.draft.opus.md).

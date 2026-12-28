@@ -22,7 +22,7 @@ to the tier 3 row of the party's path. No quest uses it yet, so nobody reaches t
   1. **Guard the forest**: the same sacred forest, near Medvėgalis, against the Order's hunters, the "poachers".
   2. **Those who sent them**: go to Ritterburg, find the group of hunters outside the city that sent the poachers, and destroy them.
 
-  Each stage pays its share of the experience, the promotion comes with the second ([design.md](../design.md#quests), Stages). The agent's: a
+  Each stage pays its share of the experience, the promotion comes with the second ([design/quests.md](../design/quests.md), Stages). The agent's: a
   thing on the poachers (a letter, a badge) points to Ritterburg; the hunters have a camp in the region's own map, away from the gate and its
   guards, so the fight does not turn the city on the party; they are enemies from the start, not villagers, so no reputation is lost for an attack.
 

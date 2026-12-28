@@ -1,0 +1,165 @@
+# Quests
+
+Part of the [design](../design.md): quests, stages, promotions, the duke's errand, the steward; reputation.
+
+Plan village-quests (2026-12-15; the agent's choices, open to change). `content/tables/quests.tsv`: a row per quest
+(`tools/quest_graph.py` prints what unlocks what and the dead ends),
+its giver (an npcs.tsv person), its tile's title, its award, its goal, its rewards and what is said. The giver shows a
+tile per quest before all others, a finished one after the topics (plan talk-tiles-order); a click goes it a step on: not given, it is given (the offer; the message
+line "New quest: ..."); given, its goal not met: the waiting text; met: the reward (the done text, "Quest done: 60
+gold, 150 experience each, Healing potion"); done: the done text again, nothing more. Goals: `bring ITEM N...` (the
+grids hold them; taken at the reward) or `kill MAP [MONSTER...]` (no monster of those ids, none named: any, lives on
+that map while the party is there; met once, it stays met, even before the quest is given: "Quest goal met: back to
+Vaidotas"). Plan fort-steward adds: `clear MAP KEY* [MONSTER...]`, a `kill` for the monsters whose key in region.map begins so (one
+place of a map); `show ITEM N...`, a `bring` that takes nothing; `raise ITEM MAP PLOT`, the item put up on that plot with Space, which pays at once. Rewards: gold to the purse, experience to each member not dead (MM's, no split), an item to the selected
+one's grid or the next one's with room (none anywhere: refused, nothing taken: "No room for the Bow: make room
+first"), the award to all four. The log: "Current quests" on top of the Awards page, the quests given and not done,
+their log line; a right-click its offer. Done ones move to the page's Quests group (their award).
+
+Quest rules for a longer errand (plan [quest-deliver](../plan/solved/quest-deliver.feature.md); the agent's choices): a
+delivery is `bring ITEM N` with a `to` person, no goal kind of its own: the item is handed to `to`, who shows the
+tile once the quest is given. `needs QUEST...`: the giver shows no tile until all of those are done (a circle of
+needs is an error). `advance N`: that much gold to the purse when the quest is taken, once ("New quest: ... (50 gold in
+advance)").
+
+## Stages
+
+**Stages** (the user, 2026-12-23; a rule for every long quest, promotion quests included). A quest of several steps is
+built, paid and tested step by step (plan [promotion-quests](../plan/solved/promotion-quests.feature.md)). In `quests.tsv`:
+parts are rows tied by `needs`; pieces are one row with a goal `pieces NAME WHAT | NAME WHAT...` (the forms in the
+table's header; `later` for a piece the game does not have), its `part` text said when one is taken.
+* Why: the player gets something early, not only at the end; and a stage can be built and play-tested before the others
+  exist, which is how this game is built.
+* Parts in order: the next opens when the one before is done (the Missionary's: the broken bell, then the craftsmen and
+  the church).
+* Pieces in any order, one by one or all at once: an item each (the Sorcerer's four proofs) or a group of items each (the
+  Herbalist's: reagents, normal, expert, master potions).
+* Each stage pays its share of the experience; the promotion, the award and the gold come with the last.
+* The log says what is brought and what is missing.
+* A stage whose place, person or system does not exist yet waits as a draft of its own; the stages before it ship.
+  The giver's words must not promise a next step the game cannot give yet.
+* Asked again, the giver takes every missing piece the party holds whole, and nothing of one it holds in part.
+
+## Promotions to the second tier
+
+**Promotions** to the second tier (the user, 2026-12-20 and 2026-12-23; plan promotion-quests): the reward `promote
+CLASS_ROW` moves every party member of the class at once (MM's), counts health and mana back over the levels and gives
+the award "Promoted to ..."; a party with no member of the class can do the quest too and gets "Honorary ..." (all four).
+A whole quest pays 8000 experience each, about what a party of level 10 needs for its next.
+* Fighter to Champion, "Proof of bravery": Sieghard, the master of arms in the commander's hall in Ritterburg; every dead of
+  the bog cave in Pagirys; 1000 gold.
+* Hunter to Tracker, "The old bear": Tikhon, a hunter in the forest over the ford from Belozersk, neutral: for neither
+  the Order nor the Balts; one old giant bear (`bear_old`) among the rocks west of his glade; 1000 gold. Best with arrows.
+* Missionary to Cleric, in parts: Father Dietmar in Kernavė. Part one, "The broken bell": a church bell of 7 x 8 cells
+  by the north road, beside a broken cart, picked up once, there from the first day; 2000 experience. The church in the party's
+  fort and the promotion are part two, plan [fort-church](../plan/fort-church.feature.draft.opus.md); Dietmar does not speak of it.
+* Sorcerer to Elementalist, "The four proofs", a quarter each: Girstautas, an old sorcerer in Kernavė's temple of the old
+  gods, who does nothing else there (the user, 2026-12-28; plan proofs-giver). Only the Proof of fire can be had so far, and
+  only it has a hint topic; the others: plan [sorcerer-proofs](../plan/sorcerer-proofs.feature.draft.opus.md).
+* Herbalist to Alchemist, "Spirit of Alchemy", a quarter each: Milda, the žiniuonė of Medvėgalis. A reagent of each of the five
+  colours; five different normal potions; one of every expert potion; two different master potions,
+  bought from Skaistė in Kernavė (plan [alchemy-master](../plan/solved/alchemy-master.feature.md)), who is no master
+  yet. Promoted, they learn the master's rank from Milda.
+
+## Promotions to the third tier
+
+**Promotions** to the third tier: the reward `promote CLASS path` (a tier 2 class; plan path-choice) moves its members on
+to the tier 3 row of the party's path, with that row's awards; it is offered only once the party has a path. The
+quests and their givers: plan [third-promotions](../plan/third-promotions.feature.draft.opus.md).
+
+The first map's: the herb woman Žieda, 5 chanterelles and 5 bilberries (60 gold, 150 experience, a healing potion);
+the elder Vaidotas, the rats round the granary and the barns (150 gold, 300 experience); the hunter Eitvilas, every
+bat in the bat cave (200 gold, 500 experience, his bow).
+
+A quest with no giver is the party's from a new game, with no tile (plan
+[invitation-letter](../plan/solved/invitation-letter.feature.md)): "Answer the duke's call", its bring goal's item (the
+duke's letter) in the first character's grid; it stays current until the duke takes the letter. A quest's `to` person
+(plan kernave-duke) shows its tile once it is given, its giver before (none: the giver throughout): the duke Vytenis in
+his hall in Kernavė's castle shows "Answer the duke's call", takes the letter (1000 experience each, no gold) and thanks
+the party with a hint of a task: his errand.
+
+## The duke's errand
+
+**The duke's errand** (the user, 2026-12-19; plan [dukes-errand](../plan/solved/dukes-errand.feature.md)): after the call the
+duke's one tile, "The errand", gives three letters and 300 gold for the road, and four quests: a letter to
+Skirmantas in Medvėgalis, to Konrad in Ritterburg and to Mstislav in Belozersk, in any order, and their answers to the
+duke. Each lord understands only his own tongue; he takes his letter, gives a sealed answer, 1500 experience each and
++3 reputation with his people. The three answers bring 1500 more and the deed of Vilkakalnis (a quest item to read), no
+gold: the land is the reward. The way there opens with it: Laumkiemis' woodcutters have cut the old
+road free (plan vilkakalnis-region). With each letter goes something the lord wants (plan [errand-gifts](../plan/solved/errand-gifts.feature.md)); without it he
+asks for it and answers nothing, and the letter stays with the party: Konrad a piece of amber (60 gold at Rimtautas', the trader
+of Medvėgalis), Mstislav a sable fur (Radko in Kernavė); the log and the duke say so before the party leaves. Skirmantas
+wants no gift but a favour, asked on the spot: his clay pot to Vaidotas in Laumkiemis for embers from the oak's altar and
+back (a stage of its own, 500 experience, +1 with the Balts). In `quests.tsv`: `during QUEST`: offered only while that quest is
+given and not done; `with
+QUEST`: taken together with that quest, no tile of its own before; `gives ITEM...`: handed over when it is taken (no
+room for all of it: not taken, "No room for the Letter to Skirmantas: make room first").
+
+## The steward
+
+**The steward** (the user, 2026-12-26 and 2026-12-28; plan [fort-steward](../plan/solved/fort-steward.feature.md); his name, the words and the
+numbers are the agent's). Mantrimas, a dry, proud townsman, stands in the duke's hall from the errand on. With the deed he is the party's, and asks:
+* "A roof for the steward": a folded tent, shown, kept by the party (Saulius in Kernavė, 200 gold, one at a time; not for sale, not thrown away).
+  500 experience, and he follows: no share, no hireling's slot. The road to Vilkakalnis opens, only with him and the tent until it stands.
+* "The way up", given on arrival (he speaks up himself): every `fort_*` enemy dead. 500 gold, 2000 experience.
+* "The tent": put up by the old fire pit on the hilltop, on the plot `dwelling`. 500 experience; the road is open for good. He lives inside it from then on
+  (`moves` in npcs.tsv: a building and the quest that moves a person there): a person the game needs is never a walker, who could be killed (the user, 2026-12-28).
+* "The village", asked for in the tent: every nykštukas of `village_*` dead, not the rats and bats. 300 gold, 1500 experience; a rest on the land eats
+  1 food from then on.
+
+* "The old mine", after the village (plan [vilkakalnis-mine](../plan/solved/vilkakalnis-mine.feature.md)): every nykštukas in the mine dead, not the vermin. 300 gold, 2000 experience.
+* "What was carried out": the four clues of the mine, which he keeps: he says what he makes of each and does not guess who bought. 400 gold, 2500 experience. This one done is "the mine
+  is done" for the raid.
+
+A place cleared before it is asked for is paid at once. His next quests (engineers, guards, buildings) are plan
+[fort-buildings](../plan/fort-buildings.feature.draft.opus.md); he does not speak of them. A follower offers a map's quest only on that map.
+
+## Reputation
+
+Plan [reputation](../plan/solved/reputation.feature.md) (the user, 2026-12-17 and 2026-12-22; what is marked so is the agent's choice, open to
+change). The party has one number per faction, from -50 to 50 (the limit: the agent's choice), 0 at the start, shared by
+all lands of that faction; it is the whole party's, a character's homeland does not matter. The factions
+(`content/tables/factions.tsv`): the Balts, the Slavs, the Order (`germanic`) and the duke. The devil worshippers are none.
+
+| Band | Reputation |
+|---|---|
+| Liked | 25 or above |
+| Friendly | 6 to 24 |
+| Neutral | -5 to 5 |
+| Unfriendly | -24 to -6 |
+| Hated | -25 or below |
+
+## Whose land
+
+**Whose land.** A region's `faction` line; an indoor map has its exit region's unless it names its own. The agent's
+choice: Pagirys and Medvėgalis the Balts', Kernavė the duke's (his city). The fort Ąžuolkalnis lies on Pagirys' map and is
+the Balts' (the party's own is Vilkakalnis).
+
+## What moves it
+
+**What moves it** (the sizes: the agent's choices):
+
+* A quest: its row's `reputation` (quests.tsv, `baltic:+3,germanic:-5`); an empty cell is +3 with the faction of the land
+  it was given in. A quest that lowers one hints at it in its offer, without the number.
+* Donations at a temple or church, for the faction of the land it stands in: at most +10 per 91 days, which start with
+  the first donation; point N costs 2^N donations more (2, 6, 14, 30 ... 2046 in all). A Hated party donates as any other.
+* An attack on a villager or a guard: -20, once per incident (they all turn at once).
+* An animal killed in a sacred forest: -10 with the Balts. Only a kill, and never of a beast that attacked first. A
+  forest is a `sacred X Z RADIUS NAME...` line of region.map, its name shown on entering; `animal` in monsters.tsv says what
+  counts as one. So far: the grove of Medvėgalis, with three crows (the agent's choice).
+* The path (`choosePath`, `pathChosen`; plan [path-choice](../plan/solved/path-choice.feature.md)): Christian +20
+  with the Order and -20 with the Balts, pagan the other way round. Whether the refused side turns hostile follows from
+  this number alone, no rule of its own (the user, 2026-12-28): from 0 it falls to Unfriendly, from -5 or below to Hated.
+
+## What it does
+
+**What it does.** Prices: 1 % a point, at most 25 %, on buying, selling, repairs and a new skill's fee, on top of the
+haggle and the tongue's 30 %; a shop never buys for more than it asks. Everything with a fixed price stays (a rank
+trainer, healing, donations, identifying, food, beds, a guild's fee). At Hated the faction's walkers and guards attack on
+sight; keepers behind a door still serve. They calm on the party's next arrival once it is Hated no more, but a
+village the party attacked stays hostile (Combat, Monsters' temper).
+
+## Where it shows
+
+**Where it shows.** The Stats page's Reputation line (band and faction, of the land the party is in), and a message
+when it moves: "Reputation with the Balts falls: Unfriendly".

@@ -25,7 +25,7 @@ model: a shared one would lose the likeness. Starting values, then tune by eye a
 | `arnas` | left | 0.21 | a boy, a head shorter | round, soft cheeks, a smile | light brown to dark blond, short, fringe to one side; no beard |
 
 * Eyes: light, blue-grey; check on the photo.
-* Clothes: the game's, not the photo's: white linen shirts with the red trim ([design.md](../design.md#setting), Clothing).
+* Clothes: the game's, not the photo's: white linen shirts with the red trim ([design/setting.md](../design/setting.md), Clothing).
 * Heights: Gediminas about 1.80, Laurynas about 1.86, Arnas about 1.52 (guesses from the photo).
 * Portraits: `tools/portraits.py --npcs`. Walkers: `tools/blender/models/villager.py`; model names are generic by its
   rule (`boy_1` is taken).

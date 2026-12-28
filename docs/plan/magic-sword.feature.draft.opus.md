@@ -19,7 +19,7 @@ main bosses. They can be defeated without it: the sword makes it better, it is n
 
 ## Plan
 
-* A quest row per stage, tied by `needs` ([design.md](../design.md#quests), Stages): each pays its share of the experience, the last gives the sword.
+* A quest row per stage, tied by `needs` ([design/quests.md](../design/quests.md), Stages): each pays its share of the experience, the last gives the sword.
   Until then it is a quest item that cannot be equipped, sold or thrown away.
 * The skill: a new quest reward. A class with no Sword rank in `skills.tsv` holds it at normal and can raise its level, not its rank (the agent's).
   Someone who has the skill keeps level and rank. Dead members learn it too. Old saves load; the skill page shows it for every class.

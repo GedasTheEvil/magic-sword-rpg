@@ -20,7 +20,7 @@ quest giver (first half of it, then all: the user, the same day), and some reput
 * The sizes of the experience and the reputation, and the go-between, are the agent's. Both are paid once: a raid after paying brings gold, no more of them.
 * Paid first and raided after (the agent's): the sealed chest and the party's 2000 lie in the captain's room, beside the lair's own gold. Brought back,
   Rimtautas gives his 4000 as well, so it comes to the same 10 000. Kept, it stays shut and is worth nothing.
-* She takes no hireling's slot and no share, and cannot die: a quest follower ([design.md](../design.md#hired-help)).
+* She takes no hireling's slot and no share, and cannot die: a quest follower ([design/people.md](../design/people.md#hired-help)).
 
 ## Plan (the agent's, open to change)
 

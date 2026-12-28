@@ -1,7 +1,7 @@
 # Game lore
 
 The world of the game: its land, peoples, beliefs, creatures and the things found in it. The decisions are in
-[design.md](design.md#setting); everything here is a **proposal** until the user confirms it, then the line loses its
+[design/setting.md](design/setting.md); everything here is a **proposal** until the user confirms it, then the line loses its
 "(proposal)" mark. All sections were confirmed by the user on 2026-12-17; open points are marked "Open". Names of real mythology and real history are fine (the user, 2026-12-17): the game
 states that all its names and its story are fictional, and any likeness to real people or events is a coincidence
 (the credits). Names and lore of Might and Magic are not.
@@ -43,7 +43,7 @@ The pagans worship Perkūnas, the head of the old gods (the user, 2026-12-17). V
 folk trickster of the village tales, a dealmaker whom a clever peasant can cheat, a minor figure. He is not one of the
 devils of Saturn, though villagers may confuse the two at first.
 
-The two paths (the user, 2026-12-15, confirmed; the rules in [design.md](design.md#party)): midgame the party sides with
+The two paths (the user, 2026-12-15, confirmed; the rules in [design/party.md](design/party.md)): midgame the party sides with
 the Christian orders or with the old gods. The Christian path teaches the self schools to their height and gives
 Holy. The Pagan path does the same for the elements and gives the old gods' dark elemental school. Before the choice, both worlds teach normal and
 expert ranks. Master is taught on both paths, each by its own teachers: the pagans reach it in the self schools
@@ -222,7 +222,7 @@ The user, 2026-12-17 (confirmed). Choosing a path is choosing a side, and the si
 Christian missionary in the party who follows the Pagan path turns from his faith (apostasy, intended), and the old
 gods' people see a party gone to the Order the same way. After the choice the other side thinks
 worse of the party, and attacks it only when its reputation there falls to Hated (the user, 2026-12-28;
-[design.md](design.md#reputation)). This is not the bitter enmity both sides feel for the devil worshippers: it is betrayal.
+[design/quests.md](design/quests.md#reputation)). This is not the bitter enmity both sides feel for the devil worshippers: it is betrayal.
 
 The Order's betrayal is also a lost investment (the user, 2026-12-20): it promoted the party's Missionary (through Father Dietmar
 in Kernavė) and paid for the craftsmen of the fort's church, hoping for a church of its own in the pagan lands. A party that then turns Pagan gives that
@@ -291,7 +291,7 @@ hint at the sword in a song or on a stone; the great one's servants hunt for it.
 
 ## Reagents
 
-Foraged things the alchemy uses ([design.md](design.md#alchemy)); every one is real Baltic forest and meadow life:
+Foraged things the alchemy uses ([design/alchemy.md](design/alchemy.md)); every one is real Baltic forest and meadow life:
 
 | Reagent | Where | Hint of its use |
 |---|---|---|
@@ -305,7 +305,7 @@ Foraged things the alchemy uses ([design.md](design.md#alchemy)); every one is r
 
 ## The first village
 
-A village at a forest's edge ([design.md](design.md#first-map)): log houses, a granary and barns (the rats), an elder,
+A village at a forest's edge ([design/places.md](design/places.md#first-map)): log houses, a granary and barns (the rats), an elder,
 a herb woman, a smith, a tavern (karčema), and an old oak with a fire altar. A cellar or a cave nearby holds the bats.
 Its people forage, pick mushrooms and berries, and hunt. The village is Laumkiemis, in the region Pagirys, by the lake
 Laumežeris and the river Juodupis; in its forest the bog Raganų raistas, north-west the hill fort Ąžuolkalnis (the

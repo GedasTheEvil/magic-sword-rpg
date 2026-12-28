@@ -13,7 +13,7 @@ for what each version brought).
 ## Play
 
 Build it on Linux ([development.md](docs/development.md)), then run `./Play`. Keys (the full list and why:
-[design.md](docs/design.md#movement)):
+[design/movement.md](docs/design/movement.md)):
 
 - W S or the up and down arrows walk, A D strafe, the left and right arrows turn, Shift runs, X jumps.
 - Page Up and Page Down look up and down, End looks ahead, Tab switches free look (the mouse turns the view) and the

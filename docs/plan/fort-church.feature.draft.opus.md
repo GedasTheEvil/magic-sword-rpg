@@ -21,7 +21,7 @@ party's own land. It is the Order's investment, which is why the Order feels bet
   * a plain one, a walker in a town's street, 200 gold: with Eckart exactly the allowance;
   * a master in his house in Medvėgalis, 1000 gold, from the party's own purse. He lives in a house and so cannot die: the quest never locks.
   * What the master gives for the price (the agent's): the church stands in half the days, and his name is in the award's text.
-* Both **follow the party** (`follow ID`, `stays ID X Z`; [design.md](../design.md#hired-help), Quest followers) to the plot `church`. With both
+* Both **follow the party** (`follow ID`, `stays ID X Z`; [design/people.md](../design/people.md#hired-help), Quest followers) to the plot `church`. With both
   there the building is ordered; they stay by it until it stands.
 * **The promotion** comes when the church stands, not at the bell: the party's Missionaries become Clerics; a party without one gets the award
   "Honorary Cleric". Both awards are in awards.tsv. Told by Dietmar, in Kernavė.

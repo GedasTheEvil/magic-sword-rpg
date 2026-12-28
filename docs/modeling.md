@@ -110,7 +110,7 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   download another pack without the user. **Licence per asset**: `data/packs/<pack>.json` (asset name -> license,
   author, source); trust it over the pack's name (shoes01 holds one CC-BY). A CC-BY asset may ship only with its
   author in the credits (plan credits).
-  **Hair is an asset, not a shell** (design.md [Looks of the peoples](design.md#looks-of-the-peoples), Hair): a human's
+  **Hair is an asset, not a shell** (design.md [Looks of the peoples](design/setting.md#looks-of-the-peoples), Hair): a human's
   hair, beard, brows and lashes come from these packs. `tools/blender/models/doll_hair.py` (plan mpfb-hair) fits an
   asset by its `.mhclo` (MPFB's own formula: a base mesh triangle and a scaled offset per vertex) straight onto the
   posed body, which keeps the base mesh vertex for vertex: the offsets turn with the head, no rig weights needed. A

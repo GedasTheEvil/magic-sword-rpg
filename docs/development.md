@@ -289,7 +289,7 @@ call: `FrameTimer::drew(vertices)` after it. Off, each is one test of a bool.
 ## Assets
 
 * `media/models/<category>/<group>/` - Quake 3 MD3 models (`monsters`, `characters`, `items`, `decor`, `villagers`), from dungeon-crawl
-  ([design.md](design.md#monsters)). Monsters use `<name>.md3` (move), `<name>_att.md3` (attack), `<name>_die.md3`
+  ([design/monsters.md](design/monsters.md)). Monsters use `<name>.md3` (move), `<name>_att.md3` (attack), `<name>_die.md3`
   (death), optional `<name>_idle.md3` and, by kind, `_jump`, `_climb`, `_rise`, `_att_ranged` (`src/model/model_info.h`).
   A skinned model is one `<name>.glb` with every clip in it instead (plan skeletal-models; the rat so far): the game
   takes it before the MD3 files ([modeling.md](modeling.md#skeletal-models)).

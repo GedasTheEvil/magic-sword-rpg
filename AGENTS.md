@@ -35,7 +35,7 @@ Any run of `bin/game` or `bin/model-viewer` by an agent must be headless and bou
 wrapper and the game lives on), with `-k` (the game ends on SIGTERM only between frames, not while it loads). Keep
 `--no-sound` (`--shot` implies it), or the user hears it.
 Maps: no error and no warning from `bin/mapcheck` on any shipped map (`make check` runs it on `content/maps/`; `-v`
-for its notes; rules: [design.md](docs/design.md#maps), Checks).
+for its notes; rules: [design/maps.md](docs/design/maps.md), Checks).
 
 ## Scenario tests
 To check behaviour or a picture in the running game, write a script (`tests/scenarios/<name>.txt`: `map`, `at`,
@@ -55,14 +55,14 @@ Every screen shares one look (`src/render/ui_draw.h`). Canvas, parts, colours, f
 ## Modelling
 Models are built procedurally in Blender Python scripts, with Blender 5 only (never the system `blender`). Making one
 (Blender path and MCP, steps, tools, format conventions): [docs/modeling.md](docs/modeling.md). The monsters and
-characters reused from dungeon-crawl are listed in [docs/design.md](docs/design.md#monsters).
+characters reused from dungeon-crawl are listed in [docs/design/monsters.md](docs/design/monsters.md).
 Every new animated model is a skinned `.glb` ([skeletal models](docs/modeling.md#skeletal-models)), never MD3.
 
 ## Quests
 Build long quests in stages: each stage has its own goal, pays its share of the experience, and can be played and tested
 before the next one exists; the big reward (a promotion, the award, the gold) comes with the last. A quest that needs something not built
 yet (a place, a person, a system) is cut there: that part is a later stage with its own draft, never a reason to hold back the
-whole quest. Before writing or changing a quest: [docs/design.md](docs/design.md#quests), Stages.
+whole quest. Before writing or changing a quest: [docs/design/quests.md](docs/design/quests.md), Stages.
 
 ## Maps
 Outdoor regions: `tools/map/region_gen.py` writes a region's first draft once. From then on its PNGs (`heights.png`,

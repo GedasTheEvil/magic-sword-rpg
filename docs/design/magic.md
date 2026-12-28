@@ -1,0 +1,180 @@
+# Magic
+
+Part of the [design](../design.md): the spells, learning and casting them, the spellbook, buffs, scrolls, the magic shop.
+
+The spells of the elemental (fire, air, water, earth) and self (spirit, mind, body) schools: the normal rank (plan
+[magic-normal-spells](../plan/solved/magic-normal-spells.feature.md); open question 1), then the expert one (below). One row per spell in
+`content/tables/spells.tsv`: school, rank, mana, recovery, target and the per-rank amount, size and length. Names and
+effects are our own.
+
+| School | Spells |
+|---|---|
+| Fire | Torchlight (a light round the party), Fire Resistance, Fire Bolt |
+| Air | Far Sight (monsters on the minimap), Feather Fall, Sparks (balls in a fan that bounce and lie as mines) |
+| Water | Water Resistance, Water Jet, Life Water (maximum health up) |
+| Earth | Stone Skin (armour class), Tremor (hurts the monsters on the ground near) |
+| Spirit | See Life (the monsters' health and states in their info), Bless (attack), Turn Undead |
+| Mind | Steady Mind (guards against fear), Mind Blast, Strong Mind (maximum mana up) |
+| Body | First Aid, Cure Weakness (a recent one), Heal |
+
+The expert rank (plans [magic-expert](../plan/solved/magic-expert.feature.md) and
+[magic-expert-effects](../plan/solved/magic-expert-effects.feature.md); names and numbers the agent's, open to
+change): learned and cast by an expert of the school and above.
+
+| School | Spells |
+|---|---|
+| Fire | Bursting Flame (a bolt that burns everyone near where it hits), Circle of Flames (the ring), Burning Blade (fire on one's weapons), Quickening (haste) |
+| Air | Air Resistance, Thunderbolt (the soonest ready again, the dearest), Wind Wall (half of every arrow) |
+| Water | Ice Spear, Icy Breath (every monster ahead), Water Walk (over deep water, [Movement](movement.md)) |
+| Earth | Earth Resistance, Flying Stone (the hardest; hits flyers, as Tremor does not), Heavy Feet (slows), Knock Down (stuns) |
+| Spirit | Lift Curse, Battle Song (the damage of every blow and shot), Held Soul (no blow kills) |
+| Mind | Free Limbs (paralysis, the bog ghost's), Dread (frightens), Calm |
+| Body | Body Resistance, Cure Poison, Blight, Slow Mending (health back every 10 minutes) |
+
+* An expert bolt (Thunderbolt, Ice Spear, Flying Stone, Blight) does more damage a second than its school's normal one, at
+  every rank, and less a point of mana: the normal one stays the choice of a long day. Not so Bursting Flame on one
+  target: at skill 5 it does 6.1 a second against Fire Bolt's 6.7 and passes it from skill 7; its worth is the others near.
+* The cures take off a condition set in at most an hour a level ago (a day at master, any age at grandmaster).
+* Bursting Flame: 3 m round where it hits (4 at grandmaster), a wall too; whoever has something between is spared. No spell
+  of the party's ever hurts the party (the ring: the user, 2026-12-22; the burst: the agent's choice).
+* Circle of Flames: 6, 8, 10 m, flyers too, through every wall. Icy Breath: 8, 10, 12 m, 30 degrees to each side of the
+  look, only what is in sight.
+* Burning Blade is a weapon's coat, as an oil's ([Alchemy](alchemy.md)): one takes the other's place.
+* Quickening takes speed points off every recovery (blows, shots, spells). When it ends each one is weak, MM's price: a rest
+  or Cure Weakness helps; one that ended a night ago on the road is slept off.
+* Held Soul: health stops a point above the death; its end kills no one. Slow Mending works on the unconscious (they can
+  wake), over a rest and a journey.
+* **Conditions on a monster** (plan [monster-conditions](../plan/solved/monster-conditions.feature.md); real seconds, not
+  saved): slowed (a half, a quarter, an eighth of its speed by rank, twice as long between two blows; in turns it strikes
+  every second round), stunned and held (it stands, no blow, no shot, no spell), frightened (it flees, then comes back or
+  goes home; a hit ends it), calmed (it goes home and does not notice the party; a hit on it ends it, one on its kin does
+  not). Calm alone does not anger. The resistance to the spell's type cuts the length, under a second it does not take;
+  the undead resist mind. Calmed people stay provoked: when the calm ends they fight on.
+* Each further stun, hold, fright or calm on the same monster lasts half the one before, each kind counted by itself,
+  forgotten once it has been free of that kind for 60 seconds: no boss is held without end (a stun 3 + 1.5 seconds a
+  minute). A slow does not wear off so: it still fights.
+* Ice Spear and Icy Breath slow whom they hurt by half for 5 seconds.
+* The master rank (plan [magic-master](../plan/solved/magic-master.feature.md); names and numbers the agent's, open to change): learned
+  from books only, no master stones (the user, 2026-12-27; plan [magic-master-teachers](../plan/solved/magic-master-teachers.feature.md)), or cast
+  from scrolls and rune sticks at level 7, master.
+
+| School | Spells |
+|---|---|
+| Fire | Falling Fire (12 balls out of the open sky round a target), Sea of Flames (every monster in sight, inside alone), Burning Cloak (burns every enemy within 3 m, every 3 seconds) |
+| Air | Crushing Air (one in sight, at once, past any tree), Unseen (no monster notices the party) |
+| Water | Ice Burst (a burst that slows), Way Home (to a town's coach stop) |
+| Earth | Stone Rain (a burst), Soften Stone (one turned to stone; nothing does that yet, nobody sells it) |
+| Spirit | Call Back (one dead at most a day a level: 1 health, weak), Shared Bread (the party's health in one pot, some more on top, dealt out evenly), Soul Lash (one within 4 m, at once) |
+| Mind | Clear Mind (one insane; nothing drives anyone so yet, nobody sells it), Great Dread (every enemy in sight runs), Mind Storm (a bolt) |
+| Body | Cure Disease, Heavy Hand (a bolt), Ward of the Flesh (keeps ills off each one, one a level) |
+
+* Falling Fire's balls fall within 8 m of the target, denser in the middle, one after another for 4 seconds; each burns all
+  within 2 m of where it lands. A roof takes a ball: whoever is under it is spared. Never the party.
+* Burning Cloak leaves alone whatever means no harm (beasts, guards, villagers) and the calmed. In turn mode once a round.
+* Unseen: no monster comes, one that hid keeps hiding, a shy beast stays; the hated party is let be. A blow, a shot, a spell at
+  a monster, a burn of the cloak or a chest opened ends it; refused while one is after the party. It hides from no trap, and
+  a rest near enemies stays refused.
+* Way Home asks which town: those of the regions the party has been to that have a coach stop, the one it is in too. No
+  day, no food, no gold; out of a cave as well; helpers and followers come along. Refused with an enemy within 30 m (the
+  rest's rule). No quest shuts the party in a place today; one that does must refuse this spell too.
+* Spirit, mind and body (plan [magic-master-self](../plan/solved/magic-master-self.feature.md)) have master scrolls only, no sticks.
+* Call Back raises no one of stone and no one dead longer than its limit: they are the temple's. The dead keep the minute
+  they died. With the whole party down nobody is left to cast it: it fades and wakes as after any fight.
+* Shared Bread counts whoever lies unconscious (below 0) and wakes them; not the dead, not the stoned. With less than 1
+  health for each it is refused.
+* Ward of the Flesh keeps off weak, poisoned, diseased, paralysed and stoned, from monsters and traps; each ill kept off is
+  one less, counted for each character alone. The haste's weakness still comes.
+* Great Dread leaves out beasts, guards and villagers that mean no harm.
+* Left out of MM's list on purpose: the great leap (a dungeon's way must stay the checker's) and recharging wands (none).
+* Rune stones, up to expert: fire, air, earth, water and Cure Poison; each has a rune stick too. Books and scrolls: all. A
+  master's book, under gilt bands, is sold by Ambrosius in Ritterburg and, for a party that would rather not go to the Order, by
+  the merchant Wendel in Kernavė, one of each a week, whatever the party's path (the agent's choice); no shop has Soften
+  Stone's and Clear Mind's while nothing turns to stone or insane. A book costs 40
+  gold a mana, at least 160; a stone 15 % less; a scroll or a stick a third of the book or the stone. A master's scroll
+  costs 13 gold a mana (Crushing Air and Stone Rain, bought as they can be, 20: a week's one must not fell the old bear
+  cheaply), its stick 15 % less, and has a look of its own (gilt). The charm house in Kernavė has one each of Way Home, Sea of Flames, Crushing Air, Great Dread and the Stone Rain stick,
+  the scriptorium in Ritterburg Call Back, Cure Disease and Shared Bread; the rest are found.
+
+## Learning
+
+**Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`: every school's normal spells, spirit, mind and body too, plan [self-runes](../plan/solved/self-runes.feature.md))
+dropped on a character's paper doll teaches its spell when the character has the school at the spell's rank; the item
+is used up. Learning plays one generic sound for every school (a chime), no character voice: voices come later as a voice set per character, if ever (the user, 2026-12-21; plan [action-sounds](../plan/solved/action-sounds.feature.md)). A spell book or rune stone takes **2 x 2 cells** of the inventory grid (the user, 2026-12-19). **One look per school and rank** (the user, 2026-12-16): every normal fire book looks the same, every
+normal fire rune stone the same; expert fire books share another look, expert fire stones another, and so on for every
+rank and every school. A book's or stone's picture never tells its spell (its name and info do). Each school a class starts with brings its first spell's book or stone in the grid. Reading (letters, rune
+lore) is not checked yet (plan letters-runes).
+
+## The spellbook
+
+**The spellbook** (the user, 2026-12-16; MM6's look, plan magic-normal-spells): a parchment page, one school shown at
+a time. A 3 x 4 grid: the school's framed picture in the first cell, its spells in the other 11, each in a fixed slot
+(the school's rows in spells.tsv's order); a square picture (no circles, no ovals) with the spell's name under it in a
+small font; an unknown spell's slot is empty parchment. The hovered spell shows in full colour, the others in grey at
+0.75 opacity. The known schools' bookmarks down the page's right edge: a picture only, the school's name in a tooltip
+on hover. The right button held on a spell: MM6's info box (left the picture, the school, the mana; right the name,
+what it does, a line per rank). Buttons along the bottom: Quick spell (then a click on a spell sets it; Z on a hovered
+spell does too) and Close.
+**Casting:** C opens the spellbook; Z sets the quick spell. A click casts: a monster spell aims (a click on a monster, Q the closest, Escape cancels), a
+character spell asks whom (a portrait or 1 to 4), the others cast at once. Z casts the selected character's quick
+spell (the next ready one's when it recovers): at the closest monster, on the caster for a character spell. A spell
+costs its mana and its caster waits its recovery (less the speed bonus, as a blow). Bolts fly as glowing balls in the
+school's colour, light round them; a wall, a tree or a building stops them. Damage is the school's type, resisted by
+the monster's resistance.
+
+## Walls
+
+**Walls** (the user, 2026-12-22): a spell that flies (the bolts, Sparks) is stopped by walls and the ground, or bounces
+off them. A spell that hits all round the party (Tremor; the expert fire ring Circle of Flames) works through every wall: each monster in its radius is hit,
+seen or not, and the party is not hurt.
+
+## Buffs
+
+**Buffs:** a spell that lasts is a buff with an end time in game minutes, on the party (Torchlight, Far Sight,
+Feather Fall) or on characters (the resistances on each, Stone Skin, Bless, Life Water, ...). The party's show as
+icons at the view's top left, a character's along its portrait's top; a hover tells the minutes left. A cast again
+renews, never stacks. The message line says when one ends.
+
+## As built
+
+**As built** (plan magic-normal-spells, the implementer's choices, open to change):
+* Without See Life a monster's info hides its health ("? / max", an empty bar) and, below expert, its states.
+* The minimap shows monsters only under Far Sight: every living one as a red dot; the corpses (their loot) from
+  expert; the peaceful ones in yellow from master; at grandmaster armed traps (red) and shut secret doors (white) too.
+* Torchlight's radius by rank: 15, 20, 25, 30 m (the lantern of every night outdoors: 10 m, weaker; Time). Feather Fall prevents a fall's damage (Movement,
+  Falling).
+* Turn Undead (the `undead` column of monsters.tsv): the undead in sight within 30 m flee for its length; at normal
+  only the unhurt; any hit ends it.
+* Steady Mind refuses a new fear while it lasts (nothing frightens yet).
+* Sparks (the user, 2026-12-16; MM6-8's): thrown in a fan, they fall and bounce off the ground and walls, then lie
+  glowing on the ground for 4 seconds of real time (4 game minutes), like mines: the first monster that comes near
+  (0.8 m past its edge) or that one meets in flight takes a spark's damage; unused ones fade.
+
+## Spell scrolls
+
+**Spell scrolls** (the user, 2026-12-20; plan [spell-scrolls](../plan/solved/spell-scrolls.feature.md)): a spell
+cast once from an item, by anyone, no mana. The Christian form a scroll (2 x 1 cells), the Baltic one a rune stick (1 x 2,
+read with rune lore), the same otherwise. Dungeons whose puzzles need a spell (the Sorcerer's proving grounds:
+plan [sorcerer-proofs](../plan/sorcerer-proofs.feature.draft.opus.md); the first, the fire proving grounds in Pagirys,
+needs Fire Bolt; the other three in the three regions of the duke's errand: water Belozersk, earth Medvėgalis, air Ritterburg) have a magic shop in their town that sells the scrolls.
+As built (the implementer's choices, open to change):
+* Every normal spell has both, `scroll_<spell>` and `rune_stick_<spell>` (`items/scrolls.tsv`), cast at level 5,
+  normal rank (an expert spell at expert, a stick only where it has a stone); one look per school. The price: about a third of the book's or the stone's.
+* Cast by dropping it on the paper doll of who reads it (as a potion is drunk): the screen closes, an aimed spell is
+  aimed as from the spellbook. It is gone only once cast: Escape, or no monster in view, keeps it.
+* A scroll needs Letters and Latin (as the spell books), a rune stick rune lore: a Baltic Fighter reads sticks, not
+  scrolls. The insane, and who cannot act or is still recovering, cannot; a cursed one's fumble loses it.
+* The Guild of Fire in Laumkiemis sells sticks of Fire Bolt and Torchlight, the Guild of Air all three air ones, to
+  members as their other wares. Every guild buys scrolls. Kernavė's guilds sell none yet (the magic shop's plan).
+
+## Magic shop
+
+**Magic shop** (the user, 2026-12-21; plan [magic-shop](../plan/solved/magic-shop.feature.md)): open to all, not a
+guild; sells scrolls or rune sticks, rings, amulets, belts, boots, gloves and cloaks, some enchanted, some plain. Shops
+never sell unidentified items. It teaches identify item and repair. Most towns have one; Pagirys does not.
+As built (the implementer's choices, open to change): the first is Kernavė's, Skaistė's charm house in the Baltic
+district by the square. The town serves both faiths, so it sells scrolls and rune sticks. Six enchanted pieces lie beside
+the plain stock, rolled on its rings, amulets, belts, gloves, boots and cloaks from `enchantments.tsv` (treasure level 1 to 3, the great Might, Intellect, Personality and Accuracy among them),
+one of each, dearer by the enchantment's price factor. The roll hangs on the party's names and the week: other pieces
+each First Day ([Trade](trade.md), Restocking). It buys and identifies scrolls, jewellery and armour. With none in Pagirys, the sticks of Fire Bolt for the
+fire proving grounds come from Laumkiemis' Guild of Fire (its members), or from Kernavė by coach.
+Skaistė also has two Potions of the falcon and two of oak bark ([The master potions](alchemy.md#the-master-potions); plan alchemy-master).

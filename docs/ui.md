@@ -1,7 +1,7 @@
 # UI screens
 
 Every screen shares one look, drawn by `src/render/ui_draw.h` (namespace `ui`): framed panels, tiles, ornament bands,
-two-pass text, info boxes (on a right-click), in the RPG's own palette (plan [party-ui](plan/solved/party-ui.feature.md), [design.md](design.md#ui)):
+two-pass text, info boxes (on a right-click), in the RPG's own palette (plan [party-ui](plan/solved/party-ui.feature.md), [design/screens.md](design/screens.md)):
 
 The default look (`wood-iron`; the user, 2026-12-13, plan dark-character-screen): **granite, dark wood and iron**:
 dark oak panels framed in iron with rivets, dark stained wood fields with light text, granite blocks for the buttons
