@@ -2,6 +2,8 @@
 greeting
 Labas, travellers. Sit by the fire. Laumkiemis is small, but no guest leaves it hungry. What would you hear of?
 
+If it is my brother Gedgaudas you want, he trains the young in his tent now, up in the hill fort.
+
 topic village Laumkiemis
 Our village stands where the forest meets the lake Laumežeris. We plough the fields to the west, fish the lake, and
 the forest gives us mushrooms, berries and game.
@@ -16,6 +18,9 @@ topic fort Ąžuolkalnis
 The hill fort to the north-west. In my grandfather's day a chief held it with fifty warriors. The young men
 went to serve the chiefs in the east, and the palisade stood empty for years. Now two of our guards keep it, and the
 smoke of their fire is the first thing I look for in the morning.
+
+My brother Gedgaudas has moved up to them. His tent stands to the left behind the gate, the one with the red pennon. On a
+still day I hear him shout at the boys from here.
 
 topic grove The sacred grove
 East of the village, on the river meadow, stands the old oak. Perkūnas struck it once and it lived. The fire on the

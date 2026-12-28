@@ -1,13 +1,14 @@
-# Gedgaudas, the old warrior: Laumkiemis's training hall, in the elder's house (plan training-hall).
+# Gedgaudas, the old warrior: Laumkiemis's training hall (plan training-hall), his tent in the hill fort (plan training-tent).
 greeting
-Travellers who have seen a fight or two, I can tell by the way you stand. Show me what you have learned, and pay
-for the lesson, and I will teach you to use it.
+You came up the ramp on your own legs, good. Whoever comes up out of breath has had the first lesson. Show me what
+you have learned, and pay for the next, and I will teach you to use it.
 
 trains 10
 
 topic training Training
-Experience is not enough. A blow you have learned in a fight must be made yours, a hundred times in the yard,
-until the arm knows it without you. Past the tenth level I have nothing left to teach: for that, the halls of
+Experience is not enough. A blow you have learned in a fight must be made yours, a hundred times at the post
+before my tent, until the arm knows it without you. My brother's yard was too small for that, and his hens complained.
+Up here only Vykintas does. Past the tenth level I have nothing left to teach: for that, the halls of
 Kernavė.
 
 topic raiders The raiders

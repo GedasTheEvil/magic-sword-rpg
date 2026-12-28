@@ -12,6 +12,7 @@
 # With several people inside, heal, donate, cure and steam are the first one's in npcs.tsv alone (plan proofs-giver).
 id	name	picture	text	coach	heal	donate	cure	steam
 elder	The elder's house	home_baltic
+training_tent	The training tent	training_tent
 tavern	The tavern	tavern_baltic
 smith	The smithy	smithy_baltic
 house_1	Butvilė's house	home_baltic

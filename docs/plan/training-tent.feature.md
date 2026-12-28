@@ -1,6 +1,6 @@
 # Laumkiemis's training tent in the hill fort
 
-Status: draft 2026-12-28, size M, needs nothing first.
+Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs nothing first.
 
 ## Idea
 
@@ -47,9 +47,20 @@ place: the guards are there already, with their small tent and the archery targe
   hall, Ąžuolkalnis), testing.md, where-is-x.md.
 * Saves: nothing; no save keeps a person's building.
 
+## As built (2026-12-28)
+
+* The tent stands at 103.5 119, its way in to the north-east (yaw 144), the door at 105.05 116.86. It has low walls under a slack roof, and,
+  beyond the draft, a shield over two wooden swords by the way in and a red pennon, so that it is told from the gate.
+* There was no practice post among the decor: `practice_post` is a new small model in `village.py`, two of them stand before the tent.
+  The spears are Medvėgalis' `spear_rack`, the bench its `bench`. A trodden path leads from the gate to the way in.
+* Vaidotas says where his brother is in his greeting and in his topic Ąžuolkalnis: no new tile, his pages stay two.
+* No rank is taught in the tent: expert dagger stays with Tautvydas until rank-teachers-at-home.
+* Scenarios: `training-tent`, `training-tent-elder`; of the solved ones `training-hall` and `talk-tile-icons` go to the tent, the elder's half of
+  the latter is `talk-tile-icons-elder`, `talk-tiles-fit` changes persons in the tavern.
+
 ## Play-test
 
-* `tests/play/training-tent.txt`: before the fort's gate, Darius with experience for two levels, 1000 gold. The tent stands left of
-  the gate's way in; the flap opens Gedgaudas' screen; train to level 3 for 150 gold in all.
-* The elder's house: Gedgaudas is not there, the elder says where he is.
+* `bin/game --play tests/play/training-tent.txt`: before the fort's gate, Darius with experience for two levels, 1000 gold. The tent with the
+  red pennon stands left of the gate's way in; its open flap leads to Gedgaudas; train to level 3 for 150 gold in all.
+* The elder's house in the village: Gedgaudas is not there, the elder says where he is.
 * Does the tent look right beside the guards' small one, and is the walk up not too long?

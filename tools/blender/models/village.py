@@ -181,6 +181,10 @@ The guards' things in the hill fort (plan fort-guards), the front to -Y:
   a ridge pole; its front flaps folded back over a dark inside (no way in), pegs and ropes at the sides. Box: the cloth.
 * archery_target: a straw butt 1.1 m across, bound with rope, painted with a red ring and spot on linen, on a three-legged
   stand; four arrows in it. The front (the face shot at) to -Y. Box 1.2 x 0.9 x 1.7.
+* training_tent (plan training-tent): the old warrior's, a big one in guard_tent's style: 6 m across, 5 m deep, 3 m high, low
+  walls under a slack roof, a dagged hem and a red woven band along the edges, its one front flap tied back to the side over
+  a dark inside, a shield and two wooden swords by it, a red pennon on the ridge pole. Box: the cloth; the ropes and pegs outside it.
+* practice_post (plan training-tent): an oak post bound with straw rope, a cross arm, hacked by wooden swords. Box: the post.
 
 Closed, opaque meshes (but for faces other parts hide: `raised`, `sides_only`); textures RGB, albedo x ambient occlusion, no metal (trees.py). Wood grain, plank seams and
 shingle rows are procedural, in object space, by the axis the part runs along (the `_x`, `_y`, `_z` materials).
@@ -218,10 +222,10 @@ MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder"
           "flower_bed_long", "cart", "cart_hay", "cart_broken", "coach", "coach_bow", "bell_broken", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
           "duke_hall", "cave_door", "cellar_door", "timber_frame_house", "izba", "wooden_church", "guild_water", "guild_earth", "guild_body",
           "guild_spirit", "guild_mind", "oak_temple", "guard_tent", "archery_target", "chief_hall", "pirtis", "banya",
-          "grove_temple"]
+          "grove_temple", "training_tent", "practice_post"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
             "cart": 512, "cart_hay": 512, "cart_broken": 512, "bell_broken": 512, "barrel": 512, "barrel_stack": 512,
-            "cellar_door": 512, "guard_tent": 512, "archery_target": 512,
+            "cellar_door": 512, "guard_tent": 512, "archery_target": 512, "practice_post": 512,
             "pirtis": 2048, "banya": 2048, "grove_temple": 2048}  # default 1024
 # Thin parts that would get less than a texel across (glazing bars, hinges): their tag's scale in the unwrap.
 BOOST = {name: {"bar": 1.6, "iron": 1.6} for name in ("timber_frame_house", "izba", "wooden_church")}
@@ -231,6 +235,7 @@ BOOST["chief_hall"] = {"face": 2.5, "sun": 2.0, "shield": 1.6}
 BOOST["grove_temple"] = {"face": 2.0, "sun": 1.6, "sign": 1.6, "tie": 2.0, "cord": 2.5, "bloom": 2.0, "bead": 1.6}
 BOOST["pirtis"] = {"vanta": 1.5, "twig": 2.0, "tie": 1.6, "cord": 2.5, "stalk": 3.0, "seed": 1.6, "cut": 1.3, "rail": 1.6, "hoop": 1.6, "handle": 1.6}
 BOOST["banya"] = {**BOOST["pirtis"], "bar": 1.6, "firewood": 0.8}
+BOOST["training_tent"] = {"band": 1.6, "face": 1.6, "rope": 2.0, "peg": 1.6, "sword": 2.0}
 SHARP = {"timber_frame_house": 40, "wooden_church": 40}  # degrees an edge turns to shade hard; default 60 (round logs)
 SPACING = 16.0  # spread along X in the scene (bake/review only; export is at the origin)
 SINK = 0.2  # posts and stones below the ground
@@ -3229,6 +3234,97 @@ def build_guard_tent(b, M):
     b.add(log((-0.45, -d - 0.5, 0.12), (0.3, -d - 0.55, 0.12), 0.13, n=9), M["herb_brown"], "root", "roll")
 
 
+def build_training_tent(b, M):
+    w, d, h, eave = 3.0, 2.5, 3.0, 1.2  # half across, half deep, the ridge, the walls' height
+    cloth, red, up = M["linen"], M["paint_red"], V((0, 0, 1))
+    over = 3.1  # half the roof's width: a little past the walls
+
+    def slope(t):  # the roof from the ridge (0) to its edge (1), slack between
+        return over * t, h - (h - eave + 0.06) * t - 0.16 * math.sin(math.pi * t)
+    for s in (-1, 1):
+        roof = [slope(k / 7) for k in range(8)]
+        out = [(s * x, z + 0.02) for x, z in roof]
+        inner = [(s * max(0.0, x - 0.03), z - 0.03) for x, z in roof]
+        b.add(extrude(out + inner[::-1], (0, 0, 0), (1, 0, 0), (0, 0, 1), 2 * d + 0.16), cloth, "root", "side")
+        b.add(extrude([(s * w, 0.0), (s * (w - 0.09), eave + 0.02), (s * (w - 0.13), eave + 0.02), (s * (w - 0.04), 0.0)], (0, 0, 0), (1, 0, 0), (0, 0, 1), 2 * d), cloth, "root", "wall")
+        # The hem hanging from the roof's edge, cut in dags, the woven band along it.
+        n, half, z0 = 14, d + 0.08, eave - 0.05
+        hem = [(-half, z0)] + [(-half + half * k / n, z0 - (0.2 if k % 2 == 0 else 0.31)) for k in range(2 * n + 1)] + [(half, z0)]
+        carved(b, hem, (s * (over + 0.005), 0, 0), (0, s, 0), up, 0.03, cloth, "hem")
+        b.add(slab((s * (over + 0.022), 0, z0 - 0.1), (0, half, 0), (0, 0, 0.045), (s * 0.008, 0, 0)), red, "root", "band")
+    # The front in two halves beside the way in, the back whole.
+    edge = [(0.0, h - 0.05)] + [(x, z - 0.05) for x, z in (slope(k / 7) for k in range(1, 7))] + [(w - 0.09, eave)]
+    way = [(0.0, 2.25), (0.62, 1.72), (0.74, 0.0)]
+    for s in (-1, 1):
+        half = [(s * x, z) for x, z in way[::-1] + edge + [(w, 0.0)]]
+        b.add(extrude(half if s < 0 else half[::-1], (0, -d, 0), (1, 0, 0), up, 0.04), cloth, "root", "front")
+    back = [(-w, 0.0), (w, 0.0)] + [(x, z) for x, z in edge[::-1]] + [(-x, z) for x, z in edge[1:]]
+    b.add(extrude(back, (0, d - 0.04, 0), (1, 0, 0), up, 0.04), cloth, "root", "back")
+    b.add(extrude([(-0.95, 0.0), (0.95, 0.0), (0.8, 1.85), (0.0, 2.5), (-0.8, 1.85)], (0, -d + 0.3, 0), (1, 0, 0), up, 0.04), M["pane"], "root", "dark")
+    # The band up both gable edges, linen diamonds woven in it; its like along the way in's foot of the walls.
+    for s in (-1, 1):
+        a, c = V((s * 0.03, -d - 0.09, h - 0.07)), V((s * (over - 0.02), -d - 0.09, eave - 0.07))
+        prev = a
+        for k in range(1, 8):
+            x, z = slope(k / 7)
+            p = V((s * (x - 0.02), a.y, z - 0.07))
+            along = (p - prev) / 2
+            side = V((0, -1, 0)).cross(along).normalized() * 0.075
+            b.add(slab(tuple((p + prev) / 2), tuple(along * 1.01), tuple(side), (0, -0.01, 0)), red, "root", "band")
+            m = (p + prev) / 2 + V((0, -0.013, 0))
+            u, v = along.normalized() * 0.1, side.normalized() * 0.05
+            b.add(extrude([(-1, 0), (0, -1), (1, 0), (0, 1)] if s > 0 else [(-1, 0), (0, 1), (1, 0), (0, -1)], tuple(m), tuple(u), tuple(v) if s > 0 else tuple(v), 0.006), cloth, "root", "face")
+            prev = p
+        b.add(slab((s * (0.78 + w) / 2, -d - 0.026, 0.3), ((w - 0.86) / 2, 0, 0), (0, 0, 0.05), (0, -0.008, 0)), red, "root", "band")
+    # The flap: gathered to the left, tied at the way's side, its foot loose.
+    for k in range(5):
+        t = k / 4
+        top, tie, foot = V((-0.03 - 0.6 * t, -d - 0.07, 2.25 - 0.55 * t)), V((-0.84 - 0.05 * t, -d - 0.11, 1.02)), V((-0.72 - 0.42 * t, -d - 0.09 - 0.05 * (k % 2), 0.05))
+        mid = top.lerp(tie, 0.55) + V((-0.02, -0.05, -0.1))
+        rings = [(tuple(top), 0.035, 0.09), (tuple(mid), 0.06, 0.085), (tuple(tie), 0.05, 0.035), (tuple(tie.lerp(foot, 0.4)), 0.06, 0.07), (tuple(foot), 0.055, 0.09)]
+        b.add(tube(rings, sub=2, n=7, ref=V((0, 1, 0))), cloth, "root", "flap")
+    b.add(tube([((-0.87, -d - 0.12, 0.985), 0.13, 0.115), ((-0.87, -d - 0.12, 1.055), 0.13, 0.115)], sub=1, n=10, ref=V((1, 0, 0))), red, "root", "band")
+    # Poles: posts at the corners, a crossed pair at each end, the ridge pole over them, its pennon.
+    for y in (-d - 0.15, d + 0.15):
+        for s in (-1, 1):
+            b.add(log((s * (w + 0.02), y, -SINK), (s * (w + 0.02), y, eave + 0.06), 0.05, n=7), M["wood_z"], "root", "pole")
+            b.add(log((s * (w + 0.08), y, eave - 0.05), (-s * 0.32, y + s * 0.045, h + 0.32), 0.045, n=7), M["wood_x"], "root", "pole")
+    b.add(log((0, -d - 0.5, h + 0.12), (0, d + 0.4, h + 0.12), 0.05, n=7), M["wood_y"], "root", "ridge")
+    b.add(log((0, -d - 0.42, h + 0.1), (0, -d - 0.42, h + 0.95), 0.025, n=6), M["wood_z"], "root", "pole")
+    carved(b, [(0, 0), (0.42, 0.06), (0.8, 0.02), (0.5, 0.17), (0.82, 0.32), (0.4, 0.29), (0, 0.34)], (0, -d - 0.42, h + 0.57), (1, 0, 0), up, 0.02, red, "pennon")
+    # Ropes and pegs at the sides.
+    for s in (-1, 1):
+        for y in (-d + 0.1, -d / 3, d / 3, d - 0.1):
+            b.add(log((s * (over - 0.02), y, eave - 0.03), (s * (over + 0.8), y * 1.04, 0.05), 0.014, n=4), M["hay"], "root", "rope")
+            b.add(log((s * (over + 0.76), y * 1.04, -0.18), (s * (over + 0.86), y * 1.04, 0.16), 0.03, n=5), M["wood_z"], "root", "peg")
+    # On the front's right half: a round shield over two crossed wooden swords.
+    c = V((1.62, -d - 0.05, 1.02))
+    for s in (-1, 1):
+        u = V((s * math.sin(math.radians(38)), 0, math.cos(math.radians(38))))
+        v, at = V((u.z, 0, -u.x)), c + V((0, -0.02 - 0.012 * s, 0))
+        b.add(slab(tuple(at + u * 0.05), tuple(u * 0.5), tuple(v * 0.032), (0, -0.01, 0)), M["honey_x"], "root", "sword")
+        b.add(slab(tuple(at - u * 0.45), tuple(v * 0.12), tuple(u * 0.022), (0, -0.018, 0)), M["honey_x"], "root", "sword")
+        b.add(log(tuple(at - u * 0.45), tuple(at - u * 0.66), 0.02, n=6), M["honey_x"], "root", "sword")
+    for r, y0, y1, m in ((0.4, -0.05, -0.085, "wood_x"), (0.37, -0.086, -0.095, "paint_red"), (0.25, -0.096, -0.104, "linen"), (0.18, -0.105, -0.112, "paint_red"), (0.1, -0.11, -0.17, "iron")):
+        ends = [(tuple(c + V((0, y0, 0))), r, r), (tuple(c + V((0, y1, 0))), r * (0.55 if m == "iron" else 1), r * (0.55 if m == "iron" else 1))]
+        b.add(tube(ends, sub=1, n=20, ref=V((1, 0, 0))), M[m], "root", "face" if m != "wood_x" else "shield")
+
+
+def build_practice_post(b, M):
+    rnd = random.Random(31)
+    b.add(log((0, 0, -0.4), (0.02, 0, 1.92), 0.1, n=10), M["wood_z"], "root", "post")
+    b.add(log((-0.55, -0.02, 1.36), (0.55, 0.03, 1.4), 0.05, n=8), M["wood_x"], "root", "arm")
+    for z0, z1, r in ((0.62, 1.22, 0.145), (1.5, 1.8, 0.135)):  # straw rope wound round it
+        n = round((z1 - z0) / 0.055)
+        for k in range(n):
+            z, rr = z0 + (z1 - z0) * (k + 0.5) / n, r + rnd.uniform(-0.008, 0.012)
+            b.add(tube([((0.01, 0, z - 0.028), rr - 0.012, rr - 0.012), ((0.01, 0, z), rr, rr), ((0.01, 0, z + 0.028), rr - 0.012, rr - 0.012)], sub=1, n=10, ref=V((1, 0, 0))), M["hay"], "root", "rope")
+    for s in (-1, 1):  # and round the arm's ends
+        b.add(tube([((s * 0.36, 0, 1.38), 0.075, 0.075), ((s * 0.5, 0, 1.38), 0.08, 0.08)], sub=1, n=9, ref=V((0, 1, 0))), M["hay"], "root", "rope")
+    for z, a in ((0.42, 0.2), (0.5, -0.25), (1.29, 0.3)):  # the cuts: pale chips out of the wood
+        b.add(box((0.012, -0.085, z), (0.13, 0.04, 0.03)), M["cut_wood"], "root", "cut")
+
+
 def build_archery_target(b, M):
     zc, r, t = 1.12, 0.55, 0.26  # the butt's middle, radius, thickness
     tilt = math.radians(8)  # leaning back on its stand
@@ -3517,6 +3613,8 @@ def build_banya(b, M):
 BUILDERS = {
     "guard_tent": build_guard_tent,
     "archery_target": build_archery_target,
+    "training_tent": build_training_tent,
+    "practice_post": build_practice_post,
     "log_house": build_log_house,
     "log_house_small": build_log_house_small,
     "log_house_shingle": build_log_house_shingle,

@@ -1,8 +1,8 @@
-# Training hall (plan training-hall): Gedgaudas, the old warrior in the elder's house, trains the selected character's
-# next level for 50 gold a level, up to level 10; without the experience he refuses.
+# Training hall (plan training-hall): Gedgaudas, the old warrior in his tent in the hill fort (plan training-tent), trains the
+# selected character's next level for 50 gold a level, up to level 10; without the experience he refuses.
 map pagirys
-at 230 258
-face 0
+at 106.4 115
+face 144
 gold 500
 xp 1 1000
 wait 3

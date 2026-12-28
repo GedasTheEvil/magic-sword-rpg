@@ -5,7 +5,7 @@ import math
 import random
 
 import bpy
-from interior_parts import beam, bench, bundle, camera, candle, cauldron, draped, haze, hearth, lathe, light, log, mesh, rough_stuff, straw_on, table
+from interior_parts import beam, bench, bundle, camera, candle, cauldron, draped, haze, hearth, lathe, light, log, mesh, rope, rough_stuff, straw_on, table
 from interior_props import *  # noqa: F403
 from mathutils import Vector as V
 
@@ -1394,5 +1394,97 @@ def steward_tent():
     camera((0.0, -0.75, 1.5), (0.02, 3.9, 0.98), 23.5)
 
 
-SCENES = {f.__name__: f for f in (steward_tent, church_planks, church_brick, church_domes, church_bare, temple_baltic, pirtis, banya, guild_fire, guild_air, guild_water, guild_earth, guild_body, guild_spirit, guild_mind,
+def thin_linen():
+    """Undyed linen the day shines through: half of what falls on the outside comes out inside."""
+    mat = rough_stuff("thin_linen", (0.40, 0.325, 0.215), (0.66, 0.565, 0.41), 2.6, 0.003, 0.95, 150)
+    nt = mat.node_tree
+    bsdf = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    through, mix = nt.nodes.new("ShaderNodeBsdfTranslucent"), nt.nodes.new("ShaderNodeMixShader")
+    nt.links.new(bsdf.inputs["Base Color"].links[0].from_socket, through.inputs["Color"])
+    mix.inputs[0].default_value = 0.5
+    nt.links.new(bsdf.outputs[0], mix.inputs[1])
+    nt.links.new(through.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], next(n for n in nt.nodes if n.type == "OUTPUT_MATERIAL").inputs["Surface"])
+    return mat
+
+
+def training_tent():
+    """Gedgaudas' tent in the hill fort (plan training-tent): low linen walls with the sun on them outside, trodden earth, a
+    straw man, a rack of wooden swords and round shields, a bench, spears in the corner, his bed of furs."""
+    random.seed(127)
+    M = Materials()
+    M["thin"] = thin_linen()
+    X, Y, Z, R = 3.0, 5.3, 1.45, 3.2  # half the width, the back, the walls, the ridge
+    floor(M, "earth")
+    straw_on(M["straw"], -X, X, 0.8, Y, 420)
+
+    def slack(u, v, amount):  # hung cloth: creases down from where it is tied, a belly between
+        return amount * (math.sin(math.pi * v) + 0.22 * math.sin(u * 23) * (1 - 0.5 * v) + 0.12 * math.sin(u * 61 + 3 * v))
+    for s in (-1, 1):
+        surface(lambda u, v, s=s: V((s * X * (1 - v), -2.2 + (Y + 2.2) * u, Z + (R - Z) * v - slack(u, v, 0.055))), 150, 24, M["thin"])
+        surface(lambda u, v, s=s: V((s * (X + 0.07 * (1 - v) + slack(u, v, 0.02)), -2.2 + (Y + 2.2) * u, Z * v)), 150, 12, M["thin"])
+        beam((s * (X - 0.015), -2.2, Z - 0.07), (s * (X - 0.015), Y, Z - 0.07), 0.012, 0.13, M["cloth_red"], bevel=0.002)
+        for k in range(14):  # diamonds woven in the band
+            y = -0.1 + 0.4 * k
+            flat([(-0.09, 0), (0, -0.04), (0.09, 0), (0, 0.04)], (s * (X - 0.026), y, Z - 0.07), 1.0, M["cloth_white"], 0.004, (0, 1, 0))
+        for y in (1.35, 2.15, 3.7, 4.5):  # the seams between the linen's widths
+            beam((s * (X - 0.012), y, 0), (s * (X - 0.012), y, Z), 0.022, 0.006, M["flax"], bevel=0.001)
+            rope([(s * X * (1 - v), y, Z + (R - Z) * v - slack((y + 2.2) / (Y + 2.2), v, 0.055) - 0.012) for v in (k / 12 for k in range(13))], 0.011, M["flax"])
+        for y in (0.6, 2.9, Y - 0.12):  # posts and rafters
+            log((s * (X - 0.08), y, 0), (s * (X - 0.08), y, Z + 0.02), 0.04, M["pale"])
+            log((s * (X - 0.06), y, Z - 0.02), (-s * 0.1, y, R - 0.04), 0.035, M["pale"])
+    log((0, -2.2, R - 0.07), (0, Y, R - 0.07), 0.05, M["pale"])
+
+    def back(u, v):
+        x = 1.04 * X * (2 * u - 1)  # a little past the side walls: no gap in the corners
+        top = Z + (R - Z) * (1 - abs(2 * u - 1))
+        return V((x, Y + 0.05 * math.sin(u * 40) * (1 - v) * 0.5 + slack(u, v, 0.03), top * v))
+    surface(back, 120, 30, M["thin"])
+    for x in (-2.0, -1.0, 0.0, 1.0, 2.0):
+        log((x, Y - 0.012, 0), (x, Y - 0.012, Z + (R - Z) * (1 - abs(x) / X)), 0.011, M["flax"])
+    beam((-X, Y - 0.02, 0.34), (X, Y - 0.02, 0.34), 0.012, 0.13, M["cloth_red"], bevel=0.002)
+    for k in range(15):
+        flat([(-0.09, 0), (0, -0.04), (0.09, 0), (0, 0.04)], (-2.8 + 0.4 * k, Y - 0.031, 0.34), 1.0, M["cloth_white"], 0.004)
+    # the rack before the back wall: wooden swords hung by their guards, shields over and under
+    x0, x1, y = -1.35, 0.75, Y - 0.5
+    for x in (x0, x1):
+        beam((x, y, 0), (x, y, 1.78), 0.07, 0.07, M["beam"])
+        beam((x, y - 0.32, 0.03), (x, y + 0.3, 0.03), 0.07, 0.06, M["beam"])
+    for z in (1.02, 1.68):
+        block(M["beam"], (x0 - 0.12, y - 0.05, z), (x1 + 0.12, y + 0.03, z + 0.06), 0.008)
+    for i in range(6):
+        sword(M, (x0 + 0.25 + 0.32 * i, y - 0.1, 1.1), 1.0 if i != 4 else 0.8, wooden=True)
+    for i, (x, col, sign, ink) in enumerate(((-0.98, "red", "rays", "chalk"), (-0.3, "board", "half", "red"), (0.38, "chalk", "spears", "red"))):
+        round_shield(M, (x, y - 0.09, 1.72), 0.29, col, sign, sign_mat=ink)
+    # the straw man, a ring trodden round him
+    straw_man(M, (1.42, 3.75, 0), -16, 1.8)
+    # the bed on the left: a low frame, straw, furs on it
+    for yy in (2.35, 4.35):
+        beam((-2.75, yy, 0.14), (-1.65, yy, 0.14), 0.1, 0.12, M["board"])
+    for x in (-2.75, -1.65):
+        beam((x, 2.3, 0.2), (x, 4.4, 0.2), 0.09, 0.12, M["board"])
+    block(M["sack"], (-2.7, 2.38, 0.14), (-1.7, 4.32, 0.32), 0.06)
+    fur_throw(M, [(-2.74, 2.34, 0.35), (-1.62, 2.34, 0.35), (-1.62, 3.75, 0.35), (-2.74, 3.75, 0.35)], "fur_brown", 9000)
+    fur_throw(M, [(-1.60, 2.34, 0.35), (-1.60, 3.75, 0.35), (-1.56, 3.75, 0.12), (-1.56, 2.34, 0.12)], "fur_brown", 2600)
+    fur_throw(M, [(-2.7, 3.72, 0.36), (-1.68, 3.72, 0.36), (-1.68, 4.35, 0.42), (-2.7, 4.35, 0.42)], "fur_grey", 4000)
+    # the bench on the right, a jug and mug, a strip of linen for knuckles; spears in the corner; a bucket
+    form(M, 1.35, 2.7, 2.55, 2.9, 0.45)
+    jug((1.62, 2.74, 0.46), 0.085, 0.25, M["clay"], 2.6)
+    mug(M, (1.86, 2.68, 0.46), 0.045, 0.11, "pale")
+    bolt(M, (2.15, 2.72, 0.5), "cloth_white", 0.22, 0.05)
+    for x, lean_x in ((2.32, 0.10), (2.5, 0.02), (2.66, -0.05)):
+        spear(M, (x, Y - 0.75, 0), (x + lean_x - 0.15, Y - 0.32, 1.95), 0.016)
+    bucket(M, (-1.05, 3.0, 0), 0.16, 0.28)
+    sword(M, (0.35, 2.95, 0.03), 1.0, 0, lean(90) @ lean(-62, "Y"), wooden=True)
+    ring((0.05, 3.15, 0.0), 0.95, 0.012, M["clay_dark"])
+    # the sun on the tent's right side, the sky all round, the open flap behind the camera
+    light("SUN", (6, 2, 8), 10, (1.0, 0.80, 0.52), 0.02, (0.6, 2.9, 0))
+    for at, power in (((-6, 2.5, 4.0), 330), ((0, Y + 3.5, 2.5), 230)):
+        light("AREA", at, power, (0.74, 0.86, 1.0), 4.0, (0, 2.5, 1.2))
+    fill(95, (-0.5, -1.4, 2.1), (0.1, 3.6, 0.7), (1.0, 0.92, 0.78), 1.6)
+    haze(0.008)
+    camera((0.0, -0.75, 1.6), (0.02, 3.9, 1.13), 23.5)
+
+
+SCENES = {f.__name__: f for f in (training_tent, steward_tent, church_planks, church_brick, church_domes, church_bare, temple_baltic, pirtis, banya, guild_fire, guild_air, guild_water, guild_earth, guild_body, guild_spirit, guild_mind,
                                   hall_duke, hall_chief, terem, hall_commander, herb_house, charm_house, scriptorium, drill_hall)}

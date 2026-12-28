@@ -148,10 +148,10 @@ TEST_CASE("training-hall: the talk file's `trains MAX` line and its errors") {
 	CHECK(parseErrors("greeting\nHi.\ntrains 10\ntrains 12\n").size() == 1);
 }
 
-TEST_CASE("training-hall: Gedgaudas in the elder's house trains to level 10: his offer, the Train tile") {
+TEST_CASE("training-hall: Gedgaudas in his tent trains to level 10: his offer, the Train tile") {
 	const NpcRow* row = tables().npc("gedgaudas");
 	REQUIRE(row != nullptr);
-	CHECK(row->building == "elder");
+	CHECK(row->building == "training_tent");
 	const Talker talker{row, &shippedTalk().at(row->talk), nullptr};
 	CHECK(talker.talk->trains == 10);
 	Party p = party(experienceFor(2));
@@ -165,7 +165,7 @@ TEST_CASE("training-hall: Gedgaudas in the elder's house trains to level 10: his
 	CHECK(act1.then == TalkAct::Then::Stay);
 	CHECK(act1.message == p.members[0].name + " trains to level 2 for 50 gold: 5 skill points");
 	CHECK(p.members[0].level == 2);
-	// The elder's other people train no one.
+	// His brother the elder trains no one.
 	const NpcRow* elder = tables().npc("vaidotas");
 	const Talker vaidotas{elder, &shippedTalk().at(elder->talk), nullptr};
 	CHECK(std::ranges::none_of(talkOptions(vaidotas, p, tables(), partyTables()), [](const TalkOption& o) {

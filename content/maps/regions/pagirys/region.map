@@ -252,6 +252,13 @@ decor palisade_gate 120.58 125.18 yaw 34.9
 decor guard_tent 116.5 100.5 yaw 325
 decor archery_target 95.6 108 yaw 90
 decor barrel 120.4 103.2
+# Gedgaudas' training tent (plan training-tent) in the south-west, its way in to the fort's middle, clear of Skomantas' path and
+# of Vykintas' line of shots; before it a bench and two practice posts, beside it the spears. The earth there is trodden.
+decor training_tent 103.5 119 yaw 144
+decor bench 103.5 115.2 yaw 144
+decor practice_post 102.9 112.8 yaw 130
+decor practice_post 99.6 114.3 yaw 105
+decor spear_rack 108.7 121.3 yaw 144
 decor palisade 113.78 128.11 yaw 11.8
 decor palisade 107.85 128.37 yaw 353.3
 decor palisade 102.14 126.75 yaw 334.9
@@ -1521,6 +1528,7 @@ decor reeds 153.52 357.21 yaw 196.2
 
 # The buildings' doors (plan village-map): their screens stay "Nobody answers the door yet" until plan village-npcs.
 door 230 255.85 screen elder yaw 180
+door 105.05 116.86 screen training_tent yaw 324 # in the hill fort (plan training-tent)
 door 244.11 261.85 screen tavern yaw 145
 door 253.02 289.48 screen smith yaw 72
 door 245.56 300.54 screen house_1 yaw 40

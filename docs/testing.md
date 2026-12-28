@@ -123,6 +123,7 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 | `monster-conditions` | the old bear stunned, frightened off and back, calmed home, killed (plan monster-conditions) |
 | `spell-scrolls` | Darius, no magic: a Fire Bolt scroll refused (no letters), a rune stick aimed, dropped with Escape, aimed again and cast with Q (plan spell-scrolls) |
 | `training-hall` | Gedgaudas trains the selected character's next level for gold, up to 10; refuses without the experience (plan training-hall) |
+| `training-tent`, `-elder` | from the hill fort's gate to Gedgaudas' tent and in, two levels trained; the elder's house has Vaidotas alone, who says where he is (plan training-tent) |
 | `archer-practice` | the hill fort's archer shoots at his target, the arrows stick in it (plan archer-practice) |
 | `animals-fight-back` | a cow in Pagirys' pen struck lightly butts the party, below half its health it runs (plan animals-fight-back) |
 | `bull` | the bull of test-animals beside the party: calm, a click refused; struck, he butts (plan bull) |

@@ -1,0 +1,20 @@
+# Plan training-tent: the elder's house has only Vaidotas, who says where his brother trains; his tiles still take two pages.
+map pagirys
+at 230 257.8
+face 0
+wait 3
+use
+wait 2
+expect screen == building
+expect npc == vaidotas
+expect talk_pages == 2
+tile vaidotas
+wait 1
+shot greeting
+tile more
+wait 1
+shot page2
+tile fort
+wait 1
+expect topic == fort
+shot fort

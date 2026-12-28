@@ -15,7 +15,7 @@
 # One in a building with a model too (plan fort-church) can follow the party and stay where it leaves him.
 id	name	role	info	portrait	building	talk	model	texture	size	facing	speed	speaks	fights	moves
 vaidotas	Vaidotas	the elder	Vaidotas, the elder of Laumkiemis. He has seen seventy winters and settles the village's quarrels.		elder								
-gedgaudas	Gedgaudas	the old warrior	Gedgaudas, the elder's brother. He fought the Order's raiders in his youth; now he trains the village's young men in the elder's yard.		elder								
+gedgaudas	Gedgaudas	the old warrior	Gedgaudas, the elder's brother. He fought the Order's raiders in his youth; now he trains the village's young men in a tent in the hill fort.		training_tent								
 eitvilas	Eitvilas	a hunter	Eitvilas, a hunter. He knows the forest east of the river better than anyone.		tavern								
 rimgaile	Rimgailė	the tavern keeper	Rimgailė keeps the karčema. Whatever is said in the village, she hears it first.		tavern								
 tautvydas	Tautvydas	the smith	Tautvydas, the smith. Bog iron from the raistas becomes his axes and ploughshares.		smith								

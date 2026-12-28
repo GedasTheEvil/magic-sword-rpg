@@ -1,13 +1,12 @@
-# Plan talk-tile-icons: the elder's house. Gedgaudas's Train tile for each character: the price with a coin, the
-# experience missing, the cap, the purse too short; a greyed tile's click does nothing. Vaidotas's quest (the scroll)
-# and Join tile (page 2): a member, the purse too short.
+# Plan talk-tile-icons: Gedgaudas' tent (plan training-tent). His Train tile for each character: the price with a coin, the
+# experience missing, the cap, the purse too short; a greyed tile's click does nothing.
+# Vaidotas' quest and Join tiles: talk-tile-icons-elder.
 map pagirys
-at 230 257.8
-face 0
+at 106.4 115
+face 144
 gold 2320
 xp 1 45000
 xp 4 6000
-award 4 guild_fire
 wait 5
 key F
 wait 2
@@ -61,12 +60,3 @@ tile train
 wait 2
 expect level 4 == 2
 expect gold == 20
-tile vaidotas
-wait 2
-expect npc == vaidotas
-# The lessons and Join tiles come first since plan talk-tiles-order: on the first page.
-expect talk_page == 1
-shot join-member
-key 1
-wait 2
-shot join-gold-short

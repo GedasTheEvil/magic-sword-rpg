@@ -1,5 +1,6 @@
 # Plan talk-tiles-fit: the elder's tiles do not fit the action bar: More (1/2) before Leave; More and the wheel turn the
-# page, wrapping; a tile taken on page 2 keeps page 2; another person starts at page 1.
+# page, wrapping; a tile taken on page 2 keeps page 2; another person starts at page 1 (the tavern:
+# the elder is alone since plan training-tent).
 map pagirys
 at 230 257.8
 face 0
@@ -36,11 +37,20 @@ expect talk_page == 2
 wheel 30 30 1
 wait 2
 expect talk_page == 2
-tile gedgaudas
-wait 2
-expect npc == gedgaudas
-expect talk_page == 1
 key Escape
 wait 2
 expect screen == game
 expect talk_page == 0
+go door tavern
+use
+wait 2
+tile eitvilas
+wait 2
+expect talk_pages == 2
+tile more
+wait 2
+expect talk_page == 2
+tile rimgaile
+wait 2
+expect npc == rimgaile
+expect talk_page == 1

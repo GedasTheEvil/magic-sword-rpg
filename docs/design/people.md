@@ -44,7 +44,7 @@ boards, tiles or brick in the halls of the duke, the prince and the chief; tiles
 | Churches, temple, baths | `church_planks` (Kernavė), `church_brick` (Ritterburg), `church_domes` (Belozersk); `temple_baltic`; `pirtis`, `banya` |
 | Guilds, both of a school share one | `guild_fire`, `guild_air`, `guild_water`, `guild_earth`, `guild_body`, `guild_spirit`, `guild_mind` |
 | Halls | `hall_duke`, `hall_chief`, `terem`, `hall_commander` |
-| Of their own | `granary`, `herb_house`, `charm_house`, `scriptorium`, `drill_hall`, `steward_tent` |
+| Of their own | `granary`, `herb_house`, `charm_house`, `scriptorium`, `drill_hall`, `steward_tent`, `training_tent` |
 
 The first person inside is picked, and nobody speaks by themselves, but for a refusal ("You don't understand Baltic.",
 "Members only.") and those with more than one greeting in their talk file (the rulers and the duke's steward: it tells
@@ -113,7 +113,8 @@ hunters with a bow, an axe and fur armour): in Laumkiemis Norbutas stands on the
 Gintaras walks the street. Walkers like the others, one talk file for the three. Attacked, they shoot, come nearer and strike
 with the axe: stronger than the party at the start. They do not help against monsters yet.
 Two more keep the hill fort Ąžuolkalnis (plan [fort-guards](../plan/solved/fort-guards.feature.md)): Skomantas walks from the fort to
-the village well and back, the archer Vykintas stands in the fort by his target; a tent there is theirs. **Practice** (plan archer-practice, the user 2026-12-26: "sometimes attacks it,
+the village well and back, the archer Vykintas stands in the fort by his target; a tent there is theirs. The big one with the red pennon is Gedgaudas', who trains
+levels (plan training-tent; [party.md](party.md#levels-at-a-training-hall)), two practice posts and the spears before it. **Practice** (plan archer-practice, the user 2026-12-26: "sometimes attacks it,
 sometimes stops"; numbers the agent's): his `walker` line names the target (`practice X,Z`: a decor there, a clear line of flight, an archer
 by his npcs.tsv `fights`; the checker looks). He shoots 3 to 6 arrows, 1.5 to 4 s apart, stands easy 20 to 40 s, and again. The arrows stick in
 the face for 20 s; they are for the eye and the ear alone, harm nobody and are not saved. He holds his shot while the party or a

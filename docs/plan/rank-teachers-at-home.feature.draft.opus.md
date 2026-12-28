@@ -31,7 +31,7 @@ knowledge and the training halls' levels (`trains MAX`).
   goes to Gailius, the smith of Medvėgalis, who sells staves.
 * Knowledge, memberships and a training hall's levels are no skills: they may share a roof with either (Vaidotas sells the
   Guild of Fire's membership). Gedgaudas only trains levels: he moves to a tent of his own (plan
-  [training-tent](training-tent.feature.draft.opus.md); either plan can come first). Hartwig keeps his levels and `learn armsmaster`, `learn bodybuilding`.
+  [training-tent](training-tent.feature.md); either plan can come first). Hartwig keeps his levels and `learn armsmaster`, `learn bodybuilding`.
 * Every town keeps the ranks it teaches today, so no journey gets longer.
 
 These teachers stay as they are: Tarvydas (his house; without `learn staff`), Milda (her house, no shop), Tikhon (his izba), Tverdislav (the terem),

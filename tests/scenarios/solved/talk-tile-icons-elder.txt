@@ -1,0 +1,19 @@
+# Plan talk-tile-icons: the elder's house. Vaidotas's quest (the scroll) and Join tile: a member, the purse too short.
+map pagirys
+at 230 257.8
+face 0
+gold 20
+award 4 guild_fire
+wait 5
+key F
+wait 2
+expect screen == building
+key 4
+wait 2
+expect npc == vaidotas
+# The lessons and Join tiles come first since plan talk-tiles-order: on the first page.
+expect talk_page == 1
+shot join-member
+key 1
+wait 2
+shot join-gold-short
