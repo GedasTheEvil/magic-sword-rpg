@@ -593,8 +593,8 @@ and mind at expert only from Ambrosius's books, plan [magic-expert](plan/solved/
 Vėjas air, Rusnė water, Žygaudas earth, Hedwig body, Morta spirit, Lubomir mind; each teaches its school and meditation,
 the expert guilds the expert rank. The memberships, 50 gold: the steward Daugirdas Fire and Air, Milena Water and Mind,
 Skirgaudas Earth and Spirit, Father Dietmar Body; one bought in Laumkiemis counts here too. Self schools (spirit, mind, body) have guilds on both
-sides, Baltic ones only in larger Baltic towns. Whether the other path's guild refuses after the path choice: plan
-[path-hostility](plan/path-hostility.feature.draft.opus.md). Membership shows on the Awards page, under Guilds.
+sides, Baltic ones only in larger Baltic towns. The other path's guilds serve on after the path choice, at the
+prices of the party's [reputation](#reputation). Membership shows on the Awards page, under Guilds.
 Medvėgalis (plan [pagan-shops](plan/solved/pagan-shops.feature.md); the agent's choice) has the Guild of Earth, the school of
 its proving grounds, its rank grandmaster (he teaches so far; its wares stay at expert): Visvaldas sells the Stone Skin and Tremor rune stones and rune sticks, no books; Gedvydė, in her
 house by the green, sells the membership (the same one as Kernavė's).
@@ -1905,7 +1905,8 @@ the Balts' (the party's own is Vilkakalnis).
   forest is a `sacred X Z RADIUS NAME...` line of region.map, its name shown on entering; `animal` in monsters.tsv says what
   counts as one. So far: the grove of Medvėgalis, with three crows (the agent's choice).
 * The path (`choosePath`, `pathChosen`; plan [path-choice](plan/solved/path-choice.feature.md)): Christian +20
-  with the Order and -20 with the Balts, pagan the other way round.
+  with the Order and -20 with the Balts, pagan the other way round. Whether the refused side turns hostile follows from
+  this number alone, no rule of its own (the user, 2026-12-28): from 0 it falls to Unfriendly, from -5 or below to Hated.
 
 **What it does.** Prices: 1 % a point, at most 25 %, on buying, selling, repairs and a new skill's fee, on top of the
 haggle and the tongue's 30 %; a shop never buys for more than it asks. Everything with a fixed price stays (a rank
@@ -2089,7 +2090,7 @@ menu over a game keeps the map's track, a house its region's. Tracks fade into e
    names by their homeland ([game-lore.md](game-lore.md#classes-and-homelands)). The fort's arc up to the path choice is decided
    (the user, 2026-12-26; [game-lore.md](game-lore.md#vilkakalnis)); open: what follows it, but for the late game's magic sword
    (the user, 2026-12-28; [game-lore.md](game-lore.md#the-magic-sword)). After the path choice the other
-   side's guards turn hostile, its villagers do not: betrayal, not enmity
+   side feels betrayed; it turns hostile only by its [reputation](#reputation) (the user, 2026-12-28)
    ([game-lore.md](game-lore.md#the-path-and-betrayal)).
 4. Alchemy: the mixing rules. Decided so far (the user, 2026-12-20): [Alchemy](#alchemy) (five basic colours, white
    and dark, the elements, grey, the table). Built since: the master and the grey

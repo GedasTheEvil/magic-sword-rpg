@@ -214,9 +214,9 @@ fort, a dungeon) and skips the land between them.
 
 The user, 2026-12-17 (confirmed). Choosing a path is choosing a side, and the side not chosen feels betrayed. A
 Christian missionary in the party who follows the Pagan path turns from his faith (apostasy, intended), and the old
-gods' people see a party gone to the Order the same way. After the choice, in the other side's lands, villagers are not
-hostile but guards are. This is not the bitter enmity both sides feel for the devil worshippers: it is betrayal (plan
-[path-hostility](plan/path-hostility.feature.draft.opus.md)).
+gods' people see a party gone to the Order the same way. After the choice the other side thinks
+worse of the party, and attacks it only when its reputation there falls to Hated (the user, 2026-12-28;
+[design.md](design.md#reputation)). This is not the bitter enmity both sides feel for the devil worshippers: it is betrayal.
 
 The Order's betrayal is also a lost investment (the user, 2026-12-20): it promoted the party's Missionary (through Father Dietmar
 in Kernavė) and paid for the craftsmen of the fort's church, hoping for a church of its own in the pagan lands. A party that then turns Pagan gives that
