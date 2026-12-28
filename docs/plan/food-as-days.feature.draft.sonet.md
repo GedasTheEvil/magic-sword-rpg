@@ -11,6 +11,7 @@ The user, 2026-12-28:
 * The number does not depend on who eats.
 * "Resting in the map consumes 1 food in a normal map (town). 2 food in a hostile map (fort before cleanup, desert of Saturnians, ...), 3
   food in a dungeon."
+* "Taverns should fill 10 days in Kernave and the 3 large towns, 7 days in Laumkiemis."
 * "Saves are not important yet."
 
 Today food is meals: a rest or a day on foot eats one for each member not dead or stoned, less the cook's.
@@ -28,13 +29,14 @@ Today food is meals: a rest or a day on foot eats one for each member not dead o
   | indoor map (dungeon, cave) | 3 |
 
 * Too little food for the place's rest: refused, as now ("Not enough food.").
+* Taverns fill up to: Laumkiemis 7 (was 5); Kernavė, Ritterburg, Belozersk and Medvėgalis 10 (were 7).
 * A tavern's room, the coach and waiting: no food, as now.
 
 The agent's choices, open to change:
 
 * The cook: a rest eats 1 less, never below 1. So it helps in hostile maps and dungeons, not in towns or on the road.
 * A new party has 5 food (12 meals were 3 days; a dungeon rest now takes 3).
-* The taverns keep their days (5 and 7). The price is a day's: today's meal price x 4 (8 gold and 12 gold), so a fill for four costs as now.
+* The price is a day's: today's meal price x 4 (8 gold in Laumkiemis and Medvėgalis, 12 in the others), so a day for four costs as now.
 
 ## Plan
 
@@ -46,8 +48,8 @@ The agent's choices, open to change:
   the rest run take the place. The place comes from the loaded map, asked in one function.
 * `src/rules/travel.*`: `roadFood` is the days (after the guide's `roadDays`). Prompt: "Travel to Kernavė? It takes 5 days and 5 food."
 * `src/rules/shops.*`: `mealsMissing` becomes `daysMissing` = the tavern's days - food. Messages: "Bought 4 days of food for 32 gold", "Not
-  enough gold: 4 days of food cost 32". The tile's "Food for 5 days: 32 gold" stays (the price of the missing days).
-* `shops.tsv`: `meal` becomes gold a day (rename the column if cheap). `hirelings.tsv`: the cook's `meals` 2 becomes 1, its text "A rest eats
+  enough gold: 4 days of food cost 32". The tile's "Food for 7 days: 32 gold" stays (the price of the missing days).
+* `shops.tsv`: `days` 7 for `rimgaile`, 10 for `aldona`, `kunigunde`, `lyubava`, `ringaile`. `meal` becomes gold a day (rename the column if cheap). `hirelings.tsv`: the cook's `meals` 2 becomes 1, its text "A rest eats
   1 food less, never below 1."
 * `START_FOOD` 5. Bar info box: "Food: 5 days" ("1 day"). Rest screen: "Food: 5 (a rest here eats 2)".
 * Saves: nothing converted. The tag `food` stays, so an old save loads and its number is read as days. No new version.
