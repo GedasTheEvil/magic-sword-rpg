@@ -38,7 +38,7 @@ wear 4 leather_armour
 wear 4 leather_boots
 quick 4 fire_bolt
 wait 1
-expect alive == 43
+expect alive == 57
 shot before
 attack
 key Z

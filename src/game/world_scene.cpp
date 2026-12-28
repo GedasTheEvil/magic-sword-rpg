@@ -28,8 +28,10 @@
 #include <format>
 #include <functional>
 #include <limits>
+#include <map>
 #include <numbers>
 #include <print>
+#include <string>
 #include <utility>
 
 namespace {
@@ -841,6 +843,16 @@ bool UseMover(Indoors& indoors, const Tables& tables, const Party& party, const 
 	return t.result != Triggered::Result::None;
 }
 
+// A map's shown name by its directory's name (plan village-horde: its title, "The old mine"). Read once: a door in
+// reach asks every frame.
+const std::string& TitleOfMap(const std::string& map) {
+	static std::map<std::string, std::string> titles;
+	const auto [it, added] = titles.try_emplace(map);
+	if (added)
+		it->second = mapTitle(Paths::findDir(CONTENT_DIR "maps", map));
+	return it->second;
+}
+
 // Where a door leads, and whether it is an exit (plan classic-mouse-mode's info box, DoorHint).
 DoorWay DoorWayOf(const World& world, const Tables& tables, int door) {
 	const auto at = static_cast<size_t>(door);
@@ -856,7 +868,7 @@ DoorWay DoorWayOf(const World& world, const Tables& tables, int door) {
 		screen = d.screen;
 		map = d.map;
 	}
-	return {screen.empty() ? displayName(map) : buildingName(tables, screen), exit};
+	return {screen.empty() ? TitleOfMap(map) : buildingName(tables, screen), exit};
 }
 
 // What a door in reach says on the message line.

@@ -350,10 +350,22 @@ TEST_CASE("fort-steward: the village is clear of nykštukai with its rats and ba
 	done(p, "fort_way");
 	done(p, "fort_tent");
 	talk(p, "fort_village");
-	CHECK(met(p, {"village_road", "mine_"}).empty()); // one by the ramp's foot yet
+	CHECK(
+		met(p, {"village_road", "village_ramp", "mine_"}).empty()
+	); // the green, the lane, the church yet (plan village-horde)
 	const auto place = [&] { return restPlace(s.land.text.header, false, asks(p)); };
 	CHECK(place() == RestPlace::Hostile);
-	CHECK(met(p, {"village_road", "village_ramp"}) == std::vector<std::string>{"fort_village"});
+	const std::vector<std::string> all{
+		"village_road",
+		"village_ramp",
+		"village_track",
+		"village_west",
+		"village_green",
+		"village_lane",
+		"village_east",
+		"village_church"
+	};
+	CHECK(met(p, all) == std::vector<std::string>{"fort_village"});
 	CHECK(talk(p, "fort_village").said == quest("fort_village").done);
 	CHECK(place() == RestPlace::Normal);
 }

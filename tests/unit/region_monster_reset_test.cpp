@@ -184,7 +184,7 @@ TEST_CASE("region-monster-reset: Vilkakalnis' holders and Belozersk's old bear s
 		CHECK(m.once == holds);
 		held += holds ? 1 : 0;
 	}
-	CHECK(held == 16);
+	CHECK(held == 24);
 	for (const PlacedMonster& m : town->text.monsters) {
 		CAPTURE(m.line);
 		CHECK(m.once == (m.id == "bear_old"));

@@ -6,6 +6,7 @@
 #include "../../src/rules/awards.h"
 #include "../../src/rules/party_create.h"
 #include "../../src/rules/quests.h"
+#include "../../src/rules/reputation.h"
 #include "../../src/rules/game_state.h"
 #include "../../src/rules/save_game.h"
 #include "../../src/rules/save_slots.h"
@@ -234,6 +235,8 @@ TEST_CASE("promotion-quests: the last piece does the quest: its share, the gold,
 	CHECK(has(partyTables(), party, 3, "promotion_sorcerer_elementalist"));
 	CHECK_FALSE(has(partyTables(), party, 0, "promotion_sorcerer_elementalist"));
 	CHECK(has(partyTables(), party, 0, "quest_four_proofs"));
+	CHECK(reputation(party, "duke") == 1); // plan village-horde: the old gods' temple in the duke's city
+	CHECK(reputation(party, "baltic") == 2);
 }
 
 TEST_CASE(

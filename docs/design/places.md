@@ -119,7 +119,8 @@ the agent's, open to change): the party's own land, east of Pagirys, 5 days on f
 * **Plots** (all empty now, the ground level and kept clear by `decor.py`): `village_west`, `village_road`, `village_north`, `village_east`, `fort_west`,
   `fort_south`, `fort_east` for any building; `dwelling` on the hilltop; `church` by the village, on the burnt holy building's place. The steward's tent stands on `dwelling` until it is built.
   `fixed` is added to `dwelling` and `church` by the plans that bring their buildings.
-* **Who holds it.** The village (easy at level 9): rats, bats, three diggers. The ramp, the gate, the yard and the hall (fair, a rest between two
+* **Who holds it.** The village (plan village-horde; the user, 2026-12-28: "a real infestation"): 17 nykštukai, 15 diggers, a fighter
+  and a smith, in groups that do not see each other (each fair at level 9), rats, bats. The ramp, the gate, the yard and the hall (fair, a rest between two
   fights): diggers, fighters, smiths, the headman. By the mine's mouth two diggers and a fighter. Wolves in the north-east. Every enemy has a key that begins
   with `village_`, `fort_` or `mine_`: a quest that wants a place cleared asks for the keys, since the same kinds live in all three.
 * **Clues of the scouts**, no name to them: a fire a year or two old in the wood behind the hill, by it a foreign buckle; a scroll in an unknown

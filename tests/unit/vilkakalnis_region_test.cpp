@@ -163,7 +163,7 @@ TEST_CASE(
 			CHECK(m.key.starts_with(high ? "fort_" : m.z < 150.f ? "mine_" : "village_"));
 		}
 	}
-	CHECK(howMany("village_") >= 10);
+	CHECK(howMany("village_") >= 24);
 	CHECK(howMany("fort_") >= 8);
 	const auto& all = land.region.text.monsters;
 	const auto headman = std::ranges::find(all, "nykstukas_headman", &PlacedMonster::id);
@@ -270,4 +270,33 @@ TEST_CASE("no burnt ruin of Vilkakalnis hangs in the air") {
 			}
 	}
 	CHECK(ruins > 40);
+}
+
+TEST_CASE(
+	"village-horde: 17 nykstukai hold the village, in groups out of each other's sight; the added ones go for good"
+) {
+	const Land& land = vilkakalnis();
+	const RegionText& text = land.region.text;
+	std::vector<const PlacedMonster*> horde;
+	int count = 0, gated = 0;
+	for (const PlacedMonster& m : text.monsters)
+		if (m.id.starts_with("nykstukas") && m.key.starts_with("village_")) {
+			horde.push_back(&m);
+			count += m.count;
+			const auto gate = text.gates.find(m.line);
+			gated += gate != text.gates.end() && gate->second.until == "fort_village" ? m.count : 0;
+		}
+	CHECK(count == 17);
+	CHECK(gated == 14); // a party that had cleared the three of before does not find new ones
+	for (const PlacedMonster* a : horde)
+		for (const PlacedMonster* b : horde) {
+			CAPTURE(a->key);
+			CAPTURE(b->key);
+			const float apart = std::hypot(a->x - b->x, a->z - b->z);
+			CHECK((apart < 6.f || apart > 20.f)); // one group, or farther than a digger sees
+		}
+}
+
+TEST_CASE("village-horde: the mine's door says the map's title") {
+	CHECK(mapTitle(std::string("content/maps/dungeons/vilkakalnis-mine")) == "The old mine");
 }

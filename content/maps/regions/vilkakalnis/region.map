@@ -188,9 +188,18 @@ chest cellar 261.05 231.97 level 2 yaw 320
 
 # ---- who holds it. The keys tell the steward's quests (plan fort-steward) what belongs where: village_*, fort_*, mine_*. Keep them.
 # `once`: they never come back, or they would overrun the fort the party rebuilds (plan region-monster-reset).
-# The village: easy for a party of level 8 to 10.
+# The village: full of nykštukai (plan village-horde), 17 in groups that do not see each other; each group fair for a party of
+# level 8 to 10, the whole of it not at once. The new ones are gone for a party that cleared it before (`until`).
 monster nykstukas 209 256 count 2 radius 2 id village_road once
 monster nykstukas 254 262 id village_ramp once
+monster nykstukas 239 224 count 2 radius 2 id village_track once until fort_village
+monster nykstukas 199 299 count 2 radius 2 id village_west once until fort_village
+monster nykstukas_fighter 230 278 wander 2 id village_green_guard once until fort_village
+monster nykstukas 229 281 count 2 radius 2 id village_green once until fort_village
+monster nykstukas 228 306 count 3 radius 2.5 id village_lane once until fort_village
+monster nykstukas 267 283 count 2 radius 2 id village_east once until fort_village
+monster nykstukas_smith 281 303 wander 2 id village_church_smith once until fort_village
+monster nykstukas 283 306 id village_church once until fort_village
 monster rat_giant 212 318 count 3 radius 3 id village_rats once
 monster rat_plague 260 312 id village_plague_rat once
 monster rat_giant 226 226 count 2 radius 2 id village_north_rats once

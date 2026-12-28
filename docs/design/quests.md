@@ -55,7 +55,8 @@ A whole quest pays 8000 experience each, about what a party of level 10 needs fo
   fort and the promotion are part two, plan [fort-church](../plan/fort-church.feature.draft.opus.md); Dietmar does not speak of it.
 * Sorcerer to Elementalist, "The four proofs", a quarter each: Girstautas, an old sorcerer in Kernavė's temple of the old
   gods, who does nothing else there (the user, 2026-12-28; plan proofs-giver). Only the Proof of fire can be had so far, and
-  only it has a hint topic; the others: plan [sorcerer-proofs](../plan/sorcerer-proofs.feature.draft.opus.md).
+  only it has a hint topic; the others: plan [sorcerer-proofs](../plan/sorcerer-proofs.feature.draft.opus.md). Done, it brings +1 with the duke and
+  +2 with the Balts (the user, 2026-12-28).
 * Herbalist to Alchemist, "Spirit of Alchemy", a quarter each: Milda, the žiniuonė of Medvėgalis. A reagent of each of the five
   colours; five different normal potions; one of every expert potion; two different master potions,
   bought from Skaistė in Kernavė (plan [alchemy-master](../plan/solved/alchemy-master.feature.md)), who is no master
@@ -108,7 +109,7 @@ numbers are the agent's). Mantrimas, a dry, proud townsman, stands in the duke's
 * "The way up", given on arrival (he speaks up himself): every `fort_*` enemy dead. 500 gold, 2000 experience.
 * "The tent": put up by the old fire pit on the hilltop, on the plot `dwelling`. 500 experience; the road is open for good. He lives inside it from then on
   (`moves` in npcs.tsv: a building and the quest that moves a person there): a person the game needs is never a walker, who could be killed (the user, 2026-12-28).
-* "The village", asked for in the tent: every nykštukas of `village_*` dead, not the rats and bats. 300 gold, 1500 experience; a rest on the land eats
+* "The village", asked for in the tent: every nykštukas of `village_*` dead, not the rats and bats. 500 gold, 2500 experience; a rest on the land eats
   1 food from then on.
 
 * "The old mine", after the village (plan [vilkakalnis-mine](../plan/solved/vilkakalnis-mine.feature.md)): every nykštukas in the mine dead, not the vermin. 300 gold, 2000 experience.
