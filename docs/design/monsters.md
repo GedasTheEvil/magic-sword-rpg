@@ -28,7 +28,9 @@ night), for shots and spells too. Speed, health, armour and resistances do not c
 hour is read from the clock at each look and each blow, nothing is saved. The monster info box shows the hour's attack and
 damage and, from expert Identify monster as they are, "Stronger: at night", "Weaker: in daylight".
 
-Tables (plan data-tables): one row per tier, MM's families of three (`rat`, `rat_giant`, `rat_plague`); ids stay
+## The table and the reused models
+
+One row per tier (plan data-tables), MM's families of three (`rat`, `rat_giant`, `rat_plague`); ids stay
 fixed, names may change; maps name monsters and decor by id. A row: model, texture, size (largest dimension, metres),
 facing, clip list, and MM's combat numbers (hp, armour, attack, damage dice, speed, xp, a resistance in percent per
 damage type, [Combat](combat.md)). Rat and bat have their three tiers (the plague rat's texture a tint of the giant rat's);
@@ -66,14 +68,14 @@ column `voice` of monsters.tsv. Cows and donkeys have no cry of flight.
 Two kinds of dog (plan animal-models, the user 2026-12-23), alike but for looks: the red-brown **village spitz** (`dog`)
 and the bigger wolf-grey **laika** (`dog_laika`), a northern hunting dog; mixed in every town, more laikas in the Slavic
 north. No husky masks, no Shiba white: dogs of this land. A **bull** (`bull`, plan bull; the user, 2026-12-26: just a flavour)
-grazes with one herd of each of the five regions: dark chestnut, near black in front, a crest over the shoulders; the strongest of the
+grazes with one herd of each of the regions: dark chestnut, near black in front, a crest over the shoulders; the strongest of the
 farm animals. **Donkeys** are rare here: one by a carter's cart in Kernavė,
 one by the traders' carts in Belozersk.
 
 ## The forest's game
 
 **The forest's game** (plan forest-wildlife, 2026-12-26; numbers, places and coats the agent's, open to change): in the
-woods of all five regions, away from roads, doors and wolves, one or two herds each, a **stag** (1.3 m at the withers, dark, a
+woods of the regions, away from roads, doors and wolves, one or two herds each, a **stag** (1.3 m at the withers, dark, a
 shaggy neck, antlers) with two to four **deer** (hinds, 1.1 m), and lone **foxes** (0.4 m). One herd lives in the sacred grove of
 Medvėgalis, where a kill costs the party its good name. Timid as the farm animals, with a wide `shy` (14, 10 and 9 m) and faster than
 the party walks: they are game for a bow. A herd runs together: one that takes flight, or is struck, takes all of it within 20 m
@@ -197,6 +199,8 @@ Bandits stand upright and broad and are slower than the party walks; thieves go 
 But for the captain the wounded flee. The first of a family to see the party shouts (`shout` in monsters.tsv, one of its lines, in the
 message line), a bandit with a "hey", a thief with a whistle; they have no talk screen. One model for each family (`outlaws.py`), the gear picked by the texture as the nykštukai's. On the
 test map test-outlaws; their lairs are plans of their own.
+
+## People and items
 
 NPCs and villagers are MPFB humans like the party's (`doll_body.py` presets).
 Items (`media/models/items/`): weapons, missiles, potions, chests, rings, amulets.

@@ -32,13 +32,18 @@ class DocHints(unittest.TestCase):
         return p.returncode, p.stderr
 
     def test_asks_once_per_doc(self):
-        code, err = self.run_hook("Edit", {"file_path": str(self.root / "src/ui/inventory.cpp")})
+        code, err = self.run_hook("Edit", {"file_path": str(self.root / "src/render/ui_draw.cpp")})
         self.assertEqual(code, 2)
         self.assertIn("docs/ui.md", err)
-        self.assertEqual(self.run_hook("Edit", {"file_path": str(self.root / "src/ui/map_view.cpp")})[0], 0)
+        self.assertEqual(self.run_hook("Edit", {"file_path": str(self.root / "src/game/shop_page.cpp")})[0], 0)
         code, err = self.run_hook("Write", {"file_path": "/x/tests/play/a-plan.txt"})
         self.assertEqual(code, 2)
         self.assertIn("docs/testing.md", err)
+
+    def test_maps_point_to_their_own_file(self):
+        code, err = self.run_hook("Edit", {"file_path": "/r/content/maps/regions/pagirys/region.map"})
+        self.assertEqual(code, 2)
+        self.assertIn("docs/design/maps.md", err)
 
     def test_read_already(self):
         with open(self.transcript, "a") as f:
@@ -47,7 +52,7 @@ class DocHints(unittest.TestCase):
         self.assertEqual(self.run_hook("Edit", {"file_path": "/r/content/maps/town.map"})[0], 2)
 
     def test_mention_outside_a_tool_call_is_no_read(self):
-        self.assertEqual(self.run_hook("Edit", {"file_path": "/r/src/ui/a.cpp"})[0], 2)
+        self.assertEqual(self.run_hook("Edit", {"file_path": "/r/src/game/rest_screen.cpp"})[0], 2)
 
     def test_subagent_has_its_own_thread(self):
         sub = self.root / "s1/subagents/agent-a1.jsonl"
@@ -55,12 +60,12 @@ class DocHints(unittest.TestCase):
         sub.write_text(tool_use("Read", {"file_path": "/r/docs/modeling.md"}) + "\n")
         self.assertEqual(self.run_hook("mcp__blender__execute_blender_code", {"code": "x"}, agent="a1")[0], 0)
         self.assertEqual(self.run_hook("mcp__blender__execute_blender_code", {"code": "x"})[0], 2)
-        self.assertEqual(self.run_hook("Edit", {"file_path": "/r/src/ui/a.cpp"}, agent="a2")[0], 2)
+        self.assertEqual(self.run_hook("Edit", {"file_path": "/r/src/game/rest_screen.cpp"}, agent="a2")[0], 2)
 
     def test_other_files_pass(self):
-        for path in ["/r/src/sim/monster.cpp", "/r/docs/ui.md", "/r/tests/unit/save_test.cpp", "/r/tests/play/README.md"]:
+        for path in ["/r/src/sim/monster.cpp", "/r/src/render/sky.cpp", "/r/docs/ui.md", "/r/tests/unit/save_test.cpp", "/r/tests/play/README.md"]:
             self.assertEqual(self.run_hook("Edit", {"file_path": path})[0], 0, path)
-        self.assertEqual(self.run_hook("Bash", {"command": "echo hi > src/ui/a.cpp"})[0], 0)
+        self.assertEqual(self.run_hook("Bash", {"command": "echo hi > src/game/screen.h"})[0], 0)
 
     def test_bad_input_passes(self):
         p = subprocess.run([sys.executable, "-I", str(HOOK)], input="not json", capture_output=True, text=True)

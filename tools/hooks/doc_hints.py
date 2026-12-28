@@ -17,9 +17,9 @@ from pathlib import Path
 # (path pattern, doc, what to read in it). The first match wins.
 RULES = [
     (r"(^|/)tests/play/[^/]+\.txt$", "docs/testing.md", "\"Play by hand\" and docs/plans.md#implemented"),
-    (r"(^|/)src/ui/", "docs/ui.md", "the parts the screen uses (canvas, colours, fonts, tooltip)"),
+    (r"(^|/)src/(render/ui|game/([^/]*_)?screens?\.|game/[^/]*_page\.)[^/]*$", "docs/ui.md", "the parts the screen uses (canvas, colours, fonts, tooltip)"),
     (r"(^|/)src/.*save[^/]*\.(cpp|h)$", "docs/development.md", "\"Save games\""),
-    (r"(^|/)content/maps/", "docs/design.md", "\"World\" (outdoor and indoor maps)"),
+    (r"(^|/)content/maps/", "docs/design/maps.md", "the kind of map you change (region or indoor), chests, traps"),
     (r"(^|/)tools/blender/models/", "docs/modeling.md", "the steps, tools and format conventions"),
 ]
 BLENDER_TOOL = re.compile(r"^mcp__blender__execute_blender_code")

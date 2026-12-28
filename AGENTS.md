@@ -15,7 +15,7 @@ for another commit) in `tmp/baseline`, with no `git stash` and no worktree (the 
 
 ## The game
 A first-person party RPG in the spirit of Might and Magic 6 to 8. What it is and the decisions taken so far:
-[docs/design.md](docs/design.md). A design question the doc does not answer is the user's: ask, then write the answer
+[docs/design.md](docs/design.md), an index: read only the file of `docs/design/` you need. A design question the doc does not answer is the user's: ask, then write the answer
 into the doc. Do not copy names, characters, maps, art, text or music from those games: the world and its content are
 our own.
 

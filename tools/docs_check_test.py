@@ -1,4 +1,5 @@
-"""Tests of tools/docs_check.py's scenario rule (plan scenario-command-table): python3 -I tools/docs_check_test.py"""
+"""Tests of tools/docs_check.py: the scenario rule (plan scenario-command-table), the files and their size (plan
+docs-design-split). python3 -I tools/docs_check_test.py"""
 
 import os
 import sys
@@ -76,6 +77,24 @@ class ScenarioTablesTest(unittest.TestCase):
         problems = self.check(code=CODE.replace("CommandDef{", "Row{"))
         self.assertEqual(len(problems), 1)
         self.assertIn("no command row found", problems[0])
+
+
+class FilesTest(unittest.TestCase):
+    def test_the_design_folder_and_the_glossary_are_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            os.makedirs(os.path.join(tmp, "docs/design"))
+            for f in ["glossary.md", "remodeling.md", "shot.png", "design/maps.md"]:
+                open(os.path.join(tmp, "docs", f), "w", encoding="utf-8").close()
+            self.assertEqual(docs_check.default_docs(tmp),
+                             ["docs/glossary.md", "docs/design/maps.md", "readme.md", "AGENTS.md"])
+
+    def test_a_doc_too_long(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            for name, size, bad in [("a.md", 100, False), ("b.md", 101, True), ("glossary.md", 101, False)]:
+                path = os.path.join(tmp, name)
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write("x" * size)
+                self.assertEqual(bool(docs_check.check_size(path, limit=100)), bad, name)
 
 
 if __name__ == "__main__":

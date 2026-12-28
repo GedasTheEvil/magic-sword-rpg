@@ -7,14 +7,11 @@
 
     tools/docs_check.py [FILE.md ...]
 
-Default files: docs/*.md, readme.md, AGENTS.md, tools/editor/readme.md. Plans are not checked (solved ones are
-history), nor glossary.md (tests/unit/docs_test.cpp checks its Code column) or remodeling.md (history). The zone
-table of docs/levels.md is checked by docs_test.cpp.
+Default files: docs/*.md, docs/design/*.md, readme.md, AGENTS.md. Plans are not checked (solved ones are history), nor
+remodeling.md (history).
+* Size (plan docs-design-split): a doc over MAX_BYTES is split by subject into a subfolder, as docs/design.md was; LONG_DOCS
+  are read by grep or written by a tool, never read whole.
 * Rows: no term of docs/glossary.md and no feature of docs/where-is-x.md twice.
-* The player manual (docs/manual/*.html, plan player-manual): every `class="name"` text must still be in one of the
-  game's strings (src/) or texts (content/texts/), so a renamed monster, item or skill does not live on in it; every local `src` and `href`
-  must resolve.
-
 * Scenario commands and fields (plan scenario-command-table): the tables COMMANDS and FIELDS of
   src/core/scenario_script.cpp and the ones of docs/testing.md (Commands, Fields) name the same.
 
@@ -27,7 +24,10 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SKIPPED_DOCS = {"glossary.md", "remodeling.md"}
+SKIPPED_DOCS = {"remodeling.md"}
+DOC_FOLDERS = ["docs", "docs/design"]
+MAX_BYTES = 60000
+LONG_DOCS = {"glossary.md", "where-is-x.md", "release-notes.md"}
 # Backticked words that are examples or outside names, not the code's: the code style's case names, the launcher
 # scripts, a git setting, a pattern.
 ALLOWED = {"CamelCase", "camelBack", "UPPER_CASE", "KEY_CHARS", "ignoreRevsFile", "xxxRect", "WAYLAND_DISPLAY"}
@@ -45,10 +45,9 @@ IDENTIFIER = re.compile(
 )
 
 
-def default_docs():
-    docs = sorted(f"docs/{f}" for f in os.listdir(os.path.join(ROOT, "docs")) if f.endswith(".md"))
-    docs = [d for d in docs if os.path.basename(d) not in SKIPPED_DOCS]
-    return docs + ["readme.md", "AGENTS.md"]
+def default_docs(root=ROOT):
+    docs = [f"{d}/{f}" for d in DOC_FOLDERS for f in sorted(os.listdir(os.path.join(root, d))) if f.endswith(".md")]
+    return [d for d in docs if os.path.basename(d) not in SKIPPED_DOCS] + ["readme.md", "AGENTS.md"]
 
 
 def prose_lines(path):
@@ -124,45 +123,11 @@ def check_identifiers(path, words):
     return problems
 
 
-MANUAL = "docs/manual"
-MANUAL_NAME = re.compile(r'class="name">([^<]+)<')
-MANUAL_LINK = re.compile(r'(?:src|href)="([^"#:]+)(?:#[^"]*)?"')
-STRING = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
-
-
-def game_strings():
-    """The string literals of src/ and the lines of content/texts/: every name the player can read."""
-    files = subprocess.run(
-        ["git", "ls-files", "--", "src", "content/texts"], cwd=ROOT, capture_output=True, text=True, check=True
-    ).stdout.split()
-    strings = []
-    for f in files:
-        with open(os.path.join(ROOT, f), encoding="utf-8", errors="replace") as text:
-            if f.endswith((".cpp", ".h")):
-                strings += STRING.findall(text.read())
-            elif f.endswith(".txt"):
-                strings += text.read().splitlines()
-    return strings
-
-
-def check_manual():
-    if not os.path.isdir(MANUAL):
+def check_size(path, limit=MAX_BYTES):
+    size = os.path.getsize(path)
+    if size <= limit or os.path.basename(path) in LONG_DOCS:
         return []
-    strings = game_strings()
-    problems = []
-    for page in sorted(f for f in os.listdir(MANUAL) if f.endswith(".html")):
-        path = os.path.join(MANUAL, page)
-        with open(path, encoding="utf-8") as f:
-            lines = f.readlines()
-        for n, line in enumerate(lines, 1):
-            for name in MANUAL_NAME.findall(line):
-                word = re.compile(r"(?<![A-Za-z])" + re.escape(name.strip()) + r"(?![A-Za-z])")
-                if not any(word.search(s) for s in strings):
-                    problems.append(f"{path}:{n}: \"{name.strip()}\" is not in the game's strings (src/, content/texts/)")
-            for target in MANUAL_LINK.findall(line):
-                if not os.path.exists(os.path.join(MANUAL, target)):
-                    problems.append(f"{path}:{n}: {target} does not exist")
-    return problems
+    return [f"{path}: {size} bytes, over {limit}: split it by subject into a subfolder (as docs/design/), an index in its place"]
 
 
 # The tables merged by union (.gitattributes, plan append-conflicts): two lanes that edit one row leave it twice.
@@ -228,12 +193,12 @@ def main(argv):
     words = code_words()
     problems = []
     for doc in docs:
-        problems += check_anchors(doc) + check_identifiers(doc, words)
+        problems += check_anchors(doc) + check_identifiers(doc, words) + check_size(doc)
     for doc in argv or [f"docs/{name}" for name in ROW_KEYS]:
         if os.path.basename(doc) in ROW_KEYS:
             problems += check_rows(doc)
     if not argv:
-        problems += check_manual() + check_scenario_tables()
+        problems += check_scenario_tables()
     for p in problems:
         print(p)
     if problems:

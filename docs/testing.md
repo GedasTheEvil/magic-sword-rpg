@@ -20,7 +20,7 @@ reaches it. A scenario is for what needs the game running (drawing, timing, inpu
 
 ## Map check
 
-`bin/mapcheck [-v] MAPDIR...` (plan map-check, design.md Maps, Check details): every map playable, the body moved by
+`bin/mapcheck [-v] MAPDIR...` (plan map-check, [design/maps.md](design/maps.md#check-details)): every map playable, the body moved by
 the movement itself. `make check` runs it on `content/maps/`: no error and no warning on a shipped map. The broken maps
 in `tests/maps/` are `tests/unit/map_check_test.cpp`'s (a one-way drop, a door behind its own switch, links without a
 way back, an arrival in a crawlspace); `bin/mapcheck tests/maps/*` shows their errors. `tests/maps/bog-pool` is not

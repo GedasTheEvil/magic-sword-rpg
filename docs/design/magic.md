@@ -3,7 +3,7 @@
 Part of the [design](../design.md): the spells, learning and casting them, the spellbook, buffs, scrolls, the magic shop.
 
 The spells of the elemental (fire, air, water, earth) and self (spirit, mind, body) schools: the normal rank (plan
-[magic-normal-spells](../plan/solved/magic-normal-spells.feature.md); open question 1), then the expert one (below). One row per spell in
+[magic-normal-spells](../plan/solved/magic-normal-spells.feature.md)), then the expert and master ones (below). One row per spell in
 `content/tables/spells.tsv`: school, rank, mana, recovery, target and the per-rank amount, size and length. Names and
 effects are our own.
 
@@ -95,14 +95,23 @@ change): learned and cast by an expert of the school and above.
   cheaply), its stick 15 % less, and has a look of its own (gilt). The charm house in Kernavė has one each of Way Home, Sea of Flames, Crushing Air, Great Dread and the Stone Rain stick,
   the scriptorium in Ritterburg Call Back, Cure Disease and Shared Bread; the rest are found.
 
+## Where spells come from
+
+The user, 2026-12-15: spells are learned from two sources. The Christian towns sell spell books (letters and a tongue to read
+them). The Baltic magic shops sell **rune stones** (rune lore to read them) for fire, air, water and earth at normal and
+expert rank, for the normal spells of spirit, mind and body (the user, 2026-12-20) and for Cure Poison (an expert spell). Mind,
+spirit and body from expert rank up (Cure Poison aside) come only from the Christian books; the master spells of every school
+come from books only, no stones (the user, 2026-12-27). Grandmaster ranks and Light / Dark follow the party's path
+([The path](party.md#the-path)).
+
 ## Learning
 
 **Learning:** a spell book (`teaches` column) or a rune stone (`runes.tsv`: every school's normal spells, spirit, mind and body too, plan [self-runes](../plan/solved/self-runes.feature.md))
 dropped on a character's paper doll teaches its spell when the character has the school at the spell's rank; the item
 is used up. Learning plays one generic sound for every school (a chime), no character voice: voices come later as a voice set per character, if ever (the user, 2026-12-21; plan [action-sounds](../plan/solved/action-sounds.feature.md)). A spell book or rune stone takes **2 x 2 cells** of the inventory grid (the user, 2026-12-19). **One look per school and rank** (the user, 2026-12-16): every normal fire book looks the same, every
 normal fire rune stone the same; expert fire books share another look, expert fire stones another, and so on for every
-rank and every school. A book's or stone's picture never tells its spell (its name and info do). Each school a class starts with brings its first spell's book or stone in the grid. Reading (letters, rune
-lore) is not checked yet (plan letters-runes).
+rank and every school. A book's or stone's picture never tells its spell (its name and info do). Each school a class starts with brings its first spell's book or stone in the grid. Its reader needs its
+letters and tongue, or rune lore ([Knowledge](skills.md#knowledge); plan letters-runes).
 
 ## The spellbook
 
@@ -144,7 +153,7 @@ renews, never stacks. The message line says when one ends.
   Falling).
 * Turn Undead (the `undead` column of monsters.tsv): the undead in sight within 30 m flee for its length; at normal
   only the unhurt; any hit ends it.
-* Steady Mind refuses a new fear while it lasts (nothing frightens yet).
+* Steady Mind refuses a new fear while it lasts.
 * Sparks (the user, 2026-12-16; MM6-8's): thrown in a fan, they fall and bounce off the ground and walls, then lie
   glowing on the ground for 4 seconds of real time (4 game minutes), like mines: the first monster that comes near
   (0.8 m past its edge) or that one meets in flight takes a spark's damage; unused ones fade.
@@ -164,7 +173,7 @@ As built (the implementer's choices, open to change):
 * A scroll needs Letters and Latin (as the spell books), a rune stick rune lore: a Baltic Fighter reads sticks, not
   scrolls. The insane, and who cannot act or is still recovering, cannot; a cursed one's fumble loses it.
 * The Guild of Fire in Laumkiemis sells sticks of Fire Bolt and Torchlight, the Guild of Air all three air ones, to
-  members as their other wares. Every guild buys scrolls. Kernavė's guilds sell none yet (the magic shop's plan).
+  members as their other wares. Every guild buys scrolls. Kernavė's guilds sell none, the magic shop there does.
 
 ## Magic shop
 

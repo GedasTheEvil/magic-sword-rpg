@@ -8,7 +8,7 @@ Vaidotas, the herb woman Žieda, the smith Tautvydas, the tavern keeper Rimgail�
 
 ## Tables
 
-**Tables.** `buildings.tsv` (id: a door's `screen`, its name, the text before anyone is picked, all that shows with
+`buildings.tsv` (id: a door's `screen`, its name, the text before anyone is picked, all that shows with
 nobody inside: the granary) and `npcs.tsv` (id, name, role, the right-click's info, portrait, building or none, talk,
 and a walker's model, texture, height, facing and pace). What a person says: `content/talk/<talk>.txt`, plain lines:
 `greeting`, `line` (a pool, one at random: the nameless villagers share one file) and `topic ID TITLE`, each followed
@@ -32,7 +32,7 @@ portraits side by side, their names under them, the buttons one below the other,
 ## The insides
 
 **The insides** (plan [building-pictures](../plan/solved/building-pictures.feature.md); the list and the grouping are the
-agent's choice): 37 pictures, a trade's told from another's at a glance, and the people by how they build. The user,
+agent's choice): a trade's picture is told from another's at a glance, and the people by how they build. The user,
 2026-12-26: Balts and Slavs are equally well off, both above poverty, the Germans may be a bit richer. The higher the status, the
 better the room and its floor: clay in the common people's homes, of every people, and in every stable (tiles or boards there never: the horses would not like them); tiles or boards may lie in shops;
 boards, tiles or brick in the halls of the duke, the prince and the chief; tiles or brick in churches. It is a fantasy game, not a history lesson: colour and mood come first.
@@ -44,7 +44,7 @@ boards, tiles or brick in the halls of the duke, the prince and the chief; tiles
 | Churches, temple, baths | `church_planks` (Kernavė), `church_brick` (Ritterburg), `church_domes` (Belozersk); `temple_baltic`; `pirtis`, `banya` |
 | Guilds, both of a school share one | `guild_fire`, `guild_air`, `guild_water`, `guild_earth`, `guild_body`, `guild_spirit`, `guild_mind` |
 | Halls | `hall_duke`, `hall_chief`, `terem`, `hall_commander` |
-| Of their own | `granary`, `herb_house`, `charm_house`, `scriptorium`, `drill_hall` |
+| Of their own | `granary`, `herb_house`, `charm_house`, `scriptorium`, `drill_hall`, `steward_tent` |
 
 The first person inside is picked, and nobody speaks by themselves, but for a refusal ("You don't understand Baltic.",
 "Members only.") and those with more than one greeting in their talk file (the rulers and the duke's steward: it tells
@@ -85,7 +85,7 @@ agent's choice): the Germans Wendel (merchant), Hartwig (master at arms), the co
 Slavs Radko (fur trader), Milena (interpreter), the miller Zhdan and young Zlata. The townsfolk and the two traders speak
 only their district's tongue (a trader knows the Olden tongue's basics: trade at 30 % worse prices, no talk); Hartwig and
 Milena speak the Olden tongue too. The church has its priest, Father Dietmar
-(Links, Church and temple).
+([Church and temple](travel.md#church-and-temple)).
 
 ## Portraits
 
@@ -101,7 +101,7 @@ party or another walker within 0.6 m in front of it stops it; after 3 s waiting 
 party (a box, never stood on). Space or F within 2.5 m (and 60 degrees of the look), or a click on one in reach, opens
 its talk box over the view (its portrait, name, greeting, topics); it turns to the party. Attacked, they all turn
 monster (Combat, Monsters' temper); clips `att` and `die` for it. Not yet: day and night (plan time-of-day), walkers
-fleeing monsters, hiring.
+fleeing monsters.
 
 ## Village guards
 

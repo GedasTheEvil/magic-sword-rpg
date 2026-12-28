@@ -25,13 +25,13 @@ from its `speed`. A spell is an action with its own recovery ([Magic](magic.md))
 
 ## Attacking
 
-**Attacking:** Q attacks the closest monster in view; a click on a monster attacks that one (not an animal: [Animals](monsters.md#animals); in free look the one under
+Q attacks the closest monster in view; a click on a monster attacks that one (not an animal: [Animals](monsters.md#animals); in free look the one under
 the crosshair). The selected character acts if it is ready and can make the blow, else the next one after it in party
 order (wrapping round) that is ready and can (plan [q-skips-archers](../plan/solved/q-skips-archers.bug.md)); a click
 on a portrait picks who acts next. In reach it melees; out of reach it shoots with its ranged slot (a visible missile
 that can miss, about 30 m, no ammo, MM's); one without a ranged weapon is passed over and spends nothing. Nobody ready
 can: nothing is spent, and the message line says the selected (else the first ready) one cannot reach it. Z casts the selected (or next ready) character's quick spell ([Magic](magic.md)).
-Monster magic: its own later plan.
+Monsters' magic: [Monsters that cast](#monsters-that-cast).
 
 ## Monsters that shoot
 

@@ -95,15 +95,15 @@ hours. A height over the land (a hill fort's top) stands in the wind. A river mu
 (loudest at night) by the distance to it (`sound` lines), silent 45 m past it. Rain lies over it all and hushes the birds
 and crickets by up to 0.8. Spring is the loudest; in autumn few birds and crickets, in winter none, nor frogs: a breeze
 is left. The caves have a bed of their own: `cave` (drips, a draught; the bat and the bog cave), `cave_dry` (the draught
-alone; the fire proving grounds). In a house (a building's screen) nature is silent. Everything fades over 2.5 s. The
+alone; the fire proving grounds, the mine). In a house (a building's screen) nature is silent. Everything fades over 2.5 s. The
 ambience has the effects' volume, no slider of its own.
 
 ## Music
 
 Music (plan map-music): one looped track per map, calm and half ambient, no tavern jigs, by the people of the land:
 `baltic_1` Pagirys, `baltic_2` Kernavė and Medvėgalis, `medieval_1` Ritterburg, `slavic_1` Belozersk (a medieval
-stand-in until a Slavic one is found), `dungeon_1` the bat cave, `dungeon_2` the bog cave, `dungeon_3` the fire proving
-grounds; `medieval_2` and `slavic_2` wait for new maps. `menu` plays on the title and in the party's creation; the main
+stand-in until a Slavic one is found), `dungeon_1` the bat cave, `dungeon_2` the bog cave and Vilkakalnis, `dungeon_3` the
+fire proving grounds and the mine; `medieval_2` and `slavic_2` wait for new maps. `menu` plays on the title and in the party's creation; the main
 menu over a game keeps the map's track, a house its region's. Tracks fade into each other (1.5 s). A map without a line:
 `medieval_1` outdoors, its exit region's or `dungeon_1` indoors; `music none`: silence (the test maps). A missing file:
 `medieval_1`, one line in the log. Only CC0 tracks.

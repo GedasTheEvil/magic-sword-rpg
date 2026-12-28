@@ -67,9 +67,13 @@ A whole quest pays 8000 experience each, about what a party of level 10 needs fo
 to the tier 3 row of the party's path, with that row's awards; it is offered only once the party has a path. The
 quests and their givers: plan [third-promotions](../plan/third-promotions.feature.draft.opus.md).
 
-The first map's: the herb woman Žieda, 5 chanterelles and 5 bilberries (60 gold, 150 experience, a healing potion);
+## The first map's quests
+
+The herb woman Žieda, 5 chanterelles and 5 bilberries (60 gold, 150 experience, a healing potion);
 the elder Vaidotas, the rats round the granary and the barns (150 gold, 300 experience); the hunter Eitvilas, every
 bat in the bat cave (200 gold, 500 experience, his bow).
+
+## The duke's call
 
 A quest with no giver is the party's from a new game, with no tile (plan
 [invitation-letter](../plan/solved/invitation-letter.feature.md)): "Answer the duke's call", its bring goal's item (the
@@ -131,7 +135,7 @@ all lands of that faction; it is the whole party's, a character's homeland does 
 
 ## Whose land
 
-**Whose land.** A region's `faction` line; an indoor map has its exit region's unless it names its own. The agent's
+A region's `faction` line; an indoor map has its exit region's unless it names its own. The agent's
 choice: Pagirys and Medvėgalis the Balts', Kernavė the duke's (his city). The fort Ąžuolkalnis lies on Pagirys' map and is
 the Balts' (the party's own is Vilkakalnis).
 
@@ -153,7 +157,7 @@ the Balts' (the party's own is Vilkakalnis).
 
 ## What it does
 
-**What it does.** Prices: 1 % a point, at most 25 %, on buying, selling, repairs and a new skill's fee, on top of the
+Prices: 1 % a point, at most 25 %, on buying, selling, repairs and a new skill's fee, on top of the
 haggle and the tongue's 30 %; a shop never buys for more than it asks. Everything with a fixed price stays (a rank
 trainer, healing, donations, identifying, food, beds, a guild's fee). At Hated the faction's walkers and guards attack on
 sight; keepers behind a door still serve. They calm on the party's next arrival once it is Hated no more, but a
@@ -161,5 +165,5 @@ village the party attacked stays hostile (Combat, Monsters' temper).
 
 ## Where it shows
 
-**Where it shows.** The Stats page's Reputation line (band and faction, of the land the party is in), and a message
+The Stats page's Reputation line (band and faction, of the land the party is in), and a message
 when it moves: "Reputation with the Balts falls: Unfriendly".

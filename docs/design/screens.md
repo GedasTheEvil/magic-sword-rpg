@@ -55,7 +55,7 @@ The character's screen (plan inventory-screen; rework decided with the user 2026
 2026-12-14, plan [full-screen-screens](../plan/solved/full-screen-screens.feature.md)), the bar stays. MM7's layout: the grid on the left, a tall
 paper doll panel on the right (a rendered room behind the figure), buttons under the grid: Stats, Skills, Inventory,
 Exit. Info shows on a right-click only, MM6-8's way: no hover tooltips; the info box shows while the right button is held and goes on release (user 2026-12-13, plan
-right-click-info). The paper doll is MM6's: no slot wells, a figure per portrait (8, the head matching the face), items drawn on
+right-click-info). The paper doll is MM6's: no slot wells, a figure per portrait (the head matching the face), items drawn on
 the body; armour looks the same on every figure (one base body, pose and proportions; not MM7's per-sex armour). The
 bodies, items and room are rendered in Blender from one camera so the layers line up (`tools/paper_doll.py`). Drawn
 back to front: the cloak and the ranged weapon (slung on the back), the figure, body armour, boots, gloves, belt,

@@ -31,7 +31,7 @@ Under Water Walk (plan [water-walk](../plan/solved/water-walk.feature.md)) the p
 surface, from where it is that deep; monsters still stop at the shore. 10 game minutes before the end, out over deep water, the
 message line warns. When it ends there the water carries the party back to where it last stood on the ground of this map
 (saved; else the nearest shore), also from the foot of a bank too steep to climb: a short fade, a tenth of everyone's maximum health lost, never the last point.
-Water walking comes as the expert water spell Water Walk (the user, 2026-12-15).
+Water Walk is an expert water spell (the user, 2026-12-15).
 
 Blocking (the user, 2026-12-11): trees, decor and living monsters block the party, which goes around them. Each has
 a collision box (footprint and height, turned with the object); the party steps onto a box within its step, jumps over

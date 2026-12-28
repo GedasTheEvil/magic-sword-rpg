@@ -55,11 +55,11 @@ The `<model>` in `<slug>.<kind>.draft.<model>.md` says who can implement it:
 
 When refining a draft changes its size, retag it: `tools/plan.py move <slug> draft-opus` (or `draft-sonet`).
 
-The default model stays Opus 5.5; `opus` drafts you implement yourself. When asked to implement a `sonet` draft,
-don't do it yourself and don't ask: delegate it to a Sonnet 5.5 agent (Agent tool, `model: sonnet`), then report its
+The default model stays Opus; `opus` drafts you implement yourself. When asked to implement a `sonet` draft,
+don't do it yourself and don't ask: delegate it to a Sonnet agent (Agent tool, `model: sonnet`), then report its
 result. Tell the agent to follow AGENTS.md and docs/plans.md, run the checks, go through the draft point by point
 before it renames the plan (and report any point it left out), pass `tools/plan.py done-check <slug>`, and commit with
-a Sonnet 5.5 `Co-Authored-By` line. Name `tools/job.sh` in the brief: it waits for `make check` with a deadline
+a Sonnet `Co-Authored-By` line. Name `tools/job.sh` in the brief: it waits for `make check` with a deadline
 (`start check -- make check`, then `wait check 3600` with `run_in_background`; with nothing else to do, `wait check
 100` in the foreground, again while it exits 124: an agent's foreground shell can stop waiting after 120 s); a hook blocks hand-written
 `until`/`while ... sleep` loops ([stuck-processes.md](stuck-processes.md#waiting-for-a-long-command)). A worktree for it starts from the local `main`, not `origin/main`

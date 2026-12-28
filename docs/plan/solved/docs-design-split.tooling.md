@@ -1,6 +1,6 @@
 # design.md split into docs/design/, and the outdated lines found on the way
 
-Status: draft 2026-12-28, size M, needs nothing first.
+Status: solved 2026-12-28. Was: draft 2026-12-28, size M, needs nothing first.
 
 ## Idea
 
@@ -88,3 +88,13 @@ words such as "later" and "yet", not from reading every line: read each file onc
 
 * `make check`; the line comparison of step 2; no link to a chapter that is only a signpost now from AGENTS.md, docs/ or an open draft.
 * `make tidy` has nothing to do: no C++ changes.
+
+## Built (2026-12-28)
+
+* Two more files' worth moved than planned: who lives and trades in Ritterburg, Medvėgalis and Belozersk went to `places.md`, out of the looks and the
+  magic guilds. "The body" stands in `maps.md`. Weather, sounds and music have headings in `time.md`.
+* `docs_check.py` reads all of glossary.md now, not only its Code column: nothing was wrong in it.
+* Also outdated, found on reading: the music of Vilkakalnis and the mine, "nothing frightens yet", "reading is not checked yet", hiring "not yet",
+  Kernavė's scrolls, the number of building pictures and of doll figures, the mapcheck rule of a key behind its own door (it does not exist: no shipped
+  map locks a door).
+* plans.md names the models without a number.

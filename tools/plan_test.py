@@ -281,6 +281,11 @@ class Repo(unittest.TestCase):
         self.run_tool("lint")
         self.run_tool("new", "add-w", "--kind", "bug", "--model", "opus", "--size", "S", "Again", code=1)
 
+    def test_move_rewrites_the_links_of_doc_subfolders(self):  # plan docs-design-split
+        write(self.root, "docs/design/maps.md", "By [z](../plan/tool-z.tooling.draft.opus.md#plan).\n")
+        self.run_tool("move", "tool-z", "implemented")
+        self.assertEqual(self.read("docs/design/maps.md"), "By [z](../plan/solved/tool-z.tooling.md#plan).\n")
+
     def test_move_uncommitted_draft(self):
         self.run_tool("new", "tool-w", "--kind", "tooling", "--model", "opus", "--size", "S", "W")
         self.run_tool("move", "tool-w", "draft-sonet")

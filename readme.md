@@ -6,7 +6,7 @@ wilds above, dungeons below, combat in real time or turn by turn.
 Inspired by Might and Magic 6, 7 and 8: a tribute to a favourite series, not a continuation and not a copy. Our own
 world and story.
 
-Work in progress: a main menu and party creation, the first village and its region, towns, talk, quests, shops,
+Work in progress: a main menu and party creation, six main regions and multiple dungeons, talk, quests, shops,
 spells, training and save games ([design.md](docs/design.md) for where it is going, [release-notes.md](docs/release-notes.md)
 for what each version brought).
 

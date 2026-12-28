@@ -55,17 +55,7 @@ toon shading or ink outlines (removed from the engine). Outdoors adds a sun and 
 
 ## Open questions
 
-1. Magic: schools of magic and spell books as MM, or our own system? (The schools a class learns: [Party](design/party.md).)
-   Decided so far (the user, 2026-12-15): spells are learned from two sources. The Christian towns sell spell books
-   (letters and a tongue to read them). The Baltic magic shops sell **rune stones** (rune lore to read them) for
-   fire, air, water and earth at normal and expert rank, for the normal spells of spirit, mind and body (the user,
-   2026-12-20) and for Cure Poison (an expert spell, the user 2026-12-15). Done: plan magic-expert.
-   Mind, spirit and body from expert rank up (Cure Poison aside) come only from the Christian books; the master spells
-   of every school come from books only, no stones (the user, 2026-12-27). Grandmaster ranks and Light / Dark follow the
-   party's path ([The path](design/party.md#the-path)). Magic starts with the normal-rank spells of the elemental and self schools
-   (the user, 2026-12-15; plan [magic-normal-spells](plan/solved/magic-normal-spells.feature.md)); Light and Dark come
-   late in the game and are not refined yet. The first spells: [Magic](design/magic.md) (each magic school a class starts with brings its cheapest
-   normal spell's rune stone, or book where no stone teaches it).
+1. Light and Dark: their spells and real names (they come late in the game).
 2. Time: how food is found or bought beyond the tavern; the seasons' look (snow, bare trees).
 3. Story: the main quest, the tone of the pagan and Christian conflict; the proposals in [game-lore.md](game-lore.md).
    Decided so far (the user, 2026-12-17): the opening is the duke's letter of invitation (freedom of faith, land,
@@ -80,10 +70,8 @@ toon shading or ink outlines (removed from the engine). Outdoors adds a sun and 
    (the user, 2026-12-28; [game-lore.md](game-lore.md#the-magic-sword)). After the path choice the other
    side feels betrayed; it turns hostile only by its [reputation](design/quests.md#reputation) (the user, 2026-12-28)
    ([game-lore.md](game-lore.md#the-path-and-betrayal)).
-4. Alchemy: the mixing rules. Decided so far (the user, 2026-12-20): [Alchemy](design/alchemy.md) (five basic colours, white
-   and dark, the elements, grey, the table). Built since: the master and the grey
-   mixes. Open: what grey + yellow and grey + the elements make (they explode now), the grandmaster's rare rows (plan
-   alchemy-grandmaster).
+4. Alchemy: what grey + yellow and grey + the elements make (they explode now), the grandmaster's rare rows (plan
+   [alchemy-grandmaster](plan/alchemy-grandmaster.feature.draft.opus.md)).
 
 ## Old chapters
 

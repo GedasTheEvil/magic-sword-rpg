@@ -4,7 +4,7 @@ Part of the [design](../design.md): doors and links, church and temple, bathhous
 
 ## Links
 
-**Links.** A door's target is a building screen (`screen <building-id>`: a picture of its inside with buttons and text; houses, shops, temples, guilds, taverns have no 3D interior, MM's way) or an indoor map (`map <name>
+A door's target is a building screen (`screen <building-id>`: a picture of its inside with buttons and text; houses, shops, temples, guilds, taverns have no 3D interior, MM's way) or an indoor map (`map <name>
 entrance <id>`). Indoor maps have named entrances, and their exits lead back. A region names its neighbour on each edge
 and the travel days; walking off the edge asks to travel. Stables and boats are building-screen services (in the
 building data, not the map).

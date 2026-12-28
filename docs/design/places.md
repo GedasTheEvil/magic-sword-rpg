@@ -19,12 +19,10 @@ name):
 The user, 2026-12-13 (plan village-map): buildings MM's way, solid exteriors whose door opens a building screen, no
 walk-in interiors. Around the village: a small lake and a river, fields and barns, a hill fort, a sacred grove, and a
 larger forest with a small bog inside. The region is Pagirys, the village Laumkiemis. The new game starts in the
-village. The models come first (village-buildings, forest-flora), then the map; its people, trade, foraging, the bat
-cave and the quests are drafts that need it (bat-cave, foraging, village-npcs, village-shops, village-quests; the
-quests also monster-combat). At the grove's north edge stands the village's temple of the old gods (the user, 2026-12-22;
+village. At the grove's north edge stands the village's temple of the old gods (the user, 2026-12-22;
 plan [grove-temple](../plan/solved/grove-temple.feature.md)), a round room of oak trunks in a ring of columns: Girdvainis the
 vaidila heals the party for 40 gold, takes donations of 20 and teaches what a temple teaches
-(Links, Church and temple); no membership.
+([Church and temple](travel.md#church-and-temple)); no membership.
 The village's yard (plan [laumkiemis-yard](../plan/solved/laumkiemis-yard.feature.md); the agent's choices): the road of the start runs on to the
 pier, where Gaudrimas has two log boats and a net rack; five kitchen gardens of split rails behind the houses, one way into each; the
 stable with horses at its rail and the coach beside it, behind the start's back; signs at the stable, the tavern and the smithy; Linas has a
@@ -57,8 +55,9 @@ only teacher of the three). None rests on the seventh day, as no shop does.
 
 Chief Skirmantas sits in his hall on the fort; the krivis Almantas and the vaidilutė Austėja in the sanctuary, an oak
 temple behind the grove's eternal fire, where the young Rasa keeps the day watch (plan
-[pagan-chief](../plan/solved/pagan-chief.feature.md)). They speak Baltic, the krivis the Olden tongue too. The
-sanctuary has no services yet: healing, donations and teaching come with later plans (the agent's choice).
+[pagan-chief](../plan/solved/pagan-chief.feature.md)). They speak Baltic, the krivis the Olden tongue too. In the
+sanctuary Almantas teaches staff, meditation, spirit and water, Austėja spirit, learning and mind ([Skills](skills.md#who-teaches-which-rank));
+it has no healing and takes no donations.
 Round the grove's ring of stones walks the vaidila Mintautas with a bowl, his goat near him (plan
 [vaidila-walker](../plan/solved/vaidila-walker.feature.md); the look after an old drawing): a straw wreath, a white knee-long
 tunic with blue woven bands and tassels, bare legs, dark ankle wraps. A vaidila does the daily rites, the krivis the great
