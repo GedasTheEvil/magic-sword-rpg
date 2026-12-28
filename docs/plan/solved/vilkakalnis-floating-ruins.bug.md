@@ -1,8 +1,8 @@
 # Vilkakalnis: burnt ruins stand half in the air on slopes
 
-Status: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-27, size S, needs nothing first.
+Status: solved 2026-12-28 (play-tested by the user). Was: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-27, size S, needs nothing first.
 
-The user, 2026-12-27, in the play-test of [vilkakalnis-region](solved/vilkakalnis-region.feature.md): "some ruins are half-floating in the air".
+The user, 2026-12-27, in the play-test of [vilkakalnis-region](vilkakalnis-region.feature.md): "some ruins are half-floating in the air".
 
 ## Repro
 
