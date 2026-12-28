@@ -23,6 +23,12 @@ skill, between a lowest and a highest price per kind. In Laumkiemis:
 
 This replaces the prices of 2026-12-17 (tongues 100 to 300, a membership 50) and "a guild's fee is fixed".
 
+## Decisions (the user, 2026-12-28)
+
+* **A start without a Balt** keeps its 200 gold though Baltic costs 300: the party earns the rest first. Check in play that it
+  can before it speaks Baltic (loot sold in the shops, which trade without the tongue).
+* **A rank is not learning a skill**: the rank trainers' prices (500, 2000, 5000) are not affected, no tax either.
+
 ## Decisions (the agent's, open to change)
 
 * **Base** is what a party at reputation 0 pays with no Merchant skill.
@@ -36,7 +42,7 @@ This replaces the prices of 2026-12-17 (tongues 100 to 300, a membership 50) and
 * **One price per kind**: every skill but Light and Dark costs the same, every tongue too. The per-row prices go.
 * **Kinds.** Language: Baltic, Slavic, Germanic, Latin (Olden is never taught). Knowledge: letters, rune lore, cartography,
   calendar, foraging. Membership: the `guild_*` rows.
-* **Rank trainers stay fixed** (500, 2000, 5000; the user, 2026-12-22), without a tax. So do training, healing, food, beds.
+* Training, healing, food and beds stay fixed too, without a tax.
 * **Shops keep their own formula** (`askingPrice`): no tax on wares.
 * The tax is by region: Pagirys 0 (Laumkiemis, and Anselm's house on the river road), Kernavė 10, Medvėgalis, Ritterburg,
   Belozersk and Vilkakalnis 20.
@@ -52,12 +58,6 @@ Samples, a skill (the unit test's table):
 | No Merchant, Hated -25 | 1500 | 1650 | 1800 |
 
 (412.5 rounds down; round down everywhere.)
-
-## Open question for the user
-
-* **A start without a Balt.** A new party has 200 gold; Baltic goes from 100 to 300. Without it nobody in Laumkiemis talks to the
-  party. Until told otherwise: keep 200 gold, and check that the party can earn the rest before it speaks Baltic (loot sold
-  in the shops, which trade without the tongue).
 
 ## Plan
 
