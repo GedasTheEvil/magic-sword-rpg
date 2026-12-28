@@ -23,8 +23,9 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
   | Gaudrimas, fisherman in Laumkiemis | dried fish 4, smoked fish 4 |
   | Nezhdana, who sells her husband Gostomysl's catch in Belozersk | salted fish 6, dried fish 4 |
 
-* **The fish's price**: value 3 gold each; an inn's day costs 0.7 to 1 coin. Even after the best haggling and reputation a fish costs more than the
-  dearest inn's day: raise the value if the test says no. They sell only, and buy nothing.
+* **The fish's price** (the user, 2026-12-28): each is worth 3 gold in the inventory, but a fisherman asks about 15 to 30: they have debts to pay. The base
+  is 25 for all three (the agent's); haggling, the tongue and the reputation move it as any ware's. An inn's day costs 0.7 to 1 coin. A fish sold on to
+  a merchant goes by its value of 3. They sell only, and buy nothing.
 * **One fish at a time** (the user, 2026-12-28): a purchase is one fish at the price of one, into the pack; no bundle and no fill as at the tavern.
 * **The apple season**: 15 August to 30 November. Out of it the tree gives nothing and shows no hint.
 * **Picking**: Space, F or a click on the tree within reach, one apple a pick. Anyone can, no foraging knowledge needed. Hints: "Apple tree: Space to pick an
@@ -42,8 +43,10 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
   inventory pictures, 1 x 1 cell.
 * **Using**: `drop` in `src/rules/character_screen.cpp`, beside `drink`: a pure rule `useItem` (`src/rules/character.*`) that takes the party and the member. An
   action sound each (`ActionEvent`; the drinking and the put-down sounds will do at first). The info box says what the use does.
-* **Fish shops**: two rows in `content/tables/shops.tsv` (keepers `gaudrimas`, `nezhdana`), no `fill_price`, `buys` empty (allow that if `checkShops` does not). A
-  line in their talk files about the fish. Nezhdana speaks only Slavic, as now: no shared tongue, no trade.
+* **Fish shops**: two rows in `content/tables/shops.tsv` (keepers `gaudrimas`, `nezhdana`), no `fill_price`, `buys` empty (allow that if `checkShops` does not). A new
+  column `asks` (`ITEM GOLD [ITEM GOLD]...`, empty: the item's value) sets what the shop asks before haggling; `buyPrice` and `warePrice` both go by it. A
+  line in their talk files about the fish. The talk files give the reason for the price: debts. Nezhdana speaks only Slavic: without it a fish costs
+  30 % more, as in any shop (`FOREIGN_MARKUP`).
 * **Horseshoes** need no new system: an `item lucky_horseshoe X Z yaw D id coach_horseshoe` line by each `decor coach` line (`lyingSpots`,
   `src/rules/forage.*`) that ends in a new word `returns`: the region's reset drops its key from `MapState::picked`. Quest items' lines do not have it. And a `lies` decor row with a small model. Off the coach's box and the horse's, within reach on foot.
 * **Apple trees**: a new model `tree_apple` (`tools/blender/models/trees.py`), low and broad; the apples a second model or part, drawn only while the tree has
@@ -53,7 +56,7 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
 * **State**: `MapState` gets the trees by key: the year, how many were picked in it, the day of the last pick. The rule is a pure function of that and
   the clock's day (`dateOf`, `src/world/calendar.h`). Saved under a new tag; an old save has none, so every tree is full.
 * `bin/mapcheck`: every fruit tree and horseshoe can be reached; ids once per map.
-* **Tests** (unit): each fish +1 day; a fish at the lowest price dearer than a day at any inn; a reset brings a taken horseshoe back, not a quest's lying item nor a plant; the season's first and last day; one a day; the sixth and the seventh; the next year; two trees apart; no room; food above a tavern's
+* **Tests** (unit): each fish +1 day; the asked price, not the value, on the shelf and at the purchase, haggled; a fish sold on brings no more than its value; a reset brings a taken horseshoe back, not a quest's lying item nor a plant; the season's first and last day; one a day; the sixth and the seventh; the next year; two trees apart; no room; food above a tavern's
   fill; the skill points go to the user of it alone; save, load and an old save. A scenario with a shot of a tree in and out of season.
 * Docs: design.md (Items, Time: the open question on food beyond the tavern, Maps), glossary.md, where-is-x.md, development.md (the line).
 
