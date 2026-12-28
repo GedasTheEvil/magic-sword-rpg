@@ -61,3 +61,10 @@ The user, 2026-12-28, the order on the map (it replaces the tent on the village 
   house, come back: he comes along.
 * `fort-steward.fort`: at the fort's gate with the steward and the tent, the way half clear. Kill the rest, up to the headman in the old hall: he pays
   and asks for the tent. Put it up on the old foundations (Space), look at it, sleep by it (R), take the village's quest.
+
+## Play-test feedback
+
+### Round 1 (2026-12-28)
+
+- [ ] The steward was not shown as a hireling: he is a quest hireling and belongs in the hireling list
+- [ ] He is a mandatory person of the game, so he cannot be a walker: he must be in the tent
