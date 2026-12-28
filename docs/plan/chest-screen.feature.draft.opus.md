@@ -9,7 +9,7 @@ to 8. In place of the granite setts and a character's things one sees the inside
 take and what to leave. The gold is an item too: click it and it is taken, or drag it to the party, whichever is easier to build.
 Today (plan [dungeon-chests](solved/dungeon-chests.feature.md)) everything goes into the packs at once and a message says what.
 
-## Rule (what is not above: the agent's, open to change)
+## Rule (the agent's proposal; the user agreed, 2026-12-28)
 
 * **Opening** is as now: use key or click, 2 m, in sight, the key, the trap first, an invisible party is seen. Then the chest's screen in place of
   the message. The world stands still while it is open. An emptied chest gives the message "The chest is empty", no screen.
