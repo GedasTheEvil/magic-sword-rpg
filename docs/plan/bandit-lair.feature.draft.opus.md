@@ -1,6 +1,6 @@
 # The bandit lair near Medvėgalis: the ransomed daughter
 
-Status: draft 2026-12-28, size L, needs [bandits-thieves](solved/bandits-thieves.feature.md), [bandit-camp](bandit-camp.feature.draft.opus.md) first.
+Status: draft 2026-12-28, size L, needs [bandits-thieves](solved/bandits-thieves.feature.md), [bandit-camp](bandit-camp.feature.md) first.
 
 ## Idea
 
@@ -31,7 +31,7 @@ quest giver (first half of it, then all: the user, the same day), and some reput
 * **The hint**: a note in the captain's chest: two carts on the eastern road are gone, and they were not his. No name and no explanation; plan
   [saturn-signs](saturn-signs.feature.draft.opus.md) takes it up. These are the scouts of [game-lore.md](../game-lore.md#vilkakalnis), before the turn.
 * New: a person met in a dungeon who joins the party (`follow` is used by no content yet, and people indoors are to be checked); a quest with two ends.
-* Pattern of a lair: plan [bandit-camp](bandit-camp.feature.draft.opus.md) (gold, tests, what the checker wants).
+* Pattern of a lair: plan [bandit-camp](bandit-camp.feature.md) (gold, tests, what the checker wants).
 * Tests: both ends, their gold and reputation, never both; 1999 gold in the purse: refused; the chest cannot be sold; her place at home after it. Docs: design.md (Quests, Hired help), game-lore.md.
 
 ## Play-test

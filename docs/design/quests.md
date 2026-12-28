@@ -92,7 +92,8 @@ quests and their givers: plan [third-promotions](../plan/third-promotions.featur
 
 The herb woman Žieda, 5 chanterelles and 5 bilberries (60 gold, 150 experience, a healing potion);
 the elder Vaidotas, the rats round the granary and the barns (150 gold, 300 experience); the hunter Eitvilas, every
-bat in the bat cave (200 gold, 500 experience, his bow).
+bat in the bat cave (200 gold, 500 experience, his bow); the weaver Butvilė, her wedding brooch, a silver ring with two grass snakes, gone with a robbed cart:
+in the last chest of [the bandit camp](places.md#the-bandit-camp) (200 gold, 800 experience, +3 with the Balts; from the start, plan [bandit-camp](../plan/bandit-camp.feature.md)).
 
 ## The duke's call
 

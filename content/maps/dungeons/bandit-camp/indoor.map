@@ -1,0 +1,84 @@
+# The bandits' cave behind their camp in Pagirys (plan bandit-camp), the first lair, for a party of level 4 to 5: its plank door stands in the
+# ridge behind the camp's fire, over the river from Laumkiemis.
+#   The mouth, one on watch; the hall round its fire, the most of them; south the stores, what they took from the carts (the first chest);
+#   north where they sleep, an archer among them; east the den of their leader, the last chest at its back wall, Butvilė's brooch in it.
+# A tight way leads from the sleepers' place round to the den: a party can come from behind, and so can they.
+# No word of the devil worshippers anywhere in this region (the user, 2026-12-17). About 1500 gold in all (tests/unit/bandit_camp_test.cpp).
+# Its first draft by tools/map/dungeon_gen.py; this file is the source now. Metres, x east, z south; polygons clockwise
+# seen from above with north up. The top-down map: python3 tools/map/render.py content/maps/dungeons/bandit-camp
+indoor bandit-camp
+title The bandits' cave
+music dungeon_1 # plan map-music
+ambience cave_dry # plan nature-ambience
+textures cave_floor cave_ceiling cave_wall
+ambient 0.34
+entrance mouth 4.81 0 20 yaw 270
+
+# ---- the mouth: daylight from the west, where the way out is
+sector mouth floor 0 ceil 3.2 poly 10.1,21.98 9.1,23.49 7,22.97 5.42,22.62 4.13,21.83 3.72,21 3.31,21 3.31,19 3.29,17.63 5.15,16.92 7,16.04 8.95,16.75 10.72,17.63 11.43,18.8 11.64,18.8 11.64,21.2 10.44,21.2
+sector mouth_mouth floor 0 ceil 2.6 poly 2.31,19 3.31,19 3.31,21 2.31,21
+exit mouth_mouth 3 map pagirys
+decor cellar_door 2.31 0 20 yaw 90
+light 4 1.9 20 radius 9 colour 1 1 1
+decor barrel 9 0 22.3
+decor woodpile 6.6 0 17.1
+monster bandit 9 0 19.6 id mouth_watch
+
+sector mouth_hall floor 0 ceil 2.6 floor-slope -0.131579,0 ceil-slope -0.131579,0 poly 11.64,18.8 19.24,18.8 19.24,21.2 11.64,21.2
+
+# ---- the hall round the fire
+sector hall floor -1 ceil 3.6 poly 34.55,20.82 33.43,22.19 32.62,23.55 31.18,24.48 29.65,25.26 29.2,25.58 29.2,26.41 26.8,26.41 26.8,25.99 26.08,25.75 24.17,25.62 22.7,24.62 20.6,24.05 19.6,22.52 19.32,21.2 19.24,21.2 19.24,18.8 21.07,18.8 21.27,18.05 20.45,15.86 23.28,16 24.47,14.98 25,15.06 25,14.78 27,14.78 27.93,14.21 29.37,15.3 31.24,15.45 32.73,16.38 33.87,17.55 34.11,17.55 34.11,19.95
+light 27 1.6 20 radius 12 colour 0.85 0.55 0.3 flicker 0.1
+decor camp_fire 27 -1 20 yaw 70
+decor bench 27 -1 17.8
+decor bench 29.4 -1 20.6 yaw 80
+decor barrel_stack 31.6 -1 23 yaw 235
+decor barrel 23.4 -1 24
+decor spear_rack 22.6 -1 17.2 yaw 30
+monster bandit 28 -1 22.3 count 2 radius 1.6 id hall
+
+# ---- north: where they sleep
+sector hall_beds floor -1 ceil 1.6 poly 25,5.78 27,5.78 27,14.78 25,14.78
+sector beds floor -1 ceil 2.2 poly 30.67,1.63 31.4,3.4 30.08,4.74 27.97,5.16 27,5.47 27,5.78 25,5.78 25,5.45 24.05,5.13 22.59,4.13 21.57,2.97 21.22,1.65 20.07,0.2 20.54,-1.42 22.45,-2.26 24.24,-2.73 26,-2.7 27.88,-2.98 29.56,-2.27 30.67,-1.07 31.36,0.27 31.29,0.4 31.29,1.6 30.69,1.6
+light 26 1 1 radius 9 colour 0.8 0.55 0.32
+decor torch 26 -1 -2.7 yaw 0
+decor bench 23 -1 -0.6 yaw 70
+decor bench 28.8 -1 -1 yaw 300
+decor bench 24 -1 3 yaw 15
+decor woodpile 28.6 -1 3.8 yaw 150
+monster bandit 24.6 -1 1.4 id beds
+monster bandit_archer 28 -1 1.2 id beds_archer
+
+# ---- south: the stores, what they took from the carts
+sector hall_stores floor -1 ceil 1.6 poly 26.8,26.41 29.2,26.41 29.2,34.86 26.8,34.86
+sector stores floor -1.4 ceil 2 poly 29.7,35.41 31.16,36.11 33.07,36.75 33.09,38.31 33.43,39.74 32.27,40.9 31.52,42.22 29.91,43.04 28,43.83 25.98,43.26 25.04,41.71 22.58,41.41 22.75,39.71 22.23,38.22 23.14,36.84 24.1,35.42 26.11,35 26.8,34.95 26.8,34.86 29.2,34.86 29.2,35.25
+light 28 1 39 radius 9 colour 0.8 0.55 0.32
+decor torch 33.25 -1.4 39 yaw 270
+decor barrel_stack 24.4 -1.4 37 yaw 60
+decor barrel 24 -1.4 39.2
+decor barrel 25.2 -1.4 40.4 yaw 50
+decor market_table 31.2 -1.4 40.2 yaw 245
+decor woodpile 31.6 -1.4 37.3 yaw 290
+chest stores 28 -1.4 42.7 level 1 yaw 180 gold 16d40 holds fox_fur beeswax ring_band
+monster bandit 27.4 -1.4 38.6 id stores
+
+# ---- east: their leader's den; the last chest
+sector hall_den floor -1 ceil 1.6 poly 34.11,17.55 45.69,17.55 45.69,19.95 34.11,19.95
+sector den floor -1.4 ceil 3 poly 53.2,13.12 55.13,12.97 55.95,14.59 56.59,15.95 57.04,17.3 58.43,18.9 58.27,20.8 56.26,21.67 55.47,23.58 53.23,23 51.55,23.54 50.25,22.15 47.98,22.68 47.05,21.14 45.83,19.95 45.69,19.95 45.69,17.55 46.07,17.55 46.57,16.45 46.76,14.68 48.99,14.49 49.49,12.07 51.4,11.64 52.6,11.64 52.6,12.6
+light 52 1.4 18 radius 10.5 colour 0.85 0.55 0.32
+decor torch 57.2 -1.4 17.6 yaw 270
+decor brazier 54.6 -1.4 14.4
+decor bench 53 -1.4 21.2 yaw 5
+decor barrel 48.4 -1.4 15.6
+decor barrel 49.4 -1.4 13.6
+decor spear_rack 50.4 -1.4 21.4 yaw 175
+chest den 56.8 -1.4 19.9 level 2 yaw 270 gold 24d40 trap needle 4 holds wedding_brooch amulet ring_gem
+monster bandit_leader 54.6 -1.4 18.6 id leader
+monster bandit 50.6 -1.4 19.6 id den
+monster bandit_archer 53.4 -1.4 16.4 id den_archer
+
+# ---- the tight way round from the sleepers' place to the den
+sector beds_den_1 floor -1 ceil 1 poly 31.29,0.4 51.4,0.4 51.4,1.6 31.29,1.6
+sector beds_den_2 floor -1 ceil 1 poly 51.4,0.4 52.6,0.4 52.6,1.6 51.4,1.6
+sector beds_den_3 floor -1 ceil 1 poly 51.4,1.6 52.6,1.6 52.6,11.64 51.4,11.64
+light 50 0.4 1 radius 5 colour 0.45 0.4 0.35

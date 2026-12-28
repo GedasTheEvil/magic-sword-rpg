@@ -1,6 +1,6 @@
 # The robber knight's ruin near Ritterburg
 
-Status: draft 2026-12-28, size L, needs [bandits-thieves](solved/bandits-thieves.feature.md), [bandit-camp](bandit-camp.feature.draft.opus.md) first.
+Status: draft 2026-12-28, size L, needs [bandits-thieves](solved/bandits-thieves.feature.md), [bandit-camp](bandit-camp.feature.md) first.
 
 ## Idea
 
@@ -19,7 +19,7 @@ are plan [bandits-thieves](solved/bandits-thieves.feature.md)'s bandits in worn 
   * Konrad, through his scribe Ludger: the Order's sword that Ulrich took with him. 1000 gold, 4000 experience, +5 with the Order.
   * Frowin the carter: his team's harness bells. 100 gold, 1000 experience, +2.
 * Konrad's needs the letter delivered first (`letter_ritterburg`): he gives no task to strangers.
-* Pattern of a lair: plan [bandit-camp](bandit-camp.feature.draft.opus.md) (gold, tests, what the checker wants).
+* Pattern of a lair: plan [bandit-camp](bandit-camp.feature.md) (gold, tests, what the checker wants).
 * Tests: both quests, not offered before the letter. Docs: design.md, game-lore.md.
 
 ## Play-test

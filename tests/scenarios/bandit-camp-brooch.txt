@@ -1,0 +1,24 @@
+# Plan bandit-camp: Butvilė at her loom asks for her wedding brooch, and pays for it once she has it back.
+map pagirys
+size 960x540
+give 1 wedding_brooch
+gold 0
+time 11:00
+weather clear
+at 243.5 303.5
+go door house_1
+use
+wait 2
+expect npc == butvile
+tile wedding_brooch
+wait 1
+expect quests == 2 # the duke's call is the other
+expect gold == 0
+shot offer
+tile wedding_brooch
+wait 1
+expect gold == 200
+expect quests == 1
+expect quests_done == 1
+expect reputation == 3
+shot paid

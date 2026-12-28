@@ -302,5 +302,7 @@ palisade_burnt	Burnt palisade	palisade_burnt				6 0.45 2.2
 palisade_burnt_low	Burnt palisade	palisade_burnt_low				5.6 0.45 1.05
 gate_burnt	Burnt gate	gate_burnt				0.8 1.2 4 -2.25 -0.5; 0.8 1.2 3.4 2.25 -0.5; 0.5 3 1.8 2.85 1.6
 camp_fire_old	Cold camp fire	camp_fire_old				none
+# The same ring of stones, burning (plan bandit-camp).
+camp_fire	Camp fire	camp_fire_old		brazier	0 0.16 0	none
 belt_foreign	Torn belt	belt_foreign				none
 tree_birch_young	Young birch	tree_birch_young				0.35 0.35 3
