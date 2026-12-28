@@ -1,0 +1,11 @@
+# Plan village-horde: the mine's door by its title (apart from village-horde.txt: the walk there took over a minute).
+map vilkakalnis
+size 960x540
+time 11:00
+weather clear
+at 330 108
+face 180
+wait 2
+go door vilkakalnis-mine
+wait 1
+shot door
