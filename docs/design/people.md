@@ -92,6 +92,9 @@ Milena speak the Olden tongue too. The church has its priest, Father Dietmar
 **Portraits** of the people: `media/textures/npcs/<id>.png`, the party portraits' look (MPFB busts from
 `tools/blender/models/villagers.py`, `tools/portraits.py --npcs`), villagers' clothes: the men in white linen shirts.
 
+Only essential people (quest givers) need a face of their own (the user, 2026-12-28). Anyone else can reuse somebody
+else's (`npcs.tsv`, `portrait`): the same people, sex and about the same age, if possible not from the same town.
+
 ## Walkers
 
 **Walkers** (plan village-walkers): MPFB villagers (`tools/blender/models/villager.py`) with a walk and an idle
