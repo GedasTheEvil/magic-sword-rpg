@@ -24,6 +24,7 @@ the proof of fire holds monsters with 0 fire resistance, and so on.
   [fire-proving-grounds](solved/fire-proving-grounds.feature.md).
 * The water dungeon (the user, 2026-12-28): an island in Belozersk's White Lake, reached by Water Walk, giant frogs in it: plan
   [water-proving-grounds](water-proving-grounds.feature.draft.opus.md), which also adds the Proof of water to the quest.
+  Its scrolls come from Kernavė's magic shop, no seller in Belozersk (the user, 2026-12-28).
 * The other three (the user, 2026-12-20): one in each region the duke's errand sends the party to, each town's magic
   shop selling its scrolls (confirmed by the user, 2026-12-20): water at Belozersk (the Slavs' town by its white lake; plan
   slavic-town), earth at Medvėgalis (the pagans' hill fort; plan pagan-town), air at Ritterburg (the Order's tall

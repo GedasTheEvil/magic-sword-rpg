@@ -69,17 +69,18 @@ One family of three in `monsters.tsv`, one new skinned `.glb` (`tools/blender/mo
 * `proof_of_water` in `items/quest.tsv` and `decor.tsv`, like `proof_of_fire`: a clear stone with a drop of water moving inside,
   always cold.
 * `quests.tsv`, `four_proofs`: `water later` becomes `water proof_of_water 1`; it pays its quarter as the fire's.
-* Zavid's stores in Belozersk (`slavic_market`) sell `scroll_water_walk` and `rune_stick_water_walk`, 2 each: today only Skaistė in
-  Kernavė does, seven days away. Two forms, as a reader needs Latin letters for one and rune lore for the other.
+* The spell's scroll and rune stick: Skaistė's magic shop in Kernavė sells both already. No new seller in Belozersk (the user,
+  2026-12-28: enough; walking to another map is not a blocker).
 * Hints: Tarvydas (`tarvydas.txt`, the proofs) names the island in the White Lake; someone at Belozersk's landing says nobody
-  rows there and that it croaks at night; Zavid's words name the scroll.
+  rows there and that it croaks at night; one of the hints
+  says Kernavė's magic shop sells the scroll.
 
 ## Checks
 
 * `bin/mapcheck` clean on `belozersk` and the dungeon. Its walk has no Water Walk: see how it takes the island's door. If it
   fails, or passes without a word, make it note "needs Water Walk" for a door only the spell reaches (as marks name theirs).
 * Unit tests: the island cannot be reached without the spell and can with it; the shore end is shut until the switch; the
-  quest takes the Proof of water; Zavid sells both forms.
+  quest takes the Proof of water.
 * Scenario: scroll read at the shore, walk over, in, switch, out on the mainland.
 * An older save made on the lake's middle under Water Walk still loads (the ground there is now higher).
 * Docs: design.md (dungeon, frogs, Belozersk), glossary, where-is-x; the other plan's lines on water.
