@@ -2,9 +2,9 @@
 #define CHESTS_H
 
 // The treasure chests of a map (plan dungeon-chests, design.md Maps, Chests), GL-free: MM's. A `chest` line's
-// (PlacedChest, map_lines.h) content is rolled as it is first opened: gold into the purse, then the items into the
-// packs; what finds no room stays in it. Opened chests and what is left in them are kept in the map's state.
-// tests/unit/chests_test.cpp.
+// (PlacedChest, map_lines.h) content is rolled as it is first opened; the party then takes what it wants of it (plan
+// chest-screen: chest_screen.h), the rest stays in it, the gold too. Opened chests and what is left in them are kept in
+// the map's state. tests/unit/chests_test.cpp.
 
 #include "character.h"
 #include "fight_state.h"
@@ -31,7 +31,10 @@ constexpr int CHEST_GOLD_SIDES = 20, CHEST_GOLD_TIMES = 5;
 // What a chest holds as it is first opened, as parseItem reads them: `items` rolled at its level, then its `holds`.
 [[nodiscard]] std::vector<std::string> chestItems(const Tables& tables, const PlacedChest& chest, Rng& rng);
 
-// Who opens it, and with what: the party's tables and packs, the game's stream.
+// An item left in a chest; none when the tables have it no more.
+[[nodiscard]] std::optional<Item> chestItem(const Tables& tables, const ChestItem& left);
+
+// Who opens it or takes from it, and with what: the party's tables and packs, the game's stream.
 struct ChestOpener {
 	const Tables& tables;
 	const PartyTables& partyTables;
@@ -39,6 +42,13 @@ struct ChestOpener {
 	int selected = 0;
 	Rng& rng;
 	std::function<ItemCells(const ItemRow&)> cells; // an item's grid cells (itemCellsOf)
+};
+
+// What came out of a chest: the message line and what the game lets hear.
+struct ChestTaken {
+	std::string text;
+	bool gold = false, item = false;
+	bool noRoom = false; // something wanted stays in it
 };
 
 class ChestState {
@@ -67,18 +77,29 @@ class ChestState {
 	[[nodiscard]] std::optional<Hit> pick(const ViewRay& ray) const;
 	// The message line as chest i comes in reach.
 	[[nodiscard]] std::string hint(size_t i) const;
-	// Opens chest i, or tries again for what is left in it. A `key` nobody carries: it stays shut.
+	// Opens chest i, its content rolled the first time. A `key` nobody carries: it stays shut.
 	struct Opened {
-		std::string text; // the message line
+		std::string text; // the message line: why there is nothing to see in it (locked, empty)
 		bool opened = false; // its lid went up just now
-		bool took = false; // gold or an item came out of it
+		bool inside = false; // something is in it: its screen shows
 	};
 	Opened open(size_t i, const ChestOpener& by);
+	// What is in an opened chest.
+	[[nodiscard]] const ChestLeft& inside(size_t i) const { return opened_.at(chests_[i].id); }
+	// All its gold into the purse, the hired help's share off it.
+	ChestTaken takeGold(size_t i, const ChestOpener& by);
+	// The item (one of its, as chestItem reads it) into the selected one's pack, else the next one's with room; into
+	// `member`'s alone when given.
+	ChestTaken take(size_t i, const Item& item, const ChestOpener& by, int member = -1);
+	// The gold and every item that finds room.
+	ChestTaken takeAll(size_t i, const ChestOpener& by);
+	// The party has identified an item of it.
+	void know(size_t i, const Tables& tables, const Item& unknown);
 
   private:
 	std::vector<PlacedChest> chests_;
 	std::vector<Obstacle> boxes_; // by chest
-	std::map<std::string, std::vector<std::string>> opened_; // the map's, by id: the items left
+	std::map<std::string, ChestLeft> opened_; // the map's, by id: what is left in them
 };
 
 #endif

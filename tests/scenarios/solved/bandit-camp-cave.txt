@@ -21,6 +21,8 @@ expect traps == 1
 go chest stores
 use
 wait 2
+take all
+wait 2
 expect chests == 1
 expect gold >= 16
 shot store_chest
@@ -38,6 +40,8 @@ wait 2
 expect traps == 0
 expect chests == 1
 use
+wait 2
+take all
 wait 2
 expect chests == 0
 expect gold >= 40

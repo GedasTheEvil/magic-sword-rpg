@@ -21,6 +21,8 @@ Run this again only to start one over (--only bark,conditions ...); it overwrite
     media/textures/ui/<skin>/stone-red.png  the same, red granite: the primary button (TileStyle::Red)
     media/textures/ui/<skin>/band.png       128 x 32, tiles along its length; its height fills the band
     media/textures/ui/<skin>/spellbook.png  64 x 64 RGBA: the button's icon
+    media/textures/ui/<skin>/chest.png      1040 x 736: an open chest's inside (plan chest-screen), 64 px a cell of the grid
+                                            on its floor (src/rules/chest_screen.h)
     media/textures/ui/conditions.png   64 x 64 a cell, RGBA, one row in CONDITION_NAMES' order (good: empty)
 """
 
@@ -307,8 +309,125 @@ def iron_spellbook():
     save(pic, skin_path("wood-iron", "spellbook"))
 
 
+# The inside of an open chest (plan chest-screen), seen from above its front: the floor under the grid of things, the
+# walls leaning in to it, the rim, the lid open behind. The sizes: src/rules/chest_screen.h.
+CHEST_W, CHEST_H, CHEST_FLOOR = 1040, 736, (72, 120, 72 + 14 * 64, 120 + 9 * 64)
+CHEST_RIM = 20  # the boards' thickness, seen from above
+CHEST_LID = 74  # how much of the lid shows behind the box
+
+
+def boards(w, h, colour, seed, board, across=False, gap=0.42):
+    """h x w of wood: boards `board` pixels wide lying along x (`across`: along y), each of its own shade, dark seams."""
+    if across:
+        return boards(h, w, colour, seed, board, gap=gap).transpose(1, 0, 2)
+    n = 1088
+    grain = periodic_noise(n, seed, 1.0, sx=1 / 22) * 7 + periodic_noise(n, seed + 1, 0.6, sx=1 / 9) * 3
+    wave = np.sin(np.arange(n, dtype=np.float32)[:, None] / 5.5 + periodic_noise(n, seed + 2, 1.7, sx=1 / 6) * 2.4) * 3
+    v = (grain + wave)[:h]
+    rng = random.Random(seed)
+    shade = np.ones((h, 1), np.float32)
+    for y0 in range(0, h, board):
+        y1 = min(y0 + board, h)
+        shade[y0:y1] *= rng.uniform(0.93, 1.07)
+        v[y0:y1] = np.roll(v[y0:y1], rng.randrange(n), axis=1)  # no grain runs over a seam
+        shade[y0 : y0 + 2] *= gap
+        shade[y0 + 2 : y0 + 4] *= 1.14  # the next board's lit edge
+        shade[y1 - 3 : y1] *= 0.84
+    return (np.array(colour, np.float32) + v[:, :w, None] * np.array([1.0, 0.78, 0.55], np.float32)) * shade[..., None]
+
+
+def chest(skin, wood, strap, seed):
+    x0, y0, x1, y1 = CHEST_FLOOR
+    w, h = CHEST_W, CHEST_H
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    wood = np.array(wood, np.float32)
+    box = CHEST_LID  # the box's outer top edge
+    ix0, iy0, ix1, iy1 = CHEST_RIM, box + CHEST_RIM, w - CHEST_RIM, h - CHEST_RIM  # the rim's inner edge
+    img = np.zeros((h, w, 3), np.float32)
+    # The lid behind: its inside, leaning back, darker towards the hinges.
+    lid = boards(w, box, wood * 0.74, seed + 10, 37)
+    img[:box] = lid * (1.0 - 0.45 * (yy[:box] / box) ** 2)[..., None]
+    # The rim: the four boards' edges, bright: the light comes from above.
+    img[box:] = boards(w, h - box, wood * 1.16, seed + 20, h)
+    side = boards(w, h - box, wood * 1.16, seed + 30, w, across=True)
+    for part in (xx[box:] < ix0, xx[box:] >= ix1):
+        img[box:][part] = side[part]
+    # The walls: from the rim's inner edge down to the floor, one deeper the nearer the floor.
+    along, up = boards(w, h, wood, seed + 40, 24), boards(w, h, wood, seed + 50, 24, across=True)
+    inner = (xx >= ix0) & (xx < ix1) & (yy >= iy0) & (yy < iy1)
+    depths = [(xx - ix0) / (x0 - ix0), (ix1 - xx) / (ix1 - x1), (yy - iy0) / (y0 - iy0), (iy1 - yy) / (iy1 - y1)]
+    nearest = np.argmin(np.stack(depths), axis=0)
+    deep = np.clip(np.min(np.stack(depths), axis=0), 0, 1)
+    for k, (texture, light) in enumerate(((up, 0.62), (up, 0.80), (along, 0.70), (along, 0.92))):
+        part = inner & (nearest == k)
+        img[part] = (texture * (light * (1.0 - 0.42 * deep))[..., None])[part]
+    # The floor: a board a row of cells, its middle the lightest, the walls' shadow along its edges.
+    floor = boards(x1 - x0, y1 - y0, wood, seed, 64)
+    fx = np.minimum(xx - x0, (x1 - xx) * 1.6)[y0:y1, x0:x1]
+    fy = np.minimum(yy - y0, (y1 - yy) * 1.6)[y0:y1, x0:x1]
+    shadow = 1.0 - 0.34 * np.exp(-np.clip(fx, 0, None) / 16) - 0.34 * np.exp(-np.clip(fy, 0, None) / 14)
+    img[y0:y1, x0:x1] = floor * shadow[..., None]
+    img *= np.where(inner & (deep > 0.985) & ((xx < x0) | (xx >= x1) | (yy < y0) | (yy >= y1)), 0.55, 1.0)[..., None]  # the corner where wall and floor meet
+
+    pic = Image.fromarray(np.clip(img, 0, 255).astype(np.uint8), "RGB")
+    d = ImageDraw.Draw(pic)
+    dark = tuple(int(c * 0.28) for c in wood)
+    for box_ in ((0, box, w - 1, h - 1), (ix0, iy0, ix1, iy1)):
+        d.rectangle(box_, outline=dark, width=2)
+    for corner, foot in (((ix0, iy0), (x0, y0)), ((ix1, iy0), (x1, y0)), ((ix0, iy1), (x0, y1)), ((ix1, iy1), (x1, y1))):
+        d.line([corner, foot], fill=dark, width=2)
+    d.line([(0, box - 1), (w, box - 1)], fill=dark, width=5)  # the gap at the hinges
+    straps(pic, d, strap, box, (ix0, iy0, ix1, iy1))
+    save(pic, skin_path(skin, "chest"))
+
+
+def straps(pic, d, strap, box, inner):
+    """Iron bands with rivets, or bands of red and white weave: two over the lid, the rim's corners, the rim's middles."""
+    w, h = pic.size
+    ix0, iy0, ix1, iy1 = inner
+    base, light, low = strap
+
+    def rivet(cx, cy, r=5):
+        d.ellipse([cx - r - 1, cy - r - 1, cx + r + 1, cy + r + 1], fill=low)
+        d.ellipse([cx - r, cy - r, cx + r - 1, cy + r - 1], fill=base)
+        d.ellipse([cx - r + 1, cy - r + 1, cx - 1, cy - 1], fill=light)
+
+    def band(x0, y0, x1, y1):
+        d.rectangle([x0, y0, x1, y1], fill=base, outline=low, width=2)
+        d.line([(x0 + 2, y0 + 2), (x1 - 2, y0 + 2)], fill=light, width=1)
+        d.line([(x0 + 2, y0 + 2), (x0 + 2, y1 - 2)], fill=light, width=1)
+
+    for cx in (w // 4, w * 3 // 4):
+        band(cx - 17, 0, cx + 17, box - 5)
+        for cy in (14, 48):
+            rivet(cx, cy)
+        band(cx - 12, box - 12, cx + 12, iy0 - 1)  # the hinge
+        rivet(cx, box + 9, 4)
+        band(cx - 17, iy1 + 1, cx + 17, h - 2)
+        rivet(cx - 9, iy1 + 11, 4)
+        rivet(cx + 9, iy1 + 11, 4)
+    for x, y in ((0, box), (w - 56, box), (0, h - 20), (w - 56, h - 20)):  # the rim's corners
+        band(x, y, x + 55, y + 19)
+    for x in (0, w - 20):
+        band(x, box, x + 19, box + 55)
+        band(x, h - 56, x + 19, h - 1)
+        for y in (box + 10, box + 42, h - 43, h - 11):
+            rivet(x + 10, y, 4)
+    for x in (42, w - 43):
+        for y in (box + 10, h - 11):
+            rivet(x, y, 4)
+
+
+def oak_chest():
+    chest("wood-iron", (132, 96, 62), ((86, 88, 93), (150, 152, 158), (30, 30, 33)), 71)
+
+
+def birch_chest():
+    chest("birch", (186, 152, 108), ((152, 44, 36), (222, 150, 132), (74, 20, 16)), 81)
+
+
 SKINS = {
-    "birch": {"panel": bark, "field": linen, "band": ornament, "spellbook": spellbook},
+    "birch": {"panel": bark, "field": linen, "band": ornament, "spellbook": spellbook, "chest": birch_chest},
     "wood-iron": {
         "panel": oak_planks,
         "field": stained_wood,
@@ -317,6 +436,7 @@ SKINS = {
         "stone-red": red_granite,
         "band": iron_band,
         "spellbook": iron_spellbook,
+        "chest": oak_chest,
     },
 }
 SHARED = {"conditions": conditions}

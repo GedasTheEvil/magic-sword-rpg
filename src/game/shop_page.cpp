@@ -249,13 +249,14 @@ void ShopPage::draw(const ui::TalkLayout& l, float x, float y, const ShopDeal& d
 	for (const auto& [r, n] : counts)
 		ui::text(*look.small, r.x + 0.4f, r.y + 0.6f, n.c_str(), ui::palette().ink);
 	ui::beginShapes();
-	if (pointed)
+	if (pointed && tables.item(pointed->id) != nullptr)
 		drawItemInfo(
 			infoFonts_,
 			icons_,
 			cells_,
 			tables,
-			*pointed,
+			*tables.item(pointed->id),
+			pointed->broken,
 			itemInfoBox(tables, *deal.partyTables, *pointed, &c)
 		);
 }

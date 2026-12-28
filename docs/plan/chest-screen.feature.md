@@ -1,6 +1,6 @@
 # A chest opens to its inside: the party picks what to take
 
-Status: draft 2026-12-28, size M, needs nothing first.
+Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs nothing first.
 
 ## Idea
 
@@ -45,7 +45,11 @@ Today (plan [dungeon-chests](solved/dungeon-chests.feature.md)) everything goes 
 
 ## Play-test
 
-* `tests/play/chest-screen.txt`: in the bandit camp's cave before the leader's chest, one pack nearly full, a hired helper along. Open it: the wooden inside, coins, the
-  brooch. Click the coins, drag the brooch onto a portrait, leave the rest, Exit.
-* Open it again: only what was left is there. Space takes it all.
+`bin/game --play tests/play/chest-screen.txt`: in the bandit camp's emptied cave before the leader's chest, the first one's pack nearly full, a hired
+helper along.
+
+* Space disarms the needle, Space again opens: the wooden inside, coins with their amount, the brooch. Click the coins (the helper's share is told),
+  drag the brooch onto a portrait, right-click a thing, leave the rest, Exit.
+* A click on the gloves: the first one has no room, the next one takes them.
+* Open it again: only what was left is there. Space takes it all and the screen closes.
 * Does it look like the inside of a chest, and are all items easy to see on the wood?

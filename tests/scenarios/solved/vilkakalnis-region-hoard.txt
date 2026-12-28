@@ -21,6 +21,8 @@ expect chests == 2
 expect items 1 == 4
 use
 wait 2
+take all
+wait 2
 expect chests == 1
 expect gold > 200
 expect items 1 > 4

@@ -62,7 +62,7 @@ MapState emptied(int day) {
 	s.wasting["rat:1#1"] = {2, 10.f};
 	s.picked = {"chanterelle:1#0", "chanterelle:1#2", "patch#0", "item-broken_bell:1#0"};
 	s.provoked = true;
-	s.chests["nook"] = {"dagger"};
+	s.chests["nook"] = {.gold = 5, .items = {{"dagger"}}};
 	s.traps["chest:nook"] = {true, true};
 	s.plots["a"] = {"smith", "vaidotas", 12, false};
 	return s;
@@ -99,7 +99,7 @@ TEST_CASE("region-monster-reset: monsters and plants come back; villagers, chest
 	CHECK(s.wasting.empty());
 	CHECK(s.picked == std::set<std::string>{"item-broken_bell:1#0"});
 	CHECK(s.provoked);
-	CHECK(s.chests.at("nook").size() == 1);
+	CHECK(s.chests.at("nook") == ChestLeft{.gold = 5, .items = {{"dagger"}}});
 	CHECK(s.traps.at("chest:nook").spent);
 	CHECK(s.plots.contains("a"));
 	CHECK(s.firstVisit == 5);

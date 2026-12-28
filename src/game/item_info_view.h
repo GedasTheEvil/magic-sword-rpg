@@ -2,9 +2,9 @@
 #define ITEM_INFO_VIEW_H
 
 // An item's info box (plan item-info-box, MM8's layout), drawn by every screen that shows items (the character's, a
-// shop's page) while the right button is held on one: a wide box over the screen's middle, left the item's whole
-// picture (never a folded one), right its gold name, its type and numbers, the smaller texts, its value and its state
-// in red. The words: itemInfoBox (rules/character_screen.h); the places: ui::itemInfoLayout.
+// shop's page, an open chest) while the right button is held on one: a wide box over the screen's middle, left the
+// item's whole picture (never a folded one), right its gold name, its type and numbers, the smaller texts, its value
+// and its state in red. The words: itemInfoBox (rules/character_screen.h); the places: ui::itemInfoLayout.
 
 #include "item_icons.h"
 #include "../render/font.h"
@@ -26,7 +26,8 @@ void drawItemInfo(
 	ItemIcons& icons,
 	ItemPictures& pictures,
 	const Tables& tables,
-	const Item& item,
+	const ItemRow& row,
+	bool broken,
 	const ItemInfoBox& box
 );
 

@@ -1,4 +1,5 @@
 #include "character_view.h"
+#include "item_grid_view.h"
 #include "item_info_view.h"
 #include "../core/paths.h"
 #include "../render/gl/gl_includes.h"
@@ -85,15 +86,8 @@ void CharacterView::draw(const CharacterViewFrame& frame, int resX, int resY) {
 
 	// The dragged item last, over everything: the cell it was taken by under the pointer.
 	if (frame.held != nullptr && frame.pointer)
-		if (const ItemRow* item = frame.tables->item(frame.held->item.id)) {
-			const float cell = layout.cell;
-			const ItemCells cells = frame.held->cells;
-			const float w = static_cast<float>(cells.w) * cell, h = static_cast<float>(cells.h) * cell;
-			const float left = frame.x - (static_cast<float>(frame.held->grabX) + 0.5f) * cell;
-			const float top = frame.y + (static_cast<float>(frame.held->grabY) + 0.5f) * cell;
-			ui::beginShapes();
-			icons_.draw(*item, {left, top - h, w, h});
-		}
+		if (const ItemRow* item = frame.tables->item(frame.held->item.id))
+			drawHeldItem({layout.grid, layout.cell, frame.held, true, frame.x, frame.y}, icons_, *item);
 	ui::endScreen();
 }
 
@@ -202,25 +196,12 @@ void CharacterView::grid(const CharacterViewFrame& frame, const CharacterScreenL
 											   : c.inventory.fits(t.x, t.y, frame.held->cells);
 			const Rect r = under != nullptr ? gridRect(layout, under->x, under->y, under->cells)
 											: gridRect(layout, t.x, t.y, frame.held->cells);
-			const ui::Color colour = fits ? ui::HEALTH_FULL : ui::ORNAMENT_RED;
-			ui::fillRect(r, colour, colour, 0.25f);
-			ui::strokeRect(r, colour, 0.8f, 1.5f);
+			drawDropCells(r, fits);
 		}
 	}
-	for (const PlacedItem& p : c.inventory.items()) {
-		const Rect r = gridRect(layout, p.x, p.y, p.cells);
-		const bool hovered = frame.pointer && frame.held == nullptr && r.contains(frame.x, frame.y);
-		if (hovered)
-			ui::hoverFill(r);
-		if (const ItemRow* item = tables.item(p.item.id))
-			icons_.draw(*item, r, 1.f, p.item.broken ? ItemIcons::BROKEN_TINT : ItemIcons::WHOLE);
-		if (hovered && setts) // a light rim on the stones
-			ui::strokeRect(r, ui::palette().ink, 0.6f, 1.5f);
-		if (!p.item.identified)
-			ItemIcons::unknownMark(r, small_);
-		if (p.item.coat.on())
-			ItemIcons::coatMark(r, p.item.coat);
-	}
+	const ItemGridFrame items{g, layout.cell, frame.held, frame.pointer, frame.x, frame.y};
+	for (const PlacedItem& p : c.inventory.items())
+		drawGridItem(items, icons_, small_, p, tables.item(p.item.id), setts);
 	ui::strokeRect(g, ui::WOOD, 1.f, 1.5f);
 }
 
@@ -418,12 +399,16 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 }
 
 void CharacterView::itemInfo(const CharacterViewFrame& frame, const Character& c, const Item& item) {
+	const ItemRow* row = frame.tables->item(item.id);
+	if (row == nullptr)
+		return;
 	drawItemInfo(
 		infoFonts_,
 		icons_,
 		*frame.pictures,
 		*frame.tables,
-		item,
+		*row,
+		item.broken,
 		itemInfoBox(*frame.tables, *frame.partyTables, item, &c, frame.now)
 	);
 }

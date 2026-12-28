@@ -20,6 +20,8 @@ wait 2
 shot shut
 use
 wait 2
+take all
+wait 2
 expect chests == 0
 expect gold >= 6
 expect items 4 >= 1

@@ -139,6 +139,14 @@ Exploration::Exploration(const Parts& parts)
 		  [this](int wanted) { select(wanted); },
 		  [this](const SpellRow& spell) { pickSpell(spell); }
 	  ),
+	  chest_(
+		  parts.tables,
+		  parts.partyTables,
+		  parts.game,
+		  actions_,
+		  [this](int wanted) { select(wanted); },
+		  [this] { p_.fight.playCoins(); }
+	  ),
 	  map_(parts.tables, parts.game, parts.world), menu_(parts.window, parts.settings),
 	  sunOpen_(!Bench::running() && (Scenario::running() || !parts.options.shotPath.empty())),
 	  animals_(parts.options.sound, parts.tables, Scenario::running() ? 1U : SDL_GetTicksNS()),
@@ -146,7 +154,7 @@ Exploration::Exploration(const Parts& parts)
 	  savedPlay_(parts.game.played) { // a new game: nothing saved; a loaded one: nothing since
 	// The screens over the game, the topmost first: the main menu (plan main-menu); a building's screen, a talk or the
 	// travel prompt; the rest screen; the map screen (plan map-screen); the character's screen (plan inventory-screen);
-	// the spellbook.
+	// the spellbook; an open chest (plan chest-screen).
 	p_.links.setSelect([this](int wanted) { select(wanted); }); // who trades (plan village-shops)
 	p_.links.setPassTime([this](double minutes) { // plans tavern-bed, pirtis
 		p_.game.time.minutes += minutes;
@@ -162,6 +170,7 @@ Exploration::Exploration(const Parts& parts)
 	screens_.add(map_);
 	screens_.add(character_);
 	screens_.add(spellbook_);
+	screens_.add(chest_);
 	character_.open(p_.options.character);
 	p_.rest.setContext([this] { return restContext(); });
 	// As the window has it, not as the loaded game wants it (plan free-look-load-pointer): the first update then sets
@@ -254,6 +263,12 @@ Scenario::View Exploration::scenarioView() const {
 	if (Scenario::running() && top == &p_.links) {
 		const ScreenContext c = screenContext();
 		view.tiles = p_.links.tiles(c.windowW, c.windowH);
+	}
+	view.chestGold = chest_.gold();
+	view.chestItems = chest_.items();
+	if (Scenario::running() && top == &chest_) {
+		const ScreenContext c = screenContext();
+		view.tiles = chest_.tiles(c.windowW, c.windowH);
 	}
 	if (Scenario::running()) // plan scenario-goto
 		view.go = {p_.world.get(), &p_.scene, &p_.villagers, [this] { return useTakes(); }};
@@ -392,7 +407,9 @@ ChestState::Sees Exploration::sight() const {
 // plan dungeon-chests
 void Exploration::openChest(int chest) {
 	GameState& g = p_.game;
-	std::string sprung; // plan traps-secret-doors
+	if (p_.fight.state().partyDown())
+		return;
+	bool sprung = false; // plan traps-secret-doors: its message stays on the line
 	if (const int trap = g.traps.ofChest(chest); trap >= 0 && g.chests.unlocked(static_cast<size_t>(chest), g.party)) {
 		const bool* keys = Scenario::keyboard(SDL_GetKeyboardState(nullptr));
 		const bool force = keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT];
@@ -400,21 +417,18 @@ void Exploration::openChest(int chest) {
 			disarm(trap);
 			return;
 		}
-		sprung = spring(trap) + "\n";
+		spring(trap);
+		sprung = true;
 		if (p_.fight.state().partyDown())
 			return;
 	}
-	const ChestState::Opened done = g.chests.open(
-		static_cast<size_t>(chest),
-		{p_.tables, p_.partyTables, g.party, g.selected, g.fight.rng(), [](const ItemRow& item) {
-			 return itemCellsOf(item, MEDIA_DIR);
-		 }}
-	);
+	const ChestState::Opened done = g.chests.open(static_cast<size_t>(chest), chest_.opener());
 	if (done.opened)
 		p_.fight.state().expose(fightParty()); // plan magic-master
-	if (done.took)
-		p_.fight.playCoins();
-	ui::message(sprung + done.text);
+	if (!sprung || !done.text.empty())
+		ui::message(done.text); // empty: the hint goes
+	if (done.inside)
+		chest_.open(chest); // plan chest-screen
 }
 
 // plan traps-secret-doors: the selected one tries: disarmed for good, or it goes off.
@@ -1739,7 +1753,7 @@ PartyHudFrame Exploration::hudFrame(const Float3& sunColour, const ScreenContext
 			{0.5f + 0.5f * sunColour[0] / top, 0.5f + 0.5f * sunColour[1] / top, 0.5f + 0.5f * sunColour[2] / top};
 	}
 	hud.fade = g.downFor >= 0.f ? std::min(1.f, g.downFor / DOWN_FADE_SECONDS) : washFade_;
-	hud.crosshair = g.cam.freeLook && !character_.isOpen() && !spellbook_.isOpen();
+	hud.crosshair = g.cam.freeLook && !character_.isOpen() && !spellbook_.isOpen() && !chest_.isOpen();
 	hud.look = look_; // plan classic-mouse-mode
 	if (p_.game.turn.on()) { // plan turn-mode
 		hud.banner = turnBanner();

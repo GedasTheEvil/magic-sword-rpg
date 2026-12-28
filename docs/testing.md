@@ -157,7 +157,8 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 | `dukes-errand`, `-lord`, `-deed` | the duke's one tile gives three letters and 300 gold, kept by a save; Konrad takes his letter and answers; the three answers for the deed (plan dukes-errand) |
 | `errand-gifts`, `-fire` | Skirmantas keeps his answer back and gives his pot, kept by a save; Vaidotas fills it with embers (plan errand-gifts) |
 | `fire-proving-grounds`, `-bowls`, `-save`, `-door` | Eglė's Fire Bolt burns the dry roots and the party walks through; three characters light the three bowls, the stone door rises; saved and loaded meanwhile, it opens all the same; in from Pagirys and out (plan fire-proving-grounds) |
-| `dungeon-chests` | the bat cave's chest opened: gold and an item, its lid up, the same after a load (plan dungeon-chests) |
+| `dungeon-chests` | the bat cave's chest opened: gold and an item taken, its lid up, the same after a load (plan dungeon-chests) |
+| `chest-screen`, `-save`, `-drag` | the leader's chest: its inside, the gold, one item, Exit, only the rest there again, Space; left things saved and loaded; dragged onto a portrait, moved, a full pack, one let go of on Escape (plan chest-screen) |
 | `traps-secret-doors`, `-blind`, `-plate`, `-hollow`, `-cell` | a chest's needle disarmed, and not told of without the skills; a floor plate walked round and stepped on; two secret doors, perceived and not; saved and loaded (plan traps-secret-doors) |
 | `creatures-fences` | a horse in Kernavė's paddock hit, chased to the fence and pressed there stays inside (plan creatures-fences) |
 | `wolves` | by Kernavė's north forest one wolf sees the party, the whole pack comes and bites, then dies (plan wolves) |
@@ -247,13 +248,14 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `type TEXT` | Type the rest of the line (a name on the creation screen). |
 | `resize WxH` | The window's size now, as a drag of its edge (plan create-screen-resize; `resize 1600x900`). |
 | `click X Y [right]` | Click the left (or right) mouse button there. The pointer moves there. |
-| `tile NAME` | Click a tile of the talk, the shop page or the travel prompt, or a person on a building's screen, by its name (plan scenario-click-tile; [below](#tiles)). |
+| `tile NAME` | Click a tile of the talk, the shop page or the travel prompt, a person on a building's screen, or an open chest's `exit`, by its name (plan scenario-click-tile; [below](#tiles)). |
+| `take ITEM\|gold\|all` | From the open chest (plan chest-screen): a click on the item (its id) or the gold, as `tile` does; `all`: Space, which closes an emptied chest. A drag onto a portrait: `drag`. |
 | `press X Y [right]` | Press the left (or right) button there and keep it down until `release`: a right press shows the info box (`shot` it). |
 | `release [right]` | Let go of the left (or right) button at the pointer. |
 | `drag X1 Y1 X2 Y2` | Press the left button at the first point, let go at the second (an item onto the doll, a portrait). |
 | `wheel X Y N` | Turn the mouse wheel N notches there (up above 0, down below; plan talk-tiles-fit: the talk's tile pages). The pointer moves there. |
 | `mouse DX DY` | Move the mouse by DX, DY pixels (right and down above 0; plan free-look-screen-turn): in free look it turns the view. |
-| `use` | Use what is in reach: loot a corpse, talk to a walker, use a door, open or disarm a chest, disarm a floor trap, pick a forage plant: `key Space` (F does the same). |
+| `use` | Use what is in reach: loot a corpse, talk to a walker, use a door, open or disarm a chest (then `take`), disarm a floor trap, pick a forage plant: `key Space` (F does the same). |
 | `attack` | The next ready character attacks the closest monster in view: `key Q` (plan monster-combat). |
 | `kill` | Kill the living monster nearest the party (its experience to each member able to fight): the debug `key K`. |
 | `respawn` | The map's monsters back, its kills forgotten: the debug `key F6`. |
@@ -326,7 +328,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `character` | whose screen is open, 1 to 4 (0: none) |
 | `spellbook` | 1 while the spellbook is open |
 | `info` | 1 while the right button holds the info boxes open (plan item-info-box) |
-| `screen` | text: what shows: `title` (the main menu before the game, plan main-menu), `create`, `game`, `menu` (the main menu over the game), `character`, `spellbook`, `building`, `talk` (a walker's talk box), `travel`, `rest` (plan calendar), `map` (the map screen, plans map-screen, cartography), `world_map` (its world map, plan world-map), `monster` (the monster info box, held: plan monster-info), `look` (the name of a door, plant or decor, held: plan classic-mouse-mode) |
+| `screen` | text: what shows: `title` (the main menu before the game, plan main-menu), `create`, `game`, `menu` (the main menu over the game), `character`, `spellbook`, `building`, `talk` (a walker's talk box), `travel`, `rest` (plan calendar), `chest` (an open chest, plan chest-screen), `map` (the map screen, plans map-screen, cartography), `world_map` (its world map, plan world-map), `monster` (the monster info box, held: plan monster-info), `look` (the name of a door, plant or decor, held: plan classic-mouse-mode) |
 | `map` | text: the map the party is on (its folder's name) |
 | `music` | text: the music track wanted (plan map-music; its file's name, `none` for silence), on the title and the creation screen too; a run plays it on the silent device |
 | `animal_sound` | text: the file name (no `.wav`) of the last animal sound, called or cried (plan animal-sounds): `hen_idle_2`, `crow_flee`; `none` before the first; also named under `--no-sound` |
@@ -352,6 +354,8 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `walkers` | the villagers walking the streets; 0 once attacked (they turn monster, plan village-walkers) |
 | `plants` | the forage plants on the map not yet picked (plan foraging) |
 | `chests` | the chests on the map not yet opened (plan dungeon-chests) |
+| `chest_gold` | the gold in the open chest, -1 when none is open (plan chest-screen) |
+| `chest_items` | the items in it, -1 when none is open |
 | `traps` | the traps on the map still armed (plan traps-secret-doors) |
 | `found` | the traps and secret doors on the map the party has perceived or used (plan traps-secret-doors) |
 | `reputation` | the party's reputation with the faction of the land it is in, 0 in nobody's (plan reputation) |

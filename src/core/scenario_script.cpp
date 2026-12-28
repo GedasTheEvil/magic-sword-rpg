@@ -80,6 +80,14 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Plants, "plants", false, false, "the forage plants on the map not yet picked (plan foraging)"},
 	FieldDef{Field::Chests, "chests", false, false, "the chests on the map not yet opened (plan dungeon-chests)"},
 	FieldDef{
+		Field::ChestGold,
+		"chest_gold",
+		false,
+		false,
+		"the gold in the open chest, -1 none is open (plan chest-screen)"
+	},
+	FieldDef{Field::ChestItems, "chest_items", false, false, "the items in the open chest, -1 none is open"},
+	FieldDef{
 		Field::Traps,
 		"traps",
 		false,
@@ -464,6 +472,10 @@ std::string parseTile(Command& c) {
 	return c.words.empty() ? "the tile's title or id" : "";
 }
 
+std::string parseTake(Command& c) { // plan chest-screen
+	return parseWord(c).empty() ? "" : "ITEM (its id), gold or all: from the open chest";
+}
+
 std::string parseRelease(Command& c) {
 	c.right = c.words.size() == 1 && c.words[0] == "right";
 	return c.words.empty() || c.right ? "" : "[right]";
@@ -602,6 +614,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Resize, "resize", "WxH", false, true, parseSize},
 	CommandDef{Cmd::Click, "click", "X Y [right]", false, true, parseClick},
 	CommandDef{Cmd::Tile, "tile", "NAME", false, true, parseTile},
+	CommandDef{Cmd::Take, "take", "ITEM|gold|all", false, true, parseTake},
 	CommandDef{Cmd::Press, "press", "X Y [right]", false, true, parseClick},
 	CommandDef{Cmd::Release, "release", "[right]", false, true, parseRelease},
 	CommandDef{

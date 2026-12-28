@@ -70,6 +70,7 @@ enum class Cmd : std::uint8_t {
 	Resize,
 	Click,
 	Tile,
+	Take,
 	Press,
 	Release,
 	Drag,
@@ -122,6 +123,8 @@ enum class Field : std::uint8_t {
 	Walkers,
 	Plants,
 	Chests,
+	ChestGold,
+	ChestItems,
 	Traps,
 	Found,
 	Quests,
@@ -205,7 +208,7 @@ struct Script {
 [[nodiscard]] const char* opName(Op op);
 
 // A tile a script can click by name (plan scenario-click-tile): a talk's, a person's card, a shop page's, the travel
-// prompt's. The names are matched whole, their case ignored, and so is the title.
+// prompt's, a thing in an open chest. The names are matched whole, their case ignored, and so is the title.
 struct Tile {
 	std::string title; // as shown
 	std::vector<std::string>

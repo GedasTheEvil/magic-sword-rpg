@@ -7,11 +7,13 @@
 // in a fixed order: the first open one is the top. A new screen (the main menu, a shop) is a new Screen added to the
 // stack.
 
+#include "../core/scenario_script.h"
 #include "../core/ui_layout.h"
 #include "../render/ui_draw.h"
 #include "../world/links.h"
 #include <SDL3/SDL_events.h>
 #include <optional>
+#include <string>
 #include <vector>
 
 // What a screen sees of the window and the pointer, and what it hands back.
@@ -34,6 +36,10 @@ struct ScreenContext {
 		return pointer || freeLook ? std::optional<ui::Point>(mouse) : std::nullopt;
 	}
 };
+
+// A part of a screen's 160 x 100 canvas as a tile a script clicks by name (plan scenario-click-tile).
+[[nodiscard]] script::Tile
+screenTile(std::string title, std::vector<std::string> names, const ui::Rect& r, int windowW, int windowH);
 
 class Screen {
   public:

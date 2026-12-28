@@ -169,8 +169,8 @@ void cornerStuds(const Rect& r, float alpha) {
 }
 
 namespace {
-enum class Picture : std::uint8_t { Panel, Field, Band, Grid, Stone, StoneRed };
-constexpr const char* PICTURE_FILES[] = {"panel", "field", "band", "grid", "stone", "stone-red"};
+enum class Picture : std::uint8_t { Panel, Field, Band, Grid, Stone, StoneRed, Chest };
+constexpr const char* PICTURE_FILES[] = {"panel", "field", "band", "grid", "stone", "stone-red", "chest"};
 constexpr size_t PICTURES = std::size(PICTURE_FILES);
 std::array<std::unique_ptr<Texture>, PICTURES> gPictures;
 // Whether the skin has its own picture (the optional ones: grid, stone), looked up once a skin.
@@ -222,6 +222,8 @@ bool gridPicture(const Rect& r) {
 	texturedRect(r, picture(Picture::Grid), {1.f, 1.f, 1.f});
 	return true;
 }
+
+void chestPicture(const Rect& r) { texturedRect(r, picture(Picture::Chest), {1.f, 1.f, 1.f}); }
 
 void hoverFill(const Rect& r) { fillRect(r, palette().hover, palette().hover, palette().hoverAlpha); }
 

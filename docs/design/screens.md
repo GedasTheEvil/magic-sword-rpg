@@ -82,3 +82,16 @@ name (none for normal), the level right. MM7's rule spends the points: a skill f
 level cap (a rank caps only what a trainer teaches); a skill the points can raise now shows green, a click raises it,
 else the message line says why ("Needs 5 skill points"). A right-click: what it does (skills.tsv's text), its level
 and rank, the next rank and its level, the class's highest rank, the next level's cost.
+
+## An open chest
+
+(Plan [chest-screen](../plan/chest-screen.feature.md); the user, 2026-12-28: as in Might and Magic 6 to 8, the party chooses what to take and what
+to leave.) The chest's wooden inside takes the whole view, the bar stays; the world stands still. Its things lie in a grid of a pack's
+14 x 9 cells, the gold a heap of coins with its amount on it (three sizes: below 100, below 800, more).
+* A click takes an item into the selected one's pack, else the next one's with room; the message line says who took it. Dragged onto a portrait: into that one's
+  pack alone; dragged within the chest: moved. No room: it stays, and the message line says so. 1 to 4 and a click on a portrait select.
+* The gold, clicked or dropped on any portrait, goes into the purse whole, less the hired help's share.
+* Space takes everything that finds room, and closes the screen when nothing is left. Exit or Escape closes it; a thing on the pointer stays in the chest.
+* The right button: the info box as in the inventory, an unidentified item identified by the selected one if they can.
+* Nothing can be put in. The storage chest at home (plan [fort-buildings](../plan/fort-buildings.feature.draft.opus.md)) is to use this screen with putting in allowed.
+* Corpses keep the old way: gold and one item at once.

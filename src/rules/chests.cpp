@@ -47,6 +47,14 @@ std::vector<std::string> chestItems(const Tables& tables, const PlacedChest& che
 	return out;
 }
 
+std::optional<Item> chestItem(const Tables& tables, const ChestItem& left) {
+	std::string error;
+	std::optional<Item> item = parseItem(tables, left.key, error);
+	if (item && left.known)
+		item->identified = true;
+	return item;
+}
+
 void ChestState::enter(const MapState& state, std::vector<PlacedChest> chests, const Tables& tables) {
 	chests_ = std::move(chests);
 	opened_ = state.chests;
@@ -105,13 +113,12 @@ std::optional<ChestState::Hit> ChestState::pick(const ViewRay& ray) const {
 }
 
 std::string ChestState::hint(size_t i) const {
-	return opened(i) ? "Chest: Space to take what is left in it" : "Chest: Space to open";
+	return opened(i) ? "Chest: Space to open, something is left in it" : "Chest: Space to open";
 }
 
 ChestState::Opened ChestState::open(size_t i, const ChestOpener& by) {
 	const PlacedChest& chest = chests_[i];
 	Opened out;
-	std::string gold;
 	if (!opened(i)) {
 		if (!unlocked(i, by.party)) {
 			const ItemRow* key = by.tables.item(chest.key);
@@ -119,41 +126,101 @@ ChestState::Opened ChestState::open(size_t i, const ChestOpener& by) {
 			return out;
 		}
 		out.opened = true;
-		const int found = chestGold(chest, by.rng);
-		const int cut = hirelingsCut(by.partyTables, by.party, found);
-		by.party.gold += found - cut;
-		if (found > 0)
-			gold = std::format("{} gold", found);
-		if (cut > 0)
-			gold += std::format(", {} of it to the hired help", cut);
-		out.took = found > 0;
-		opened_[chest.id] = chestItems(by.tables, chest, by.rng);
+		ChestLeft& left = opened_[chest.id];
+		left.gold = chestGold(chest, by.rng);
+		for (std::string& key : chestItems(by.tables, chest, by.rng))
+			left.items.push_back({std::move(key)});
 	}
-	std::vector<std::string>& left = opened_[chest.id];
+	ChestLeft& left = opened_[chest.id];
+	// A save's, no longer in the tables.
+	std::erase_if(left.items, [&](const ChestItem& item) { return !chestItem(by.tables, item); });
+	out.inside = !left.empty();
+	if (!out.inside)
+		out.text = "The chest is empty";
+	return out;
+}
+
+ChestTaken ChestState::takeGold(size_t i, const ChestOpener& by) {
+	const int found = std::exchange(opened_.at(chests_[i].id).gold, 0);
+	if (found <= 0)
+		return {};
+	const int cut = hirelingsCut(by.partyTables, by.party, found);
+	by.party.gold += found - cut;
+	ChestTaken out{.text = std::format("{} gold", found), .gold = true};
+	if (cut > 0)
+		out.text += std::format(", {} of it to the hired help", cut);
+	return out;
+}
+
+ChestTaken ChestState::take(size_t i, const Item& item, const ChestOpener& by, int member) {
+	std::vector<ChestItem>& items = opened_.at(chests_[i].id).items;
+	const auto it = std::ranges::find_if(items, [&](const ChestItem& c) { return chestItem(by.tables, c) == item; });
+	if (it == items.end())
+		return {};
+	const std::string name = itemName(by.tables, item);
+	const ItemCells cells = by.cells(*by.tables.item(item.id));
+	int who = member;
+	if (member < 0)
+		who = putInGrids(by.party, by.selected, item, cells);
+	else {
+		InventoryGrid& pack = by.party.members[static_cast<size_t>(member)].inventory;
+		if (const auto at = pack.freeCell(cells))
+			pack.place(item, at->first, at->second, cells);
+		else
+			who = -1;
+	}
+	if (who < 0)
+		return {
+			.text = member < 0 ? std::format("No room for the {}", name)
+							   : std::format(
+									 "No room in {}'s pack for the {}",
+									 by.party.members[static_cast<size_t>(member)].name,
+									 name
+								 ),
+			.noRoom = true
+		};
+	items.erase(it);
+	return {
+		.text = std::format("{} takes the {}", by.party.members[static_cast<size_t>(who)].name, name),
+		.item = true
+	};
+}
+
+ChestTaken ChestState::takeAll(size_t i, const ChestOpener& by) {
+	ChestTaken out = takeGold(i, by);
 	std::vector<std::vector<std::string>> taken(by.party.members.size()); // names, by who took them
-	std::vector<std::string> noRoom, stay;
-	for (const std::string& key : left) {
-		std::string error;
-		const std::optional<Item> item = parseItem(by.tables, key, error);
+	std::vector<std::string> noRoom;
+	std::vector<ChestItem>& items = opened_.at(chests_[i].id).items;
+	std::vector<ChestItem> stay;
+	for (const ChestItem& left : items) {
+		const std::optional<Item> item = chestItem(by.tables, left);
 		if (!item)
-			continue; // a save's, no longer in the tables
+			continue;
 		const int who = putInGrids(by.party, by.selected, *item, by.cells(*by.tables.item(item->id)));
 		(who < 0 ? noRoom : taken[static_cast<size_t>(who)]).push_back(itemName(by.tables, *item));
 		if (who < 0)
-			stay.push_back(key);
+			stay.push_back(left);
 	}
-	left = std::move(stay);
-	std::string text = gold;
-	const auto add = [&](const std::string& part) { text += (text.empty() ? "" : "; ") + part; };
+	items = std::move(stay);
+	const auto add = [&](const std::string& part) { out.text += (out.text.empty() ? "" : "; ") + part; };
 	for (size_t m = 0; m < taken.size(); m++)
 		if (!taken[m].empty()) {
 			add(std::format("{} takes the {}", by.party.members[m].name, joined(taken[m])));
-			out.took = true;
+			out.item = true;
 		}
-	if (!noRoom.empty())
+	if (!noRoom.empty()) {
 		add(std::format("no room for the {}", joined(noRoom)));
-	if (text.starts_with("no room"))
-		text.front() = 'N';
-	out.text = text.empty() ? "The chest is empty" : out.opened ? "The chest: " + text : text;
+		out.noRoom = true;
+	}
+	if (out.text.starts_with("no room"))
+		out.text.front() = 'N';
 	return out;
+}
+
+void ChestState::know(size_t i, const Tables& tables, const Item& unknown) {
+	for (ChestItem& left : opened_.at(chests_[i].id).items)
+		if (chestItem(tables, left) == unknown) {
+			left.known = true;
+			return;
+		}
 }

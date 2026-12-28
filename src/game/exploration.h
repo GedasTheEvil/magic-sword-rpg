@@ -8,6 +8,7 @@
 
 #include "action_sounds.h"
 #include "animal_sounds.h"
+#include "chest_view.h"
 #include "fight.h"
 #include "key_actions.h"
 #include "link_screens.h"
@@ -138,7 +139,7 @@ class Exploration {
 	[[nodiscard]] Scenario::GoTaken useTakes() const;
 	[[nodiscard]] std::optional<BountyPlace> bountyPlace(Rng& rng) const; // plan monthly-bounties
 	void pickPlant(int spot); // plan foraging: into the selected one's grid, or the next one's with room
-	void openChest(int chest); // plan dungeon-chests: its gold and items taken, what finds no room stays
+	void openChest(int chest); // plans dungeon-chests, chest-screen: its screen, or why there is none
 	void disarm(int trap); // plan traps-secret-doors
 	std::string spring(int trap); // it goes off, said on the message line
 	void updateTraps();
@@ -236,6 +237,7 @@ class Exploration {
 	};
 	std::optional<Aim> aim_;
 	SpellbookScreen spellbook_;
+	ChestScreen chest_; // plan chest-screen
 	MapScreen map_; // plans map-screen, cartography
 	MainMenuScreen menu_; // plan main-menu: over the paused game
 	ScreenStack screens_;

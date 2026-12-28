@@ -139,13 +139,14 @@ keep where they stand when the party leaves the map: back on it, a door opened i
 
 ## Chests
 
-**Chests** (plan dungeon-chests, 2026-12-24; the agent's choices, open to change; after MM). `chest ID X Z level N [yaw DEG]
+**Chests** (plan dungeon-chests, 2026-12-24; the agent's choices, open to change; after MM; the screen: plan chest-screen, the user, 2026-12-28). `chest ID X Z level N [yaw DEG]
 [gold DICE] [items N] [key ITEM] [trap KIND DIFFICULTY] [holds ITEM...]` (indoors `X Y Z`; `holds` last), its front to the south at yaw 0.
-Opened once with the use key or a click, from 2 m and in sight: gold into the purse (LEVEL d20 x 5 without its own dice; hired
-help takes its share), then N items (1) of the treasure level N (1 to 6, or the one below, as a corpse's; always so many)
-and those it `holds` into the selected one's pack, else the next one's with room. What finds no room stays, and is tried
-again. `key`: some member must carry it. Rolled at the opening, not before. The save keeps what is opened and what was
-left; no new screen, nothing on the map screen. Placed: the bat cave's nook (level 1); the bog cave's dry nook (2) and peat
+Opened with the use key or a click, from 2 m and in sight: its content is rolled the first time: gold (LEVEL d20 x 5 without its own dice),
+N items (1) of the treasure level N (1 to 6, or the one below, as a corpse's; always so many) and those it `holds`. `key`: some
+member must carry it. Then [its inside shows](screens.md#an-open-chest) and the party takes what it wants; an emptied one only says so. Hired help takes its share
+as the gold is taken. What is left stays, gold too, quest items too, and can be fetched later. The save keeps what is opened, what was left and
+what the party identified in it; nothing on the map screen. A chest is for finds: nothing can be put into one. Everything in a chest should fit its grid of
+14 x 9 cells (a unit test over the shipped ones; what does not fit waits and shows once there is room). Placed: the bat cave's nook (level 1); the bog cave's dry nook (2) and peat
 bank (3, a healing potion); the fire proving grounds' east nook (3, a potion of fire resistance) and the hall of the
 bowls (2). The checker: on a dry floor or ground, in reach.
 

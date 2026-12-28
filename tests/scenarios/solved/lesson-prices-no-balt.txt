@@ -30,9 +30,7 @@ wait 2
 go chest nook
 use
 wait 2
-use
-wait 2
-use
+take all
 wait 2
 expect chests == 0
 expect gold > 230

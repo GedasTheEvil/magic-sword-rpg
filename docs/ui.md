@@ -24,7 +24,7 @@ dark oak panels framed in iron with rivets, dark stained wood fields with light 
   (`media/fonts/`, `ui::DEJAVU_FONT`), for titles too.
 * **Pictures, not code**: a skin is a directory `media/textures/ui/<skin>/` with `panel.png` (the bar's and the
   screens' ground, `ui::PANEL_TILE` canvas units a side), `field.png` (tiles, info boxes, labels: dark text goes on it;
-  `FIELD_TILE`), `band.png` (the trim, its height the band's), `spellbook.png` (the button's icon) and, optional,
+  `FIELD_TILE`), `band.png` (the trim, its height the band's), `spellbook.png` (the button's icon), `chest.png` (an open chest's inside) and, optional,
   `grid.png` (the inventory grid, one picture, 64 px a cell; without it the field with lines), `stone.png` and
   `stone-red.png` (optional: the tiles cut as granite blocks with chamfered edges, `STONE_TILE`; without them the
   tiles are the field, the red one painted). Skins: `wood-iron`
@@ -71,6 +71,14 @@ The doll's picture is `DOLL_PICTURE_W` x `DOLL_PICTURE_H` pixels at the grid's s
 large on the doll as in the grid. The Stats button swaps the grid for the Stats page (plan character-stats-page, `CharacterView::stats`): a field header (name and class, skill points) and two columns of three field panels, a row a number, current / base with `INK_GREEN` above the base and `INK_RED` below; I opens the screen on the page last shown. The Skills button swaps it for the Skills page (plan character-skills-page, `CharacterView::skills`): the same header (`pageHeader`), two field panels of group headings (`inkDim`, a rule under each) and skill rows, the rank in `inkDim`, a row the points can raise in `inkGreen`; lines shrink (and take the small font) when many skills are known. The Awards button (or A) swaps it for the Awards page (plan awards-page, `CharacterView::awards`): the header (`pageHeader` without skill points), one field panel of lines, a heading per kind (`inkDim`, a rule under it) and the award rows, scrolled by the wheel (a `^` / `v` mark at the panel's right edge when there is more); empty: "No awards yet". The bar stays undimmed: its portraits take dropped items. Its layout, layers, hit
 tests and drops live in the rules library (`src/rules/character_screen.h`, tested by
 `tests/unit/character_screen_test.cpp`), not in `ui_layout.h`.
+
+An open chest (plan [chest-screen](plan/chest-screen.feature.md); `src/game/chest_view.*`, layout and what a click, a drag and Space do
+`src/rules/chest_screen.h`, tests `tests/unit/chest_screen_test.cpp`): a 160 x 100 one on the full screen's ground: the
+skin's `chest.png` (`ui::chestPicture`, 1040 x 736, 64 px a cell: the box from above, its lid open behind, the grid on its
+floor), right of it Exit under a label with what Space does. The items, the cells one on the pointer would take and the one on the pointer are drawn by
+`src/game/item_grid_view.*`, shared with the character's screen. The floor stays a middling brown on every skin: the darkest items (oils,
+crossbows, the black iron) must stand out on it, and the pale ones too. The gold's pictures:
+`media/textures/inventory/misc/gold_{few,heap,hoard}.png`, `python3 tools/ui_icons.py gold_few gold_heap gold_hoard`.
 
 The map screen (plans [map-screen](plan/solved/map-screen.feature.md), [cartography](plan/solved/cartography.feature.md); `src/game/map_view.*`,
 layout and rules `src/rules/map_screen.h`, tests `tests/unit/map_screen_test.cpp`) is a 160 x 100 one on the full

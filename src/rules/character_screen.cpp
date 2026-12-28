@@ -101,18 +101,24 @@ CharacterScreenLayout characterScreen(CharacterPage shown) {
 }
 
 std::optional<std::pair<int, int>> gridCellAt(const CharacterScreenLayout& layout, float x, float y) {
-	const Rect& g = layout.grid;
-	if (layout.shown != CharacterPage::Inventory || !g.contains(x, y))
+	return layout.shown == CharacterPage::Inventory ? gridCellAt(layout.grid, layout.cell, x, y) : std::nullopt;
+}
+
+std::optional<std::pair<int, int>> gridCellAt(const Rect& g, float cell, float x, float y) {
+	if (!g.contains(x, y))
 		return std::nullopt;
-	const int cx = std::clamp(static_cast<int>(std::floor((x - g.x) / layout.cell)), 0, GRID_WIDTH - 1);
-	const int cy = std::clamp(static_cast<int>(std::floor((g.y + g.h - y) / layout.cell)), 0, GRID_HEIGHT - 1);
+	const int cx = std::clamp(static_cast<int>(std::floor((x - g.x) / cell)), 0, GRID_WIDTH - 1);
+	const int cy = std::clamp(static_cast<int>(std::floor((g.y + g.h - y) / cell)), 0, GRID_HEIGHT - 1);
 	return std::pair{cx, cy};
 }
 
 Rect gridRect(const CharacterScreenLayout& layout, int x, int y, ItemCells cells) {
-	const Rect& g = layout.grid;
-	const float w = static_cast<float>(cells.w) * layout.cell, h = static_cast<float>(cells.h) * layout.cell;
-	return {g.x + static_cast<float>(x) * layout.cell, g.y + g.h - static_cast<float>(y) * layout.cell - h, w, h};
+	return gridRect(layout.grid, layout.cell, x, y, cells);
+}
+
+Rect gridRect(const Rect& g, float cell, int x, int y, ItemCells cells) {
+	const float w = static_cast<float>(cells.w) * cell, h = static_cast<float>(cells.h) * cell;
+	return {g.x + static_cast<float>(x) * cell, g.y + g.h - static_cast<float>(y) * cell - h, w, h};
 }
 
 std::optional<ScreenButton> buttonAt(const CharacterScreenLayout& layout, float x, float y) {
@@ -530,6 +536,10 @@ int dollItemAt(
 
 // --- Drag and drop ---
 
+HeldItem heldFrom(const PlacedItem& placed, int member, int x, int y) {
+	return {placed.item, placed.cells, x - placed.x, y - placed.y, member, std::pair{placed.x, placed.y}, -1};
+}
+
 std::optional<HeldItem> pickUp(
 	const Tables& tables,
 	Party& party,
@@ -544,15 +554,7 @@ std::optional<HeldItem> pickUp(
 		std::optional<PlacedItem> placed = c.inventory.take(cell->first, cell->second);
 		if (!placed)
 			return std::nullopt;
-		return HeldItem{
-			placed->item,
-			placed->cells,
-			cell->first - placed->x,
-			cell->second - placed->y,
-			member,
-			std::pair{placed->x, placed->y},
-			-1
-		};
+		return heldFrom(*placed, member, cell->first, cell->second);
 	}
 	const int position = dollItemAt(layout, tables, c, pictures, x, y);
 	if (position < 0)

@@ -1,6 +1,7 @@
 #include "screen.h"
 #include <algorithm>
 #include <ranges>
+#include <utility>
 
 ui::Point ScreenContext::barPoint(float mx, float my) const {
 	const float unit = ui::hudCanvasH() / static_cast<float>(std::max(windowH, 1)); // a window point in canvas units
@@ -15,6 +16,20 @@ ui::Point ScreenContext::screenPoint(float mx, float my) const {
 }
 
 ui::PartyBarLayout ScreenContext::barLayout() const { return ui::partyBar(ui::hudCanvasW(resX, resY)); }
+
+script::Tile
+screenTile(std::string title, std::vector<std::string> names, const ui::Rect& r, int windowW, int windowH) {
+	const ui::Rect area = ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, windowW, windowH);
+	return {
+		std::move(title),
+		std::move(names),
+		true,
+		(r.cx() - area.x) / area.w * 100.f,
+		(area.y + area.h - r.y - r.h / 2) / area.h * 100.f,
+		r.w / area.w * 100.f,
+		r.h / area.h * 100.f
+	};
+}
 
 Screen* ScreenStack::top() const {
 	const auto it = std::ranges::find_if(screens_, [](const Screen* s) { return s->isOpen(); });

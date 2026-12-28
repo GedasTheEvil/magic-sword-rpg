@@ -40,6 +40,19 @@ struct TrapMark {
 	[[nodiscard]] bool operator==(const TrapMark&) const = default;
 };
 
+// What is left in an opened chest (plans dungeon-chests, chest-screen; src/rules/chests.h).
+struct ChestItem {
+	std::string key; // as parseItem reads it
+	bool known = false; // identified by the party in the chest
+	[[nodiscard]] bool operator==(const ChestItem&) const = default;
+};
+struct ChestLeft {
+	int gold = 0;
+	std::vector<ChestItem> items;
+	[[nodiscard]] bool empty() const { return gold <= 0 && items.empty(); }
+	[[nodiscard]] bool operator==(const ChestLeft&) const = default;
+};
+
 struct MapState {
 	// The clock's days the party first came here and last arrived (plan region-monster-reset, arrive); 0: not yet, or
 	// not since an older save.
@@ -50,9 +63,7 @@ struct MapState {
 	std::set<std::string> picked; // its forage spots picked, by ForageSpot::key (plan foraging)
 	std::optional<ExploredGrid> explored; // what the party has seen of it (plans map-screen, cartography)
 	std::map<std::string, MoverState> movers; // its doors and lifts where they stand, by moverKey (plan map-movers)
-	// Its chests opened, by their ids, with what was left in them for want of room, as parseItem reads it (plan
-	// dungeon-chests).
-	std::map<std::string, std::vector<std::string>> chests;
+	std::map<std::string, ChestLeft> chests; // its chests opened, by their ids
 	std::map<std::string, TrapMark> traps; // its traps and secret doors, by TrapState::Thing::key: none, all unknown
 	std::set<std::string> marks; // its spell marks struck, by their ids (plan fire-proving-grounds)
 	PlotWorks plots; // what was built on its plots, by their ids (plan map-stages); none: ruins

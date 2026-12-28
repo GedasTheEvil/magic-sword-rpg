@@ -327,17 +327,8 @@ std::vector<script::Tile> LinkScreens::tiles(int windowW, int windowH) {
 	std::vector<script::Tile> out;
 	if (!open())
 		return out;
-	const Rect area = ui::visibleArea(ui::CANVAS_W, ui::CANVAS_H, windowW, windowH);
-	const auto add = [&](std::string title, std::vector<std::string> names, const Rect& r) { // its place in percent
-		out.push_back(
-			{std::move(title),
-			 std::move(names),
-			 true,
-			 (r.cx() - area.x) / area.w * 100.f,
-			 (area.y + area.h - r.y - r.h / 2) / area.h * 100.f,
-			 r.w / area.w * 100.f,
-			 r.h / area.h * 100.f}
-		);
+	const auto add = [&](std::string title, std::vector<std::string> names, const Rect& r) {
+		out.push_back(screenTile(std::move(title), std::move(names), r, windowW, windowH));
 	};
 	if (kind_ == Kind::Travel) {
 		const ui::DialogLayout l = promptLayout();

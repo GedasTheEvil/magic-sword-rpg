@@ -192,10 +192,12 @@ void putMap(Out& out, const std::string& name, const MapState& s) {
 		out.put("plot", id, w.building, w.craftsman, w.readyDay, w.burnt);
 	for (const auto& [key, t] : s.traps)
 		out.put("trap", key, t.seen, t.spent);
-	for (const auto& [id, items] : s.chests) {
+	for (const auto& [id, left] : s.chests) {
 		out.put("chest", id);
-		for (const std::string& item : items)
-			out.put("chest-item", id, item);
+		if (left.gold > 0) // plan chest-screen
+			out.put("chest-gold", id, left.gold);
+		for (const ChestItem& item : left.items)
+			out.put("chest-item", id, item.key, item.known);
 	}
 }
 
@@ -808,12 +810,20 @@ class Reader {
 		}
 		if (tag == "chest") // plan dungeon-chests; an older save has none: all shut
 			return has(1) ? (s.chests.try_emplace(std::string(at(1))), true) : bad();
+		if (tag == "chest-gold") { // plan chest-screen; an older save has none: it was taken at the opening
+			int gold = 0;
+			if (!has(2) || !num(2, gold) || gold < 0)
+				return bad();
+			s.chests[std::string(at(1))].gold = gold;
+			return true;
+		}
 		if (tag == "chest-item") {
 			std::string error;
-			if (!has(2))
+			int known = 0; // plan chest-screen; an older save has no such field
+			if (!has(2) || (has(3) && !num(3, known)))
 				return bad();
 			if (parseItem(t_.tables, at(2), error))
-				s.chests[std::string(at(1))].emplace_back(at(2));
+				s.chests[std::string(at(1))].items.push_back({std::string(at(2)), known != 0});
 			else
 				warn(std::format("a chest's item dropped: {}", error));
 			return true;

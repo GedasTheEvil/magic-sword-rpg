@@ -94,8 +94,9 @@ struct View {
 		nullptr; // the party, its place and look, the clock (plan architecture-game-state); none on the creation screen
 	int character = -1; // whose screen is open, -1 none
 	bool spellbook = false;
-	std::string screen; // title, create, game, menu, character, spellbook, building, talk, travel, rest
+	std::string screen; // title, create, game, menu, character, spellbook, building, talk, travel, rest, chest
 	int alive = 0, corpses = 0, hostile = 0; // the map's monsters (plan monster-combat)
+	int chestGold = -1, chestItems = -1; // left in the open chest, -1 none is (plan chest-screen)
 	int hunting = 0; // those after their prey (plan wolves-hunt-deer)
 	float monsterX = 0.f, monsterZ = 0.f; // the living one nearest the party (plan creatures-fences); 0: none
 	int walkers = 0; // the villagers walking its streets (plan village-walkers)

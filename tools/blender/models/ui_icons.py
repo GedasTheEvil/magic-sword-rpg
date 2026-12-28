@@ -9,10 +9,12 @@ food and gold (plan hud-icons-rendered), rendered to pictures by tools/ui_icons.
 Blender space: Z up, the camera orthographic on -Y, looking slightly down (the 3/4 view: each model is turned for it).
 The shapes are thick and plain: an icon is shown about 25 pixels high.
 A new icon: a function here in ICONS, its name in docs/ui.md.
+HEAPS: the gold in an open chest (plan chest-screen), seen from higher up, by the same tool into the inventory pictures.
 """
 
 import math
 import os
+import random
 import sys
 
 import bpy
@@ -270,6 +272,30 @@ def quest():
     turned([sheet, core, band, seal], (0, -38, 34))
 
 
+# ---------------------------------------------------------------- the gold in a chest (plan chest-screen)
+
+
+def pile(seed, layers, spread, flat):
+    """Coins lying about in a heap: (coins, radius) a layer, from the floor up; `spread` widens it along X. `flat`: the
+    most a coin tilts, degrees."""
+    rng = random.Random(seed)
+    for level, (count, radius) in enumerate(layers):
+        turn = rng.uniform(0, 2 * math.pi)
+        for k in range(count):
+            # A sunflower's places: even over the layer, no ring to see.
+            r = radius * math.sqrt((k + 0.5) / count) * rng.uniform(0.92, 1.08)
+            a = turn + k * 2.39996
+            at = (r * math.cos(a) * spread, r * math.sin(a), 0.12 + level * 0.30 + rng.uniform(0, 0.12))
+            lean = min(flat, 8 + 6 * level)
+            coin_at((rng.uniform(-lean, lean), rng.uniform(-lean, lean), rng.uniform(0, 90)), at)
+
+
+HEAPS = {  # name: (what builds it, the camera's width, its look down in degrees)
+    "gold_few": (lambda: pile(5, [(6, 1.9), (2, 0.7)], 1.0, 14), 7.0, 58),
+    "gold_heap": (lambda: pile(6, [(30, 4.0), (18, 2.9), (10, 1.8), (4, 0.8)], 1.75, 26), 19.0, 50),
+    "gold_hoard": (lambda: pile(7, [(64, 6.0), (48, 5.0), (34, 4.0), (22, 3.0), (12, 2.0), (5, 1.0)], 1.35, 30), 22.0, 50),
+}
+
 ICONS = {"coin": coin, "quest": quest, "food": food, "gold": gold}
 
 
@@ -283,7 +309,7 @@ def build(name):
             data.remove(block)
     if COLL not in bpy.data.collections:
         bpy.context.scene.collection.children.link(bpy.data.collections.new(COLL))
-    ICONS[name]()
+    (HEAPS[name][0] if name in HEAPS else ICONS[name])()
 
 
 def light(name, at, size, energy):
@@ -295,16 +321,18 @@ def light(name, at, size, energy):
     bpy.data.collections[COLL].objects.link(obj)
 
 
-def render(path, size):
+def render(path, size, width=4.0, elevation=ELEVATION):
     scene = bpy.context.scene
     cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
     bpy.data.collections[COLL].objects.link(cam)
-    cam.data.type, cam.data.ortho_scale = "ORTHO", 4.0  # room for the groups: tools/ui_icons.py crops
-    cam.location = (0, -10 * math.cos(ELEVATION), 10 * math.sin(ELEVATION))
-    cam.rotation_euler = (math.pi / 2 - ELEVATION, 0, 0)
+    cam.data.type, cam.data.ortho_scale = "ORTHO", width  # room for the groups: tools/ui_icons.py crops
+    cam.location = (0, -20 * math.cos(elevation), 20 * math.sin(elevation))
+    cam.rotation_euler = (math.pi / 2 - elevation, 0, 0)
     scene.camera = cam
-    light("key", (-3, -4, 5), 3.0, 420)  # soft, from the top left, as the item pictures
-    light("fill", (4, -5, 0), 5.0, 90)
+    # Soft, from the top left, as the item pictures; as much farther off and brighter as the thing is larger.
+    far = max(1.0, width / 6)
+    light("key", (-3 * far, -4 * far, 5 * far), 3.0 * far, 420 * far**2)
+    light("fill", (4 * far, -5 * far, far - 1), 5.0 * far, 90 * far**2)
     world = scene.world or bpy.data.worlds.new("world")
     scene.world = world
     world.use_nodes = True
@@ -329,7 +357,8 @@ def main(argv):
     names = argv[argv.index("--only") + 1].split(",") if "--only" in argv else list(ICONS)
     for name in names:
         build(name)
-        render(os.path.join(out, name + ".png"), size)
+        _, width, look = HEAPS.get(name, (None, 4.0, math.degrees(ELEVATION)))
+        render(os.path.join(out, name + ".png"), size, width, math.radians(look))
 
 
 if __name__ == "__main__" and "--" in sys.argv:

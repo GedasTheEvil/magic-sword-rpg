@@ -160,6 +160,9 @@ void hoverFill(const Rect& r);
 // The skin's grid.png stretched over r (the inventory grid, plan dark-character-screen: granite setts, a stone a
 // cell); false, nothing drawn, when the skin has none (birch: its field with lines).
 bool gridPicture(const Rect& r);
+// The skin's chest.png over r (plan chest-screen): a chest seen from above, its lid open behind, the floor under the
+// grid (CHEST_PICTURE_W, rules/chest_screen.h).
+void chestPicture(const Rect& r);
 // Red-and-white studs on the four corners.
 void cornerStuds(const Rect& r, float alpha = 1.f);
 // The skin's band filling r (band.png, its height the band's, repeated along it): birch's woven ornament band (Baltic

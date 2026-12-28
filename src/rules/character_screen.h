@@ -45,6 +45,8 @@ enum class CharacterPage : std::uint8_t { Inventory, Stats, Skills, Awards };
 // The button lit while a page is on.
 [[nodiscard]] ScreenButton pageButton(CharacterPage page);
 
+struct HeldItem;
+
 struct CharacterScreenLayout {
 	CharacterPage shown = CharacterPage::Inventory;
 	ui::Rect page; // the content's bounds, above the message line, on the full screen's ground (ui::screenArea)
@@ -59,6 +61,12 @@ struct CharacterScreenLayout {
 
 // The layout; the canvas is fixed (ui::visibleArea fits it to the window), so it is one for every window.
 [[nodiscard]] CharacterScreenLayout characterScreen(CharacterPage shown = CharacterPage::Inventory);
+// A grid of GRID_WIDTH x GRID_HEIGHT cells, `cell` wide each, anywhere on the canvas (a pack's, a chest's: plan
+// chest-screen): the cell under a point, an item's rect at a cell; the character's screen's own below.
+[[nodiscard]] std::optional<std::pair<int, int>> gridCellAt(const ui::Rect& grid, float cell, float x, float y);
+[[nodiscard]] ui::Rect gridRect(const ui::Rect& grid, float cell, int x, int y, ItemCells cells);
+// The item `placed`, just taken out of a grid, on the pointer by its cell (x, y).
+[[nodiscard]] HeldItem heldFrom(const PlacedItem& placed, int member, int x, int y);
 // The grid cell (x from the left, y from the top) under a canvas point; none off the grid or on the Stats page.
 [[nodiscard]] std::optional<std::pair<int, int>> gridCellAt(const CharacterScreenLayout& layout, float x, float y);
 // The rect of an item of `cells` with its top left at grid cell (x, y).
@@ -221,12 +229,13 @@ dollLayers(const CharacterScreenLayout& layout, const Tables& tables, const Char
 
 // --- Drag and drop ---
 
+constexpr int FROM_CHEST = -1;
 // An item the pointer holds, taken out of where it was (put back there when its drop is refused).
 struct HeldItem {
 	Item item;
 	ItemCells cells;
 	int grabX = 0, grabY = 0; // the cell of it the pointer took, from its top left
-	int member = 0; // the character it came from...
+	int member = 0; // the character it came from (FROM_CHEST: an open chest, plan chest-screen)...
 	std::optional<std::pair<int, int>> cell; // ...its grid cell (top left)...
 	int position = -1; // ...or its doll position
 };

@@ -1,0 +1,36 @@
+# Plan chest-screen: the bat cave's nook opened and left: its gold and item are still there after a save and a load, and when it is
+# opened again.
+map bat-cave
+at 35 25.5
+face 270
+size 640x400
+gold 0
+cleared bat
+quick 4 torchlight
+wait 2
+go chest nook
+use
+wait 2
+expect screen == chest
+expect chest_gold >= 6
+expect chest_items == 1
+tile exit
+wait 2
+expect chests == 0
+key F5
+wait 2
+key F9
+wait 3
+expect screen == game
+expect chests == 0
+expect gold == 0
+use
+wait 2
+expect screen == chest
+expect chest_gold >= 6
+expect chest_items == 1
+shot again
+take all
+wait 2
+expect screen == game
+expect gold >= 6

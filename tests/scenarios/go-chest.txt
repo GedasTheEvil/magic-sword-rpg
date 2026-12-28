@@ -19,6 +19,8 @@ shot chest
 use
 wait 2
 expect chests == 0
+take all
+wait 2
 go door pagirys
 use
 wait 3

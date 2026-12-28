@@ -218,6 +218,8 @@ constexpr std::array GETTERS = {
 	Getter{Field::Character, [](const Scenario::View& v) { return num(v.character + 1); }},
 	Getter{Field::Spellbook, [](const Scenario::View& v) { return v.spellbook ? 1.f : 0.f; }},
 	Getter{Field::Info, [](const Scenario::View& /*v*/) { return ui::infoHeld() ? 1.f : 0.f; }},
+	Getter{Field::ChestGold, [](const Scenario::View& v) { return num(v.chestGold); }},
+	Getter{Field::ChestItems, [](const Scenario::View& v) { return num(v.chestItems); }},
 	Getter{Field::Alive, [](const Scenario::View& v) { return num(v.alive); }},
 	Getter{Field::Corpses, [](const Scenario::View& v) { return num(v.corpses); }},
 	Getter{Field::Hostile, [](const Scenario::View& v) { return num(v.hostile); }},
@@ -516,6 +518,18 @@ bool step(const Command& c, const Scenario::View& v, bool& yield) {
 	case Cmd::Tile:
 		yield = true;
 		return stepTile(c, v);
+	case Cmd::Take: // plan chest-screen: a real click on the thing, or Space
+		yield = true;
+		if (v.screen != "chest") {
+			report(c, false, "no chest is open (screen=" + v.screen + ")");
+			return true;
+		}
+		if (c.word != "all")
+			return stepTile(c, v);
+		pushKey(SDL_SCANCODE_SPACE, true, v);
+		pushKey(SDL_SCANCODE_SPACE, false, v);
+		report(c, true, "");
+		return true;
 	case Cmd::Mouse: { // the mouse moved by pixels (plan free-look-screen-turn): free look's turn
 		SDL_Event e{};
 		e.type = SDL_EVENT_MOUSE_MOTION;

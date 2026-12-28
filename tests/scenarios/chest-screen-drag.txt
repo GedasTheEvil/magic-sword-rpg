@@ -1,0 +1,59 @@
+# Plan chest-screen: the bandit leader's chest with the mouse alone: the brooch dragged onto the third portrait; the gold moved within the
+# chest, then dropped on a portrait; an item dragged onto a full pack stays; one on the pointer as Escape closes the screen
+# stays in the chest.
+map bandit-camp
+size 960x540
+at 54 19.9
+face 270
+cleared leader
+cleared den
+skill 1 disarm_traps normal 5
+skill 1 perception normal 5
+give 2 broken_bell
+give 2 leather_gloves
+give 2 fox_fur
+give 2 fox_fur
+give 2 fox_fur
+give 2 fox_fur
+gold 0
+wait 2
+go chest den
+use
+wait 2
+use
+wait 2
+expect screen == chest
+expect items 3 == 3
+drag 44.9 16.5 45.2 90
+wait 2
+expect chest_items == 3
+expect items 3 == 4
+drag 29 16.5 50 45
+wait 2
+expect chest_gold > 23
+expect gold == 0
+press 50 45
+wait 2
+mouse 5 5
+wait 2
+shot held
+key Escape
+wait 2
+release
+expect screen == game
+expect gold == 0
+use
+wait 2
+expect chest_gold > 23
+expect chest_items == 3
+drag 40 18 33 90
+wait 2
+shot refused
+expect chest_items == 3
+drag 29 16.5 33 90
+wait 2
+expect chest_gold == 0
+expect gold > 23
+key Escape
+wait 2
+expect screen == game

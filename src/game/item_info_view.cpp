@@ -66,15 +66,15 @@ void drawItemInfo(
 	ItemIcons& icons,
 	ItemPictures& pictures,
 	const Tables& tables,
-	const Item& item,
+	const ItemRow& row,
+	bool broken,
 	const ItemInfoBox& box
 ) {
-	const ItemRow* row = tables.item(item.id);
-	if (row == nullptr || !ui::infoHeld())
+	if (!ui::infoHeld())
 		return;
 	loadFonts(fonts);
-	const ItemCells cells = pictures.dollCells(*row); // the whole picture's
-	const ui::InfoSigns signs = icons.signs(tables, *row);
+	const ItemCells cells = pictures.dollCells(row); // the whole picture's
+	const ui::InfoSigns signs = icons.signs(tables, row);
 	const float signsH = ui::signsHeight(signs);
 	// The usual width; a long text (a letter), which would make it tall, takes the wide box.
 	std::vector<Line> lines = linesOf(fonts, box, ui::itemInfoTextW(ui::ITEM_INFO_W));
@@ -89,8 +89,8 @@ void drawItemInfo(
 	ui::panel(l.page, 1.f);
 	ui::field(l.field, 1.f);
 	ui::strokeRect(l.field, ink.rim, 1.f, 1.f);
-	if (const int picture = icons.texture(*row); picture != 0)
-		ui::texturedRect(l.picture, picture, item.broken ? ItemIcons::BROKEN_TINT : ItemIcons::WHOLE);
+	if (const int picture = icons.texture(row); picture != 0)
+		ui::texturedRect(l.picture, picture, broken ? ItemIcons::BROKEN_TINT : ItemIcons::WHOLE);
 	ui::drawSigns(signs, l.signs.x, l.signs.w, l.signs.y + l.signs.h);
 	ui::beginText();
 	ui::textCenteredIn(fonts.name, l.title, box.name.c_str(), ink.title);
