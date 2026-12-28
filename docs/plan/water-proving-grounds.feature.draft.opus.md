@@ -1,6 +1,6 @@
 # The water proving grounds: an island in the White Lake, the Proof of water
 
-Status: draft 2026-12-28, size L, needs nothing first.
+Status: draft 2026-12-28, size L, needs [proofs-giver](proofs-giver.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -71,7 +71,7 @@ One family of three in `monsters.tsv`, one new skinned `.glb` (`tools/blender/mo
 * `quests.tsv`, `four_proofs`: `water later` becomes `water proof_of_water 1`; it pays its quarter as the fire's.
 * The spell's scroll and rune stick: Skaistė's magic shop in Kernavė sells both already. No new seller in Belozersk (the user,
   2026-12-28: enough; walking to another map is not a blocker).
-* Hints: Tarvydas (`tarvydas.txt`, the proofs) names the island in the White Lake; someone at Belozersk's landing says nobody
+* Hints: Girstautas in Kernavė's temple (his water topic) names the island in the White Lake; someone at Belozersk's landing says nobody
   rows there and that it croaks at night; one of the hints
   says Kernavė's magic shop sells the scroll.
 
@@ -90,4 +90,4 @@ One family of three in `monsters.tsv`, one new skinned `.glb` (`tools/blender/mo
 * At the White Lake's shore with one Water Walk scroll: read it, walk to the island, in by the stone door.
 * The switch in the first hall opens the way under the lake: out on the mainland without a second scroll.
 * Fight the frogs: they hop, shoot their tongues, and ice hurts them most.
-* Take the Proof of water behind the queen's pool; Tarvydas takes it and pays a quarter.
+* Take the Proof of water behind the queen's pool; Girstautas in Kernavė takes it and pays a quarter.

@@ -1,6 +1,6 @@
 # The Sorcerer's promotion: four proofs of the elements from four dungeons
 
-Status: draft 2026-12-20, size M, needs [promotion-quests](solved/promotion-quests.feature.md) first. On hold: an idea for now, the dungeons to refine with the user (2026-12-20).
+Status: draft 2026-12-20, size S, needs [water-proving-grounds](water-proving-grounds.feature.draft.opus.md), [air-proving-grounds](air-proving-grounds.feature.draft.opus.md), [earth-proving-grounds](earth-proving-grounds.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -11,33 +11,24 @@ the proof of fire holds monsters with 0 fire resistance, and so on.
 
 ## Plan
 
-* The quest: a `bring` goal of the four proofs (quest items), given in Medvėgalis (plan pagan-town; plan
-  [promotion-quests](solved/promotion-quests.feature.md): the `promote` reward, the honorary award).
-* Four dungeons, one per element, each its own map (the bat cave's way), with monsters weak to that element and
-  strong against others. Agent's first ideas, to refine with the user: fire, creatures of the cold and the dark
-  (the dead, plan bog-dead's rows; or ice); water, something of fire (an aitvaras's nest?); air, things of the earth
-  that cannot fly; earth, flyers or spirits of the air.
-* Puzzles need the spells (the user, 2026-12-20): a fire to burn a web or a root wall, water to cross, air to blow
-  out a light. A magic shop in each dungeon's town sells the spell scrolls they need (plan
-  [spell-scrolls](solved/spell-scrolls.feature.md)), so a party without a Sorcerer gets through.
-* The fire dungeon (the user, 2026-12-20): the fire proving grounds in Pagirys, Fire Bolt needed, plan
-  [fire-proving-grounds](solved/fire-proving-grounds.feature.md).
-* The water dungeon (the user, 2026-12-28): an island in Belozersk's White Lake, reached by Water Walk, giant frogs in it: plan
-  [water-proving-grounds](water-proving-grounds.feature.draft.opus.md), which also adds the Proof of water to the quest.
-  Its scrolls come from Kernavė's magic shop, no seller in Belozersk (the user, 2026-12-28).
-* The other three (the user, 2026-12-20): one in each region the duke's errand sends the party to, each town's magic
-  shop selling its scrolls (confirmed by the user, 2026-12-20): water at Belozersk (the Slavs' town by its white lake; plan
-  slavic-town), earth at Medvėgalis (the pagans' hill fort; plan pagan-town), air at Ritterburg (the Order's tall
-  stone towers by the sea wind; plan order-town). A draft per dungeon when refined, as fire-proving-grounds.
-* The proofs are brought one by one or all at once, a quarter of the experience each, the promotion with the fourth
-  (the user, 2026-12-23). Plan [promotion-quests](solved/promotion-quests.feature.md) builds the quest, with the Proof
-  of fire; water comes with its own plan (above), air and earth are left here.
-* Too big for one plan: a draft per dungeon once refined; this one holds the quest and the four proofs.
+The parts, each a plan of its own (the user, 2026-12-20 to 2026-12-28), so that all five regions take part:
 
-## Open questions
+| Part | Region | Plan |
+|---|---|---|
+| the quest, the promotion | | [promotion-quests](solved/promotion-quests.feature.md), solved |
+| the giver, Girstautas in the temple | Kernavė | [proofs-giver](proofs-giver.feature.draft.opus.md) |
+| fire: Fire Bolt opens the way and wins the fights | Pagirys | [fire-proving-grounds](solved/fire-proving-grounds.feature.md), solved |
+| water: Water Walk is the way in | Belozersk | [water-proving-grounds](water-proving-grounds.feature.draft.opus.md) |
+| air: Sparks opens the way and wins the fights | Ritterburg | [air-proving-grounds](air-proving-grounds.feature.draft.opus.md) |
+| earth: Tremor opens the way, weapons win the fights | Medvėgalis | [earth-proving-grounds](earth-proving-grounds.feature.draft.opus.md) |
 
-* What lives in the air and earth dungeons.
+* The proofs are brought one by one or all at once, a quarter of the experience each, the promotion with the fourth (the user,
+  2026-12-23).
+* The scrolls come from Kernavė's magic shop; a seller in the dungeon's own town is not needed (the user, 2026-12-28).
+
+What is left here, once the parts are built: the whole quest played through. Every `later` gone from `four_proofs`, the giver's words
+and the log fit four proofs that can all be had, a unit test that the fourth promotes the Sorcerer, whichever comes last.
 
 ## Play-test
 
-* A play script with the four proofs: Medvėgalis's giver promotes the Sorcerer.
+* A play script with the four proofs in the pack: Girstautas in Kernavė's temple takes them and makes the Sorcerer an Elementalist.
