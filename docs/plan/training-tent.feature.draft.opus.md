@@ -16,7 +16,7 @@ place: the guards are there already, with their small tent and the archery targe
 * **A tent, not a log house**: a bigger one than the guards', which nobody can enter.
 * **The place**: the south-west of the fort's flat top, about 103.5 119, its front to the middle (north-east). Clear of the
   gate and Skomantas' path (112,112 to 118.5,122.5), and of Vykintas' line of flight (106,109 to 95.6,108).
-* **It counts as a training hall like Hartwig's**, so as a shop (the user on the drill hall): levels only, no rank of a skill.
+* **It counts as a shop, as Hartwig's drill hall does** (the user, 2026-12-28): levels only, no rank of a skill.
   Expert dagger therefore goes to somebody else in the elder's house (plan
   [rank-teachers-at-home](rank-teachers-at-home.feature.draft.opus.md), changed so; either plan can come first). No new skills taught here
   either.
