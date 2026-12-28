@@ -18,8 +18,13 @@ to the tier 3 row of the party's path. No quest uses it yet, so nobody reaches t
   Ritterburg (a new person, in its stone church), to Inquisitor. The quest completes the church at the party's fort, as a
   church or a temple: plan [fort-temple](fort-temple.feature.draft.opus.md) builds it, not this plan.
 * The Hunter's on the Christian path: plan [sacred-forest-hunt](sacred-forest-hunt.feature.draft.opus.md) builds it.
-* The Hunter's on the Pagan path, to Girinis (the user, 2026-12-28): guard the same sacred forest, near Medvėgalis, against the
-  Order's hunters. This plan builds it; the giver and the texts are open.
+* The Hunter's on the Pagan path, to Girinis (the user, 2026-12-28), in two stages. This plan builds it; the giver and the texts are open.
+  1. **Guard the forest**: the same sacred forest, near Medvėgalis, against the Order's hunters, the "poachers".
+  2. **Those who sent them**: go to Ritterburg, find the group of hunters outside the city that sent the poachers, and destroy them.
+
+  Each stage pays its share of the experience, the promotion comes with the second ([design.md](../design.md#quests), Stages). The agent's: a
+  thing on the poachers (a letter, a badge) points to Ritterburg; the hunters have a camp in the region's own map, away from the gate and its
+  guards, so the fight does not turn the city on the party; they are enemies from the start, not villagers, so no reputation is lost for an attack.
 
 ## Plan
 
