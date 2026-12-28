@@ -4,8 +4,8 @@ Status: draft 2026-12-28, size L, needs [bandits-thieves](bandits-thieves.featur
 
 ## Idea
 
-The user, 2026-12-28: bandits hold a daughter for ransom. If the party kills the bandits, rescues her as a follower and brings her back, it gets half the ransom from the
-quest giver, and some reputation. For a party of level 9 to 10. Region `medvegalis`.
+The user, 2026-12-28: bandits hold a daughter for ransom. If the party kills the bandits, rescues her as a follower and brings her back, it gets the ransom from the
+quest giver (first half of it, then all: the user, the same day), and some reputation. For a party of level 9 to 10. Region `medvegalis`.
 
 ## Rule
 
@@ -14,11 +14,12 @@ quest giver, and some reputation. For a party of level 9 to 10. Region `medvegal
   purse; it cannot be sold or opened (the agent's). Two ways:
   * **Pay and spare them**: a go-between waits by the lair's mouth, takes the chest **and 2000 gold of the party's own**. She is freed and follows the party
     home. 2000 experience, +5 with the Balts: the party paid for a stranger's child. Too little gold in the purse: he waits.
-  * **Raid them**: she is in the lair's last room and follows from there. The lair holds **about 6000 gold**, and items in its chests to use or to sell. The
-    sealed chest goes back to Rimtautas, who gives half of it, 2000 gold; 4000 experience, +5.
+  * **Raid them**: she is in the lair's last room and follows from there. The lair holds **5000 to 7000 gold**, on the corpses and in the
+    chests, and items to use or to sell. The sealed chest goes back to Rimtautas, who gives the party **all 4000**: about 10 000 gold in all (the user,
+    2026-12-28). 4000 experience, +5.
 * The experience, the reputation and the go-between are the agent's.
 * Paid first and raided after (the agent's): the sealed chest and the party's 2000 lie in the captain's room, beside the lair's own gold. Brought back,
-  Rimtautas gives half of his as well. Kept, it stays shut and is worth nothing.
+  Rimtautas gives his 4000 as well, so it comes to the same 10 000. Kept, it stays shut and is worth nothing.
 * She takes no hireling's slot and no share, and cannot die: a quest follower ([design.md](../design.md#hired-help)).
 
 ## Plan (the agent's, open to change)
@@ -26,7 +27,7 @@ quest giver, and some reputation. For a party of level 9 to 10. Region `medvegal
 * **The place**: caves in the southern woods, away from the bog and from plan [sacred-forest-hunt](sacred-forest-hunt.feature.draft.opus.md)'s forest in the north.
 * **The dungeon** `content/maps/dungeons/bandit-lair/`: the largest of the five: a guarded mouth, a hall with a fire, pens for stolen cattle, the captain's
   room, the cell. Bandits, archers, the captain; a thief or two.
-* **Gold**: about 6000 in coins, on the corpses and in the chests; the items of three or four chests (levels 3 and 4) come on top.
+* **Gold**: 5000 to 7000 in coins, on the corpses and in the chests; the items of three or four chests (levels 3 and 4) come on top.
 * **The hint**: a note in the captain's chest: two carts on the eastern road are gone, and they were not his. No name and no explanation; plan
   [saturn-signs](saturn-signs.feature.draft.opus.md) takes it up. These are the scouts of [game-lore.md](../game-lore.md#vilkakalnis), before the turn.
 * New: a person met in a dungeon who joins the party (`follow` is used by no content yet, and people indoors are to be checked); a quest with two ends.

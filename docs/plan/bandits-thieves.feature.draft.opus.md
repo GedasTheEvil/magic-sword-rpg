@@ -21,7 +21,7 @@ The lairs (levels and gold the agent's, shown to the user):
 | den-of-thieves | Kernavė | 6 to 7 | 4000 |
 | river-pirates | Belozersk | 8 | 5000 |
 | robber-knight | Ritterburg | 9 | 5000 |
-| bandit-lair | Medvėgalis | 9 to 10 | 6000, and the items |
+| bandit-lair | Medvėgalis | 9 to 10 | 5000 to 7000, and the items; 4000 more from the giver |
 
 ## Rule (the agent's, open to change)
 

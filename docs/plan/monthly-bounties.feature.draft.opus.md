@@ -46,8 +46,8 @@ It is the game's first gold that does not run out: kills stay dead and chests op
 ## What it is worth
 
 About 600 gold a bounty, five regions: at most 3000 a month, in fact less, for the roads take days. The fort's buildings take 10 to 20 days each, so
-two or three rounds fall into that time. The five lairs bring about 21 500 gold and their quests 4900 more, so some 6000 of the
-gap in plan [bandits-thieves](bandits-thieves.feature.draft.opus.md) are left: two months of every bounty, more in practice.
+two or three rounds fall into that time. The five lairs bring about 21 500 gold and their quests 6900 more, so some 4000 of the
+gap in plan [bandits-thieves](bandits-thieves.feature.draft.opus.md) are left: a month or two of every bounty, more in practice.
 **Check it when the lairs are built**, before anything of plan [fort-buildings](fort-buildings.feature.draft.opus.md)' prices is changed.
 
 ## Play-test
