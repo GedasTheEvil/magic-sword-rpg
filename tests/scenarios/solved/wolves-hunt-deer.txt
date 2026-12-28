@@ -8,7 +8,8 @@ time 15:00
 weather clear
 wait 5s
 expect hunting == 0
-wait 6s
+# When the pack sets off hangs on the random rolls: one more monster on the map shifts it by seconds (bandit-camp did).
+wait 13s
 expect hunting >= 3
 expect hostile == 0
 shot starts
