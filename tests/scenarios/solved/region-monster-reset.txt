@@ -9,7 +9,7 @@ face 0
 food 20
 wait 2
 expect plants == 56
-expect alive == 71
+expect alive == 72
 key Space
 wait 2
 kill
@@ -18,7 +18,7 @@ kill
 kill
 wait 2s
 expect plants == 55
-expect alive == 67
+expect alive == 68
 expect corpses == 4
 go 402 6
 face 0
@@ -38,5 +38,5 @@ wait 30
 expect map == pagirys
 expect day == 740
 expect plants == 56
-expect alive == 71
+expect alive == 72
 expect corpses == 0

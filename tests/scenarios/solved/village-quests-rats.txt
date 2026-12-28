@@ -36,13 +36,13 @@ wait 2
 expect screen == game
 # Out of the elder's and across the village to the granary: kill takes the nearest, and since the animals, the bog
 # and the wolves (plans village-animals, bog-dead, wolves), the bull and the forest's game (bull, forest-wildlife,
-# wolves-hunt-deer) the map has many more than the nine rats (71 alive).
+# wolves-hunt-deer) the map has many more than the nine rats (72 alive).
 face 150
 walk forward 28
 face 90
 walk forward 45
 wait 10s
-expect alive == 71
+expect alive == 72
 kill
 kill
 kill
@@ -52,19 +52,14 @@ kill
 kill
 kill
 wait 2
-expect alive == 63
+expect alive == 64
 # One of the eight is not a rat (the plain rats are wary and keep off, a farm animal stands nearer): two more.
 kill
 kill
 wait 3
-expect alive == 61
+expect alive == 62
 shot met
-face 270
-walk forward 57.7
-face 0
-walk forward 23
-# Up to the door itself: hold does not fail against it.
-hold W 1s
+go door elder
 key F
 wait 2
 tile vaidotas
