@@ -161,8 +161,8 @@ their tongue and pay a tithe: neither side of the wall is cruel, and neither has
 [fort-temple](plan/fort-temple.feature.draft.opus.md); changed by the user, 2026-12-23): it is the second part of the Missionary's second
 promotion. The first: Father Dietmar in Kernavė asks for a church bell that broke on the north road (a merchant's cart,
 wolves, the horses bolted; the merchant hides for shame and is never met). The bell goes to be mended. Then, once the
-fort is the party's, he gives an allowance to hire a mason (Eckart of Ritterburg) and a carpenter, who raise a church in its village. The church stands bare until the
-path is chosen; the raid does not burn it. On the Christian path the archbishop of Ritterburg sends the mended bell, crosses go up, and Brother Anno
+fort is the party's, he gives an allowance to hire a mason (Eckart of Ritterburg) and a carpenter, who raise a stone church in its village. The church stands bare until the
+path is chosen; the raid cannot burn it, for it is of stone. On the Christian path the archbishop of Ritterburg sends the mended bell, crosses go up, and Brother Anno
 serves there. On the Pagan path the krivis Almantas takes it: Baltic signs, the eternal fire from Medvėgalis' grove, oak, rue and linden round it, and
 the vaidila Mintautas serves there (the user, 2026-12-28).
 

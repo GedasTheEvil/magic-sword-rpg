@@ -1,6 +1,6 @@
 # The fort's church: the Order's investment, the Missionary's promotion to Cleric
 
-Status: draft 2026-12-20, size M, needs [hirelings](solved/hirelings.feature.md), [promotion-quests](solved/promotion-quests.feature.md), [fort-steward](fort-steward.feature.draft.opus.md) first. the user, 2026-12-20.
+Status: draft 2026-12-20, size M, needs [hirelings](solved/hirelings.feature.md), [promotion-quests](solved/promotion-quests.feature.md), [fort-steward](fort-steward.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -25,13 +25,13 @@ party's own land. It is the Order's investment, which is why the Order feels bet
   there the building is ordered; they stay by it until it stands.
 * **The promotion** comes when the church stands, not at the bell: the party's Missionaries become Clerics; a party without one gets the award
   "Honorary Cleric". Both awards are in awards.tsv. Told by Dietmar, in Kernavė.
-* **It cannot burn** (the user, 2026-12-28): the raid passes it by, as the dwelling (plan [fort-raid](fort-raid.feature.draft.opus.md)).
+* **It is built of stone, so it cannot burn** (the user, 2026-12-28): the raid passes it by, as the dwelling (plan [fort-raid](fort-raid.feature.draft.opus.md)).
 
 ## Plan
 
 * The plot `church` is on the map, 284 312, on the knoll among the stones of the burnt holy place: give it its `fixed`. The cold `fire_bowl` beside it stays.
 * A row in plot_buildings.tsv and buildings.tsv, about 20 days (the agent's). Empty inside: no services, no keeper.
-* The model: a small timber church, bare, no sign of either faith. Build it so that plan fort-temple can dress it in two ways.
+* The model: a small stone church (Eckart lays the walls, the carpenter makes the roof and the door), bare, no sign of either faith. Build it so that plan fort-temple can dress it in two ways.
 * The quest: a row after `broken_bell` with `needs`, `promote missionary_cleric`. Its goal is new: a building standing on a plot. Check
   whether plan fort-buildings has brought such a goal by then.
 * Eckart gone from Ritterburg: his house and his boy Veit stay, Veit's talk knows where he is. He goes home once the church stands.
