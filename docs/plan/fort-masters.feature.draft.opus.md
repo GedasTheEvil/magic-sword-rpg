@@ -19,7 +19,7 @@ reading).
 
 ## The masters of any path
 
-What each gives over the common one, and the favour, are the agent's proposals, but for the chef's food and price.
+What each gives over the common one, and the favours: proposed by the agent, confirmed by the user, 2026-12-28.
 
 | Building | Master | Gives | The favour |
 |---|---|---|---|
