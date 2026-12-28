@@ -22,18 +22,20 @@ the proof of fire holds monsters with 0 fire resistance, and so on.
   [spell-scrolls](solved/spell-scrolls.feature.md)), so a party without a Sorcerer gets through.
 * The fire dungeon (the user, 2026-12-20): the fire proving grounds in Pagirys, Fire Bolt needed, plan
   [fire-proving-grounds](solved/fire-proving-grounds.feature.md).
+* The water dungeon (the user, 2026-12-28): an island in Belozersk's White Lake, reached by Water Walk, giant frogs in it: plan
+  [water-proving-grounds](water-proving-grounds.feature.draft.opus.md), which also adds the Proof of water to the quest.
 * The other three (the user, 2026-12-20): one in each region the duke's errand sends the party to, each town's magic
   shop selling its scrolls (confirmed by the user, 2026-12-20): water at Belozersk (the Slavs' town by its white lake; plan
   slavic-town), earth at Medvėgalis (the pagans' hill fort; plan pagan-town), air at Ritterburg (the Order's tall
   stone towers by the sea wind; plan order-town). A draft per dungeon when refined, as fire-proving-grounds.
 * The proofs are brought one by one or all at once, a quarter of the experience each, the promotion with the fourth
   (the user, 2026-12-23). Plan [promotion-quests](solved/promotion-quests.feature.md) builds the quest, with the Proof
-  of fire; this plan adds the other three.
+  of fire; water comes with its own plan (above), air and earth are left here.
 * Too big for one plan: a draft per dungeon once refined; this one holds the quest and the four proofs.
 
 ## Open questions
 
-* What lives in the air, water and earth dungeons.
+* What lives in the air and earth dungeons.
 
 ## Play-test
 
