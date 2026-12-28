@@ -1,9 +1,9 @@
 """Paint the inventory pictures of what the nykštukai carry (plan nykstukai): a rough garnet in its rock, a polished one,
-a few foreign coins.
+a few foreign coins; and a lump of the black iron of the old mine (plan vilkakalnis-mine).
 
     python3 tools/textures/hoard.py
 
-    media/textures/inventory/misc/{rough_garnet,garnet,foreign_coins}.png    64 x 64 RGBA each (1 x 1 grid cell)
+    media/textures/inventory/misc/{rough_garnet,garnet,foreign_coins,black_iron}.png    64 x 64 RGBA each (1 x 1 grid cell)
 
 Once written the PNGs are the source: repaint them by hand and the game shows them without a rebuild; run this again only
 to start one over (it overwrites them). Helpers: tools/textures/gifts.py.
@@ -105,7 +105,24 @@ def foreign_coins():
     finish(body, "misc/foreign_coins.png")
 
 
+def black_iron():
+    rng = random.Random(14)
+    c = (32 * SS, 34 * SS)
+    outline = ring(*c, 24 * SS, 19 * SS, 11, rng, 0.12)
+    body = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    d = ImageDraw.Draw(body)
+    facets(outline, c, (58, 60, 72), rng, d)
+    body = body.filter(ImageFilter.GaussianBlur(1.6 * SS))  # it ran once: no sharp edge on it
+    d = ImageDraw.Draw(body)
+    for x, y, r in ((24, 29, 5), (37, 27, 4.2), (44, 36, 3.6), (31, 39, 4.6), (19, 38, 3), (39, 44, 2.6)):  # dents as of thumbs
+        d.ellipse(((x - r) * SS, (y - 0.7 * r) * SS, (x + r) * SS, (y + 0.7 * r) * SS), fill=tone((58, 60, 72), 0.55))
+        d.arc(((x - r) * SS, (y - 0.7 * r) * SS, (x + r) * SS, (y + 0.7 * r) * SS), 20, 160, fill=tone((58, 60, 72), 2.3), width=SS)
+    body = body.filter(ImageFilter.GaussianBlur(0.5 * SS))
+    finish(Image.alpha_composite(shadow_of(body.getchannel("A"), 2 * SS), body), "misc/black_iron.png")
+
+
 if __name__ == "__main__":
     rough_garnet()
     garnet()
     foreign_coins()
+    black_iron()

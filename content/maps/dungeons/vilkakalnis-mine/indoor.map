@@ -1,0 +1,201 @@
+# The old mine under Vilkakalnis (plan vilkakalnis-mine; game-lore.md, Vilkakalnis): its mouth is the plank door in the hill's north foot.
+# A black stone fell on the hill 35 years ago; the villagers dug for it, their village burnt for it. Now the nykštukai work
+# here and draw its metal into black wire. Somebody bought it, a year or two ago, and all of it has gone.
+#   The villagers' part, under old oak logs: the mouth, the gallery, west of it their first face (vermin now), east the stores
+#   where the loads went out (the tally), south the stairs to the landing; behind the landing's west wall what they hid.
+#   The nykštukai's, in dressed stone: the workshop with the draw-bench (the half drawn wire), east of it their quarters (the hoard, the
+#   foreign cloth).
+#   The crater, black where the rock ran: a rim, a bowl, the stone's husk in the pit under its shaft, on it a small black cube.
+#   The deepest, in granite: the hall before the gate of their city. The gate is shut: no key, no way in (plan nykstukai-city).
+# Two ways lead down to the gate, by the crater and by the workshop: a party can go round, and be come round.
+# No clue says who bought: things only, no name (the user). The clues lie open or in the quarters' chest, none behind the secret door.
+# Kept free for plan fort-masters (the measuring cord and the drawings lost here): the west end of the old face, by its cold tools.
+# Its first draft by tools/map/dungeon_gen.py; the plates and the crater's rings since. Metres, x east, z south; polygons
+# clockwise seen from above with north up. The top-down map: python3 tools/map/render.py content/maps/dungeons/vilkakalnis-mine
+indoor vilkakalnis-mine
+title The old mine
+music dungeon_3 # plan map-music
+ambience cave_dry # plan nature-ambience
+textures cave_floor hearth_ceiling cave_wall
+ambient 0.36
+entrance mouth 30 0 5.5 yaw 180
+
+# ---- the mouth: daylight from the north, where the way out is
+sector mouth floor 0 ceil 3 poly 27,12 27,4 29,4 31,4 33,4 33,12 31.5,12 28.5,12
+sector mouth_mouth floor 0 ceil 2.6 poly 29,3 31,3 31,4 29,4
+exit mouth_mouth 0 map vilkakalnis
+decor cellar_door 30 0 3
+light 30 1.9 4.6 radius 9 colour 1 1 1
+decor barrel 32.4 0 10.8
+decor woodpile 27.5 0 9 yaw 90
+
+sector mouth_gallery floor 0 ceil 2.6 floor-slope 0,-0.25 ceil-slope 0,-0.25 poly 28.5,12 31.5,12 31.5,20 28.5,20
+
+# ---- the gallery: the watch
+sector gallery floor -2 ceil 1.2 poly 26,34 26,26.5 26,23.5 26,20 28.5,20 31.5,20 34,20 34,25.8 34,28.2 34,34 31.2,34 28.8,34
+light 30 0.2 24 radius 9 colour 0.85 0.58 0.32
+decor torch 26 -2 30.5 yaw 90
+decor torch 34 -2 22.5 yaw 270
+decor cart 32.6 -2 31.4 yaw 200
+decor rock_low 27 -2 33 yaw 30
+monster nykstukas 29 -2 28.5 count 2 radius 1.5 id gallery
+monster nykstukas_fighter 31 -2 32 id gallery_guard
+
+# ---- west: the old props give, a loose plate under them; then the villagers' first face, left as it was
+sector west_way_west floor -2 ceil 0.6 poly 14.93,23.5 20,23.5 20,24.5 20,25.5 20,26.5 14.93,26.5
+sector west_way_north floor -2 ceil 0.6 poly 20,23.5 21,23.5 21,24.5 20,24.5
+sector west_way_south floor -2 ceil 0.6 poly 20,25.5 21,25.5 21,26.5 20,26.5
+sector loose_props floor -2 ceil 0.6 poly 20,24.5 21,24.5 21,25.5 20,25.5
+sector west_way_east floor -2 ceil 0.6 poly 21,23.5 26,23.5 26,26.5 21,26.5 21,25.5 21,24.5
+trap props loose_props stones 8
+sector old_face floor -2 ceil 1 floor-tex cave_floor ceil-tex cave_ceiling wall-tex cave_wall poly 14.54,27.42 13.35,28.73 11.7,29.55 9.91,29.9 8.18,29.46 6.09,29.9 5.09,28.35 4.37,27.02 2.55,25.88 2.51,24.12 4.18,22.89 4.17,20.86 5.86,19.72 7.94,19.25 9.79,20.74 12.01,19.94 13.57,21.09 14.24,22.71 14.61,23.5 14.93,23.5 14.93,26.5 14.76,26.5
+light 9 0.2 24 radius 8 colour 0.6 0.62 0.7
+decor cart_broken 6.6 -2 23 yaw 60
+decor rock_flat 11 -2 21.6 yaw 20
+decor rock_low 5.6 -2 27.4 yaw 100
+decor rock_low 12.6 -2 27.8 yaw 220
+monster rat_plague 10 -2 26 count 3 radius 2.5 id old_face_rats
+monster bat_vampire 9 -1 23 count 2 radius 2 id old_face_bats
+
+# ---- east: the stores. From here the loads went up and out; the last one has gone, the sacks are empty.
+sector gallery_stores floor -2 ceil 0.6 poly 34,25.8 46,25.8 46,28.2 34,28.2
+sector stores floor -2 ceil 1.6 poly 46,33 46,28.2 46,25.8 46,21 62,21 62,33 55.8,33 53.2,33
+light 54 0.6 27 radius 11 colour 0.85 0.58 0.32
+decor torch 50 -2 21 yaw 0
+decor torch 62 -2 30 yaw 270
+decor cart 50.5 -2 23.6 yaw 100
+decor barrel_stack 60.6 -2 22.4 yaw 180
+decor barrel 58.6 -2 21.8
+decor iron_heap 48 -2 31 yaw 40
+decor bench 56.5 -2 27.6 yaw 20
+item tally_loads 56.5 -1.52 27.6 yaw 105
+chest stores 61.4 -2 25.6 level 3 yaw 270 gold 10d40 trap needle 8 holds foreign_coins
+monster nykstukas 53 -2 25 count 2 radius 1.5 id stores
+monster nykstukas_fighter 58 -2 29.5 id stores_guard
+
+# ---- south: the villagers' stairs, the landing
+sector gallery_landing_1 floor -2 ceil 0.6 poly 28.8,34 31.2,34 31.2,38.3 28.8,38.3
+sector gallery_landing_2 floor -2.35 ceil 0.25 poly 28.8,38.3 31.2,38.3 31.2,38.9 28.8,38.9
+sector gallery_landing_3 floor -2.7 ceil -0.1 poly 28.8,38.9 31.2,38.9 31.2,39.5 28.8,39.5
+sector gallery_landing_4 floor -3.05 ceil -0.45 poly 28.8,39.5 31.2,39.5 31.2,40.1 28.8,40.1
+sector gallery_landing_5 floor -3.4 ceil -0.8 poly 28.8,40.1 31.2,40.1 31.2,40.7 28.8,40.7
+sector gallery_landing_6 floor -3.75 ceil -1.15 poly 28.8,40.7 31.2,40.7 31.2,41.3 28.8,41.3
+sector gallery_landing_7 floor -4.1 ceil -1.5 poly 28.8,41.3 31.2,41.3 31.2,41.9 28.8,41.9
+sector gallery_landing_8 floor -4.45 ceil -1.85 poly 28.8,41.9 31.2,41.9 31.2,42.5 28.8,42.5
+sector gallery_landing_9 floor -4.8 ceil -2.2 poly 28.8,42.5 31.2,42.5 31.2,43.1 28.8,43.1
+sector gallery_landing_10 floor -5.15 ceil -2.55 poly 28.8,43.1 31.2,43.1 31.2,43.7 28.8,43.7
+sector gallery_landing_11 floor -5.5 ceil -2.9 poly 28.8,43.7 31.2,43.7 31.2,48 28.8,48
+sector landing floor -5.5 ceil -1.8 poly 24,60 24,54.8 24,53.2 24,48 28.8,48 31.2,48 36,48 36,52.5 36,55.5 36,60 31.5,60 28.5,60
+light 30 -2.6 54 radius 9 colour 0.85 0.58 0.32
+decor torch 24 -5.5 50.5 yaw 90
+decor torch 36 -5.5 57.8 yaw 270
+decor woodpile 26 -5.5 48.6
+decor rock_low 34.6 -5.5 49.2 yaw 60
+monster nykstukas_fighter 30 -5.5 55 count 2 radius 1.5 id landing
+
+# ---- a hollow wall in the landing's west side: what the villagers of Vilkakalnis hid here and never fetched
+sector landing_hideaway_door floor -5.5 ceil -3.4 poly 23.4,53.2 24,53.2 24,54.8 23.4,54.8
+mover landing_hideaway_door ceil -5.5 -3.4 speed 0.9 trigger use secret 8
+sector landing_hideaway floor -5.5 ceil -2.9 poly 16,53.2 23.4,53.2 23.4,54.8 16,54.8
+sector hideaway floor -5.5 ceil -3 poly 16,57 8,57 8,51 16,51 16,53.2 16,54.8
+light 12 -3.8 54 radius 7 colour 0.7 0.62 0.5
+decor bench 12 -5.5 51.5
+decor barrel 15.2 -5.5 56.2
+decor barrel 14.4 -5.5 51.8
+chest hideaway 9 -5.5 54 level 4 yaw 90 gold 20d40 items 2 holds amber_gift
+
+# ---- the way to the workshop: the nykštukai's own trap in its middle
+sector east_way_west floor -5.5 ceil -2.9 poly 36,52.5 41,52.5 41,53.5 41,54.5 41,55.5 36,55.5
+sector east_way_north floor -5.5 ceil -2.9 poly 41,52.5 42,52.5 42,53.5 41,53.5
+sector east_way_south floor -5.5 ceil -2.9 poly 41,54.5 42,54.5 42,55.5 41,55.5
+sector ember_plate floor -5.5 ceil -2.9 poly 41,53.5 42,53.5 42,54.5 41,54.5
+sector east_way_east floor -5.5 ceil -2.9 poly 42,52.5 47,52.5 47,55.5 42,55.5 42,54.5 42,53.5
+trap embers ember_plate flame 10
+
+# ---- the workshop: here the metal is drawn into black wire
+sector stores_workshop floor -2 ceil 0.6 floor-slope 0,-0.25 ceil-slope 0,-0.25 poly 53.2,33 55.8,33 55.8,47 53.2,47
+sector workshop floor -5.5 ceil -0.8 floor-tex floor_slabs ceil-tex ceiling_rough wall-tex wall_stone poly 47,61 47,55.5 47,52.5 47,47 53.2,47 55.8,47 65,47 65,53 65,55 65,61 61.3,61 58.7,61
+light 52 -2.2 51 radius 9 colour 0.85 0.58 0.32
+light 60 -2.2 57 radius 9 colour 0.85 0.58 0.32
+decor torch 50 -5.5 47 yaw 0
+decor torch 65 -5.5 50 yaw 270
+decor draw_bench 55 -5.5 52.4 yaw 180
+decor draw_bench 51.6 -5.5 57.6 yaw 90
+item black_wire 55.6 -4.88 52.23 yaw 20
+decor brazier 60.5 -5.5 53.5
+decor brazier 49 -5.5 49.5
+decor charcoal_pile 63.4 -5.5 59.6 yaw 180
+decor iron_heap 62.8 -5.5 48.6 yaw 200
+decor barrel 48 -5.5 60
+decor woodpile 53 -5.5 60.5 yaw 180
+monster nykstukas_smith 57 -5.5 51 count 2 radius 1.5 id workshop_smiths
+monster nykstukas_smith 60 -5.5 57.5 id workshop_smith
+monster nykstukas 52.5 -5.5 55.5 count 2 radius 1 id workshop_diggers
+
+# ---- their quarters, and the hoard
+sector workshop_quarters_1 floor -5.5 ceil -2.9 floor-tex floor_slabs ceil-tex ceiling_rough wall-tex wall_stone poly 65,53 69.25,53 69.25,55 65,55
+sector workshop_quarters_door floor -5.5 ceil -2.9 floor-tex floor_slabs ceil-tex ceiling_rough wall-tex wall_stone poly 69.25,53 69.75,53 69.75,55 69.25,55
+sector workshop_quarters_2 floor -5.5 ceil -2.9 floor-tex floor_slabs ceil-tex ceiling_rough wall-tex wall_stone poly 69.75,53 74,53 74,55 69.75,55
+mover workshop_quarters_door ceil -5.5 -2.9 speed 2 trigger use
+wall workshop_quarters_1 1 tex door_wood
+wall workshop_quarters_2 3 tex door_wood
+sector quarters floor -5.5 ceil -2.3 floor-tex floor_slabs ceil-tex ceiling_rough wall-tex wall_stone poly 74,49 84,49 84,59 74,59 74,55 74,53
+light 79 -3.2 54 radius 9 colour 0.85 0.58 0.32
+decor torch 79 -5.5 49 yaw 0
+decor brazier 79 -5.5 54
+decor bench 79 -5.5 51.6
+decor bench 79 -5.5 56.6 yaw 180
+decor spear_rack 76 -5.5 58.3 yaw 180
+decor barrel_stack 82.8 -5.5 50.4 yaw 270
+chest hoard 83.4 -5.5 56 level 4 yaw 270 gold 38d40 items 1 trap foul_air 10 holds foreign_cloth foreign_coins garnet
+monster nykstukas_fighter 77 -5.5 53 count 2 radius 1.2 id quarters
+monster nykstukas_smith 81 -5.5 56 id quarters_smith
+
+# ---- the crater: a flat rim, a bowl, the pit under the shaft the stone made as it fell, stopped with earth long since. Its husk lies there,
+# chiselled empty; the metal has gone.
+sector landing_crater floor -5.5 ceil -2.9 floor-slope 0,-0.24527 ceil-slope 0,-0.24527 poly 28.5,60 31.5,60 31.5,74.27 28.5,74.27
+sector rim_south floor -9 ceil -3 floor-tex scorched_floor ceil-tex scorched_wall wall-tex scorched_wall poly 35.65,93.36 33.46,94.36 31.27,95.66 28.54,97.1 25.09,97.86 22.68,95.54 25.05,90.95 30,93 34.95,90.95
+sector rim_west floor -9 ceil -3 floor-tex scorched_floor ceil-tex scorched_wall wall-tex scorched_wall poly 22.68,95.54 20.1,93.59 19.54,90.33 18.9,87.46 17.92,84.41 18.1,81.07 22.56,80.29 25.05,81.05 23,86 25.05,90.95
+sector rim_north floor -9 ceil -3 floor-tex scorched_floor ceil-tex scorched_wall wall-tex scorched_wall poly 22.56,80.29 23.57,77.62 25.91,76.14 28.47,74.35 28.5,74.35 28.5,74.27 31.5,74.27 31.54,74.27 34.97,74 36.14,77.99 39,79.09 34.95,81.05 30,79 25.05,81.05
+sector rim_east floor -9 ceil -3 floor-tex scorched_floor ceil-tex scorched_wall wall-tex scorched_wall poly 39,79.09 40.01,81.85 40.55,84.5 40.55,87.5 39.1,87.5 38.92,89.69 38.92,92.84 35.65,93.36 34.95,90.95 37,86 34.95,81.05
+sector bowl_0 floor -9 ceil -3 floor-tex scorched_floor ceil-tex scorched_wall wall-tex scorched_wall floor-slope 0.39474,0.16351 ceil-slope -0.65789,-0.27251 poly 37,86 34.95,90.95 32.26,88.26 33.2,86
+sector bowl_1 floor -9 ceil -3 floor-tex scorched_floor ceil-tex scorched_wall wall-tex scorched_wall floor-slope 0.16332,0.39430 ceil-slope -0.27221,-0.65716 poly 34.95,90.95 30,93 30,89.2 32.26,88.26
+sector bowl_2 floor -9 ceil -3 floor-tex scorched_floor ceil-tex scorched_wall wall-tex scorched_wall floor-slope -0.16351,0.39474 ceil-slope 0.27251,-0.65789 poly 30,93 25.05,90.95 27.74,88.26 30,89.2
+sector bowl_3 floor -9 ceil -3 floor-tex scorched_floor ceil-tex scorched_wall wall-tex scorched_wall floor-slope -0.39430,0.16332 ceil-slope 0.65716,-0.27221 poly 25.05,90.95 23,86 26.8,86 27.74,88.26
+sector bowl_4 floor -9 ceil -3 floor-tex scorched_floor ceil-tex scorched_wall wall-tex scorched_wall floor-slope -0.39474,-0.16351 ceil-slope 0.65789,0.27251 poly 23,86 25.05,81.05 27.74,83.74 26.8,86
+sector bowl_5 floor -9 ceil -3 floor-tex scorched_floor ceil-tex scorched_wall wall-tex scorched_wall floor-slope -0.16332,-0.39430 ceil-slope 0.27221,0.65716 poly 25.05,81.05 30,79 30,82.8 27.74,83.74
+sector bowl_6 floor -9 ceil -3 floor-tex scorched_floor ceil-tex scorched_wall wall-tex scorched_wall floor-slope 0.16351,-0.39474 ceil-slope -0.27251,0.65789 poly 30,79 34.95,81.05 32.26,83.74 30,82.8
+sector bowl_7 floor -9 ceil -3 floor-tex scorched_floor ceil-tex scorched_wall wall-tex scorched_wall floor-slope 0.39430,-0.16332 ceil-slope -0.65716,0.27221 poly 34.95,81.05 37,86 33.2,86 32.26,83.74
+sector pit floor -10.5 ceil 13 floor-tex scorched_floor ceil-tex scorched_wall wall-tex scorched_wall poly 33.2,86 32.26,88.26 30,89.2 27.74,88.26 26.8,86 27.74,83.74 30,82.8 32.26,83.74
+light 30 -4 86 radius 16 colour 0.85 0.95 1
+light 30 -8.3 84.6 radius 6 colour 0.7 0.8 1
+light 23.5 -5.5 81 radius 11 colour 0.85 0.58 0.32
+light 36 -5.5 92 radius 11 colour 0.85 0.58 0.32
+decor sky_stone 30 -10.5 86 yaw 340
+item black_cube 30.1 -9.9 86.1 yaw 20
+decor iron_heap 25.5 -9 94 yaw 20
+decor cart 34.3 -9 78.6 yaw 150
+decor brazier 21.8 -9 81.5
+decor brazier 36.4 -9 91.6
+chest crater 22.6 -9 93.6 level 3 yaw 135 gold 10d40 trap flame 10 holds black_iron
+monster nykstukas 27 -9 94 count 3 radius 1.2 id crater_diggers
+monster nykstukas_fighter 23.5 -9 85 count 2 radius 1.2 id crater_guards
+monster nykstukas_smith 37.6 -9 84 id crater_smith
+
+# ---- the hall before the gate of the nykštukai's city: the mine-master and his own
+sector gate_hall_crater floor -9 ceil -6.4 floor-tex floor_granite ceil-tex ceiling_granite wall-tex wall_granite floor-slope -0.223048,0 ceil-slope -0.223048,0 poly 40.55,84.5 54,84.5 54,87.5 40.55,87.5
+sector gate_hall_workshop floor -5.5 ceil -2.9 floor-tex floor_granite ceil-tex ceiling_granite wall-tex wall_granite floor-slope 0,-0.40625 ceil-slope 0,-0.40625 poly 58.7,61 61.3,61 61.3,77 58.7,77
+sector gate_hall floor -12 ceil -4 floor-tex floor_granite ceil-tex ceiling_granite wall-tex wall_granite poly 70,77 70,95 54,95 54,87.5 54,84.5 54,77 58.7,77 61.3,77
+light 60 -6.5 86 radius 12 colour 0.85 0.58 0.32
+light 67 -8 86 radius 9 colour 0.75 0.65 0.55
+decor city_gate 70 -12 86 yaw 270
+decor fire_bowl_lit 67.8 -12 82
+decor fire_bowl_lit 67.8 -12 90
+decor torch 54 -12 80 yaw 90
+decor torch 54 -12 92 yaw 90
+decor spear_rack 56.6 -12 94.3 yaw 180
+decor barrel_stack 55.4 -12 78 yaw 90
+chest gate 68.8 -12 93.6 level 5 yaw 270 gold 64d50 items 1 trap frost 12 holds foreign_coins garnet black_iron
+monster nykstukas_headman_mine 66 -12 86 id mine_master
+monster nykstukas_fighter 63 -12 83 count 2 radius 1.5 id gate_guards
+monster nykstukas_smith 65 -12 90 count 2 radius 1.2 id gate_smiths

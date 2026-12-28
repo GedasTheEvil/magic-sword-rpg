@@ -1,6 +1,6 @@
 # The nykštukai's city: peace or extermination
 
-Status: draft 2026-12-26, size L, needs [path-envoys](path-envoys.feature.draft.opus.md), [vilkakalnis-mine](vilkakalnis-mine.feature.draft.opus.md) first. On hold: the city, its people and the peace quest to refine with the user, once the path choice is built.
+Status: draft 2026-12-26, size L, needs [path-envoys](path-envoys.feature.draft.opus.md), [vilkakalnis-mine](vilkakalnis-mine.feature.md) first. On hold: the city, its people and the peace quest to refine with the user, once the path choice is built.
 
 ## Idea
 

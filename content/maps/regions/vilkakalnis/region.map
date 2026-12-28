@@ -11,7 +11,7 @@
 # After it (terrain.py's grids, by a one-off script not kept): the stream made knee deep, the old plough ridges, the hill with its rampart,
 # the ramp, the mine's yard and its two spoil heaps, the church's knoll, the camp's hollow, a level place for each plot; surfaces
 # again by height and slope, then the forest floor, the road, the trails.
-# Kept free for later plans: the ground before the mine's mouth, which gets its `door` line from plan vilkakalnis-mine; every plot's front; the ramp.
+# Kept free for later plans: every plot's front; the ramp.
 region vilkakalnis
 hostile until fort_village # a rest eats 2 food (plan food-as-days) until the village is cleared (plan fort-steward)
 title Vilkakalnis
@@ -164,8 +164,9 @@ decor woodpile 389 190.5 yaw 250
 decor barrel 387.2 193.2
 decor spear_rack 392.5 182.5 yaw 300
 
-# ---- the mine's mouth in the hill's north foot: a shut plank door (its `door` line: plan vilkakalnis-mine), the spoil of the old diggings
+# ---- the mine's mouth in the hill's north foot: the plank door (into plan vilkakalnis-mine's map), the spoil of the old diggings
 decor cave_door 330 117.6 yaw 180
+door 330 117.6 map vilkakalnis-mine entrance mouth yaw 0
 decor rock_tall 326.4 117.2 yaw 20
 decor rock_low 333.8 116.6 yaw 200
 decor rock_low 323.6 113.6 yaw 80

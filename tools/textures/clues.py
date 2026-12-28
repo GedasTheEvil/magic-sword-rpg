@@ -1,10 +1,11 @@
 """Paint the inventory pictures of what the strangers left at Vilkakalnis (plan vilkakalnis-region): a strap with a buckle,
-a scroll in signs nobody here reads.
+a scroll in signs nobody here reads; and the bolt of cloth they paid with in the old mine (plan vilkakalnis-mine).
 
     python3 tools/textures/clues.py
 
     media/textures/inventory/quest/foreign_buckle.png    64 x 64 RGBA (1 x 1 grid cell)
     media/textures/inventory/quest/foreign_scroll.png    64 x 128 RGBA (1 x 2): a dark roll, rust red signs in columns
+    media/textures/inventory/quest/foreign_cloth.png     128 x 64 RGBA (2 x 1): folded, blue black, a woven border in ochre and red
 
 Once written the PNGs are the source: repaint them by hand and the game shows them without a rebuild; run this again only
 to start one over (it overwrites them). Helpers: tools/textures/gifts.py.
@@ -77,6 +78,36 @@ def scroll():
     finish(Image.alpha_composite(shadow_of(body.getchannel("A"), 2 * s), body), "quest/foreign_scroll.png")
 
 
+def cloth():
+    w, h, s = 128 * SS, 64 * SS, SS
+    rng = random.Random(91)
+    body = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    d = ImageDraw.Draw(body)
+    for k in range(4):  # the folds under the top one, seen at the front
+        y = (54 - 5 * k) * s
+        d.rounded_rectangle((8 * s, y - 5 * s, (119 - k) * s, y + 2 * s), 3 * s, fill=(24 + 5 * k, 26 + 5 * k, 48 + 8 * k))
+        d.line((11 * s, y - 4 * s, (116 - k) * s, y - 4 * s), fill=(62, 66, 104), width=s)
+    d.polygon([(13 * s, 9 * s), (113 * s, 9 * s), (119 * s, 36 * s), (8 * s, 36 * s)], fill=(38, 42, 76))
+
+    def at(u, v):  # a point on the top fold: u along it, v from its back to its front, both 0 to 1
+        return ((13 - 5 * v + u * (100 + 11 * v)) * s, (9 + 27 * v) * s)
+
+    for k in range(420):  # the weave, a sheen across it
+        u, v = rng.random(), rng.random()
+        x, y = at(u, v)
+        t = 14 * math.sin(9 * u + 2 * v) + rng.uniform(-6, 6)
+        d.line((x, y, x + 2.4 * s, y), fill=tuple(int(c + t) for c in (42, 46, 82)), width=s // 2)
+    for v0, v1, colour in ((0.52, 0.56, (190, 134, 48)), (0.90, 0.94, (190, 134, 48)), (0.58, 0.60, (134, 34, 26)), (0.86, 0.88, (134, 34, 26))):
+        d.polygon([at(0, v0), at(1, v0), at(1, v1), at(0, v1)], fill=colour)
+    for k in range(13):  # the border: stepped lozenges, no pattern of these lands
+        c = (k + 0.5) / 13
+        for r, colour in ((1.0, (190, 134, 48)), (0.62, (134, 34, 26)), (0.26, (226, 196, 130))):
+            du, dv = 0.030 * r, 0.115 * r
+            d.polygon([at(c - du, 0.73), at(c, 0.73 - dv), at(c + du, 0.73), at(c, 0.73 + dv)], fill=colour)
+    finish(Image.alpha_composite(shadow_of(body.getchannel("A"), 2 * s), body), "quest/foreign_cloth.png")
+
+
 if __name__ == "__main__":
     buckle()
     scroll()
+    cloth()

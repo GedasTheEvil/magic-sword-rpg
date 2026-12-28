@@ -1410,7 +1410,7 @@ the agent's, open to change): the party's own land, east of Pagirys, 5 days on f
   with `village_`, `fort_` or `mine_`: a quest that wants a place cleared asks for the keys, since the same kinds live in all three.
 * **Clues of the scouts**, no name to them: a fire a year or two old in the wood behind the hill, by it a foreign buckle; a scroll in an unknown
   tongue in the headman's hoard.
-* **The mine's mouth**: a plank door in the hill's north side (330 118), shut and without a link until plan [vilkakalnis-mine](plan/vilkakalnis-mine.feature.draft.opus.md).
+* **The mine's mouth**: a plank door in the hill's north side (330 118), open from the first day (Monsters, The old mine).
 
 **Link details** (plan map-links). Maps name each other by their directory in `content/maps/`. Outdoors `door X Z
 screen ID [yaw DEG]` or `door X Z map NAME entrance ID [yaw DEG]`: the yaw is the way out, the party coming back out
@@ -1690,6 +1690,17 @@ test cuts it away. They hold Vilkakalnis (Maps, Vilkakalnis).
 Their **headman** (plan vilkakalnis-region; `nykstukas_headman`, a family of his own) sits in the old hall of the fort: the fighter's model
 with a face and colours of his own, 120 hit points, armour 18, never flees, a treasure of the third tier for certain.
 
+**The old mine** (plan [vilkakalnis-mine](plan/vilkakalnis-mine.feature.md); the user, 2026-12-26: hard for level 10 to 12, about 5000 gold, traps, a
+secret door, the shut gate; the layout, the mix, the names and the numbers the agent's, open to change): `content/maps/dungeons/vilkakalnis-mine/`, behind the plank
+door in the hill's north foot. The villagers' galleries under oak logs (the watch, an old face full of vermin, the stores, a landing with a hollow wall: what
+the villagers hid), the nykštukai's workshop with its draw-benches and their quarters in dressed stone, the crater of the black stone, the granite hall before the
+**gate of their city: shut, no key, no way in** (plan [nykstukai-city](plan/nykstukai-city.feature.draft.opus.md)). Two ways lead down, by the crater and by the workshop.
+* 9 diggers, 10 fighters, 7 smiths, 3 plague rats, 2 vampire bats and the **mine-master** (`nykstukas_headman_mine`, the headman's looks, 160 hit points, never flees) at the
+  gate: about 7400 experience each, three to four times the wear of the bog cave: a rest or two on the way, or the steward's tent. As every dungeon it never resets.
+* Gold: about 3200 in five chests (four trapped), 1000 in purses, 800 of coins, garnets, amber and lumps of black iron to sell; what the chests roll comes on top.
+* **The clues are things** and none lies behind the secret door: a notched stick (fourteen loads, all paid, the account closed), black wire half drawn, foreign cloth in the
+  hoard, foreign coins, a small black cube on the stone's husk. It is plain that somebody bought here and has all of it; no text says who.
+
 **Bandits and thieves** (plan [bandits-thieves](plan/bandits-thieves.feature.md), 2026-12-28; the numbers and looks the agent's, open to change): the first
 human enemies, two families of three for a party of level 4 to 9. People of no land and no faction: killing them moves no
 reputation, no guard minds. **Thieves do not take gold away from the party** (the user, 2026-12-28); what they carry is ordinary loot.
@@ -1915,6 +1926,10 @@ numbers are the agent's). Mantrimas, a dry, proud townsman, stands in the duke's
   (`moves` in npcs.tsv: a building and the quest that moves a person there): a person the game needs is never a walker, who could be killed (the user, 2026-12-28).
 * "The village", asked for in the tent: every nykštukas of `village_*` dead, not the rats and bats. 300 gold, 1500 experience; a rest on the land eats
   1 food from then on.
+
+* "The old mine", after the village (plan [vilkakalnis-mine](plan/vilkakalnis-mine.feature.md)): every nykštukas in the mine dead, not the vermin. 300 gold, 2000 experience.
+* "What was carried out": the four clues of the mine, which he keeps: he says what he makes of each and does not guess who bought. 400 gold, 2500 experience. This one done is "the mine
+  is done" for the raid.
 
 A place cleared before it is asked for is paid at once. His next quests (engineers, guards, buildings) are plan
 [fort-buildings](plan/fort-buildings.feature.draft.opus.md); he does not speak of them. A follower offers a map's quest only on that map.

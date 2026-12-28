@@ -4,6 +4,10 @@
 admit quest:dukes_errand
 
 greeting
+needs quest:fort_mine_trade:done
+You are back, and the chest is still locked. I look every evening. I would sleep better if I knew what I am looking after.
+
+greeting
 needs quest:fort_village:done
 Good, you are back. Nothing burned, nothing was stolen, and I have it in writing.
 
@@ -38,8 +42,8 @@ wrote down why. That is what I cannot forgive them.
 
 topic mine The door in the hill
 needs quest:fort_tent:done
-There is a plank door in the hill's north foot, and nykštukai before it with sacks. It is neither the fort nor the village, so
-I keep it on a page of its own.
+There is a plank door in the hill's north foot, and when we came there were nykštukai before it with sacks. It is neither the fort
+nor the village, so I keep it on a page of its own.
 
 topic buckle The foreign buckle
 needs quest:fort_tent:done item:foreign_buckle
@@ -50,3 +54,23 @@ topic scroll The scroll
 needs quest:fort_tent:done item:foreign_scroll
 I read Baltic and Olden, and I can tell an Order's letter from a Slavic one across a table. This I cannot even hold the right way
 up. A headman of the nykštukai kept it with his gold, so somebody gave it to him or left it behind. Put it away, please.
+
+topic tally The notched stick
+needs quest:fort_tent:done item:tally_loads
+A tally. One stick, split in two, the notches cut across both halves, so neither side can cheat. Every granary in the land has
+them. Fourteen loads, and all paid. Your half stayed here. So there is another half.
+
+topic wire The black wire
+needs quest:fort_tent:done item:black_wire
+I have weighed iron all my life, and this is not iron, or not any that I was ever sold. Nobody draws wire this fine for a fence. And
+nobody stops in the middle of a length unless he is told there is no hurry any more.
+
+topic cloth The foreign cloth
+needs quest:fort_tent:done item:foreign_cloth
+Good cloth. Wendel in Kernavė would ask me where I had it, and I could not tell him. Too long for a nykštukas and too fine for a
+mine, so it is not a thing one wears down there. It is a thing one is paid with.
+
+topic cube The small black cube
+needs quest:fort_tent:done item:black_cube
+Is it a weight? It has no mark. A toy? Nobody would give it to a child. I have turned it over six times, and I only know that it has six
+sides. Take your hand off my table with it, please.

@@ -49,3 +49,5 @@ quest_steward_roof	quest	Found the steward a roof	Bought a tent for Mantrimas, t
 quest_fort_way	quest	Cleared the way up to the fort	Drove the nykštukai and their headman from the ramp, the gate and the yard of the fort at Vilkakalnis.	
 quest_fort_tent	quest	Put a tent up at Vilkakalnis	Put the steward's tent up on the top of the fort. The road there is the party's for good.	
 quest_fort_village	quest	Cleared the village of Vilkakalnis	Drove the nykštukai out of the burnt village below the fort.	
+quest_fort_mine	quest	Cleared the old mine	Drove the nykštukai and their mine-master out of the old mine under Vilkakalnis. The gate at its bottom stayed shut.	
+quest_fort_mine_trade	quest	Found the trail of a trade	Found that the metal of the old mine was sold: fourteen loads, drawn into black wire, all paid for and gone. Nobody knows to whom.	

@@ -74,6 +74,8 @@
 # wide until a Fire Bolt leaves their stubs and ash (none); a fire bowl, cold and lit, too high to jump onto; a keeper's
 # post; the stone the Proof of fire lies on, and the Proof as it lies (quest.tsv `lies`). A spell mark's decor (map line
 # `mark`) needs its box here.
+# The old mine (plan vilkakalnis-mine, tools/blender/models/mine.py): the nykštukai's shut gate, its origin on the wall's face; their
+# draw-bench; the husk of the black stone, stepped onto by a jump only; the clues as they lie (quest.tsv `lies`).
 # The town's props (plan town-props, tools/blender/models/town_props.py), models of a sheet sharing one texture: a sign blocks with
 # its post (the picture hangs over the party's head, 0.86 m to the post's +X, seen from both sides); a market stall with its
 # counter (customers at +Z, too high to jump onto), its poles, the crate and the sack behind it.
@@ -226,6 +228,12 @@ trap_plate	Loose stone plate	trap_plate				none
 secret_line	Hollow wall	secret_line				none
 proof_stone	Stone	proof_stone				0.65 0.65 0.8
 proof_of_fire	Proof of fire	proof_of_fire				none
+city_gate	Shut gate	city_gate				5.1 0.75 5 0 0.3
+draw_bench	Draw-bench	draw_bench				2.2 0.6 0.95
+sky_stone	Husk of a black stone	sky_stone				1.9 1.6 0.6
+black_wire	Half drawn wire	black_wire				none
+black_cube	Small black cube	black_cube				none
+tally_loads	Notched stick	tally_loads				none
 pirtis	Pirtis	pirtis		smoke	-2.6 3.7 0	7.2 4.3 2.3 -1.8 0; 3.3 0.75 0.4 -3.4 2.4; 1.1 0.5 0.7 1.2 2.2; 0.6 0.6 0.45 -0.87 2.45
 # The Slavic bathhouse (plan banya, village.py), its front to the south: the house, the porch's floor, its two posts, the
 # bench, the firewood, the barrel. Its fire is the smoke of the stove's chimney.

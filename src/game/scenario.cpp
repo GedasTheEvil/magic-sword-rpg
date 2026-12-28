@@ -17,6 +17,7 @@
 #include "../rules/item.h"
 #include "../world/calendar.h"
 #include "../world/daylight.h"
+#include "../world/indoor.h"
 #include "../world/links.h"
 #include "../world/map_state.h"
 #include "../world/region.h"
@@ -785,25 +786,37 @@ void markVisited(const Tables& tables, GameState& game, std::vector<std::string>
 			}
 }
 
+// The `monster` lines of the start map, a region's or an indoor map's (plan vilkakalnis-mine).
+static std::optional<std::vector<PlacedMonster>>
+startMonsters(const Tables& tables, const std::string& dir, std::vector<std::string>& errors) {
+	if (std::filesystem::exists(dir + "/indoor.map")) {
+		const std::optional<IndoorMap> map = loadIndoor(dir, tables, errors);
+		return map ? std::optional(map->monsters) : std::nullopt;
+	}
+	const std::optional<Region> region = loadRegion(dir, tables, errors);
+	return region ? std::optional(region->text.monsters) : std::nullopt;
+}
+
 void setCleared(const Tables& tables, GameState& game, std::vector<std::string>& errors) {
-	std::optional<Region> region;
+	std::optional<std::vector<PlacedMonster>> monsters;
 	for (size_t i = 0; i < gRun.script.setupEnd; i++) {
 		const Command& c = gRun.script.commands[i];
 		if (c.cmd != Cmd::Cleared)
 			continue;
-		if (!region)
-			region = loadRegion(game.mapDir, tables, errors);
-		if (!region)
+		if (!monsters)
+			monsters = startMonsters(tables, game.mapDir, errors);
+		if (!monsters)
 			return;
 		bool any = false;
 		std::map<std::string, int> ordinals;
-		for (const PlacedMonster& m : region->text.monsters) {
+		for (const PlacedMonster& m : *monsters) {
 			const std::string key = lineKey(ordinals, m.id, m.key);
 			if (!key.starts_with(c.word))
 				continue;
 			any = true;
 			for (int n = 0; n < m.count; n++)
-				game.maps[mapName(game.mapDir)].kills[groupKey(key, n)] = {.x = m.x, .z = m.z, .looted = true};
+				game.maps[mapName(game.mapDir)]
+					.kills[groupKey(key, n)] = {.x = m.x, .y = m.y, .z = m.z, .looted = true};
 		}
 		if (!any)
 			errors.push_back(std::format("{} line {}: {}: no monster of that key", gRun.path, c.line, c.text));

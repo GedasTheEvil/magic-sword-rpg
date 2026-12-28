@@ -1152,6 +1152,34 @@ def hearth_door():
     return finish(col, h, 4.0, ROUGH_HOLLOWS)
 
 
+# ---------------------------------------------------------------- the crater of the black stone (plan vilkakalnis-mine)
+
+
+def scorched(seed):
+    """Rock that ran and set again: near black, smooth lumps, a grey crust left in patches, cracks from its cooling."""
+    col, h = cave_rock(seed, 0.0)
+    fine = noise(seed + 7, 0.5)
+    glass = np.array([0.20, 0.195, 0.215]) * (1 + 0.12 * noise(seed + 8, 1.2) + 0.08 * fine)[..., None]
+    crust = smoothstep(0.7, 1.7, noise(seed + 9, 1.3))
+    d, _ = cells(seed + 10, 5)
+    split = smoothstep(0.09, 0.01, d + 0.03 * noise(seed + 11, 1.0))
+    col = lerp(glass, col * 0.75, crust * 0.8) * (1 - 0.55 * split)[..., None]
+    return col, 0.75 * h - 0.5 * split + 0.12 * crust
+
+
+def scorched_wall():
+    col, h = scorched(1101)
+    return finish(col, h, 4.5, ROUGH_HOLLOWS)
+
+
+def scorched_floor():
+    """The same underfoot, grey dust trodden into it."""
+    col, h = scorched(1121)
+    dust = smoothstep(-0.3, 1.4, noise(1141, 1.2) + 0.3 * noise(1142, 0.5))
+    col = lerp(col, np.array([0.36, 0.34, 0.31]) * (1 + 0.1 * noise(1143, 0.5))[..., None], dust * 0.7)
+    return finish(col, h * (1 - 0.35 * dust), 4.0, ROUGH_HOLLOWS)
+
+
 # Every generator the fork brought; INDOOR: the ones this game writes (the rows of content/tables/textures.tsv).
 TEXTURES = [
     ("door_wood", door_wood),
@@ -1200,12 +1228,15 @@ TEXTURES = [
     ("hearth_floor", hearth_floor),
     ("hearth_ceiling", hearth_ceiling),
     ("hearth_door", hearth_door),
+    ("scorched_wall", scorched_wall),
+    ("scorched_floor", scorched_floor),
 ]
 INDOOR = ["wall_stone", "wall_granite", "floor_slabs", "floor_granite",
           "ceiling_rough", "ceiling_granite", "door_wood", "door_iron", "switch_granite",
           "cave_wall", "cave_floor", "cave_ceiling",
           "bog_wall", "bog_floor", "bog_ceiling",
-          "hearth_wall", "hearth_floor", "hearth_ceiling", "hearth_door"]
+          "hearth_wall", "hearth_floor", "hearth_ceiling", "hearth_door",
+          "scorched_wall", "scorched_floor"]
 
 
 def to_image(a):

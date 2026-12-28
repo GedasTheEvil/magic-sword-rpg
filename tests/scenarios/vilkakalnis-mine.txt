@@ -1,0 +1,20 @@
+# Plan vilkakalnis-mine: through the plank door in the hill's north foot into the old mine and out again.
+map vilkakalnis
+size 640x360
+at 330 108
+face 180
+cleared mine
+time 10:00
+weather clear
+wait 2
+go door vilkakalnis-mine
+shot door
+use
+wait 5
+expect map == vilkakalnis-mine
+expect alive == 32
+go door vilkakalnis
+use
+wait 5
+expect map == vilkakalnis
+expect z < 118

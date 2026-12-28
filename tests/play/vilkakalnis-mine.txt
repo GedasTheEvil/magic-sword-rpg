@@ -1,0 +1,54 @@
+# Play-test of plan vilkakalnis-mine: before the plank door in the hill's north foot with a party of level 11, the steward's quest
+# taken, the tent up on the hill. In, and down as far as it goes; he wants to see what the nykštukai did not make.
+map vilkakalnis
+quest answer_call done
+quest dukes_errand done
+quest steward_roof done
+quest fort_way done
+quest fort_tent done
+quest fort_village done
+quest fort_mine
+cleared village
+cleared fort
+cleared mine
+class 1 fighter 11
+class 2 herbalist 11
+class 3 missionary 11
+class 4 sorcerer 11
+skill 1 sword expert 8
+skill 1 shield expert 6
+skill 1 medium_armour expert 6
+skill 1 bow expert 6
+skill 2 mace expert 6
+skill 2 light_armour expert 6
+skill 3 mace expert 6
+skill 3 medium_armour expert 6
+skill 4 fire expert 8
+skill 4 light_armour normal 3
+wear 1 sword
+wear 1 mail_hauberk
+wear 1 iron_helm
+wear 1 round_shield
+wear 1 leather_boots
+wear 1 bow
+wear 2 mace
+wear 2 leather_armour
+wear 2 iron_helm
+wear 2 leather_boots
+wear 3 mace
+wear 3 mail_hauberk
+wear 3 iron_helm
+wear 3 leather_boots
+wear 4 leather_armour
+wear 4 leather_boots
+quick 4 fire_bolt
+skill 2 perception expert 5
+skill 1 disarm_traps expert 5
+food 7
+give 1 potion_healing
+give 2 potion_healing
+give 3 potion_healing
+time 09:00
+weather clear
+at 330 112
+face 180

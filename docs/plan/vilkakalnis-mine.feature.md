@@ -1,6 +1,6 @@
 # The old mine under Vilkakalnis: sky-iron, black wire and the scouts' trail
 
-Status: draft 2026-12-26, size L, needs [vilkakalnis-region](solved/vilkakalnis-region.feature.md) first.
+Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-26, size L, needs [vilkakalnis-region](solved/vilkakalnis-region.feature.md) first.
 
 ## Idea
 
@@ -21,6 +21,19 @@ agent's proposal, not refused). The last load has already gone: whatever the par
 
 * On the map already (plan vilkakalnis-region): the mouth, a plank door at 330 117.6 in the hill's north side, no `door` line yet; its guards are keyed `mine_*`.
 
+## Built (2026-12-28, the agent's choices)
+
+* The map: 10 rooms on four levels, 0 to 12 m down, drafted by `dungeon_gen.py`, the crater's rings and the plates after. Two ways to the gate.
+* Two quests, stages of one errand: "The old mine" (`kill`, the nykštukai's kinds alone), then "What was carried out" (`bring` the four clues; he
+  keeps them, so they do not fill the packs). `fort_mine_trade` done is what plan fort-raid means by "the mine is done".
+* The cube stands on the husk of the stone in the crater, the cloth lies in the quarters' hoard with coins, the tally by the stores' cart, the wire on a draw-bench.
+* "Sky-iron" is said nowhere: the metal is a "Lump of black iron" (to sell, two in the mine).
+* The west end of the old face is kept free for the cord and the drawings of plan fort-masters.
+* `cleared KEY` in a script works on indoor maps too.
+
 ## Play-test
 
-* From the mouth with a party of level 11. Is it plain that somebody bought here, and unclear who?
+* `vilkakalnis-mine`: from the mouth with a party of level 11. Is it hard and fair, with a rest or two? Is it plain that somebody bought here, and unclear who?
+* Look for: the notched stick (stores), the wire (workshop), the hoard (quarters), the crater and its cube, a hollow wall, the shut gate.
+* `vilkakalnis-mine.gate`: only the last fight, the mine-master and four of his before the gate.
+* With the four things and no nykštukas left: the steward pays twice and says what he makes of them.

@@ -1,0 +1,70 @@
+# Plan vilkakalnis-mine: through the emptied mine from its mouth: the tally, the wire, the hoard with the cloth, the black cube on the
+# husk in the crater, down to the shut gate, which nothing opens.
+map vilkakalnis-mine
+size 640x360
+skill 1 disarm_traps expert 6
+skill 1 perception expert 6
+cleared gallery
+cleared old_face
+cleared stores
+cleared landing
+cleared workshop
+cleared quarters
+cleared crater
+cleared mine_master
+cleared gate_guards
+cleared gate_smiths
+wait 2
+expect alive == 0
+expect chests == 5
+expect traps == 6
+go 56.5 29.5
+face 0
+use
+wait 2
+expect items 1 == 5
+go 55.6 50.6
+face 180
+use
+wait 2
+expect items 1 == 6
+go 67.5 54
+face 270
+use
+wait 3s
+walk forward 5
+go chest hoard
+look -20
+wait 2
+shot hoard
+use
+wait 2
+expect traps == 5
+use
+wait 2
+expect chests == 4
+expect gold > 235
+shot opened
+look 0
+go 71 54
+go 60 58
+go 60 80
+go 41 86
+go 32 84.3
+face 135
+wait 1
+use
+wait 2
+shot crater
+go 55.5 86
+face 270
+shot hall
+go 67.5 86
+face 270
+shot gate
+use
+wait 2
+key F
+wait 2
+expect map == vilkakalnis-mine
+expect screen == game

@@ -186,6 +186,8 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
   1. The duke gives the deed and a steward (Mantrimas), whose first quest is a tent: without one they refuse to go ("I'm not a wildling"). No road leads there without the steward and the tent.
   2. The way up to the fort is cleared, the tent put up on the hilltop, where the castle will stand; then the village is cleared (the user,
      2026-12-28). The steward gives the next quests. Then the old mine under the hill.
+     In it (plan vilkakalnis-mine; the agent's): the stone lies as a husk in its crater, chiselled empty; fourteen loads went out, paid with foreign silver and cloth, the last
+     one a year or two ago; a small black cube was left on the husk. The nykštukai's city has its gate at the bottom, shut.
   3. Engineers, the dwelling, the tavern: the basic fort. About then the link to Saturn opens, and the devil worshippers grow bold.
   4. More buildings, each with a craftsman to win; travellers go missing, bands show themselves, a black cube lies at the fort.
   5. The raid. What the party saves stays, what falls burns.
@@ -197,7 +199,7 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
 
 Plans, in order: [map-stages](plan/solved/map-stages.feature.md), [nykstukai](plan/solved/nykstukai.feature.md),
 [vilkakalnis-region](plan/solved/vilkakalnis-region.feature.md), [fort-steward](plan/fort-steward.feature.md),
-[vilkakalnis-mine](plan/vilkakalnis-mine.feature.draft.opus.md), [fort-buildings](plan/fort-buildings.feature.draft.opus.md),
+[vilkakalnis-mine](plan/vilkakalnis-mine.feature.md), [fort-buildings](plan/fort-buildings.feature.draft.opus.md),
 [fort-masters](plan/fort-masters.feature.draft.opus.md), [saturn-signs](plan/saturn-signs.feature.draft.opus.md),
 [fort-raid](plan/fort-raid.feature.draft.opus.md), [path-envoys](plan/path-envoys.feature.draft.opus.md),
 [nykstukai-city](plan/nykstukai-city.feature.draft.opus.md).
