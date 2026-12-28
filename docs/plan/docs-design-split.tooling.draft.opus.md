@@ -72,14 +72,16 @@ Checked against the tree on 2026-12-28:
 |---|---|---|
 | design.md, First map | the bat cave, trade, foraging, people and quests "are drafts" | all solved |
 | design.md, Combat | "Monster magic: its own later plan" | plan monster-spells is solved |
-| design.md, Maps, Check details | "no map places items yet" | `item` lines in Kernavė and Vilkakalnis, nine chests in all; see whether mapcheck should now check a key behind its own door |
+| design.md, Maps, Check details | "no map places items yet" | `item` lines and chests on several maps; see whether mapcheck should now check a key behind its own door |
 | design.md, Party, Magic guilds (Medvėgalis) | the sanctuary has no services yet, teaching "later" | Almantas and Austėja teach there; healing and donations are still missing |
 | design.md, Open questions | 1 (magic) and 4 (alchemy) are mostly answered | move the answers into Magic and Alchemy, leave only what is open |
 | plans.md, Model tag | "Opus 5.5", "Sonnet 5.5" | name the models without a number, or the current ones (the user's choice) |
 | `tools/docs_check.py` | docstring and code for `docs/manual/`, `docs/levels.md`, `tools/editor/`, `tests/unit/docs_test.cpp` | none exists here (from dungeon-crawl). glossary.md is skipped because docs_test.cpp checks it, so **nobody checks its Code column**: check it in docs_check.py, drop the rest |
 | `tools/hooks/doc_hints.py` | the rule for `docs/ui.md` matches `src/ui/` | no such folder, so the hint never comes: match the screens in `src/render/ui*` and `src/game/*screen*`, `*_page*` |
 
-The readme is right and short; only "the first village and its region, towns" could say six regions and three dungeons. This list is from a search for
+The readme is right and short; only "the first village and its region, towns" becomes "six main regions and
+multiple dungeons" (the user, 2026-12-28: no exact count of what is still being built, it is outdated very fast). The same for the text moved here: drop such counts where they
+say nothing more. This list is from a search for
 words such as "later" and "yet", not from reading every line: read each file once while it is moved, and add what turns up.
 
 ## Check
