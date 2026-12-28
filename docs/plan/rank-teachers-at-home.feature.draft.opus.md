@@ -8,11 +8,14 @@ The user, 2026-12-28:
 
 * Whoever teaches a skill's rank (expert, master, grandmaster: a `trains SKILL RANK` line) lives in a house, an elder's
   house too, or in a castle. Never in a church, a shop or a magic guild.
+* The drill hall in Kernavė (Hartwig) counts as a shop.
+* **A building either teaches new skills or raises them, never both**: no `learn SKILL` and `trains SKILL RANK` under one
+  roof, whoever of its people has the line and whatever the skill.
 * If a town lacks houses, new ones are added to its map.
 * The new teachers' portraits are re-used from the NPC portraits there are, but never the duke's, the lord's, the
   commander's or the prince's (`vytenis`, `skirmantas`, `konrad`, `mstislav`).
 
-Learning a new skill (`learn SKILL`) is not a rank: it stays in the shops, guilds and churches. So do the memberships, the
+Learning a new skill (`learn SKILL`) stays in the shops, guilds and churches. So do the memberships, the
 knowledge and the training halls' levels (`trains MAX`).
 
 ## Decisions (the agent's, open to change)
@@ -24,15 +27,14 @@ knowledge and the training halls' levels (`trains MAX`).
   nobody inside.
 * **No membership for a rank any more**: it was asked because the guild taught it. A member's rights stay: buying, learning the
   school. The path's rules (`christian`, `pagan`) move with their lines.
+* The second rule leaves one clash after the moves: Tarvydas teaches staff as a new skill beside his rank lessons. `learn staff`
+  goes to Gailius, the smith of Medvėgalis, who sells staves.
+* Knowledge, memberships and a training hall's levels are no skills: they may share a roof with either (Vaidotas sells the
+  Guild of Fire's membership, Gedgaudas trains levels). Hartwig keeps his levels and `learn armsmaster`, `learn bodybuilding`.
 * Every town keeps the ranks it teaches today, so no journey gets longer.
 
-These teachers stay as they are: Tarvydas (his house), Milda (her house, no shop), Tikhon (his izba), Tverdislav (the terem),
+These teachers stay as they are: Tarvydas (his house; without `learn staff`), Milda (her house, no shop), Tikhon (his izba), Tverdislav (the terem),
 Ludger and Sieghard (the commander's hall).
-
-## Open question for the user
-
-* **Hartwig's drill hall** in Kernavė (armsmaster and bodybuilding expert, mace master) is neither a house nor a castle, but
-  not one of the forbidden places either. Until told otherwise he stays.
 
 ## Who moves
 
@@ -48,6 +50,7 @@ Ludger and Sieghard (the commander's hall).
 | | identify item E, repair E | Saulius, Skaistė, shops | new, a `baltic_house` |
 | | body E, M christian, GM | Hedwig, guild; Dietmar, church | new, a `germanic_house` |
 | | bow E, identify monster E, perception E | Radko, shop | new: a hunter, a `slavic_house` |
+| | armsmaster E, bodybuilding E, mace M | Hartwig, drill hall | new: an old soldier, a `germanic_house` |
 | Medvėgalis | spear E, mace E | Gailius, smithy | new: a warrior, `warriors_house` on the fort |
 | | repair M | Gailius, smithy | new: an old smith, a `hill_house` |
 | | staff M, meditation M, spirit M pagan, water GM | Almantas, sanctuary | new: the chief's old seer, `chief_hall` |
@@ -62,18 +65,18 @@ Ludger and Sieghard (the commander's hall).
 | | dagger M, disarm traps E | Lyubava, tavern | new: a boatman, `boatbuilder_house` |
 | | merchant E, water M christian | Savva, church | new, a `slavic_house` |
 
-21 new people, 2 of today's (Vaidotas, Gedgaudas). Which door of a shared row is the implementer's choice: near the town's middle, or
+22 new people, 2 of today's (Vaidotas, Gedgaudas). Which door of a shared row is the implementer's choice: near the town's middle, or
 near the trade it belongs to.
 
 ## Plan
 
-* `npcs.tsv`: 21 rows with a `building`. Names of our own, fit for their people (`names.tsv`), none used already. `speaks`: at
+* `npcs.tsv`: 22 rows with a `building`. Names of our own, fit for their people (`names.tsv`), none used already. `speaks`: at
   least the tongues of the one they take over from, so no party loses a teacher.
 * **Portraits** (the `portrait` column, no new pictures): the same people, sex and about the same age, from a person of another
   town, so no face is met twice in one town; no face for two new teachers. Walkers' faces before keepers'.
   * Baltic teachers: Laumkiemis, Kernavė and Medvėgalis lend to each other.
   * Germanic teachers in Ritterburg: Kernavė's and Laumkiemis's Germans (`jost`, `mechtild`, `wendel`, `hartwig`, `hedwig`,
-    `dietmar`, `anselm`); the one in Kernavė: Ritterburg's.
+    `dietmar`, `anselm`); the two in Kernavė: Ritterburg's.
   * Slavic teachers in Belozersk: Kernavė's Slavs (`zhdan`, `zlata`, `radko`, `lubomir`, `milena`); the one in Kernavė: Belozersk's.
   * Look at each picture first: no monk's habit or priest's robe on someone who is neither.
 * `buildings.tsv`: a row of its own for each house taken from a shared one (`baltic_house`, `germanic_house`, `slavic_house`,
@@ -87,9 +90,10 @@ near the trade it belongs to.
 * Rules: `canLearnRank` and `learnRank` lose the `shop` parameter and `NotMember`, dead now.
 * **The rule as a test** (`skill_trainers_test.cpp`), so a later teacher cannot break it: a person with a `trains SKILL RANK` line
   has a building, keeps no shop (`shopOf`), and the building is no church or temple (no `heal`, no `donate`, no `church_` or
-  `temple_` picture). A second: no new teacher has one of the four lords' portraits, and no face shows twice in a region's buildings.
+  `temple_` picture). Another: no building has both a `trains SKILL RANK` line and a new skill to teach (`skillsTaught`, a
+  shop's stock counted) among its people. A third: no new teacher has one of the four lords' portraits, and no face shows twice in a region's buildings.
 * Update the tests that name the old teachers (`rank_trainers`, `skill_trainers`, `magic_master_teachers`, `kernave_guilds`,
-  `kernave_shops`, `order_shops`, `pagan_shops`, `slavic_shops`) and scenarios that learn a rank. "A guild's keeper teaches no
+  `kernave_shops`, `order_shops`, `pagan_shops`, `slavic_shops`, `skill_teachers`) and scenarios that learn a rank. "A guild's keeper teaches no
   rank above the guild's" goes; the guild's `rank` still limits its wares.
 * Docs: design.md (The path's table, Skills, "Who teaches which rank", the magic guilds' keepers), game-lore.md if it names a
   teacher, where-is-x.md. The other drafts that name a moved teacher.
