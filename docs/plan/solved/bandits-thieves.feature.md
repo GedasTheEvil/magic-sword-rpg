@@ -1,14 +1,14 @@
 # Bandits and thieves: the first human enemies
 
-Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size L, needs nothing first.
+Status: solved 2026-12-28 (play-tested by the user). Was: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size L, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-28: more dungeons that bring in gold when raided, such as a bandit lair and a den of thieves, with bandits and thieves as enemies, and quests
 that ask for an item from them. These are the first ones, for the low to the middle game. This plan is the enemies; each lair is a plan of its own:
-[bandit-camp](bandit-camp.feature.draft.opus.md), [den-of-thieves](den-of-thieves.feature.draft.opus.md),
-[river-pirates](river-pirates.feature.draft.opus.md), [robber-knight](robber-knight.feature.draft.opus.md),
-[bandit-lair](bandit-lair.feature.draft.opus.md).
+[bandit-camp](../bandit-camp.feature.draft.opus.md), [den-of-thieves](../den-of-thieves.feature.draft.opus.md),
+[river-pirates](../river-pirates.feature.draft.opus.md), [robber-knight](../robber-knight.feature.draft.opus.md),
+[bandit-lair](../bandit-lair.feature.draft.opus.md).
 
 Why (the gap analysis of the same day, estimates): the game brings about 13 000 gold before the raid, mine and proving grounds included; the fort's four
 buildings and the training to level 12 ask for about 45 000. The main quest alone brings a party to about level 6, Vilkakalnis is tuned for 9.
@@ -44,7 +44,7 @@ The lairs (levels and gold the agent's, shown to the user):
 
 * Models: one skinned `.glb` for each family on the villagers' body, gear and coats by tier, as `nykstukas.glb` does it. Looks of all three
   peoples mixed: deserters and men without a lord. Not the devil worshippers' looks; build the archer and the thrower so that plan
-  [saturn-signs](saturn-signs.feature.draft.opus.md) can use the same clips.
+  [saturn-signs](../saturn-signs.feature.draft.opus.md) can use the same clips.
 * An archer who keeps his distance: check what `shy` and `shot` do already.
 * Tests: the archer, the poisoned knife, the gold they carry, a hit that leaves the party's gold alone, no reputation moved. `tools/balance.py` for the levels above.
 * Docs: design.md (Monsters, Combat), game-lore.md (Creatures), glossary.md.

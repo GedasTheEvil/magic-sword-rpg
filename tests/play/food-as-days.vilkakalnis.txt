@@ -1,5 +1,0 @@
-# Play-test of plan food-as-days: at Vilkakalnis' start, a hostile region, 7 food. R, Rest: 7 goes to 5.
-map vilkakalnis
-quest dukes_errand done
-time 10:00
-food 7

@@ -1,6 +1,6 @@
 # The fort's church: the Order's investment, the Missionary's promotion to Cleric
 
-Status: draft 2026-12-20, size M, needs [hirelings](solved/hirelings.feature.md), [promotion-quests](solved/promotion-quests.feature.md), [fort-steward](fort-steward.feature.md) first.
+Status: draft 2026-12-20, size M, needs [hirelings](solved/hirelings.feature.md), [promotion-quests](solved/promotion-quests.feature.md), [fort-steward](solved/fort-steward.feature.md) first.
 
 ## Idea
 
@@ -14,7 +14,7 @@ party's own land. It is the Order's investment, which is why the Order feels bet
 ## Rule
 
 * **The giver**: Father Dietmar, to every party. Offered once the bell is brought and the village of Vilkakalnis is cleared (plan
-  [fort-steward](fort-steward.feature.md), its quest "The village"; the agent's reading of "the party's own land").
+  [fort-steward](solved/fort-steward.feature.md), its quest "The village"; the agent's reading of "the party's own land").
 * **The allowance**: 1000 gold when the quest is taken (`advance`).
 * **The mason**: Eckart in Ritterburg (npcs.tsv, there already), 800 gold. He speaks only Germanic, and so does his offer.
 * **The carpenter**, one of two, the party's choice:

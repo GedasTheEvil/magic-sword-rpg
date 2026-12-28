@@ -1,6 +1,6 @@
 # The raid on Vilkakalnis
 
-Status: draft 2026-12-26, size L, needs [saturn-signs](saturn-signs.feature.draft.opus.md), [vilkakalnis-mine](vilkakalnis-mine.feature.md) first.
+Status: draft 2026-12-26, size L, needs [saturn-signs](saturn-signs.feature.draft.opus.md), [vilkakalnis-mine](solved/vilkakalnis-mine.feature.md) first.
 
 ## Idea
 

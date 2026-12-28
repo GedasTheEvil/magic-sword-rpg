@@ -1,6 +1,6 @@
 # The water proving grounds: an island in the White Lake, the Proof of water
 
-Status: draft 2026-12-28, size L, needs [proofs-giver](proofs-giver.feature.md) first.
+Status: draft 2026-12-28, size L, needs [proofs-giver](solved/proofs-giver.feature.md) first.
 
 ## Idea
 

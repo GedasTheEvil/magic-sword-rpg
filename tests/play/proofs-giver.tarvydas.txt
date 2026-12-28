@@ -1,9 +1,0 @@
-# Play-test of plan proofs-giver: before Tarvydas' house by Medvėgalis. Space: no quest any more, "The proofs" names the
-# temple in Kernavė; he still teaches.
-map medvegalis
-at 330 416.3
-face 180
-time 11:00
-weather clear
-class 4 sorcerer 9
-gold 2000

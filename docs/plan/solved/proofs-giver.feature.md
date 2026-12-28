@@ -1,6 +1,6 @@
 # The four proofs' giver moves to the temple in Kernavė
 
-Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size S, needs nothing first.
+Status: solved 2026-12-28 (play-tested by the user). Was: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size S, needs nothing first.
 
 ## Idea
 

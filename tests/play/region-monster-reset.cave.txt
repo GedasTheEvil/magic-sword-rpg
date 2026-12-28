@@ -1,7 +1,0 @@
-# Play-test of plan region-monster-reset: the bat cave's mouth, the same day. K until the cave is empty, out, north over
-# Pagirys' edge to Kernavė and back into the cave: still empty.
-map bat-cave
-day 730
-visited pagirys 729
-time 10:00
-food 20

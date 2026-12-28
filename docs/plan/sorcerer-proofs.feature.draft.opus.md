@@ -16,7 +16,7 @@ The parts, each a plan of its own (the user, 2026-12-20 to 2026-12-28), so that 
 | Part | Region | Plan |
 |---|---|---|
 | the quest, the promotion | | [promotion-quests](solved/promotion-quests.feature.md), solved |
-| the giver, Girstautas in the temple | Kernavė | [proofs-giver](proofs-giver.feature.md) |
+| the giver, Girstautas in the temple | Kernavė | [proofs-giver](solved/proofs-giver.feature.md) |
 | fire: Fire Bolt opens the way and wins the fights | Pagirys | [fire-proving-grounds](solved/fire-proving-grounds.feature.md), solved |
 | water: Water Walk is the way in | Belozersk | [water-proving-grounds](water-proving-grounds.feature.draft.opus.md) |
 | air: Sparks opens the way and wins the fights | Ritterburg | [air-proving-grounds](air-proving-grounds.feature.draft.opus.md) |

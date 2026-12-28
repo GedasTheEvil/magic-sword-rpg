@@ -572,3 +572,14 @@ Bugs:
 
 * `kernave-castle-ramp`: Kernavė: the ramp to the duke's castle is too steep to walk at its top
 * `vilkakalnis-floating-ruins`: Vilkakalnis: burnt ruins stand half in the air on slopes
+
+## 0.60.0 (2026-12-28)
+
+Features:
+
+* `bandits-thieves`: Bandits and thieves: the first human enemies
+* `food-as-days`: Food counts days, a rest costs by the place
+* `fort-steward`: The steward, the folded tent and the first camp
+* `proofs-giver`: The four proofs' giver moves to the temple in Kernavė
+* `region-monster-reset`: A region's monsters come back every two years
+* `vilkakalnis-mine`: The old mine under Vilkakalnis: sky-iron, black wire and the scouts' trail

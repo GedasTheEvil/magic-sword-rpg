@@ -1,6 +1,6 @@
 # A region's monsters come back every two years
 
-Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size S, needs nothing first.
+Status: solved 2026-12-28 (play-tested by the user). Was: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size S, needs nothing first.
 
 ## Idea
 
@@ -16,7 +16,7 @@ Today a kill stays for the game (`MapState::kills`); design.md left "regions ref
 * **What comes back**: every monster and animal of the region's `monster` lines, at its place and at full health. Old corpses go, with what was still on
   them. Drains on monsters end.
 * **Plants** come back too, just like wildlife (the user, 2026-12-28): every `forage` spot of the region picked before can be picked again.
-* **Lucky horseshoes** come back with the reset (the user, 2026-12-28); plan [map-items](map-items.feature.draft.opus.md) builds that part.
+* **Lucky horseshoes** come back with the reset (the user, 2026-12-28); plan [map-items](../map-items.feature.draft.opus.md) builds that part.
 * **What stays** (the user, 2026-12-28: only villagers, guards and chests do not come back): chests; the villagers and the guards among them (the dead ones and
   whether they were provoked). The agent's reading: lying quest items (`item` lines: the broken bell, the foreign buckle), doors, traps, the explored map and
   buildings are no part of a refill and stay as well.
@@ -34,7 +34,7 @@ Today a kill stays for the game (`MapState::kills`); design.md left "regions ref
   lines without `once`, and from `picked` the keys of its `forage` spots, not those of its `item` lines (`lyingSpots`). Villagers' kills have a key prefix of their own (`FightState::VILLAGER_KEY`): kept. Called on entering a region, before `FightState` reads the state;
   not on a load, which is no arrival.
 * `once` read in `src/world/map_lines.*`; on an indoor map it is an error (it says nothing there).
-* Plan [monthly-bounties](monthly-bounties.feature.draft.opus.md): its monster is on no `monster` line, so the reset leaves it alone. Plan
+* Plan [monthly-bounties](../monthly-bounties.feature.draft.opus.md): its monster is on no `monster` line, so the reset leaves it alone. Plan
   [fort-steward](fort-steward.feature.md) counts the kills of Vilkakalnis by key: `once` keeps them.
 * **Tests** (unit): day 729 and 730 after the first visit; two periods missed, one reset; a visit in between does not move the periods; an indoor map; `once`;
   plants back, a lying quest item not; villagers, guards and chests kept; a met goal; a load on the day; an old save.

@@ -729,7 +729,7 @@ Monster magic: its own later plan.
 `shot_range`, metres): an archer hostile to the party and with a clear view of it shoots an arrow at one character while
 the party is within the range and out of its reach, on its own recovery. Between shots it comes nearer; in reach it strikes
 with its `damage`. The arrow flies as the party's do and rolls to hit when it lands. In turn mode it shoots in its turn.
-**One that keeps away** (plan [bandits-thieves](plan/bandits-thieves.feature.md); monsters.tsv `keep`, metres; so far the bandit archer, 9 m): with a clear shot
+**One that keeps away** (plan [bandits-thieves](plan/solved/bandits-thieves.feature.md); monsters.tsv `keep`, metres; so far the bandit archer, 9 m): with a clear shot
 it comes no nearer but waits where it is, and backs off from a party nearer than that, stopping to shoot; so the party catches it, and
 in reach it strikes. A shot may be another thing than an arrow (`missile`, a model of `media/models/items/`: the master thief's knives).
 
@@ -1690,7 +1690,7 @@ test cuts it away. They hold Vilkakalnis (Maps, Vilkakalnis).
 Their **headman** (plan vilkakalnis-region; `nykstukas_headman`, a family of his own) sits in the old hall of the fort: the fighter's model
 with a face and colours of his own, 120 hit points, armour 18, never flees, a treasure of the third tier for certain.
 
-**The old mine** (plan [vilkakalnis-mine](plan/vilkakalnis-mine.feature.md); the user, 2026-12-26: hard for level 10 to 12, about 5000 gold, traps, a
+**The old mine** (plan [vilkakalnis-mine](plan/solved/vilkakalnis-mine.feature.md); the user, 2026-12-26: hard for level 10 to 12, about 5000 gold, traps, a
 secret door, the shut gate; the layout, the mix, the names and the numbers the agent's, open to change): `content/maps/dungeons/vilkakalnis-mine/`, behind the plank
 door in the hill's north foot. The villagers' galleries under oak logs (the watch, an old face full of vermin, the stores, a landing with a hollow wall: what
 the villagers hid), the nykštukai's workshop with its draw-benches and their quarters in dressed stone, the crater of the black stone, the granite hall before the
@@ -1701,7 +1701,7 @@ the villagers hid), the nykštukai's workshop with its draw-benches and their qu
 * **The clues are things** and none lies behind the secret door: a notched stick (fourteen loads, all paid, the account closed), black wire half drawn, foreign cloth in the
   hoard, foreign coins, a small black cube on the stone's husk. It is plain that somebody bought here and has all of it; no text says who.
 
-**Bandits and thieves** (plan [bandits-thieves](plan/bandits-thieves.feature.md), 2026-12-28; the numbers and looks the agent's, open to change): the first
+**Bandits and thieves** (plan [bandits-thieves](plan/solved/bandits-thieves.feature.md), 2026-12-28; the numbers and looks the agent's, open to change): the first
 human enemies, two families of three for a party of level 4 to 9. People of no land and no faction: killing them moves no
 reputation, no guard minds. **Thieves do not take gold away from the party** (the user, 2026-12-28); what they carry is ordinary loot.
 
@@ -1917,7 +1917,7 @@ given and not done; `with
 QUEST`: taken together with that quest, no tile of its own before; `gives ITEM...`: handed over when it is taken (no
 room for all of it: not taken, "No room for the Letter to Skirmantas: make room first").
 
-**The steward** (the user, 2026-12-26 and 2026-12-28; plan [fort-steward](plan/fort-steward.feature.md); his name, the words and the
+**The steward** (the user, 2026-12-26 and 2026-12-28; plan [fort-steward](plan/solved/fort-steward.feature.md); his name, the words and the
 numbers are the agent's). Mantrimas, a dry, proud townsman, stands in the duke's hall from the errand on. With the deed he is the party's, and asks:
 * "A roof for the steward": a folded tent, shown, kept by the party (Saulius in Kernavė, 200 gold, one at a time; not for sale, not thrown away).
   500 experience, and he follows: no share, no hireling's slot. The road to Vilkakalnis opens, only with him and the tent until it stands.
@@ -1927,7 +1927,7 @@ numbers are the agent's). Mantrimas, a dry, proud townsman, stands in the duke's
 * "The village", asked for in the tent: every nykštukas of `village_*` dead, not the rats and bats. 300 gold, 1500 experience; a rest on the land eats
   1 food from then on.
 
-* "The old mine", after the village (plan [vilkakalnis-mine](plan/vilkakalnis-mine.feature.md)): every nykštukas in the mine dead, not the vermin. 300 gold, 2000 experience.
+* "The old mine", after the village (plan [vilkakalnis-mine](plan/solved/vilkakalnis-mine.feature.md)): every nykštukas in the mine dead, not the vermin. 300 gold, 2000 experience.
 * "What was carried out": the four clues of the mine, which he keeps: he says what he makes of each and does not guess who bought. 400 gold, 2500 experience. This one done is "the mine
   is done" for the raid.
 

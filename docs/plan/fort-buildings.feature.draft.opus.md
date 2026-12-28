@@ -1,6 +1,6 @@
 # The fort's buildings: plots, common craftsmen, prosperity and taxes
 
-Status: draft 2026-12-26, size L, needs [map-stages](solved/map-stages.feature.md), [fort-steward](fort-steward.feature.md), [tavern-food-days](solved/tavern-food-days.feature.md) first.
+Status: draft 2026-12-26, size L, needs [map-stages](solved/map-stages.feature.md), [fort-steward](solved/fort-steward.feature.md), [tavern-food-days](solved/tavern-food-days.feature.md) first.
 
 ## Idea
 
@@ -43,7 +43,7 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
 
 * The plots are on the map (plan vilkakalnis-region): `village_west`, `village_road`, `village_north`, `village_east`, `fort_west`, `fort_south`, `fort_east`;
   `dwelling` on the hilltop gets its `fixed` here, with the row in `plot_buildings.tsv`. The steward's tent and its door go once the dwelling is ordered: he must move
-  to a place the party can reach from the scaffold's first day on (npcs.tsv `moves` knows one move; plan [fort-steward](fort-steward.feature.md)).
+  to a place the party can reach from the scaffold's first day on (npcs.tsv `moves` knows one move; plan [fort-steward](solved/fort-steward.feature.md)).
 
 ## Play-test
 
