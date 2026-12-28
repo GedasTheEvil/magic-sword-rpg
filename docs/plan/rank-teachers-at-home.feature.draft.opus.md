@@ -30,7 +30,8 @@ knowledge and the training halls' levels (`trains MAX`).
 * The second rule leaves one clash after the moves: Tarvydas teaches staff as a new skill beside his rank lessons. `learn staff`
   goes to Gailius, the smith of Medvėgalis, who sells staves.
 * Knowledge, memberships and a training hall's levels are no skills: they may share a roof with either (Vaidotas sells the
-  Guild of Fire's membership, Gedgaudas trains levels). Hartwig keeps his levels and `learn armsmaster`, `learn bodybuilding`.
+  Guild of Fire's membership). Gedgaudas only trains levels: he moves to a tent of his own (plan
+  [training-tent](training-tent.feature.draft.opus.md); either plan can come first). Hartwig keeps his levels and `learn armsmaster`, `learn bodybuilding`.
 * Every town keeps the ranks it teaches today, so no journey gets longer.
 
 These teachers stay as they are: Tarvydas (his house; without `learn staff`), Milda (her house, no shop), Tikhon (his izba), Tverdislav (the terem),
@@ -41,7 +42,7 @@ Ludger and Sieghard (the commander's hall).
 | Town | Lessons | From | To |
 |---|---|---|---|
 | Laumkiemis | fire E | Ugnė, guild | Vaidotas, the elder's house (he keeps the guild's roll) |
-| | dagger E | Tautvydas, smithy | Gedgaudas, the elder's house |
+| | dagger E | Tautvydas, smithy | new: an old comrade of Gedgaudas, the elder's house |
 | | air E | Audrius, guild | new: an old man who reads the lake's winds, `house_2` (Gaudrimas's) |
 | | alchemy E | Žieda, herb shop | new: an old woman, `house_3` (Vaiva's) |
 | Kernavė | sword E, light armour E, medium armour M | Kęstas, smithy | new: a Leitis, `guards_house` in the castle |
@@ -65,12 +66,12 @@ Ludger and Sieghard (the commander's hall).
 | | dagger M, disarm traps E | Lyubava, tavern | new: a boatman, `boatbuilder_house` |
 | | merchant E, water M christian | Savva, church | new, a `slavic_house` |
 
-22 new people, 2 of today's (Vaidotas, Gedgaudas). Which door of a shared row is the implementer's choice: near the town's middle, or
+23 new people, 1 of today's (Vaidotas). Which door of a shared row is the implementer's choice: near the town's middle, or
 near the trade it belongs to.
 
 ## Plan
 
-* `npcs.tsv`: 22 rows with a `building`. Names of our own, fit for their people (`names.tsv`), none used already. `speaks`: at
+* `npcs.tsv`: 23 rows with a `building`. Names of our own, fit for their people (`names.tsv`), none used already. `speaks`: at
   least the tongues of the one they take over from, so no party loses a teacher.
 * **Portraits** (the `portrait` column, no new pictures): the same people, sex and about the same age, from a person of another
   town, so no face is met twice in one town; no face for two new teachers. Walkers' faces before keepers'.
@@ -86,7 +87,7 @@ near the trade it belongs to.
   path's lesson, whom they teach (as Almantas' "What he teaches" does today).
 * The old teachers: drop the lines, and rewrite the topics that promise the lesson so that they name the new teacher and the house. The party
   finds the way by asking where it used to learn.
-* Talk tiles: Vaidotas and Gedgaudas get one more tile; both must still fit their pages (`talkPages`).
+* Talk tiles: Vaidotas gets one more tile; it must still fit his pages (`talkPages`).
 * Rules: `canLearnRank` and `learnRank` lose the `shop` parameter and `NotMember`, dead now.
 * **The rule as a test** (`skill_trainers_test.cpp`), so a later teacher cannot break it: a person with a `trains SKILL RANK` line
   has a building, keeps no shop (`shopOf`), and the building is no church or temple (no `heal`, no `donate`, no `church_` or
