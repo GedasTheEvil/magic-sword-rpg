@@ -30,7 +30,7 @@ little sister, Eivilė. The hill fort's sides are turf, rock shows at the bat ca
 
 ## The bandit camp
 
-**The bandit camp** (the user, 2026-12-28: the first lair, small, for a party of level 4 to 5; plan [bandit-camp](../plan/bandit-camp.feature.md); the place,
+**The bandit camp** (the user, 2026-12-28: the first lair, small, for a party of level 4 to 5; plan [bandit-camp](../plan/solved/bandit-camp.feature.md); the place,
 layout and numbers the agent's, open to change): in Pagirys' forest over the river, about 100 m south of the old road, on a shelf in a ridge's west side; a trodden
 path leads in from the forest's edge. A fire, two tents, the robbed cart, a watchman, and behind them the plank door of the cave
 (`content/maps/dungeons/bandit-camp/`, open from the first day): the mouth, the hall round its fire, the stores south, the sleepers' place north, the

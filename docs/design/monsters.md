@@ -199,7 +199,7 @@ Bandits stand upright and broad and are slower than the party walks; thieves go 
 But for the captain the wounded flee. The first of a family to see the party shouts (`shout` in monsters.tsv, one of its lines, in the
 message line), a bandit with a "hey", a thief with a whistle; they have no talk screen. One model for each family (`outlaws.py`), the gear picked by the texture as the nykštukai's. On the
 test map test-outlaws; their lairs are plans of their own, the first [the bandit camp](places.md#the-bandit-camp).
-Its **leader** (`bandit_leader`, plan [bandit-camp](../plan/bandit-camp.feature.md)) is no captain, a family of his own: the bandit's model and club, a black fur and beard, 75 hit points, never
+Its **leader** (`bandit_leader`, plan [bandit-camp](../plan/solved/bandit-camp.feature.md)) is no captain, a family of his own: the bandit's model and club, a black fur and beard, 75 hit points, never
 flees, 12d10 gold, 40 % of level 2.
 
 ## People and items

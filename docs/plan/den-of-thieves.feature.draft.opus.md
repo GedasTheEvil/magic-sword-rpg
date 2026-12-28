@@ -1,6 +1,6 @@
 # The Den of Thieves under Kernavė
 
-Status: draft 2026-12-28, size L, needs [bandits-thieves](solved/bandits-thieves.feature.md), [bandit-camp](bandit-camp.feature.md) first.
+Status: draft 2026-12-28, size L, needs [bandits-thieves](solved/bandits-thieves.feature.md), [bandit-camp](solved/bandit-camp.feature.md) first.
 
 ## Idea
 
@@ -18,7 +18,7 @@ The user, 2026-12-28: a den of thieves as a dungeon that brings gold. The city's
   * Father Dietmar: the church's silver cup, stolen from the altar. 300 gold, 2000 experience, +3 with the Order.
   * Saulius the trader: his ledger. 500 gold, 1500 experience, +3 with the duke. In it stands who owes him, and one name more than he likes.
 * The gate guards talk of the thefts; nobody knows the door. A hint leads to the yard.
-* Pattern of a lair: plan [bandit-camp](bandit-camp.feature.md) (gold, tests, what the checker wants).
+* Pattern of a lair: plan [bandit-camp](solved/bandit-camp.feature.md) (gold, tests, what the checker wants).
 * Tests: both quests, the secret door, the second way out opened from inside. Docs: design.md (Kernavė, Quests).
 
 ## Play-test

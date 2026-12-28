@@ -1,6 +1,6 @@
 # The bandit camp in Pagirys: the first lair
 
-Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs [bandits-thieves](solved/bandits-thieves.feature.md) first.
+Status: solved 2026-12-28 (play-tested by the user). Was: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs [bandits-thieves](bandits-thieves.feature.md) first.
 
 ## Idea
 
@@ -16,7 +16,7 @@ The user, 2026-12-28: the first lair, small, for a party of level 4 to 5. It als
 * **The quest**: Butvilė the weaver in Laumkiemis. Her wedding brooch went with a cart that was robbed. `bring` the brooch: 200 gold, 800
   experience, +3 with the Balts. The brooch is in the leader's chest (`holds`).
 * **No word of the devil worshippers** here: the first region does not mention them (the user, 2026-12-17).
-* **What every lair keeps to**: the gold of its row in plan [bandits-thieves](solved/bandits-thieves.feature.md); the last chest holds the quest's item; a kill stays dead, a lair is
+* **What every lair keeps to**: the gold of its row in plan [bandits-thieves](bandits-thieves.feature.md); the last chest holds the quest's item; a kill stays dead, a lair is
   raided once; `bin/mapcheck` clean; tuned with the balance tool for its level, with one or two rests.
 * Tests: the quest, the brooch in the chest, the map's gold summed (a unit test may hold it within 20 %). Docs: design.md (First map, Quests).
 

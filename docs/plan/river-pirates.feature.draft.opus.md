@@ -1,6 +1,6 @@
 # The river pirates of Belozersk
 
-Status: draft 2026-12-28, size L, needs [bandits-thieves](solved/bandits-thieves.feature.md), [bandit-camp](bandit-camp.feature.md) first.
+Status: draft 2026-12-28, size L, needs [bandits-thieves](solved/bandits-thieves.feature.md), [bandit-camp](solved/bandit-camp.feature.md) first.
 
 ## Idea
 
@@ -18,7 +18,7 @@ The user, 2026-12-28 (one lair a region, the agent's proposal the user took up):
   * Gleb the salt trader: the seal of his guild, taken with his boat. 800 gold, 3000 experience, +3 with the Slavs.
   * Nezhdana, the fisherman's wife: her husband has rowed for them since the spring, against his will. Found in the storerooms, he follows the party home
     (`follow`, `stays`). 1500 experience, +2, no gold: she has none.
-* Pattern of a lair: plan [bandit-camp](bandit-camp.feature.md) (gold, tests, what the checker wants).
+* Pattern of a lair: plan [bandit-camp](solved/bandit-camp.feature.md) (gold, tests, what the checker wants).
 * Tests: both quests, the follower. Docs: design.md, game-lore.md.
 
 ## Play-test
