@@ -4,6 +4,21 @@
 #include <algorithm>
 #include <format>
 
+int skillPointsBy(int level) {
+	int points = 0;
+	for (int l = 2; l <= level; l++)
+		points += skillPointsAt(l);
+	return points;
+}
+
+int skillPointsBetween(const Character& from, const Character& to) {
+	int points = 0;
+	for (size_t s = 0; s < SKILLS; s++)
+		for (int l = std::max(from.skills[s].level, 1); l < to.skills[s].level; l++)
+			points += skillRaiseCost(l);
+	return points;
+}
+
 TrainCheck canTrainLevel(const Party& party, int member, int maxLevel) {
 	if (member < 0 || member >= PARTY_SIZE)
 		return TrainCheck::NoOne;

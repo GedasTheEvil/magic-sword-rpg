@@ -32,6 +32,7 @@ quest giver (first half of it, then all: the user, the same day), and some reput
   [saturn-signs](saturn-signs.feature.draft.opus.md) takes it up. These are the scouts of [game-lore.md](../game-lore.md#vilkakalnis), before the turn.
 * New: a person met in a dungeon who joins the party (`follow` is used by no content yet, and people indoors are to be checked); a quest with two ends.
 * Pattern of a lair: plan [bandit-camp](solved/bandit-camp.feature.md) (gold, tests, what the checker wants).
+* Tuning: `tools/fight_sim.py MAP --play tests/play/bandit-lair.txt` (plan fight-sim) says how often its party wins, where it loses, how many rests it needs.
 * Tests: both ends, their gold and reputation, never both; 1999 gold in the purse: refused; the chest cannot be sold; her place at home after it. Docs: design.md (Quests, Hired help), game-lore.md.
 
 ## Play-test

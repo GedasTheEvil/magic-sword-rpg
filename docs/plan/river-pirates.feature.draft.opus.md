@@ -19,6 +19,7 @@ The user, 2026-12-28 (one lair a region, the agent's proposal the user took up):
   * Nezhdana, the fisherman's wife: her husband has rowed for them since the spring, against his will. Found in the storerooms, he follows the party home
     (`follow`, `stays`). 1500 experience, +2, no gold: she has none.
 * Pattern of a lair: plan [bandit-camp](solved/bandit-camp.feature.md) (gold, tests, what the checker wants).
+* Tuning: `tools/fight_sim.py MAP --play tests/play/river-pirates.txt` (plan fight-sim) says how often its party wins, where it loses, how many rests it needs.
 * Tests: both quests, the follower. Docs: design.md, game-lore.md.
 
 ## Play-test

@@ -18,6 +18,11 @@ constexpr int TRAINING_PRICE = 50;
 [[nodiscard]] constexpr int trainingPrice(int level) { return TRAINING_PRICE * level; }
 // The skill points a character gets on reaching `level`.
 [[nodiscard]] constexpr int skillPointsAt(int level) { return 5 + level / 10; }
+// All it got from level 1 up to `level`.
+[[nodiscard]] int skillPointsBy(int level);
+// The skill points between two states of a character: what raising each skill of `from` to its level in `to` costs
+// (skillRaiseCost); a skill's first level comes from a teacher, for gold.
+[[nodiscard]] int skillPointsBetween(const Character& from, const Character& to);
 
 // Why member `member` can or cannot train its next level with a master who trains up to `maxLevel`: NoOne (no such
 // member), Unable (not conscious, character.h), Cap (at maxLevel or above), Experience (short of experienceFor the

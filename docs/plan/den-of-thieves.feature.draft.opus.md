@@ -19,6 +19,7 @@ The user, 2026-12-28: a den of thieves as a dungeon that brings gold. The city's
   * Saulius the trader: his ledger. 500 gold, 1500 experience, +3 with the duke. In it stands who owes him, and one name more than he likes.
 * The gate guards talk of the thefts; nobody knows the door. A hint leads to the yard.
 * Pattern of a lair: plan [bandit-camp](solved/bandit-camp.feature.md) (gold, tests, what the checker wants).
+* Tuning: `tools/fight_sim.py MAP --play tests/play/den-of-thieves.txt` (plan fight-sim) says how often its party wins, where it loses, how many rests it needs.
 * Tests: both quests, the secret door, the second way out opened from inside. Docs: design.md (Kernavė, Quests).
 
 ## Play-test

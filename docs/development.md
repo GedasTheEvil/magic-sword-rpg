@@ -75,6 +75,9 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   `balance.py` (what each map pays in experience and gold and how hard it is at the party's level; its numbers from
   `bin/balance`, `balance/balance.cpp`, on the game's rules; the maps' order and levels in `balance/order.tsv`; its tests
   `balance_test.py`),
+  `fight_sim.py` (how often a party wins an indoor map, where it loses, how many rests it needs: many tries by the game's
+  own fight, played by a simple bot; its help says what the bot does and takes for granted; `bin/fightsim`, `fightsim/`;
+  `balance/party.cpp` is the plain party of both; its tests `fight_sim_test.py`),
   `quest_graph.py` (what unlocks what among the quests and the dead ends, a text tree or `--dot`; its tests
   `quest_graph_test.py`),
   `item_pictures.py` (the items' inventory pictures from their models), `media_paths.py` and `media_check.py` (files

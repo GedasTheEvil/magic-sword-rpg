@@ -683,6 +683,17 @@ void checkMark(const IndoorMap& map, const Tables& tables, const IndoorMark& m, 
 } // namespace
 
 bool Sector::contains(float x, float z) const {
+	// Every sector is asked for every point: the ones wholly to one side of it are out before the exact test (plan
+	// fight-sim: a fight indoors three times as fast).
+	bool west = false, east = false, north = false, south = false;
+	for (const PlanPoint& c : points) {
+		west |= c.x <= x + EPS;
+		east |= c.x >= x - EPS;
+		north |= c.z <= z + EPS;
+		south |= c.z >= z - EPS;
+	}
+	if (!(west && east && north && south))
+		return false;
 	const PlanPoint p{x, z};
 	return onBoundary(points, p) || rayInside(points, p);
 }

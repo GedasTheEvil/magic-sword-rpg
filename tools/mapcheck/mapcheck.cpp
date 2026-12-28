@@ -11,14 +11,15 @@
 // Exit: 0 all well, 1 an error or a warning, 2 usage or the tables do not load.
 
 #include "../../src/core/paths.h"
-#include "../../src/model/md3_mesh.h"
 #include "../../src/render/flame_light.h"
+#include "../../src/rules/chests.h"
 #include "../../src/rules/party_tables.h"
 #include "../../src/rules/quests.h"
 #include "../../src/world/links.h"
 #include "../../src/world/map_check.h"
 #include "../../src/world/map_stages.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/decor_obstacles.h"
 #include "../../src/world/decor_row.h"
 #include <algorithm>
 #include <filesystem>
@@ -32,37 +33,12 @@
 
 namespace {
 
-constexpr const char* CHEST = "chest_shut"; // its box, shut or open (src/rules/chests.h)
-
-// What blocks the party: the decor row's boxes, else the box round its model's frame 0 (as the game's addObstacle).
-std::vector<Obstacle> obstaclesOf(const DecorRow& row, float x, float y, float z, float yawDeg) {
-	std::vector<Obstacle> out;
-	if (!row.box.solid)
-		return out;
-	for (const CollisionBox& box : row.box.boxes)
-		out.push_back(Obstacle{box, x, y, z, yawDeg, true, true});
-	if (!row.box.boxes.empty())
-		return out;
-	static std::map<std::string, std::optional<CollisionBox>> models;
-	auto [it, added] = models.try_emplace(row.model);
-	if (added) {
-		Md3Mesh mesh;
-		if (mesh.Load(Paths::find(MEDIA_DIR "models/decor", row.model + ".md3").c_str())) {
-			const XZBox foot = mesh.Footprint(0);
-			it->second = boxOfExtents(foot.minX, foot.maxX, foot.minZ, foot.maxZ, mesh.YRange(0).second, 1.f);
-		}
-	}
-	if (it->second) // else tablecheck reports the missing model
-		out.push_back(Obstacle{*it->second, x, y, z, yawDeg, true, true});
-	return out;
-}
-
 // A placed decor's boxes and flame light, its base at height y (the ground's outdoors, its line's indoors).
 void addDecor(CheckedMap& map, const Tables& tables, const PlacedDecor& d, float y) {
 	const DecorRow* row = tables.decorRow(d.id);
 	if (row == nullptr)
 		return; // the loader reported it
-	for (const Obstacle& o : obstaclesOf(*row, d.x, y, d.z, d.yawDeg))
+	for (const Obstacle& o : decorObstacles(*row, d.x, y, d.z, d.yawDeg))
 		map.obstacles.push_back(o);
 	if (const std::optional<Flame> f = flameOf(*row, d.x, y, d.z, d.yawDeg, d.line); f && givesLight(f->kind))
 		map.lights.push_back({f->x, f->y + FLAME_LIGHT_LIFT, f->z, lightOf(f->kind).radius});
@@ -74,7 +50,7 @@ void blockRegion(CheckedMap& map, const Region& region, const Tables& tables) {
 		if (const DecorRow* row = tables.decorRow(d.id)) // the loader reported a missing one
 			addDecor(map, tables, d, decorHeight(region, *row, d.x, d.z));
 	for (const PlacedChest& c : region.text.chests)
-		addDecor(map, tables, {CHEST, c.x, c.z, c.yawDeg, c.line}, region.heightAt(c.x, c.z));
+		addDecor(map, tables, {CHEST_SHUT, c.x, c.z, c.yawDeg, c.line}, region.heightAt(c.x, c.z));
 }
 
 // The map in `dir` loaded for the check; none (its errors added) when it does not load.
@@ -92,7 +68,7 @@ std::unique_ptr<CheckedMap> loadMap(const std::string& dir, const Tables& tables
 		for (const PlacedDecor& d : map->indoor->decor)
 			addDecor(*map, tables, d, d.y);
 		for (const PlacedChest& c : map->indoor->chests) // plan dungeon-chests
-			addDecor(*map, tables, {CHEST, c.x, c.z, c.yawDeg, c.line}, c.y);
+			addDecor(*map, tables, {CHEST_SHUT, c.x, c.z, c.yawDeg, c.line}, c.y);
 		return map;
 	}
 	map->region = loadRegion(dir, tables, errors);
