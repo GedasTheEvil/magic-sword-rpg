@@ -195,7 +195,9 @@ TEST_CASE("region-monster-reset: a kill goal once met stays met, one not met wai
 	const PartyTables& t = shipped().party;
 	Party party = defaultParty(t);
 	party.quests["granary_rats"].given = true;
-	const auto cleared = [](bool all) { return [all](const std::vector<std::string>&) { return all; }; };
+	const auto cleared = [](bool all) {
+		return [all](const std::vector<std::string>&, const std::string&) { return all; };
+	};
 	markKills(t, party, "pagirys", cleared(false));
 	CHECK_FALSE(party.quests.at("granary_rats").met);
 	markKills(t, party, "pagirys", cleared(true));
