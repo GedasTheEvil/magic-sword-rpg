@@ -20,8 +20,6 @@ quest giver, and some reputation. For a party of level 9 to 10. Region `medvegal
 * Paid first and raided after (the agent's): the sealed chest and the party's 2000 lie in the captain's room, beside the lair's own gold. Brought back,
   Rimtautas gives half of his as well. Kept, it stays shut and is worth nothing.
 * She takes no hireling's slot and no share, and cannot die: a quest follower ([design.md](../design.md#hired-help)).
-* Paid first and raided after: the 4000 lie in the captain's chest. Brought back, Rimtautas gives half of it as well; kept, he never learns of it, and
-  the party has the gold and no thanks.
 
 ## Plan (the agent's, open to change)
 
