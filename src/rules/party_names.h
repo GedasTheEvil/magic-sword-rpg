@@ -71,5 +71,6 @@ struct QuestPiece; // quest_row.h
 struct QuestRow;
 struct ShopRow; // shop_row.h
 struct HirelingRow;
+struct BountyRow; // bounty_row.h
 
 #endif

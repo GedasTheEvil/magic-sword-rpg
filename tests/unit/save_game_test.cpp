@@ -82,6 +82,21 @@ GameState playedGame() {
 		 .amount = 8,
 		 .until = g.time.minutes + 60.0}
 	);
+	Bounty bounty; // plan monthly-bounties
+	bounty.month = 15005;
+	bounty.monster = "wolf";
+	bounty.step = BountyStep::Taken;
+	bounty.x = 201.5f;
+	bounty.z = 88.f;
+	bounty.lastDay = 30;
+	bounty.land = "Pagirys";
+	bounty.place = "in the woods, some 250 paces to the north-east";
+	g.party.bounties.regions["pagirys"] = bounty;
+	bounty.step = BountyStep::Killed;
+	g.party.bounties.regions["kernave"] = bounty;
+	g.party.bounties.collected = 7;
+	g.party.bounties.gold = 3450;
+	g.party.bounties.rng.next();
 	Character& c = g.party.members[1];
 	c.experience = 4321;
 	c.level = 3;
@@ -202,6 +217,45 @@ TEST_CASE("save-load: a save loads back the same party and world, and writes the
 	CHECK(back->maps.at("test-dungeon").movers.at("gate:ceil").phase == MoverPhase::AtTo);
 	Rng talk = g.talkRng; // the same stream on
 	CHECK(back->talkRng.next() == talk.next());
+}
+
+TEST_CASE(
+	"monthly-bounties: a taken and a killed bounty, the sum and the draws to come are saved; an older save has none"
+) {
+	const GameState g = playedGame();
+	const std::string text = writeSave(g, headOf(g));
+	std::vector<std::string> warnings;
+	std::string error;
+	const std::unique_ptr<GameState> back = load(text, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	const BountyBook& book = back->party.bounties;
+	REQUIRE(book.regions.size() == 2);
+	const Bounty& b = book.regions.at("pagirys");
+	CHECK(b.month == 15005);
+	CHECK(b.monster == "wolf");
+	CHECK(b.step == BountyStep::Taken);
+	CHECK(b.x == 201.5f);
+	CHECK(b.z == 88.f);
+	CHECK(b.lastDay == 30);
+	CHECK(b.land == "Pagirys");
+	CHECK(b.place == "in the woods, some 250 paces to the north-east");
+	CHECK(book.regions.at("kernave").step == BountyStep::Killed);
+	CHECK(book.collected == 7);
+	CHECK(book.gold == 3450);
+	CHECK(book.rng.raw() == g.party.bounties.rng.raw());
+
+	const std::unique_ptr<GameState> old = load(without(without(text, "bounty"), "bounties"), warnings, error);
+	REQUIRE_MESSAGE(old, error);
+	CHECK(warnings.empty());
+	CHECK(old->party.bounties.regions.empty());
+	CHECK(old->party.bounties.collected == 0);
+
+	std::string gone = text; // a monster the tables no longer have: that bounty is dropped
+	gone.replace(gone.find("\twolf\ttaken\t"), 5, "\tyeti");
+	const std::unique_ptr<GameState> read = load(gone, warnings, error);
+	REQUIRE_MESSAGE(read, error);
+	CHECK(warnings.size() == 1);
+	CHECK(read->party.bounties.regions.size() == 1);
 }
 
 TEST_CASE("fall-damage: a save in the air falls only from where it was saved") {

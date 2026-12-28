@@ -34,6 +34,19 @@ Slowly. You can outrun them. The pale woman over the water is quicker, and she h
 
 Take fire, if you must go. They are half peat, and peat burns.
 
+# Plan monthly-bounties: the month's bounty of Pagirys.
+bounty pagirys offer
+Something has come into our land that was not here at the new moon: {monster}. The children saw it {place}. The village has
+put {gold} gold together for whoever kills it. Do it {time}, or it will have moved on to trouble somebody else.
+
+bounty pagirys waiting
+It still walks, {place} or near there. Nobody goes for berries. The {gold} gold lie in my chest, {time} they are yours to
+earn.
+
+bounty pagirys done
+Dead? Then the children may go to the berries again. Here are the {gold} gold, counted twice, once by me and once by my
+wife. Come back next month. Something always comes.
+
 # Plan calendar: until the monks come (plan languages), the elder keeps the reckoning of days for the test.
 teaches calendar
 

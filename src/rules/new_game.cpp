@@ -13,6 +13,7 @@ GameState newGameState(const PartyTables& tables, Party party, const NewGameStar
 	if (start.character >= 0)
 		game.selected = selectMember(tables, game.party, game.selected, start.character);
 	game.fight = FightState(start.seed);
+	game.party.bounties.rng = Rng(start.seed); // plan monthly-bounties
 	game.time.setClock(start.minute.value_or(start.fixed ? FAIR_MINUTE : START_MINUTE));
 	if (start.date)
 		game.time.passDays(gameDayOf(*start.date) - 1);

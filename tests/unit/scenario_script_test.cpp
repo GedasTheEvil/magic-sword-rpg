@@ -336,7 +336,24 @@ TEST_CASE("Scenario script: go, to a point, a door, a person or a chest (plan sc
 	CHECK(s.commands[3].word == "chest");
 	for (const char* line : {"go", "go 12", "go door", "go house elder", "go 1 2 3"}) {
 		CAPTURE(line);
-		CHECK(bad(line).find("X Z, or door, npc or chest") != std::string::npos);
+		CHECK(bad(line).find("X Z, bounty, or door, npc or chest") != std::string::npos);
+	}
+}
+
+TEST_CASE("monthly-bounties: bounty MONSTER X Z [killed] in the setup, go bounty in the run, the two fields") {
+	const script::Script s = good("bounty wolf 120 88.5\nbounty wolf 1 2 killed\ngo bounty\nexpect bounty == taken\n");
+	REQUIRE(s.commands.size() == 4);
+	CHECK(s.setupEnd == 2);
+	CHECK(s.commands[0].word == "wolf");
+	CHECK(s.commands[0].a == 120.f);
+	CHECK(s.commands[0].b == 88.5f);
+	CHECK(s.commands[0].member == 0);
+	CHECK(s.commands[1].member == 1);
+	CHECK(s.commands[2].word == "bounty");
+	CHECK(s.commands[3].value == "taken");
+	for (const char* line : {"bounty wolf", "bounty wolf 1", "bounty wolf 1 2 dead", "bounty 1 2"}) {
+		CAPTURE(line);
+		CHECK(bad(line).find("MONSTER X Z [killed]") != std::string::npos);
 	}
 }
 

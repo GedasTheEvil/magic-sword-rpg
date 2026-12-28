@@ -512,6 +512,25 @@ int Monsters::join(Monster m) {
 	return static_cast<int>(all.size()) - 1;
 }
 
+int Monsters::add(const MonsterGround& world, const MonsterRow& row, std::string key, float x, float z) {
+	Monster m;
+	m.row = &row;
+	m.key = std::move(key);
+	m.bounty = true;
+	m.x = m.homeX = x;
+	m.z = m.homeZ = z;
+	const float ground = world.floorAt(x, 0.f, z);
+	m.health = row.hp;
+	m.hostile = row.temper == Temper::Hostile;
+	m.wander = row.wander;
+	m.aloft = row.flies && row.temper != Temper::Timid;
+	m.flyHeight = m.aloft ? cruiseHeight(world, row, ground) : 0.f;
+	m.y = ground + m.flyHeight;
+	m.timer = WANDER_PAUSE;
+	all.push_back(std::move(m));
+	return static_cast<int>(all.size()) - 1;
+}
+
 bool Monsters::mayShoot(const MonsterGround& world, int i, const Spot& target) const {
 	const Monster& m = all[static_cast<size_t>(i)];
 	const bool after = m.state == MonsterState::Chase || m.state == MonsterState::Shoot;
@@ -953,8 +972,8 @@ void Monsters::Step::thinkFleeing() {
 		}
 	} else if (away <= them.sight(m)) {
 		return;
-	} else if (row.rise > 0.f) {
-		enter(m, MonsterState::Home); // back to its bed (plan bog-dead)
+	} else if (row.rise > 0.f || m.bounty) {
+		enter(m, MonsterState::Home); // back to its bed (plan bog-dead), a bounty to its place
 	} else if (flees(m)) { // it waits out its fear past the party's sight; its place stays its place
 		m.state = MonsterState::Idle;
 		m.timer = WANDER_PAUSE;
@@ -989,7 +1008,7 @@ void Monsters::Step::thinkHome() {
 	// Not with a fence between (plan creatures-fences), unless it can come no nearer.
 	if (planDistance(m.x, m.z, m.homeX, m.homeZ) < HOME_SLACK &&
 		((m.aloft && world.openSky()) || m.halted || them.grid.clearLine(m.x, m.z, m.homeX, m.homeZ)))
-		enter(m, row.rise > 0.f ? MonsterState::Lie : MonsterState::Idle);
+		enter(m, row.rise > 0.f && !m.bounty ? MonsterState::Lie : MonsterState::Idle);
 }
 
 // --- What it does in its state ---

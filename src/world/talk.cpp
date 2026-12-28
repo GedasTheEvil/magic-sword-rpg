@@ -26,12 +26,13 @@ std::string_view trimmed(std::string_view s) {
 
 // The block being read: its text so far, where it goes.
 struct Block {
-	enum class Kind : std::uint8_t { None, Greeting, Line, Topic };
+	enum class Kind : std::uint8_t { None, Greeting, Line, Topic, Bounty };
 	Kind kind = Kind::None;
 	int line = 0;
 	std::string text;
 	bool paragraph = false; // an empty line came after some text
 	std::vector<TalkNeed> needs; // plan talk-options
+	std::string* bounty = nullptr; // plan monthly-bounties: which of its texts
 };
 
 // "ID X Z" (plan hirelings's `stays`): the id, the place.
@@ -120,6 +121,10 @@ class Reader {
 			moves(number, word, trimmed(s.substr(word.size())));
 			return;
 		}
+		if (word == "bounty") {
+			bounty(number, trimmed(s.substr(word.size())));
+			return;
+		}
 		if (word == "greeting" || word == "line" || word == "topic") {
 			keyword(number, word, trimmed(s.substr(word.size())));
 			return;
@@ -135,6 +140,9 @@ class Reader {
 		close();
 		if (!greeting && talk.lines.empty())
 			errors.addFile("no 'greeting' and no 'line': nothing to say");
+		if (const BountyWords& b = talk.bounty;
+			!b.region.empty() && (b.offer.empty() || b.waiting.empty() || b.done.empty()))
+			errors.add(b.line, "'bounty " + b.region + "' needs its offer, waiting and done");
 	}
 
   private:
@@ -307,6 +315,32 @@ class Reader {
 		talk.skills.push_back({skill, number});
 	}
 
+	// One of a bounty's texts (plan monthly-bounties): a block, all of one region.
+	void bounty(int number, std::string_view rest) {
+		close();
+		block = {};
+		BountyWords& b = talk.bounty;
+		const size_t space = rest.find_first_of(" \t");
+		const std::string_view region = rest.substr(0, space);
+		const std::string_view step = space == std::string_view::npos ? "" : trimmed(rest.substr(space));
+		std::string* const text = step == "offer"	  ? &b.offer
+								  : step == "waiting" ? &b.waiting
+								  : step == "done"	  ? &b.done
+													  : nullptr;
+		if (!isId(region) || text == nullptr || (!b.region.empty() && b.region != region))
+			errors.add(number, "'bounty REGION STEP': one region's folder, then offer, waiting or done");
+		else if (!text->empty())
+			errors.add(number, "bounty '" + std::string(step) + "' again");
+		else {
+			if (b.region.empty())
+				b.line = number;
+			b.region = region;
+			block.line = number;
+			block.kind = Block::Kind::Bounty;
+			block.bounty = text;
+		}
+	}
+
 	void keyword(int number, std::string_view word, std::string_view rest) {
 		close();
 		block = {};
@@ -359,6 +393,9 @@ class Reader {
 			topic.text = block.text;
 			topic.needs = block.needs;
 			talk.topics.push_back(topic);
+			break;
+		case Block::Kind::Bounty:
+			*block.bounty = block.text;
 			break;
 		case Block::Kind::None:
 			break;

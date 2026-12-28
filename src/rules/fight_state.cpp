@@ -192,6 +192,44 @@ int FightState::join(
 	return firstMonster;
 }
 
+bool FightState::addBounty(
+	const Tables& tables,
+	const std::string& id,
+	const std::string& key,
+	float x,
+	float z,
+	const ShapeOf& shapeOf
+) {
+	const MonsterRow* row = tables.monster(id);
+	if (row == nullptr || world_.region() == nullptr)
+		return false;
+	std::vector<std::string> errors;
+	shapes_[row->id] = shapeOf(*row, errors);
+	for (const std::string& e : errors)
+		LOG_ERROR("fight", e);
+	const auto i = static_cast<size_t>(monsters_.add(world_, *row, key, x, z));
+	shown_.emplace_back();
+	gone_.push_back(false);
+	carried_.emplace_back();
+	setUp(i);
+	restore(i);
+	return true;
+}
+
+void FightState::removeBounty(const std::string& key) {
+	for (size_t i = 0; i < monsters_.all.size(); i++)
+		if (Monster& m = monsters_.all[i]; m.bounty && m.key == key) {
+			monsters_.kill(static_cast<int>(i));
+			shown_[i].info = nullptr; // no corpse shown, no kill stored
+			gone_[i] = true;
+		}
+}
+
+const Monster* FightState::bounty(const std::string& key) const {
+	const auto it = std::ranges::find_if(monsters_.all, [&](const Monster& m) { return m.bounty && m.key == key; });
+	return it == monsters_.all.end() ? nullptr : &*it;
+}
+
 bool FightState::provoked() const { return provoked_; }
 
 float FightState::targetDistance(const FightParty& p) const {
@@ -932,7 +970,7 @@ int FightState::corpseInReach(const FightParty& p) const {
 bool FightState::cleared(const std::vector<std::string>& ids, const std::string& keys) const {
 	bool any = false;
 	for (const Monster& m : monsters_.all) {
-		if (m.key.starts_with(VILLAGER_KEY) || !m.key.starts_with(keys) ||
+		if (m.bounty || m.key.starts_with(VILLAGER_KEY) || !m.key.starts_with(keys) ||
 			(!ids.empty() && !std::ranges::contains(ids, m.row->id)))
 			continue;
 		if (m.alive())

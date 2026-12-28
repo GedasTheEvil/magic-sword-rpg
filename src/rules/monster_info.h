@@ -20,6 +20,7 @@ struct MonsterInfoLine {
 
 struct MonsterInfo {
 	std::string name;
+	std::string mark; // on its picture's corner: "Bounty" (plan monthly-bounties); empty: none
 	int health = 0, healthMax = 1;
 	bool healthKnown = true; // false: the bar stays empty and the hit points show "? / max" (no See Life)
 	bool effectsKnown = true; // false: no effects but Dead are told, "?" when none (plan identify-monster)

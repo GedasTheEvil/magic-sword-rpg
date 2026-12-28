@@ -78,6 +78,9 @@ void markVisited(const Tables& tables, GameState& game, std::vector<std::string>
 void setPlots(const Tables& tables, GameState& game, std::vector<std::string>& errors);
 // The `cleared` lines (plan fort-steward): the start map's monsters whose keys begin so dead and looted.
 void setCleared(const Tables& tables, GameState& game, std::vector<std::string>& errors);
+// The `bounty MONSTER X Z [killed]` line (plan monthly-bounties): the start map's bounty of this month, taken today,
+// its monster there. An unknown monster or an indoor map is an error.
+void setBounty(const Tables& tables, GameState& game, std::vector<std::string>& errors);
 // The setup's `class N CLASS [LEVEL]` lines (plan tier3-perks): the character at that level (with its experience), then
 // of that classes.tsv row, whole. An unknown row is an error.
 void changeClasses(const PartyTables& tables, Party& party, std::vector<std::string>& errors);

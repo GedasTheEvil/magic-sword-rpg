@@ -47,7 +47,8 @@ Talker LinkScreens::talker() const {
 		faction_ != nullptr ? std::string_view(*faction_) : std::string_view{},
 		time_ != nullptr ? time_->minutes : 0.0,
 		mapDir_ != nullptr ? mapName(*mapDir_) : std::string{},
-		tax_ != nullptr ? *tax_ : 0
+		tax_ != nullptr ? *tax_ : 0,
+		bountyPlace_
 	};
 }
 
@@ -174,6 +175,8 @@ void LinkScreens::setOptions() {
 	if (picked_ >= 0 && ready()) {
 		const Talker who = talker();
 		greeting_ = talkGreeting(who, *party_, *partyTables_, greetingPick_, member());
+		if (who.talk != nullptr && !who.talk->bounty.region.empty() && time_ != nullptr) // plan monthly-bounties
+			offerBounty(*partyTables_, *party_, who.talk->bounty.region, time_->day());
 		choices_ = talkOptions(who, *party_, *tables_, *partyTables_, member(), menu_);
 	} else // nobody picked yet: Leave alone
 		choices_.assign(1, TalkOption{TalkOption::Kind::Leave, {}, "Leave"});
@@ -280,6 +283,8 @@ std::vector<std::string> tileNames(const TalkOption& option) {
 		return known("topic");
 	case Kind::Quest:
 		return known("quest");
+	case Kind::Bounty:
+		return {"bounty", "bounty:" + option.id};
 	case Kind::Learn:
 		return known("learn");
 	case Kind::Skill:

@@ -40,6 +40,16 @@ std::string hurtByFall(Party& party, float metres, bool water);
 std::vector<std::string>
 questGoalsMet(const Tables& tables, const PartyTables& partyTables, GameState& g, const Cleared& cleared);
 
+// The month's bounties (plan monthly-bounties, bounties.h), each frame: the one of the map the party is on is killed
+// once its monster is dead, whoever struck last; those whose time is up move on, but one the party fights or has within
+// BOUNTY_SEEN stays until it is away. Each one's message.
+std::vector<std::string> followBounties(const Tables& tables, GameState& g);
+// The bounty whose monster, or its corpse, belongs on the party's map and is not there yet (Fight::addBounty); null:
+// none.
+[[nodiscard]] const Bounty* bountyToPlace(const GameState& g);
+// Before the fight enters the map: what is left of an earlier month's bounty there is forgotten.
+void clearOldBounties(const Party& party, const std::string& region, MapState& state);
+
 // plan magic-normal-spells: the buffs ended by the clock, and the weapons' coats (plan weapon-oils); each one's
 // message.
 std::vector<std::string> endBuffs(const Tables& tables, GameState& g);

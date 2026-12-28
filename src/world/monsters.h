@@ -161,6 +161,9 @@ struct Monster {
 	// Its stable key (plan game-state-complete; groupKey, map_lines.h): its line's key and its number in the group; a
 	// villager's its walker line's (FightState::VILLAGER_KEY). Kills are remembered by it (plan monster-combat).
 	std::string key;
+	// Plan monthly-bounties: the month's bounty, on no line of the map. It stands from the start, goes back to its
+	// place from every chase and flight, and no quest counts it.
+	bool bounty = false;
 	float x = 0.f, y = 0.f, z = 0.f; // its feet's middle
 	float yawDeg = 0.f; // the way it looks: 0 north, anticlockwise from above (as the model is drawn, less facing)
 	float homeX = 0.f, homeZ = 0.f;
@@ -294,6 +297,8 @@ class Monsters {
 	// Monster m joins the fight hostile, on the party at once (a villager attacked, plan village-walkers); its key as
 	// given. Returns its index.
 	int join(Monster m);
+	// One more than the map's own, calm at (x, z) under `key` (plan monthly-bounties). Returns its index.
+	int add(const MonsterGround& world, const MonsterRow& row, std::string key, float x, float z);
 	// Kills monster i at once (the death clip, then its corpse).
 	void kill(int i);
 	// Whether monster i has the one it is after (`target`) in its shot's range: past its reach, in sight.

@@ -15,6 +15,7 @@
 #include "training.h"
 #include "travel.h"
 #include "../core/paths.h"
+#include "../world/game_time.h"
 #include "../world/people_row.h"
 #include "../world/rule_names.h"
 #include "party_tables.h"
@@ -227,6 +228,22 @@ void addQuests(
 			options.push_back({TalkOption::Kind::Quest, q->id, q->title, TalkOption::Icon::Quest});
 }
 
+// The month's bounty (plan monthly-bounties), among the quests to do, or paid among the finished ones.
+void addBounty(
+	std::vector<TalkOption>& options,
+	const Talker& talker,
+	const Party& party,
+	const Tables& tables,
+	bool paid
+) {
+	const std::string& region = talker.talk->bounty.region;
+	const Bounty* bounty = region.empty() ? nullptr : bountyOf(party, region);
+	if (bounty == nullptr || (bounty->step == BountyStep::Paid) != paid)
+		return;
+	if (std::string title = bountyTitle(tables, *bounty); !title.empty())
+		options.push_back({TalkOption::Kind::Bounty, region, std::move(title), TalkOption::Icon::Quest});
+}
+
 // The shop's: Buy food, a room (plan tavern-bed), Trade.
 void addTrade(std::vector<TalkOption>& options, const ShopRow& shop, const Party& party) {
 	if (shop.fillPrice > 0) {
@@ -319,7 +336,9 @@ std::vector<TalkOption> talkOptions(
 			if (teachesSkills(talker, tables, partyTables))
 				options.push_back({Kind::LearnMenu, {}, "Learn skills"});
 			addQuests(options, talker, party, partyTables, false);
+			addBounty(options, talker, party, tables, false);
 			addQuests(options, talker, party, partyTables, true); // nothing left to do there
+			addBounty(options, talker, party, tables, true);
 			for (const Topic& t : talker.talk->topics)
 				if (holds(t.needs, party))
 					options.push_back({Kind::Topic, t.id, t.title});
@@ -332,7 +351,8 @@ std::vector<TalkOption> talkOptions(
 void addCoach(std::vector<TalkOption>& options, TalkOption coach) {
 	using Kind = TalkOption::Kind;
 	const auto after = std::ranges::find_if(options, [](const TalkOption& o) {
-		return o.kind == Kind::LearnMenu || o.kind == Kind::Quest || o.kind == Kind::Topic || o.kind == Kind::Leave;
+		return o.kind == Kind::LearnMenu || o.kind == Kind::Quest || o.kind == Kind::Bounty || o.kind == Kind::Topic ||
+			   o.kind == Kind::Leave;
 	});
 	options.insert(after, std::move(coach));
 }
@@ -392,6 +412,14 @@ act(const TalkOption& option,
 			return {};
 		const QuestTalk q = talkQuest(tables, partyTables, party, selected, *quest, cells, talker.faction);
 		return {Then::Show, q.said, q.message};
+	}
+	case TalkOption::Kind::Bounty: { // plan monthly-bounties
+		if (talker.talk == nullptr)
+			return {};
+		GameTime clock;
+		clock.minutes = talker.now;
+		const BountyTalk b = talkBounty(tables, party, *talker.talk, clock.day(), talker.bountyPlace);
+		return {Then::Show, b.said, b.message};
 	}
 	case TalkOption::Kind::Learn: { // plan knowledge-per-person: the selected one learns
 		const LessonTerms terms = lessonTerms(talker, party);

@@ -1,7 +1,8 @@
 #ifndef SCENARIO_GO_H
 #define SCENARIO_GO_H
 
-// The scenario command `go` (plan scenario-goto): the party walks to a point, a door, a person or a chest by itself,
+// The scenario command `go` (plan scenario-goto): the party walks to a point, a door, a person, a chest or the map's
+// bounty by itself,
 // along a way on the walk grid (src/world/go_way.h), with its own movement and collision: the runner holds the forward
 // key, this turns the party. At a door, a person or a chest it stops where the use key takes it. docs/testing.md.
 
@@ -52,6 +53,7 @@ class Go {
 		float within = GoTuning::NEAR_ENOUGH; // metres from it a way must lead to
 		std::optional<float> floor; // its height, where known
 		GoTaken what;
+		float seen = 0.f; // above 0: metres from it it stops, looking at it (the bounty, plan monthly-bounties)
 	};
 	std::optional<GoWay> way;
 	std::string key; // the one walked to, of several with the id

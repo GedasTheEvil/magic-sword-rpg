@@ -2,6 +2,7 @@
 #include "party_path.h"
 #include "../world/rule_names.h"
 
+#include "bounties.h"
 #include "character.h"
 #include "hirelings.h"
 #include "quests.h"
@@ -797,6 +798,7 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 	load("quests.tsv", [&](std::string_view t, MapErrors& e) { tables.quests = parseQuests(t, e); }); // village-quests
 	load("shops.tsv", [&](std::string_view t, MapErrors& e) { tables.shops = parseShops(t, e); }); // village-shops
 	load("hirelings.tsv", [&](std::string_view t, MapErrors& e) { tables.hirelings = parseHirelings(t, e); });
+	load("bounties.tsv", [&](std::string_view t, MapErrors& e) { tables.bounties = parseBounties(t, e); });
 	if (errors.size() != before)
 		return std::nullopt;
 	for (CreationChoice& choice : tables.defaultParty) // the sex is the portrait's

@@ -166,6 +166,33 @@ TEST_CASE("talk-tiles-order: the duke's errand comes before his answered call") 
 	CHECK(options.back().kind == Kind::Leave);
 }
 
+TEST_CASE("monthly-bounties: the giver's tile among the quests, paid behind the finished ones; its steps") {
+	Party p = party(100);
+	Talker who = talker("vaidotas");
+	CHECK_FALSE(std::ranges::contains(kinds(talkOptions(who, p, tables(), partyTables())), Kind::Bounty)); // none drawn
+	offerBounty(partyTables(), p, "pagirys", 1);
+	who.bountyPlace = [](Rng&) { return std::optional(BountyPlace{1.f, 2.f, "Pagirys", "in the woods"}); };
+	const TalkOption offer = tileOf(who, p, Kind::Bounty);
+	CHECK(offer.id == "pagirys");
+	CHECK(offer.icon == TalkOption::Icon::Quest);
+	CHECK(offer.title.starts_with("Bounty of "));
+	CHECK(take(offer, who, p).message.starts_with("New bounty: "));
+	p.bounties.regions.at("pagirys").step = BountyStep::Killed;
+	const TalkAct paid = take(tileOf(who, p, Kind::Bounty), who, p);
+	CHECK(paid.then == TalkAct::Then::Show);
+	CHECK(paid.message.starts_with("Bounty: "));
+	CHECK(p.gold >= 300);
+	p.quests["granary_rats"] = {.given = true, .met = true, .done = true};
+	const std::vector<TalkOption> options = talkOptions(who, p, tables(), partyTables());
+	const auto tile = std::ranges::find(options, Kind::Bounty, &TalkOption::kind);
+	REQUIRE(tile != options.end());
+	CHECK(tile->title == "The month's bounty");
+	CHECK(std::ranges::none_of(tile, options.end(), [](const TalkOption& o) { return o.kind == Kind::Quest; }));
+	CHECK(take(*tile, who, p).said == BOUNTY_PAID);
+	who.building = nullptr; // another person offers none
+	CHECK_FALSE(std::ranges::contains(kinds(talkOptions(talker("zieda"), p, tables(), partyTables())), Kind::Bounty));
+}
+
 TEST_CASE("talk options: Trade, Learn skills, quests, topics and Leave in that order (Žieda at her shop)") {
 	const Party p = party(0);
 	const std::vector<TalkOption> options = talkOptions(talker("zieda"), p, tables(), partyTables());

@@ -89,6 +89,14 @@ constexpr std::array FIELDS = {
 	FieldDef{Field::Found, "found", false, false, "the traps and secret doors on the map the party has seen"},
 	FieldDef{Field::Quests, "quests", false, false, "the quests given and not done (plan village-quests)"},
 	FieldDef{Field::QuestsDone, "quests_done", false, false, "the quests done"},
+	FieldDef{
+		Field::Bounty,
+		"bounty",
+		false,
+		true,
+		"the map's bounty: offered, taken, killed, paid, lapsed, `none` (plan monthly-bounties)"
+	},
+	FieldDef{Field::Bounties, "bounties", false, false, "the bounties collected"},
 	FieldDef{Field::Npc, "npc", false, true, "the person talked to (npcs.tsv's id), `none` (plan village-npcs)"},
 	FieldDef{Field::Topic, "topic", false, true, "the topic shown (its id in the talk file), `none`"},
 	FieldDef{
@@ -327,6 +335,16 @@ std::string parsePlot(Command& c) { // plan map-stages; member: the days left, 0
 	return {};
 }
 
+std::string parseBounty(Command& c) { // plan monthly-bounties; member 1: killed
+	const std::vector<std::string>& w = c.words;
+	const bool killed = w.size() == 4 && w[3] == "killed";
+	if ((w.size() != 3 && !killed) || !numbers(w, 1, {&c.a, &c.b}))
+		return "MONSTER X Z [killed]: a monsters.tsv row, where on the start map";
+	c.word = w[0];
+	c.member = killed ? 1 : 0;
+	return {};
+}
+
 std::string parseVisited(Command& c) { // member: days ago (plan region-monster-reset)
 	const std::vector<std::string>& w = c.words;
 	const std::optional<int> days = w.size() == 2 ? whole<int>(w[1]) : std::optional(0);
@@ -408,7 +426,11 @@ std::string parseGo(Command& c) { // plan scenario-goto
 		c.value = c.words[1];
 		return {};
 	}
-	return parseNumbers(c, {&c.a, &c.b}, "X Z, or door, npc or chest and its id");
+	if (c.words.size() == 1 && c.words[0] == "bounty") { // plan monthly-bounties
+		c.word = c.words[0];
+		return {};
+	}
+	return parseNumbers(c, {&c.a, &c.b}, "X Z, bounty, or door, npc or chest and its id");
 }
 
 std::string parseTurn(Command& c) {
@@ -541,6 +563,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Visited, "visited", "MAP [DAYS]", true, false, parseVisited},
 	CommandDef{Cmd::Plot, "plot", "ID BUILDING built|burnt|DAYS", true, false, parsePlot},
 	CommandDef{Cmd::Cleared, "cleared", "KEY", true, false, parseWord},
+	CommandDef{Cmd::Bounty, "bounty", "MONSTER X Z [killed]", true, false, parseBounty},
 	CommandDef{Cmd::Time, "time", "HH:MM", true, false, parseTime},
 	CommandDef{Cmd::Date, "date", "DAY MONTH YEAR", true, false, parseDate},
 	CommandDef{
@@ -571,7 +594,7 @@ constexpr std::array COMMANDS = {
 	CommandDef{Cmd::Look, "look", "DEG", true, true, parseDegrees},
 	CommandDef{Cmd::Wait, "wait", "T", false, true, parseWait},
 	CommandDef{Cmd::Walk, "walk", "forward|back|left|right M", false, true, parseWalk},
-	CommandDef{Cmd::Go, "go", "X Z | door|npc|chest ID", false, true, parseGo},
+	CommandDef{Cmd::Go, "go", "X Z | door|npc|chest ID | bounty", false, true, parseGo},
 	CommandDef{Cmd::Turn, "turn", "left|right DEG", false, true, parseTurn},
 	CommandDef{Cmd::Hold, "hold", "KEY T", false, true, parseHold},
 	CommandDef{Cmd::Key, "key", "KEY", false, true, parseWord},

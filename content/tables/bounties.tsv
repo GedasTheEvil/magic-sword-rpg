@@ -1,0 +1,47 @@
+# The month's bounties (plan monthly-bounties; docs/design/quests.md): the monsters that can come into a region, for a party
+# whose lowest level is at least `level`. Drawn once a calendar month (never the same twice running), named with its gold by
+# the region's giver (the talk file's `bounty REGION` blocks), who pays twice its experience, 200 to 2000. A monster that
+# goes for the party and walks or flies; none of the desert (scorpions, cobras, sand worms, camel spiders, baboons, the
+# withered). Two rows of level 1 a region at the least. A region again with the same monster is an error.
+region	monster	level
+pagirys	wolf	1
+pagirys	rat_plague	1
+pagirys	wolf_grey	2
+pagirys	drowned_walker	4
+pagirys	wolf_leader	4
+pagirys	drowned_ghost	7
+pagirys	bandit_captain	9
+pagirys	bear_old	13
+kernave	wolf	1
+kernave	rat_plague	1
+kernave	wolf_grey	2
+kernave	bandit_archer	3
+kernave	wolf_leader	4
+kernave	thief_cutthroat	5
+kernave	thief_master	8
+kernave	bandit_captain	9
+kernave	bear_old	13
+medvegalis	wolf	1
+medvegalis	rat_plague	1
+medvegalis	bat_vampire	2
+medvegalis	drowned_walker	4
+medvegalis	nykstukas_fighter	6
+medvegalis	drowned_ghost	7
+medvegalis	nykstukas_headman	11
+medvegalis	bear_old	13
+ritterburg	rat_plague	1
+ritterburg	wolf	1
+ritterburg	wolf_grey	2
+ritterburg	bandit_archer	3
+ritterburg	wolf_leader	4
+ritterburg	thief_cutthroat	5
+ritterburg	thief_master	8
+ritterburg	bandit_captain	9
+belozersk	wolf	1
+belozersk	rat_plague	1
+belozersk	wolf_grey	2
+belozersk	drowned_walker	4
+belozersk	wolf_leader	4
+belozersk	drowned_ghost	7
+belozersk	bandit_captain	9
+belozersk	bear_old	13

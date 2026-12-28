@@ -421,6 +421,11 @@ int WalkGrid::cellBeside(float x, float z, int area) const {
 	return best;
 }
 
+bool WalkGrid::connected(PlanPoint a, PlanPoint b) const {
+	const int from = cellBeside(a.x, a.z, ANY_AREA);
+	return from >= 0 && cellBeside(b.x, b.z, areas[static_cast<size_t>(from)]) >= 0;
+}
+
 bool WalkGrid::reaches(const std::vector<PlanPoint>& way, PlanPoint goal) {
 	return !way.empty() && way.front().x == goal.x && way.front().z == goal.z;
 }

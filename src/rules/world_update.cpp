@@ -1,4 +1,5 @@
 #include "world_update.h"
+#include "bounties.h"
 #include "afflictions.h"
 #include "weapon_oils.h"
 #include "character_stats.h"
@@ -77,6 +78,52 @@ questGoalsMet(const Tables& tables, const PartyTables& partyTables, GameState& g
 				giver != nullptr && !follows(g.party, giver->id)) // one who is there says so (followerQuest, camp.h)
 				said.push_back(std::format("Quest goal met: back to {}", giver->name));
 	return said;
+}
+
+std::vector<std::string> followBounties(const Tables& tables, GameState& g) {
+	std::vector<std::string> said;
+	const std::string here = mapName(g.mapDir);
+	const auto it = g.party.bounties.regions.find(here);
+	Bounty* const bounty = it == g.party.bounties.regions.end() ? nullptr : &it->second;
+	const Monster* monster = bounty != nullptr && bounty->step == BountyStep::Taken ? g.fight.bounty(bountyKey(*bounty))
+																					: nullptr;
+	if (monster != nullptr && !monster->alive()) {
+		bounty->step = BountyStep::Killed;
+		said.push_back(std::format("The bounty is earned: {} gold to fetch", bountyGold(*monster->row)));
+		monster = nullptr;
+	}
+	const Body& body = g.cam.body;
+	const bool stays = monster != nullptr &&
+					   (onParty(*monster) || std::hypot(monster->x - body.x, monster->z - body.z) <= BOUNTY_SEEN);
+	for (const std::string& region : lapseBounties(g.party, g.time.day(), stays ? here : ""))
+		if (region == here) {
+			g.fight.removeBounty(bountyKey(*bounty));
+			const MonsterRow* row = tables.monster(bounty->monster);
+			said.push_back(std::format("{}: the bounty has moved on", row != nullptr ? row->name : bounty->monster));
+		}
+	return said;
+}
+
+const Bounty* bountyToPlace(const GameState& g) {
+	const std::string here = mapName(g.mapDir);
+	const Bounty* bounty = bountyOf(g.party, here);
+	if (bounty == nullptr || bounty->step == BountyStep::Offered || bounty->step == BountyStep::Lapsed)
+		return nullptr;
+	const std::string key = bountyKey(*bounty);
+	if (g.fight.bounty(key) != nullptr)
+		return nullptr;
+	if (bounty->step == BountyStep::Taken)
+		return bounty;
+	const auto map = g.maps.find(here);
+	return map != g.maps.end() && map->second.kills.contains(key) ? bounty : nullptr;
+}
+
+void clearOldBounties(const Party& party, const std::string& region, MapState& state) {
+	const Bounty* bounty = bountyOf(party, region);
+	const std::string now = bounty != nullptr ? bountyKey(*bounty) : "";
+	const auto old = [&](const auto& entry) { return entry.first.starts_with(BOUNTY_KEY) && entry.first != now; };
+	std::erase_if(state.kills, old);
+	std::erase_if(state.wasting, old);
 }
 
 std::vector<std::string> endBuffs(const Tables& tables, GameState& g) {

@@ -14,6 +14,7 @@ namespace {
 
 constexpr float TURN_DEG_PER_SECOND = 30.f; // the picture's slow turn
 constexpr float PAD = 1.5f; // a field's edge to its text
+constexpr float MARK_H = 3.6f; // the mark's label on the picture
 // The model viewer's light (tools/model-viewer): the party's colour in front of the model, on the camera's side.
 constexpr Lighting::LightDef PICTURE_LIGHT = {Lighting::PLAYER.r, Lighting::PLAYER.g, Lighting::PLAYER.b, 5.f, 0.f};
 constexpr float PICTURE_LIGHT_POS[3] = {0.35f, 0.9f, 1.2f};
@@ -104,7 +105,16 @@ void MonsterInfoView::draw(const MonsterInfo& info, const Picture& picture, int 
 	ui::beginCanvas(area);
 	ui::beginShapes();
 	ui::strokeRect(l.picture, ui::WOOD, 1.f, 1.5f);
+	const Rect mark =
+		{l.picture.x + 1.f, l.picture.y + l.picture.h - 1.f - MARK_H, 0.f, MARK_H}; // its width: the text's
+	const float markW = small_.TextWidth(info.mark.c_str()) + 2.f * PAD;
+	if (!info.mark.empty()) { // plan monthly-bounties
+		ui::field({mark.x, mark.y, markW, mark.h}, 1.f);
+		ui::strokeRect({mark.x, mark.y, markW, mark.h}, ui::WOOD_LIGHT, 1.f, 1.f);
+	}
 	ui::beginText();
+	if (!info.mark.empty())
+		ui::textMiddle(small_, mark.x + PAD, mark.cy(), info.mark.c_str(), ui::palette().inkRed);
 	const ui::Palette& ink = ui::palette();
 	ui::textCenteredIn(title_, label, info.name.c_str(), ink.ink);
 	lines(small_, l.numbers, l.numbers.y + l.numbers.h - PAD, info.numbers);

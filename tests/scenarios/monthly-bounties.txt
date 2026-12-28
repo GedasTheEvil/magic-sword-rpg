@@ -1,0 +1,27 @@
+# Plan monthly-bounties: Vaidotas' bounty of the month: his tile names it, taken it stands on the map, killed it is
+# earned, he pays it, asked again he sends the party off till next month; the sum on the Awards page.
+map pagirys
+gold 0
+at 230 258
+face 0
+wait 5
+expect bounty == none
+key F
+wait 2
+expect npc == vaidotas
+expect bounty == offered
+shot offer
+tile bounty
+wait 2
+expect bounty == taken
+shot taken
+key Escape
+wait 2
+expect screen == game
+key I
+wait 2
+key A
+wait 2
+shot log
+key Escape
+wait 2

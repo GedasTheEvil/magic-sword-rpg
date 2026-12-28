@@ -24,6 +24,17 @@ topic youth His youth
 I was not born with keys on my belt. I carried an axe for the old prince through eleven winters, and after that I
 carried logs for this wall. What these hands know I still teach, to anyone who will not waste it.
 
+# Plan monthly-bounties: the month's bounty of Belozersk.
+bounty belozersk offer
+You have weapons, so listen. My foresters came home without their axes: {monster}, {place}. The prince pays {gold} gold for
+its death, if it dies {time}. After that it is another prince's worry.
+
+bounty belozersk waiting
+You are here, and it is there, {place}. That is the wrong way round. {gold} gold, {time}.
+
+bounty belozersk done
+Good. My men can go back for their axes. {gold} gold: bite one, if you like, they are real. Come back next month.
+
 # Plan skill-trainers (design.md Party, Skills: who teaches which rank).
 trains axe master
 trains bodybuilding master

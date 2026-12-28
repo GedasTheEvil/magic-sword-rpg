@@ -110,6 +110,7 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 |---|---|
 | `smoke` | the test region loads and draws, the party walks and turns, a key opens a screen |
 | `go`, `go-chest` | `go`: round a house to its door, to a villager on his walk, to a point; through the bat cave to its chest and out by its exit (plan scenario-goto) |
+| `monthly-bounties`, `monthly-bounties-paid` | the elder's bounty offered, taken, in the log; met, "Bounty" in its info box, killed, paid once, the sum on the Awards page (plan monthly-bounties) |
 | `map-stages` | a region's plots, one in each state; the scaffold is a building after a rest, its door opens (plan map-stages) |
 | `magic-normal-spells` | Eglė's quick spell Fire Bolt at the rushing rats (mana spent, the bolt burns one); Bruno's book and Bless |
 | `magic-expert` | an expert's Thunderbolt at the rats, the expert spells in the spellbook, expert books and stones in the grid (plan magic-expert) |
@@ -223,6 +224,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `visited MAP [DAYS]` | Setup. The party has been to the region (its folder's name; plan magic-master): Way Home offers its town. Nothing of it is seen on the map. DAYS: first that many days ago, 0 without (plan region-monster-reset; `day 730` and `visited pagirys 729`: its monsters are back at the next arrival from tomorrow on). |
 | `plot ID BUILDING built\|burnt\|DAYS` | Setup. The building (plot_buildings.tsv) stands on the start map's plot, lies burnt there, or is ready in DAYS days (plan map-stages). |
 | `cleared KEY` | Setup. The start map's monsters whose key begins with KEY (`id` in region.map or indoor.map) are dead and looted, without experience (plan fort-steward; `cleared fort_gate`). |
+| `bounty MONSTER X Z [killed]` | Setup. The start map's bounty of this month (plan monthly-bounties) is taken today, its monster standing at the point; `killed`: dead, its gold to be fetched (`bounty wolf 230 290`). |
 | `date DAY MONTH YEAR` | Setup. The clock's date (plan calendar; `date 14 9 1251`), its hour kept. Without it day 1, 25 May 1250. |
 | `day N` | Setup. The clock's day, 1 a new game's first (plan weekdays; `day 3`), its hour kept: the date of that day (the later of `day` and `date` wins). |
 | `time HH:MM` | Setup. The clock's start (plan time-of-day; `time 17:30`). Without it a run starts at 14:20, the fixed day's sun (outdoor-lighting's), a play script at 09:00 as the game does. |
@@ -235,6 +237,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `walk forward\|back\|left\|right M` | Hold W, S, Q or E until the party is M metres away (a frame's step past it). Fails, blocked, when it does not move for 30 ticks (a wall, a screen open). |
 | `go X Z` | The party walks there by itself, round what stands in the way, and stops within 0.3 m, looking the way it came (plan scenario-goto; [below](#go)). |
 | `go door\|npc\|chest ID` | The same to a place in reach of it, looking at it: `use` follows. |
+| `go bounty` | The same to 12 m from the map's bounty (plan monthly-bounties), looking at it, wherever the giver's draw put it. |
 | `turn left\|right DEG` | Turn at once by DEG. |
 | `hold KEY T` | Hold a key for T (ticks, `ms`, `s`): the keys read each frame (walk, turn, look, Shift). |
 | `key KEY` | Press and let go of a key (an event: `I`, `C`, `Escape`, `1`, `Return`, `Space`). |
@@ -351,6 +354,8 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `reputation` | the party's reputation with the faction of the land it is in, 0 in nobody's (plan reputation) |
 | `quests` | the quests given and not done (plan village-quests) |
 | `quests_done` | the quests done |
+| `bounty` | text: the map's bounty: `offered` (drawn, its giver was asked), `taken`, `killed`, `paid`, `lapsed`, `none` (plan monthly-bounties) |
+| `bounties` | the bounties collected |
 | `npc` | text: the person talked to (npcs.tsv's id; plans village-npcs, village-walkers), `none` |
 | `topic` | text: the topic shown (its id in the person's talk file), `none` for the greeting; a shop's page (plan village-shops): `buy`, `sell` or `identify` |
 | `talk_page` | the talk's tile page shown, 1 to `talk_pages` (plan talk-tiles-fit); 0 with no talk open or on a shop's page |

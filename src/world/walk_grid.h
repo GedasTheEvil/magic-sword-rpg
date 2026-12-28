@@ -40,6 +40,8 @@ class WalkGrid {
 	[[nodiscard]] std::optional<float> groundAt(float x, float z) const;
 	// Whether the point lies in a wall itself (a place on the map that is wrong).
 	[[nodiscard]] bool inWall(float x, float z) const;
+	// Whether a way leads from one point to the other: both on open cells (or beside one) that hang together.
+	[[nodiscard]] bool connected(PlanPoint a, PlanPoint b) const;
 	// The cells' middles from (fromX, fromZ) to (toX, toZ), the goal itself first, the next one last. No way there: to
 	// the nearest place there is a way to (`reaches` tells); none when that is where it stands.
 	// `nodes`: the cells it looks at before it gives up, and the way ends at the best place so far.

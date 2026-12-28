@@ -476,6 +476,26 @@ class Reader {
 		return true;
 	}
 
+	// A region's bounty (plan monthly-bounties).
+	bool bounty() {
+		Bounty b;
+		if (!has(9) || !num(2, b.month) || !num(5, b.x) || !num(6, b.z) || !num(7, b.lastDay))
+			return bad();
+		b.monster = at(3);
+		b.land = at(8);
+		b.place = at(9);
+		const int step = name(4, BOUNTY_STEP_NAMES, "bounty step");
+		if (step < 0)
+			return true;
+		b.step = static_cast<BountyStep>(step);
+		if (t_.tables.monster(b.monster) == nullptr) {
+			warn(std::format("bounty: unknown monster '{}' dropped", b.monster));
+			return true;
+		}
+		g_.party.bounties.regions[std::string(at(1))] = std::move(b);
+		return true;
+	}
+
 	bool gameLine(std::string_view tag) {
 		Party& party = g_.party;
 		if (tag == "time")
@@ -547,6 +567,16 @@ class Reader {
 			if (!num(2, week))
 				return bad();
 			party.stockWeeks[std::string(at(1))] = week;
+			return true;
+		}
+		if (tag == "bounty") // plan monthly-bounties: missing in an older save, none drawn
+			return bounty();
+		if (tag == "bounties") { // the same: none collected
+			BountyBook& book = party.bounties;
+			std::uint64_t raw = 0;
+			if (!num(1, book.collected) || !num(2, book.gold) || !num(3, raw))
+				return bad();
+			book.rng.setRaw(raw);
 			return true;
 		}
 		if (tag == "hireling" || tag == "follower" || tag == "settled")
@@ -880,6 +910,20 @@ std::string writeSave(const GameState& g, const SaveHead& head) {
 			out.put("bought", shop, item, count);
 	for (const auto& [shop, week] : g.party.stockWeeks)
 		out.put("stock-week", shop, week);
+	for (const auto& [region, b] : g.party.bounties.regions)
+		out.put(
+			"bounty",
+			region,
+			b.month,
+			b.monster,
+			BOUNTY_STEP_NAMES[static_cast<size_t>(b.step)],
+			b.x,
+			b.z,
+			b.lastDay,
+			b.land,
+			b.place
+		);
+	out.put("bounties", g.party.bounties.collected, g.party.bounties.gold, g.party.bounties.rng.raw());
 	for (const Hireling& h : g.party.hirelings)
 		out.put("hireling", h.npc, h.profession, h.castDay);
 	for (const std::string& npc : g.party.followers)

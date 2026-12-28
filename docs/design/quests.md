@@ -22,6 +22,26 @@ tile once the quest is given. `needs QUEST...`: the giver shows no tile until al
 needs is an error). `advance N`: that much gold to the purse when the quest is taken, once ("New quest: ... (50 gold in
 advance)").
 
+## The month's bounties
+
+Plan [monthly-bounties](../plan/monthly-bounties.feature.md) (the user's idea; the numbers are the agent's, open to change).
+In each region one person pays for a monster that came into it: Vaidotas in Laumkiemis, Daugirdas in Kernavė, Eirimas, the
+chief's steward, in Medvėgalis, Brother Ludger in Ritterburg, Tverdislav in Belozersk.
+* One a region and calendar month. The tile names the monster and the gold before it is taken ("Bounty of 400 gold:
+  Pack leader"); a click takes it, and the giver says where it was seen: the ground, the way and the paces from their door.
+* Which monster: `content/tables/bounties.tsv` (region, monster, the party's lowest level it takes), drawn when the giver is
+  first asked in a month, never the same twice running; none of the desert.
+* Where: drawn when it is taken, on dry ground the party can walk to, 80 m or more from every walker's way, door, plot,
+  road's end and the region's start, 30 m from the other monsters, in no sacred forest, 60 m or more from the party. It may
+  chase the party to the town, but it goes back to its place when it loses it.
+* How long: to the month's end, 14 days at the least. Not killed by then it moves on, no penalty; never while the party has
+  it within 60 m or fights it. Whoever kills it in time (a guard's arrow counts), the gold is the party's and waits.
+* Taken late in a month it runs into the next; that month's own can be had once it is paid or gone.
+* The gold: twice the monster's experience, to the nearest 50, 200 to 2000. No more experience than the kill's, no
+  reputation. Asked again after it: "Come back next month."
+* No quest counts it, and the region's monster reset leaves it alone. The info box marks it "Bounty".
+* The Awards page: the taken ones among the current quests; "Bounties collected: 7, 3450 gold" last under Quests, for all four.
+
 ## Stages
 
 **Stages** (the user, 2026-12-23; a rule for every long quest, promotion quests included). A quest of several steps is

@@ -1,6 +1,7 @@
 #include "scenario_go.h"
 #include "villagers.h"
 #include "world_scene.h"
+#include "../rules/bounties.h"
 #include "../rules/game_state.h"
 #include "../world/links.h"
 #include "../world/monsters.h"
@@ -19,6 +20,7 @@ namespace {
 
 constexpr float STOP_AT = 1.5f; // metres from a door, a person or a chest it stops, once the use key takes it
 constexpr float DOOR_FRONT = 0.8f; // metres before an indoor door's wall it walks to
+constexpr float BOUNTY_STOP = 12.f; // metres from the bounty it stops
 constexpr float MOVED = 1.f; // metres a person goes before a new way is found
 constexpr float ONE_FLOOR = 1.f; // metres apart: another floor than the walk grid's
 constexpr int MAX_TRIES = 10; // new ways round what stands in it
@@ -150,6 +152,15 @@ Go::find(const script::Command& c, const GameState& game, const GoPlaces& places
 		return findDoor(c.value, from, places, why);
 	if (c.word == "npc")
 		return findNpc(c.value, from, places, why);
+	if (c.word == "bounty") { // plan monthly-bounties
+		const Bounty* bounty = bountyOf(game.party, mapName(game.mapDir));
+		const Monster* monster = bounty != nullptr ? game.fight.bounty(bountyKey(*bounty)) : nullptr;
+		if (monster == nullptr) {
+			why = "no bounty stands on this map";
+			return std::nullopt;
+		}
+		return Goal{{monster->x, monster->z}, BOUNTY_STOP, std::nullopt, {}, BOUNTY_STOP};
+	}
 	if (c.word.empty())
 		return Goal{{c.a, c.b}, GoTuning::NEAR_ENOUGH, std::nullopt, {}};
 	std::vector<std::string> there;
@@ -177,7 +188,7 @@ std::string Go::begin(const Goal& goal, const GameState& game, const GoPlaces& p
 		return "it is on an upper floor, `go` knows the lowest one: use `walk`";
 	way.emplace(grid);
 	planned = goal.at;
-	if (!goal.what.kind && !way->canStand(goal.at))
+	if (!goal.what.kind && goal.seen <= 0.f && !way->canStand(goal.at))
 		return "no way leads there: a wall, or ground nobody walks";
 	if (way->find({body.x, body.z}, goal.at, goal.within))
 		return {};
@@ -212,6 +223,10 @@ Go::Step Go::walk(GoWay& on, const Goal& goal, GameState& game, const GoPlaces& 
 	}
 	const float yaw = yawToward(at.x, at.z, facing.x, facing.z);
 	const GoTaken takes = point ? GoTaken{} : takenLooking(yaw, game, places);
+	if (goal.seen > 0.f && left <= goal.seen) {
+		game.cam.yawDeg = yaw;
+		return over(true, {});
+	}
 	const bool there = takes == goal.what && (!point || left <= GoTuning::NEAR_ENOUGH);
 	if (there && left <= (point ? GoTuning::ARRIVED : STOP_AT)) {
 		if (!point)

@@ -117,6 +117,8 @@ skillsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const
 // lines: first the quest log (plan village-quests: "Current quests", the quests given and not done, their log lines),
 // then a heading per kind that has awards (Knowledge, Guilds, Promotions, Quests; awardsOf's order), then its rows;
 // the party's path, once chosen, is the first row of Promotions on every member's page (plan path-choice).
+// The bounties taken stand in the log (`bounties`: bountyLog), the collected ones' sum last under Quests, on every
+// member's page (plan monthly-bounties).
 // More lines than fit scroll: `scroll` lines down from the top, clamped to what there is.
 constexpr std::array<const char*, 4> AWARD_KIND_TITLES =
 	{"Knowledge", "Guilds", "Promotions", "Quests"}; // by AwardKind
@@ -131,7 +133,8 @@ struct AwardLine {
 	std::string text; // what it says (an award's or a quest's), or its part of a text too long for one line
 	bool more = false; // the text goes on from the line above (plan errand-gifts)
 	Path path = Path::None; // the party's path, first under Promotions (plan path-choice; pathTitle)
-	// A row with a right-click text, not a heading nor the followers' line.
+	bool bounty = false; // a bounty to hunt (in the log), or the sum of the collected ones (plan monthly-bounties)
+	// A row with a right-click text, not a heading nor the followers' or a bounty's line.
 	[[nodiscard]] bool isRow() const { return award != nullptr || quest != nullptr || path != Path::None; }
 };
 // A text's parts no wider than a width (canvas units), a line each: the font's ui::wrap; none: never cut.
@@ -151,7 +154,8 @@ struct AwardsPageLayout {
 	const Party& party,
 	int member,
 	int scroll = 0,
-	const AwardSplit& split = {}
+	const AwardSplit& split = {},
+	const std::vector<std::string>& bounties = {}
 );
 // The award of the row under a canvas point; none off them (and on a heading, and on a current quest).
 [[nodiscard]] const AwardRow* awardAt(const AwardsPageLayout& page, float x, float y);

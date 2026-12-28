@@ -1,6 +1,6 @@
 # The month's bounty: a monster to kill, paid by the elder or the steward
 
-Status: draft 2026-12-28, size M, needs nothing first.
+Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs nothing first.
 
 ## Idea
 
@@ -50,7 +50,22 @@ two or three rounds fall into that time. The five lairs bring about 21 500 gold 
 gap in plan [bandits-thieves](solved/bandits-thieves.feature.md) are left: a month or two of every bounty, more in practice.
 **Check it when the lairs are built**, before anything of plan [fort-buildings](fort-buildings.feature.draft.opus.md)' prices is changed.
 
+## Built (2026-12-28; the agent's choices, open to change)
+
+* A click on the tile takes the bounty, as it does a quest. The tile: "Bounty of 400 gold: Pack leader"; paid: "The month's bounty".
+* The month's monster is drawn when its giver is first asked in that month, from a random stream of its own in the save. Taken late in May it counts as
+  May's and may run into June; June's can be had once it is paid or gone.
+* It never vanishes while the party has it within 60 m or fights it; killed then, it still counts. Whoever strikes last, a guard too, the gold is the party's.
+* The giver tells the paces too ("in the woods, some 250 paces to the north-east") and the days left. The Awards page's current quests hold the taken ones.
+* The place keeps more off than asked: 80 m from the region's start and the plots, 30 m from other monsters, 24 m from the edge, no road, dry ground. Read
+  from the map as it is, so new doors, walkers and plots need nothing here.
+* It goes back to its place from a chase and a flight (the map's own settle where they lost the party). The bog's dead stand there instead of lying hidden.
+* Medvėgalis: Eirimas, the chief's steward (Olden tongue and Baltic; Žygaudas' portrait).
+* Left for later: "What it is worth" is to be checked when the lairs are built; no price was changed.
+
 ## Play-test
 
-* `tests/play/monthly-bounties.txt`: Laumkiemis, level 5: take Vaidotas' bounty, find the monster by his words, come back for the gold; the Awards page. Ask
-  again; rest into the next month; another one.
+* `bin/game --play tests/play/monthly-bounties.txt`: before Vaidotas' door, level 5. In: his tile names the month's monster and its gold. Take it.
+* Go where he says and find it: right-click it ("Bounty" on its picture), kill it: "The bounty is earned".
+* Back to Vaidotas for the gold; I, then A: "Bounties collected: 1, ..." under Quests. Ask him again: "Come back next month."
+* R until 1 June (it is 30 May): another monster, never the same.

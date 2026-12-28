@@ -1,4 +1,5 @@
 #include "party_screens.h"
+#include "../rules/bounties.h"
 #include "../rules/reputation.h"
 #include "../rules/magic.h"
 #include "../rules/spellbook_page.h"
@@ -55,7 +56,8 @@ bool CharacterScreen::handle(const SDL_Event& event, ScreenContext& c) {
 							game_.party,
 							member_,
 							awardsScroll_ - static_cast<int>(event.wheel.y),
-							view_.awardSplit()
+							view_.awardSplit(),
+							bountyLog(tables_, game_.party)
 		)
 							.scroll;
 	else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && left)

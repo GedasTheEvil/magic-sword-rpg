@@ -345,6 +345,7 @@ GameState NewGameState(const Session& s, Party party, const Camera& start) {
 	arrive(game.maps[mapName(game.mapDir)], nullptr, game.time.day()); // plan region-monster-reset: nothing dead yet
 	Scenario::setPlots(s.tables, game, s.errors);
 	Scenario::setCleared(s.tables, game, s.errors);
+	Scenario::setBounty(s.tables, game, s.errors);
 	return game;
 }
 
@@ -505,6 +506,7 @@ int main(int argc, char* argv[]) {
 		checkTeachers(*partyTables, talk, TALK_DIR, errors); // plan knowledge
 		checkTalkNeeds(*partyTables, tables, talk, TALK_DIR, errors); // plan talk-options
 		checkHires(*partyTables, tables, talk, TALK_DIR, errors); // plan hirelings
+		checkBounties(*partyTables, tables, talk, TABLES_DIR, TALK_DIR, CONTENT_DIR "maps", errors); // monthly-bounties
 		checkQuests(*partyTables, tables, TABLES_DIR, CONTENT_DIR "maps", errors); // plan village-quests
 		checkCoachQuests(*partyTables, tables, TABLES_DIR, errors); // plan travel-locks
 		checkShops(*partyTables, tables, TABLES_DIR, errors); // plan village-shops

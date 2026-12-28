@@ -28,6 +28,12 @@ days ([Trade](trade.md)). A rest heals every one of them to full health and mana
 hostile monster within 30 m or any chasing the party. The rest screen runs the clock at 160 game minutes a real second
 (8 hours in 3 s). Calendar is taught by Vaidotas until monks come (plan languages).
 
+## The month's bounties
+
+A bounty ([Quests](quests.md#the-months-bounties); plan monthly-bounties) goes by the calendar month, whether or not the party
+knows the calendar: it lasts to the month's end, 14 days at the least, and the giver says how long is left ("before the
+month is out", "within 5 days"). The next one comes with the next month.
+
 ## The clock
 
 The clock (plan time-of-day, implemented 2026-12-15): one game minute per real second (a day is 24 real minutes, MM's),

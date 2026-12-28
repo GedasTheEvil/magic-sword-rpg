@@ -56,7 +56,7 @@ TEST_CASE("pagan-chief: the hall and the sanctuary stand in Medvėgalis, each wi
 		CAPTURE(building);
 		CHECK(std::ranges::count(region->text.doors, building, &RegionDoor::screen) == 1);
 	}
-	CHECK(idsIn("chief_hall") == std::vector<std::string>{"skirmantas"});
+	CHECK(idsIn("chief_hall") == std::vector<std::string>{"skirmantas", "eirimas"});
 	CHECK(idsIn("grove_sanctuary") == std::vector<std::string>{"almantas", "austeja"});
 	CHECK(std::ranges::count(region->text.walkers, "rasa", &PlacedWalker::id) == 1);
 }

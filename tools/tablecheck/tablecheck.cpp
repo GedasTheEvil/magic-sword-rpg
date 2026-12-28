@@ -7,6 +7,7 @@
 // Usage: bin/tablecheck
 
 #include "../../src/core/paths.h"
+#include "../../src/rules/bounties.h"
 #include "../../src/rules/character.h"
 #include "../../src/rules/knowledge.h"
 #include "../../src/rules/party_tables.h"
@@ -15,8 +16,10 @@
 #include "../../src/world/indoor.h"
 #include "../../src/world/region.h"
 #include "../../src/world/tables.h"
+#include "../../src/world/talk.h"
 #include <algorithm>
 #include <filesystem>
+#include <map>
 #include <optional>
 #include <print>
 #include <string>
@@ -36,6 +39,16 @@ int main() {
 			checkCoachQuests(*partyTables, *tables, TABLES_DIR, errors); // plan travel-locks
 			checkShops(*partyTables, *tables, TABLES_DIR, errors); // plan village-shops
 			checkTongues(*partyTables, *tables, TABLES_DIR, errors); // plan languages
+			const std::map<std::string, Talk> talk = loadTalk(TALK_DIR, *tables, TABLES_DIR, errors);
+			checkBounties(
+				*partyTables,
+				*tables,
+				talk,
+				TABLES_DIR,
+				TALK_DIR,
+				CONTENT_DIR "maps",
+				errors
+			); // monthly-bounties
 		}
 		for (const std::string& map : Paths::mapDirs(CONTENT_DIR "maps"))
 			if (std::filesystem::exists(map + "/indoor.map"))

@@ -1,6 +1,7 @@
 #ifndef CHARACTER_H
 #define CHARACTER_H
 
+#include "bounty_row.h"
 #include "inventory.h"
 #include "party_names.h"
 #include "../world/rule_names.h"
@@ -140,6 +141,7 @@ struct Party {
 	std::map<std::string, SettledAt> settled; // by npcs.tsv id: followers who stayed somewhere, not at their old place
 	HiredHelp help; // set by applyHelp, not saved
 	std::vector<Buff> buffs; // the whole party's (plan magic-normal-spells): light, far sight, feather fall, see life
+	BountyBook bounties; // plan monthly-bounties: each region's bounty now, what they brought
 };
 
 // --- Buffs (plan magic-normal-spells) ---

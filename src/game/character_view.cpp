@@ -4,6 +4,7 @@
 #include "../render/gl/gl_includes.h"
 #include "../render/ui_draw.h"
 #include "../rules/awards.h"
+#include "../rules/bounties.h"
 #include "../rules/hirelings.h"
 #include "../rules/quests.h"
 #include "../world/item_row.h"
@@ -357,15 +358,22 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 	const ui::Palette& ink = ui::palette();
 	const PartyTables& partyTables = *frame.partyTables;
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
-	const AwardsPageLayout page =
-		awardsPage(layout, partyTables, *frame.party, frame.shown, frame.awardsScroll, awardSplit());
+	const AwardsPageLayout page = awardsPage(
+		layout,
+		partyTables,
+		*frame.party,
+		frame.shown,
+		frame.awardsScroll,
+		awardSplit(),
+		bountyLog(*frame.tables, *frame.party)
+	);
 	ui::field(page.header, 1.f);
 	ui::strokeRect(page.header, ui::WOOD, 1.f, 1.5f);
 	ui::field(page.panel, 1.f);
 	ui::strokeRect(page.panel, ui::WOOD, 1.f, 1.5f);
 	const AwardLine* pointed = frame.pointer && frame.held == nullptr ? awardLineAt(page, frame.x, frame.y) : nullptr;
 	for (const AwardLine& line : page.lines) {
-		if (!line.isRow() && !line.following) // a rule under each heading
+		if (!line.isRow() && !line.following && !line.bounty) // a rule under each heading
 			ui::line(line.rect.x, line.rect.y, line.rect.x + line.rect.w, line.rect.y, ink.rule, 1.f, 1.f);
 		else if (pointed != nullptr && line.award == pointed->award && line.quest == pointed->quest &&
 				 line.path == pointed->path)
@@ -382,7 +390,7 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 		ui::textCenteredIn(heading_, page.panel, "No awards yet", ink.inkDim);
 	for (const AwardLine& line : page.lines) {
 		const Rect& r = line.rect;
-		if (line.isRow())
+		if (line.isRow() || line.bounty)
 			ui::textMiddle(
 				body_,
 				r.x + AWARD_INDENT + (line.more ? AWARD_MORE_INDENT : 0.f),
@@ -424,8 +432,15 @@ void CharacterView::pointedInfo(const CharacterViewFrame& frame, const Character
 	const Tables& tables = *frame.tables;
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
 	if (frame.page == CharacterPage::Awards) {
-		const AwardsPageLayout page =
-			awardsPage(layout, *frame.partyTables, *frame.party, frame.shown, frame.awardsScroll, awardSplit());
+		const AwardsPageLayout page = awardsPage(
+			layout,
+			*frame.partyTables,
+			*frame.party,
+			frame.shown,
+			frame.awardsScroll,
+			awardSplit(),
+			bountyLog(*frame.tables, *frame.party)
+		);
 		if (const AwardLine* line = awardLineAt(page, frame.x, frame.y)) {
 			// Its row, then the longer text (a current quest: what its giver asked) wrapped to a readable width.
 			const bool quest = line->quest != nullptr;

@@ -137,6 +137,29 @@ TEST_CASE("village-npcs: a talk file's errors name their line") {
 	CHECK(anyHas(errors, "t.txt:3: a second 'greeting'"));
 }
 
+TEST_CASE("monthly-bounties: a talk file's bounty blocks: three texts of one region, else an error") {
+	std::vector<std::string> errors;
+	const std::string hello = "greeting\nHello.\n\n";
+	const std::string all = hello + "bounty pagirys offer\nThere is {monster}.\n\nbounty pagirys waiting\nStill.\n\n"
+									"bounty pagirys done\nDone,\nat last.\n";
+	const Talk t = talk(all, errors);
+	CHECK(errors.empty());
+	CHECK(t.bounty.region == "pagirys");
+	CHECK(t.bounty.offer == "There is {monster}.");
+	CHECK(t.bounty.done == "Done, at last.");
+	for (const char* bad :
+		 {"bounty pagirys offer\nOne only.\n",
+		  "bounty pagirys\nNo step.\n",
+		  "bounty pagirys later\nWhat step?\n",
+		  "bounty pagirys offer\nA.\n\nbounty kernave waiting\nB.\n",
+		  "bounty pagirys offer\nA.\n\nbounty pagirys offer\nB.\n"}) {
+		CAPTURE(bad);
+		std::vector<std::string> wrong;
+		talk(hello + bad, wrong);
+		CHECK_FALSE(wrong.empty());
+	}
+}
+
 TEST_CASE("village-npcs: the shipped people: every Pagirys door's building, its people, their talk") {
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);

@@ -23,6 +23,18 @@ topic letter The duke's letter
 He sealed every one of them himself, a red seal with two crossed spears. A man who brings one is a guest of this
 hall. A man who brings a forged one leaves it faster than he came.
 
+# Plan monthly-bounties: the month's bounty of Kernavė.
+bounty kernave offer
+The duke pays for quiet roads. There is {monster} on his land, seen {place}. Kill it {time} and I count {gold} gold into
+your hand. I write it down now: your name, the beast, the sum.
+
+bounty kernave waiting
+My list still says {monster}, {place}, and beside it nothing. {gold} gold, if you do it {time}.
+
+bounty kernave done
+Struck off the list. {gold} gold, from the duke's own chest; put your mark here. Come back next month, there is always
+another line to write.
+
 # Plan kernave-guilds: he sells the memberships of the Guilds of Fire and Air.
 topic guilds The guild rolls
 Fire and wind can burn a city down, so the duke has me keep those two rolls myself. Pay the fee, and your name goes in.

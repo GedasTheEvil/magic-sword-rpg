@@ -42,6 +42,11 @@
 //   follow ID              right under a topic line, before its text: taking the topic, person ID (npcs.tsv) joins the
 //                          party as a follower
 //   stays ID X Z           as `follow`: follower ID stays at (X, Z) on the map of this talk
+//   bounty REGION STEP     they pay the month's bounty of that region (plan monthly-bounties, src/rules/bounties.h);
+//                          under it what they say: STEP `offer` when it is taken, `waiting` asked again before the
+//                          monster is dead, `done` at the reward; all three. In the text {monster} is "a pack leader",
+//                          {place} "in the woods, some 250 paces to the north-east", {gold} "400", {time} "before the
+//                          month is out"
 //
 // A person needs a greeting without gates or a line; gated greetings come before it, the first that holds wins.
 // GL-free; tests/unit/talk_test.cpp.
@@ -87,6 +92,13 @@ struct RankTeaching {
 	Path path = Path::None; // the teacher's, where each path has its own (taughtByPath)
 };
 
+// A bounty's giver (plan monthly-bounties): what they say at each step.
+struct BountyWords {
+	std::string region; // the map's folder; empty: they give none
+	std::string offer, waiting, done;
+	int line = 0;
+};
+
 struct Talk {
 	std::string greeting;
 	std::vector<GatedGreeting> gated; // the file's order: the first whose gates hold is the greeting
@@ -97,6 +109,7 @@ struct Talk {
 	std::vector<RankTeaching> ranks; // plan rank-trainers: the `trains SKILL RANK` lines
 	std::string hire; // plan hirelings: the profession they can be hired as; empty: not for hire
 	int hireLine = 0;
+	BountyWords bounty;
 	int trains = 0; // plan training-hall: the highest level they train, 0 none
 	std::vector<std::vector<TalkNeed>> admits; // plan kernave-duke: the ways in, any one enough; none: always in
 
@@ -108,7 +121,7 @@ struct Talk {
 // One file's text; its errors (a block without text, a topic again or without a title, text before any keyword, no
 // greeting and no line, a `teaches` without an id or again, a `learn` without a skill or again, a `trains` without a
 // level or a skill and its rank, or again, a `needs` not right under a greeting or a topic or with a bad gate, an
-// `admit` without a gate or with a bad one) into `errors`.
+// `admit` without a gate or with a bad one, a `bounty` without its three texts) into `errors`.
 Talk parseTalk(std::string_view text, MapErrors& errors);
 
 // The talk of every person in the tables, by talk id, from `dir` (TALK_DIR): a missing file is an error on the

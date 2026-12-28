@@ -185,6 +185,20 @@ class FightState {
 		const ShapeOf& shapeOf,
 		bool attacked = true
 	);
+	// The month's bounty (plan monthly-bounties, bounties.h) stands on the region: one more monster of row `id` at (x,
+	// z) under `key`, or its corpse as the map's kills say. False: no such row, not on a region.
+	bool addBounty(
+		const Tables& tables,
+		const std::string& id,
+		const std::string& key,
+		float x,
+		float z,
+		const ShapeOf& shapeOf
+	);
+	// It moved on: gone without a corpse or a kill.
+	void removeBounty(const std::string& key);
+	// The bounty's monster; null: none with that key here.
+	[[nodiscard]] const Monster* bounty(const std::string& key) const;
 	// Where the party killed an animal that had not gone for it first (plan reputation), since the last call.
 	struct Prey {
 		float x = 0.f, z = 0.f;
@@ -264,7 +278,8 @@ class FightState {
 	void loot(const FightParty& p, int i, int selected, const CellsOf& cells);
 	// Kills the living monster nearest the party (the debug key, the scenario's `kill`): its experience to each.
 	void killNearest(const FightParty& p);
-	// Whether the map's monsters of these ids (none: any; the villagers turned monster left out) are all dead, at least
+	// Whether the map's monsters of these ids (none: any; the villagers turned monster and the month's
+	// bounty left out) are all dead, at least
 	// one placed (plan village-quests: a kill goal). `keys`: only those whose key begins so (plan fort-steward).
 	[[nodiscard]] bool cleared(const std::vector<std::string>& ids, const std::string& keys = {}) const;
 

@@ -107,7 +107,8 @@ the main menu) a table of the frame's passes, the costliest in `inkRed`. The Opt
 The monster info box (plan [monster-info](plan/solved/monster-info.feature.md); `src/game/monster_info_view.*`,
 layout `ui::monsterInfoLayout`, text `src/rules/monster_info.h`) is a box over the view while the right button is held
 on a monster: the name on a field label, the health bar (`healthColour`), the model drawn live in a dark square (its
-own viewport, perspective and light, the model viewer's), the effects, numbers and resistances on fields.
+own viewport, perspective and light, the model viewer's), the effects, numbers and resistances on fields. The month's
+bounty has "Bounty" in `inkRed` on a small field in the picture's top left corner (plan monthly-bounties, `MonsterInfo::mark`).
 
 The item info box (plan [item-info-box](plan/solved/item-info-box.feature.md); `src/game/item_info_view.*`, layout
 `ui::itemInfoLayout`, words `itemInfoBox` in `src/rules/character_screen.h`), MM8's: while the right button is held on an

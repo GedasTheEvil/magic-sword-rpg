@@ -1,4 +1,5 @@
 #include "fight.h"
+#include "../rules/bounties.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/gl/matrix_stack.h"
 #include "../core/paths.h"
@@ -124,6 +125,11 @@ int Fight::join(const Tables& tables, const std::vector<Joiner>& walkers, int fi
 	const int i = state_.join(tables, walkers, first, shapeOf(), attacked);
 	play();
 	return i;
+}
+
+void Fight::addBounty(const Tables& tables, const Bounty& bounty) {
+	state_.addBounty(tables, bounty.monster, bountyKey(bounty), bounty.x, bounty.z, shapeOf());
+	play();
 }
 
 void Fight::respawn(const Tables& tables, const std::vector<Obstacle>& decor) {

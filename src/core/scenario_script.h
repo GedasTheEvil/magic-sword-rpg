@@ -49,6 +49,7 @@ enum class Cmd : std::uint8_t {
 	Visited,
 	Plot,
 	Cleared,
+	Bounty,
 	Time,
 	Date,
 	Day,
@@ -125,6 +126,8 @@ enum class Field : std::uint8_t {
 	Found,
 	Quests,
 	QuestsDone,
+	Bounty,
+	Bounties,
 	Npc,
 	Topic,
 	TalkPage,
@@ -182,7 +185,7 @@ struct Command {
 	int date[3] = {}; // date's day, month and year (plan calendar)
 	int ticks = 0; // wait, hold
 	std::string word; // map's, entrance's, party's, walk's and turn's way, a key's name, type's text, tile's name,
-					  // shot's; go's door, npc or chest (empty: the point a, b)
+					  // shot's; go's door, npc, chest or bounty (empty: the point a, b)
 	Field field = Field::X;
 	Op op = Op::Eq;
 	std::string value; // a text field's value, go's id

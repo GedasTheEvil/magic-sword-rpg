@@ -11,10 +11,12 @@
 #include "../rules/party_path.h"
 #include "../rules/reputation.h"
 #include "../rules/awards.h"
+#include "../rules/bounties.h"
 #include "../rules/character_screen.h"
 #include "../rules/hirelings.h"
 #include "../rules/inventory.h"
 #include "../rules/item.h"
+#include "../world/bounty_place.h"
 #include "../world/calendar.h"
 #include "../world/daylight.h"
 #include "../world/indoor.h"
@@ -165,6 +167,11 @@ float sunlight(const GameState& g) { // plan weather-sunlight
 	return cloudsOver(weatherAt(t, g.sky), dayAt(dayOfYear(t.day()), t.minuteOfDay(), 1000.f)).sunlight;
 }
 
+std::string bountyStep(const Scenario::View& v) { // plan monthly-bounties
+	const Bounty* bounty = v.game != nullptr ? bountyOf(v.game->party, mapName(v.game->mapDir)) : nullptr;
+	return bounty != nullptr ? BOUNTY_STEP_NAMES[static_cast<size_t>(bounty->step)] : "none";
+}
+
 constexpr std::array GETTERS = {
 	Getter{Field::X, [](const GameState& g) { return g.cam.body.x; }},
 	Getter{Field::Y, [](const GameState& g) { return g.cam.body.feet; }},
@@ -180,6 +187,8 @@ constexpr std::array GETTERS = {
 	Getter{Field::Following, [](const GameState& g) { return num(g.party.followers.size()); }},
 	Getter{Field::Quests, openQuests},
 	Getter{Field::QuestsDone, doneQuests},
+	Getter{Field::Bounty, bountyStep},
+	Getter{Field::Bounties, [](const GameState& g) { return num(g.party.bounties.collected); }},
 	Getter{Field::Plants, [](const GameState& g) { return num(g.forage.left()); }},
 	Getter{Field::Chests, [](const GameState& g) { return num(g.chests.left()); }},
 	Getter{Field::Traps, [](const GameState& g) { return num(g.traps.armed()); }},
@@ -614,7 +623,8 @@ void foldSetup() {
 			break;
 		}
 		default: // give, without, wear, spell, quick, reputation, path: giveItems; award, know, forget, quest, gold,
-				 // food, health, hire, follow: grantAwards; visited: markVisited; plot: setPlots; cleared: setCleared
+				 // food, health, hire, follow: grantAwards; visited: markVisited; plot: setPlots; cleared: setCleared;
+				 // bounty: setBounty
 			break;
 		}
 	}
@@ -820,6 +830,32 @@ void setCleared(const Tables& tables, GameState& game, std::vector<std::string>&
 		}
 		if (!any)
 			errors.push_back(std::format("{} line {}: {}: no monster of that key", gRun.path, c.line, c.text));
+	}
+}
+
+void setBounty(const Tables& tables, GameState& game, std::vector<std::string>& errors) {
+	for (size_t i = 0; i < gRun.script.setupEnd; i++) {
+		const Command& c = gRun.script.commands[i];
+		if (c.cmd != Cmd::Bounty)
+			continue;
+		const std::optional<Region> region = tables.monster(c.word) != nullptr ? loadRegion(game.mapDir, tables, errors)
+																			   : std::nullopt;
+		if (!region) {
+			errors.push_back(std::format("{} line {}: {}: no such monster, or no region", gRun.path, c.line, c.text));
+			continue;
+		}
+		const int today = game.time.day();
+		const PlanPoint from{game.cam.body.x, game.cam.body.z};
+		Bounty bounty;
+		bounty.month = bountyMonth(today);
+		bounty.monster = c.word;
+		bounty.step = c.member == 1 ? BountyStep::Killed : BountyStep::Taken;
+		bounty.x = c.a;
+		bounty.z = c.b;
+		bounty.lastDay = bountyLastDay(today);
+		bounty.land = mapTitle(region->text.header, game.mapDir);
+		bounty.place = bountyPlaceText(*region, {c.a, c.b}, from);
+		game.party.bounties.regions[mapName(game.mapDir)] = std::move(bounty);
 	}
 }
 

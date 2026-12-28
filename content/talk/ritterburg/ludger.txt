@@ -33,6 +33,19 @@ page, and I teach both, but only to a party sworn to the Christian side: I have 
 
 In the magic of the mind I can take a master to the very end of it. It is a short shelf. Most of it I wrote.
 
+# Plan monthly-bounties: the month's bounty of the Order's land.
+bounty ritterburg offer
+The commander has dictated a notice, and I have taken out the oaths. In short: there is {monster} on the Order's land,
+{place}. Whoever kills it {time} is paid {gold} gold. He does not ask who, as long as it is done.
+
+bounty ritterburg waiting
+The notice still hangs on the door: {monster}, {place}, {gold} gold. The commander asked me this morning whether anyone in
+this land can read. Do it {time}, please.
+
+bounty ritterburg done
+I shall take the notice down, and gladly: he made me write it three times. {gold} gold, and my thanks, which are worth less.
+Come back next month.
+
 # Plan skill-trainers (design.md Party, Skills: who teaches which rank).
 trains mind expert
 trains merchant master

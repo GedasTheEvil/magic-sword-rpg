@@ -9,6 +9,7 @@
 #include "../render/gl/gl_includes.h"
 #include "../render/precipitation.h"
 #include "../render/ui_draw.h"
+#include "../rules/bounties.h"
 #include "../rules/camp.h"
 #include "../rules/character_stats.h"
 #include "../rules/combat.h"
@@ -25,6 +26,7 @@
 #include "../rules/travel.h"
 #include "../rules/turn_mode.h"
 #include "../rules/world_update.h"
+#include "../world/bounty_place.h"
 #include "../world/calendar.h"
 #include "../world/daylight.h"
 #include "../world/weather.h"
@@ -91,7 +93,10 @@ void EnterMap(
 	const MonsterGround ground = outdoors != nullptr  ? MonsterGround(outdoors->region)
 								 : indoors != nullptr ? MonsterGround(indoors->map, indoors->marks.get())
 													  : MonsterGround();
+	clearOldBounties(game.party, common(world).name, state); // plan monthly-bounties
 	fight.enter(ground, tables, decor, state, errors);
+	if (const Bounty* bounty = region != nullptr ? bountyToPlace(game) : nullptr)
+		fight.addBounty(tables, *bounty);
 	villagers.enter(region, tables, decor, errors);
 	villagers.arrange(game.party, common(world).name, tables); // plan hirelings
 	game.faction = common(world).header.faction.value; // plan reputation
@@ -146,6 +151,7 @@ Exploration::Exploration(const Parts& parts)
 		p_.game.time.minutes += minutes;
 		timePassed_ = true;
 	});
+	p_.links.setBountyPlace([this](Rng& rng) { return bountyPlace(rng); });
 	p_.links.setCraftsman([this](const std::string& building) { // plan map-stages
 		return craftsmanOf(p_.game.maps[mapName(p_.game.mapDir)].plots, building);
 	});
@@ -321,6 +327,24 @@ void Exploration::followersSpeak() {
 }
 
 // plan foraging
+// plan monthly-bounties: a place on the region the party is on, as the giver tells it from where they stand.
+std::optional<BountyPlace> Exploration::bountyPlace(Rng& rng) const {
+	const Outdoors* out = outdoors();
+	if (out == nullptr)
+		return std::nullopt;
+	const Body& body = p_.game.cam.body;
+	const PlanPoint party{body.x, body.z};
+	const std::optional<PlanPoint> at = BountyGround(out->region, out->common.obstacles).draw(party, rng);
+	if (!at)
+		return std::nullopt;
+	return BountyPlace{
+		at->x,
+		at->z,
+		mapTitle(out->common.header, p_.game.mapDir),
+		bountyPlaceText(out->region, *at, party)
+	};
+}
+
 void Exploration::pickPlant(int spot) {
 	GameState& g = p_.game;
 	const ItemRow& item = *g.forage.spots()[static_cast<size_t>(spot)].item;
@@ -488,6 +512,8 @@ void Exploration::drawMonsterInfo(int w, int h) {
 		MonsterInfo info = monsterInfo(*m.row, m.row->name, m.alive() ? m.health : 0, std::move(effects), hour);
 		if (seeLife == nullptr && m.alive())
 			hideHealth(info);
+		if (m.bounty) // plan monthly-bounties
+			info.mark = "Bounty";
 		hideUnknown(info, identify, statesSeen);
 		infoView_.draw(info, [&](float yaw) { return p_.fight.showPortrait(i, yaw); }, w, h, now_);
 	} else if (infoWalker_ >= 0 && villager != nullptr) {
@@ -1101,6 +1127,7 @@ bool Exploration::takeTrip(const Trip& trip) {
 	if (took) {
 		const std::string way = makeJourney(g.party, g.time, trip); // the days, the food or the fare (plan coach)
 		const Outdoors* region = outdoors(); // plan region-monster-reset
+		lapseBounties(g.party, g.time.day()); // plan monthly-bounties: gone while the party was away
 		arrive(g.maps[common(*p_.world).name], region != nullptr ? &region->region.text : nullptr, g.time.day());
 		enterWorld();
 		const std::string place = mapTitle(g.mapDir);
@@ -1302,6 +1329,9 @@ void Exploration::updateWorld(float seconds, int now) {
 	say(questGoalsMet(p_.tables, p_.partyTables, g, [&](const auto& ids, const std::string& keys) {
 		return p_.fight.state().cleared(ids, keys);
 	}));
+	say(followBounties(p_.tables, g));
+	if (const Bounty* bounty = outdoors() != nullptr ? bountyToPlace(g) : nullptr) // plan monthly-bounties: just taken
+		p_.fight.addBounty(p_.tables, *bounty);
 	last_ = now;
 	updateMarks();
 	updateMovers(seconds);

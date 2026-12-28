@@ -5,6 +5,7 @@
 #include "magic.h"
 #include "quests.h"
 #include "awards.h"
+#include "bounties.h"
 #include "../world/png_grid.h"
 #include "../core/paths.h"
 #include "weapon_oils.h"
@@ -275,7 +276,8 @@ AwardsPageLayout awardsPage(
 	const Party& party,
 	int member,
 	int scroll,
-	const AwardSplit& split
+	const AwardSplit& split,
+	const std::vector<std::string>& bounties
 ) {
 	AwardsPageLayout p;
 	const Rect& area = layout.grid;
@@ -301,6 +303,11 @@ AwardsPageLayout awardsPage(
 			all.push_back({.current = true});
 		add({.quest = q, .current = true}, questLogLine(party, *q));
 	}
+	for (const std::string& bounty : bounties) { // plan monthly-bounties
+		if (all.empty())
+			all.push_back({.current = true});
+		add({.current = true, .bounty = true}, bounty);
+	}
 	if (!party.followers.empty()) { // plan hirelings
 		if (all.empty())
 			all.push_back({.current = true});
@@ -320,6 +327,11 @@ AwardsPageLayout awardsPage(
 		add({row, row->kind, {}}, awardText(tables, party.members[static_cast<size_t>(member)], *row));
 	}
 	addPath(AwardKind::Quest);
+	if (const std::string sum = bountiesCollected(party); !sum.empty()) {
+		if (all.empty() || all.back().current || all.back().kind != AwardKind::Quest)
+			all.push_back({.kind = AwardKind::Quest});
+		add({.bounty = true}, sum);
+	}
 	p.empty = all.empty();
 	const int fits = std::max(1, static_cast<int>((p.panel.h - 2 * STAT_PAD) / STAT_LINE));
 	p.maxScroll = std::max(0, static_cast<int>(all.size()) - fits);

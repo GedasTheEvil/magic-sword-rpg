@@ -11,6 +11,7 @@
 #include "../render/animated_model.h"
 #include "../render/textures.h"
 #include "../render/ui_draw.h"
+#include "../rules/bounty_row.h"
 #include "../rules/fight_state.h"
 #include "../world/rule_names.h"
 #include "../world/monster_row.h"
@@ -39,6 +40,7 @@ class Fight {
 		std::vector<std::string>& errors
 	);
 	int join(const Tables& tables, const std::vector<Joiner>& walkers, int first, bool attacked = true);
+	void addBounty(const Tables& tables, const Bounty& bounty); // plan monthly-bounties
 	void respawn(const Tables& tables, const std::vector<Obstacle>& decor);
 	void update(const Ground& ground, const FightParty& p, float seconds, bool bites = true);
 	// plan turn-mode: only the missiles fly; monster i strikes once (FightState's, with their sounds and messages).
