@@ -30,6 +30,8 @@ to the tier 3 row of the party's path. No quest uses it yet, so nobody reaches t
 ## Open questions (the user's)
 
 * The people and the tasks.
+* The Hunter's on the Pagan path (Girinis). The agent's proposal: guard the sacred forest of plan
+  [sacred-forest-hunt](sacred-forest-hunt.feature.draft.opus.md) against the Order's hunters.
 
 ## Play-test
 
