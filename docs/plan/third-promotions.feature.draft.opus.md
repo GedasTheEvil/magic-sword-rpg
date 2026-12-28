@@ -18,10 +18,12 @@ to the tier 3 row of the party's path. No quest uses it yet, so nobody reaches t
   Ritterburg (a new person, in its stone church), to Inquisitor. The quest completes the church at the party's fort, as a
   church or a temple: plan [fort-temple](fort-temple.feature.draft.opus.md) builds it, not this plan.
 * The Hunter's on the Christian path: plan [sacred-forest-hunt](sacred-forest-hunt.feature.draft.opus.md) builds it.
+* The Hunter's on the Pagan path, to Girinis (the user, 2026-12-28): guard the same sacred forest, near Medvėgalis, against the
+  Order's hunters. This plan builds it; the giver and the texts are open.
 
 ## Plan
 
-* The rest: Fighter, Sorcerer, Herbalist on both paths, the Hunter on the Pagan one. Each a giver, a task, texts.
+* The rest: Fighter, Sorcerer, Herbalist on both paths, the Hunter on the Pagan one. Each a giver, a task, texts (the Hunter's task: above).
 * A quest row per side needs a gate plan path-choice does not have: offered only on a given path. `promote CLASS path`
   alone opens on either path, so without the gate both sides' givers would offer it.
 * Each needs the second tier's quest (`needs`): a member still in the first tier is not promoted.
@@ -29,9 +31,7 @@ to the tier 3 row of the party's path. No quest uses it yet, so nobody reaches t
 
 ## Open questions (the user's)
 
-* The people and the tasks.
-* The Hunter's on the Pagan path (Girinis). The agent's proposal: guard the sacred forest of plan
-  [sacred-forest-hunt](sacred-forest-hunt.feature.draft.opus.md) against the Order's hunters.
+* The people and the tasks (the Hunter's and the Missionary's tasks are decided, above).
 
 ## Play-test
 
