@@ -1,6 +1,6 @@
 # The earth proving grounds: the halls under Medvėgalis' fort, the Proof of earth
 
-Status: draft 2026-12-28, size L, needs [proofs-giver](proofs-giver.feature.draft.opus.md) first.
+Status: draft 2026-12-28, size L, needs [proofs-giver](proofs-giver.feature.md) first.
 
 ## Idea
 

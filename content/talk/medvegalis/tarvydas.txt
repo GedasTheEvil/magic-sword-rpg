@@ -1,4 +1,5 @@
-# Tarvydas, the old sorcerer who lives apart from Medvėgalis (plan promotion-quests: the Sorcerer's second promotion).
+# Tarvydas, the old sorcerer who lives apart from Medvėgalis (plan promotion-quests). The four proofs
+# are Girstautas' to give, in Kernavė's temple (plan proofs-giver).
 greeting
 Wipe your feet, or don't. The floor has seen worse than mud. It has seen me at forty, with a new spell.
 
@@ -8,7 +9,8 @@ have a good view of the weather.
 
 topic proofs The proofs
 The four guilds teach you to use an element. That is a trade, like a smith's. The proofs ask something else: whether you
-can stand in a place that belongs to it, and still be let out.
+can stand in a place that belongs to it, and still be let out. It is not I who sends people there. Ask Girstautas, in the
+temple by the oak in Kernavė. He has stood in all four, and he still has his eyebrows.
 
 topic fire Fire keepers
 There were always people in Pagirys who kept the fire. The ones who built the proving grounds were stricter than

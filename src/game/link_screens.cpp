@@ -43,7 +43,7 @@ Talker LinkScreens::talker() const {
 		who,
 		talkOf(*who),
 		shop_.shop(),
-		building_,
+		tables_ != nullptr ? servicesOf(*tables_, building_, *who) : nullptr,
 		faction_ != nullptr ? std::string_view(*faction_) : std::string_view{},
 		time_ != nullptr ? time_->minutes : 0.0,
 		mapDir_ != nullptr ? mapName(*mapDir_) : std::string_view{}

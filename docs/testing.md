@@ -139,7 +139,7 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 | `order-town`, `-coach`, `-gate` | Ritterburg: Kernavė's north road and the travel prompt (7 days), the arrival and back; the coach there and back; the main street (plan order-town) |
 | `ritterburg-quarters` | a merchant's house on Ritterburg's square answers the knock (plan ritterburg-quarters) |
 | `laumkiemis-yard`, `-elder` | Laumkiemis: the herb woman's quest given and paid; up the road from the start and in at the elder's, the granary quest taken (plan laumkiemis-yard) |
-| `promotion-quests-fighter`, `-hunter`, `-sorcerer`, `-herbalist`, `-bell`, `-bear` | Sieghard makes a Champion, Tikhon two Trackers; Tarvydas takes the Proof of fire for a quarter, "(1 of 4)" in the log; Milda takes two lots at once; the broken bell picked up into a pack; the old bear comes, strikes and dies (plan promotion-quests) |
+| `promotion-quests-fighter`, `-hunter`, `-sorcerer`, `-herbalist`, `-bell`, `-bear` | Sieghard makes a Champion, Tikhon two Trackers; Girstautas in Kernavė's temple takes the Proof of fire for a quarter, "(1 of 4)" in the log; Milda takes two lots at once; the broken bell picked up into a pack; the old bear comes, strikes and dies (plan promotion-quests) |
 | `alchemy-master`, `alchemy-master-promotion` | a master brews the Potion of the falcon and the Tempering oil, hardens a sword once, not twice; saved and loaded; Milda's four lots make the Herbalist an Alchemist |
 | `order-shops` | Ritterburg's armoury: the crossbow lesson tile and a crossbow bought (plan order-shops) |
 | `mail-armour-item` | a mail hauberk refused without the skill, then worn; Kuzma's Medium armour lesson tile (plan mail-armour-item) |

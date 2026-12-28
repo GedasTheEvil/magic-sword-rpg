@@ -9,6 +9,7 @@
 # condition) and of one donation (20 to 100); empty: not offered.
 # cure (plan party-conditions): the herb woman's price to cure the whole party of weakness, poison and disease.
 # steam (plan pirtis): a bathhouse's price for the whole party's steam bath (health, weakness; two hours).
+# With several people inside, heal, donate, cure and steam are the first one's in npcs.tsv alone (plan proofs-giver).
 id	name	picture	text	coach	heal	donate	cure	steam
 elder	The elder's house	home_baltic
 tavern	The tavern	tavern_baltic

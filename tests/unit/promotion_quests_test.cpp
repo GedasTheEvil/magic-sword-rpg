@@ -6,6 +6,9 @@
 #include "../../src/rules/awards.h"
 #include "../../src/rules/party_create.h"
 #include "../../src/rules/quests.h"
+#include "../../src/rules/game_state.h"
+#include "../../src/rules/save_game.h"
+#include "../../src/rules/save_slots.h"
 #include "../../src/world/rule_names.h"
 #include "../../src/world/item_row.h"
 #include "../../src/rules/party_tables.h"
@@ -131,6 +134,34 @@ TEST_CASE("promotion-quests: the proofs one by one, a quarter each, those not in
 	CHECK(countInGrids(party, "proof_of_fire") == 1);
 	CHECK(party.members[0].experience == 2000);
 	CHECK(party.members[3].classId == "sorcerer");
+}
+
+TEST_CASE("proofs-giver: an old save's quest, the fire piece paid, goes on with Girstautas; Tarvydas has none") {
+	const auto offers = [](const Party& party, const char* npc) {
+		return std::ranges::contains(questsOf(partyTables(), party, npc), "four_proofs", &QuestRow::id);
+	};
+	CHECK(offers(emptyParty(), "girstautas"));
+	CHECK(questsOf(partyTables(), emptyParty(), "tarvydas").empty());
+
+	std::string text; // saved while Tarvydas was the giver
+	REQUIRE(readWholeFile("tests/saves/v1-plots.sav", text));
+	std::vector<std::string> warnings;
+	std::string error;
+	SaveHead head;
+	const auto back = readSave(text, {tables(), partyTables(), MEDIA_DIR}, head, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	Party& party = back->party;
+	CHECK(offers(party, "girstautas"));
+	CHECK(questsOf(partyTables(), party, "tarvydas").empty());
+	const QuestRow& q = quest("four_proofs");
+	CHECK(questLogLine(party, q) == q.log + " (1 of 4)");
+	const auto before = party.members[0].experience;
+	give(party, "proof_of_fire"); // paid already: not taken again
+	const QuestTalk said = talk(party, "four_proofs");
+	CHECK(said.said == q.waiting);
+	CHECK(said.message == "Brought: fire. Missing: air, water, earth.");
+	CHECK(countInGrids(party, "proof_of_fire") == 1);
+	CHECK(party.members[0].experience == before);
 }
 
 TEST_CASE("promotion-quests: the Herbalist's lots, each whole; with the master's the promotion") {

@@ -763,6 +763,13 @@ ROSTER = {
         face=dict(skin="#d0a080", eye="#7a9ab0", hair="#8e8a88", hair_style="short", hair_asset="culturalibre_hair_02", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.5,
                   cloth="#3a2e4e", trim="#a8763a", bg="#4a4258", female=False),
         height=1.82, walker=False),
+    "girstautas": dict(  # the four proofs' giver in Kernavė's temple (plan proofs-giver), about 80: gaunt, weathered, a bald
+        # head, a thin white beard; a slate blue robe with an ember red band
+        macros=dict(gender=1.0, age=0.91, muscle=0.32, weight=0.3,
+                    targets={"head/head-oval": 0.5, "chin/chin-prominent-incr": 0.4, "nose/nose-hump-incr": 0.4}),
+        face=dict(skin="#c99a7c", eye="#54707c", hair="#e2ded6", hair_style="bald", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.5,
+                  cloth="#35454f", trim="#b4502a", bg="#5c4a34", female=False),
+        height=1.77, walker=False),
     "milda": dict(  # the žiniuonė, about 55: grey-blond braids, a moss green dress with a rust trim
         macros=dict(gender=0.0, age=0.74, muscle=0.46, weight=0.5, cupsize=0.5, firmness=0.3,
                     targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.3}),

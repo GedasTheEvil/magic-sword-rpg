@@ -21,18 +21,22 @@
 // files' `needs` lines (talk.h). GL-free; tests/unit/talk_options_test.cpp.
 
 // Who is talked to: their row, their talk (null: no file), their shop (null: none, or met in the street) and the
-// building they are in.
+// building whose services they give.
 struct Talker {
 	const NpcRow* person = nullptr;
 	const Talk* talk = nullptr;
 	const ShopRow* shop = nullptr;
-	const BuildingRow* building = nullptr; // whose screen they are on (plan church-temple: its services); null: none
+	const BuildingRow* building = nullptr; // whose services they give (plan church-temple; servicesOf); null: none
 	// Whose land they are in (plan reputation): a donation's and a quest's faction, a new skill's price; empty:
 	// nobody's.
 	std::string_view faction = {};
 	double now = 0.0; // the clock's game minutes: a donation's window, how long a night is
 	std::string_view map = {}; // its folder's name: where a follower stays (plan hirelings)
 };
+
+// `building` when `person`, on its screen, gives its services (Heal, Donate, Cure, Steam); null for everyone after its
+// first in npcs.tsv (plan proofs-giver: Girstautas beside the žynys).
+[[nodiscard]] const BuildingRow* servicesOf(const Tables& tables, const BuildingRow* building, const NpcRow& person);
 
 // How far the party gets with them: Foreign, no shared tongue (understands, knowledge.h): no topics, quests or
 // teaching, trade still at Tongue::Foreign; Barred, a guild's keeper to a party without one of its members (admits,

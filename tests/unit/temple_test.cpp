@@ -59,11 +59,16 @@ const World& world() {
 	return w;
 }
 
-// The one inside the building, on its screen.
+// The first one inside the building, on its screen.
 Talker keeper(const char* building) {
 	const std::vector<const NpcRow*> inside = world().tables.peopleIn(building);
-	REQUIRE(inside.size() == 1);
-	return {inside[0], &world().talk.at(inside[0]->talk), nullptr, world().tables.building(building)};
+	REQUIRE_FALSE(inside.empty());
+	return {
+		inside[0],
+		&world().talk.at(inside[0]->talk),
+		nullptr,
+		servicesOf(world().tables, world().tables.building(building), *inside[0])
+	};
 }
 
 std::vector<TalkOption> options(const Talker& who, const Party& p) {
@@ -180,6 +185,31 @@ TEST_CASE("church-temple: healing needs no shared tongue, and no one is healed o
 	CHECK(tiles[0].enabled);
 	who.building = nullptr;
 	CHECK(options(who, p).size() == 1);
+}
+
+TEST_CASE("proofs-giver: Girstautas sits in the temple beside Skirgaudas and neither heals nor takes donations") {
+	const Tables& t = world().tables;
+	const BuildingRow* temple = t.building("town_temple");
+	const std::vector<const NpcRow*> inside = t.peopleIn("town_temple");
+	REQUIRE(inside.size() == 2);
+	CHECK(inside[0]->id == "skirgaudas"); // the screen opens on him
+	REQUIRE(inside[1]->id == "girstautas");
+	CHECK(servicesOf(t, temple, *inside[0]) == temple);
+	CHECK(servicesOf(t, temple, *inside[1]) == nullptr);
+	CHECK(servicesOf(t, nullptr, *inside[0]) == nullptr); // met in the street
+
+	const Talker who{inside[1], &world().talk.at(inside[1]->talk), nullptr, servicesOf(t, temple, *inside[1])};
+	Party p = defaultParty(world().partyTables);
+	p.gold = 1000;
+	p.members[0].health = 1;
+	REQUIRE(talkAccess(who, p) == TalkAccess::Open);
+	std::vector<std::string> ids;
+	for (const TalkOption& o : options(who, p)) {
+		CHECK((o.kind == Kind::Quest || o.kind == Kind::Topic || o.kind == Kind::Leave));
+		ids.push_back(o.id);
+	}
+	// A hint for the proof the game has, none for the three to come.
+	CHECK(ids == std::vector<std::string>{"four_proofs", "proofs", "proof_fire", ""});
 }
 
 TEST_CASE("church-temple: the temple stands by Kernavė's oak, its door and the church's open their screens") {

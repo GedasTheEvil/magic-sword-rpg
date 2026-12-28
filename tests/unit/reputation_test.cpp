@@ -144,7 +144,7 @@ TEST_CASE("reputation: a Hated party still heals and donates in the temple, and 
 	const BuildingRow* temple = shipped().tables.building("town_temple");
 	const std::vector<const NpcRow*> inside = shipped().tables.peopleIn("town_temple");
 	REQUIRE(temple != nullptr);
-	REQUIRE(inside.size() == 1);
+	REQUIRE_FALSE(inside.empty());
 	const Talker who{inside[0], &shipped().talk.at(inside[0]->talk), nullptr, temple, "baltic", 0.0};
 	p.members[0].health = 1;
 	std::string last;

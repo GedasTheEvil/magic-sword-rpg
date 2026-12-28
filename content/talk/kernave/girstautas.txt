@@ -1,0 +1,19 @@
+# Girstautas, the old sorcerer in the temple by Kernavė's oak (plan proofs-giver): the giver of the four proofs, nothing
+# else; healing and donations are Skirgaudas'. A hint topic per proof the game has: fire so far; water, air and earth each
+# come with their proving grounds. He speaks Baltic and the Olden tongue.
+greeting
+Sit, if you can find a place that is warm. If you are bleeding, ask Skirgaudas. If you want to know what an element thinks
+of you, ask me.
+
+topic proofs The old custom
+In the old days nobody was called a sorcerer for what he could throw. He was sent to a place that belonged to the element,
+and only that element would let him through. Whoever came back brought a proof. I came back four times. It was a good year,
+and I have been tired ever since.
+
+topic proof_fire The proof of fire
+It lies in Pagirys, under the hill fort Ąžuolkalnis. The door is at the south foot, between two posts. The fire keepers
+built those halls for their young, so everything in there waits for a flame: dry roots across the way, and three cold bowls
+that hold a stone door shut. The dead who stayed behind are dry as well. Steel is slow work on them, fire is quick.
+
+Bring Fire Bolt, enough for four casts at the least, and more for the dead. If none of you knows the spell, Skaistė sells it
+in her charm house here in Kernavė, on scrolls and on rune sticks.

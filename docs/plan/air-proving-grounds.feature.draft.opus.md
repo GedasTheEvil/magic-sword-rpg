@@ -1,6 +1,6 @@
 # The air proving grounds: the storm tower by Ritterburg, the Proof of air
 
-Status: draft 2026-12-28, size L, needs [proofs-giver](proofs-giver.feature.draft.opus.md) first.
+Status: draft 2026-12-28, size L, needs [proofs-giver](proofs-giver.feature.md) first.
 
 ## Idea
 

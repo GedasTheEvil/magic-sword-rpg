@@ -1,6 +1,6 @@
 # The four proofs' giver moves to the temple in Kernavė
 
-Status: draft 2026-12-28, size S, needs nothing first.
+Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size S, needs nothing first.
 
 ## Idea
 
@@ -29,8 +29,18 @@ grandmaster's ranks); only the quest leaves him.
 * Move the uses of the old giver: `tests/scenarios/solved/promotion-quests-sorcerer.txt`, `promotion_quests_test.cpp`,
   docs/testing.md, design.md (Promotions; Kernavė's people), glossary, where-is-x.
 
+## Built
+
+* Girstautas, about 80, bald, a short white beard, a slate blue robe: he went through all four proving grounds sixty years ago.
+  He will not send anyone to the other three "on an old man's memory": no promise of them.
+* Services did show on every person's page. Now a building's Heal, Donate, Cure and Steam are its first person's in npcs.tsv alone
+  (`servicesOf`, `rules/talk_options.*`); every other building with a service has one person, so nothing else changed.
+* Taken in Kernavė, the finished quest raises the party's name with the duke, no longer with the Balts (an empty `reputation` cell:
+  the land it was given in). A quest already taken keeps the land saved with it.
+
 ## Play-test
 
+* `bin/game --play tests/play/proofs-giver.txt`, and Tarvydas: `bin/game --play tests/play/proofs-giver.tarvydas.txt`.
 * In Kernavė's temple by the oak: Skirgaudas and Girstautas, healing and donations not on Girstautas' page.
 * Girstautas gives "The four proofs", tells of the fire keepers' halls, takes the Proof of fire and pays a quarter.
 * Tarvydas by Medvėgalis has no quest any more and names the temple; he still teaches.

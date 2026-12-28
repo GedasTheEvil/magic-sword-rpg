@@ -1,0 +1,11 @@
+# Play-test of plan proofs-giver: before the temple by Kernavė's oak, Darius hurt, the Proof of fire in Eglė's pack. Space:
+# Skirgaudas (heals, takes donations) and Girstautas (only the four proofs).
+map kernave
+at 287.6 301
+face 90
+time 11:00
+weather clear
+class 4 sorcerer 9
+give 4 proof_of_fire
+health 1 5
+gold 200

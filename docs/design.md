@@ -1313,6 +1313,8 @@ name in that land ([Reputation](#reputation)).
 Kernavė: the church (Father Dietmar) and, across the square by the oak, the temple of the old gods (Skirgaudas the
 žynys, who also teaches rune lore), 50 gold for either service; both teach merchant, meditation, learning and identify
 item. Belozersk's church (Father Savva) is the same: 50 gold for either, the same four skills.
+In Kernavė's temple sits a second person, Girstautas, with the four proofs and no service: a building's services are those of
+the first of its people in npcs.tsv (plan proofs-giver).
 Laumkiemis: the grove's temple (Girdvainis the vaidila), the same service and lessons, 40 gold to heal, 20 to donate.
 
 **Bathhouse** (the user, 2026-12-19 and 2026-12-22; plan [pirtis](plan/solved/pirtis.feature.md)): our own service, not
@@ -1838,8 +1840,9 @@ A whole quest pays 8000 experience each, about what a party of level 10 needs fo
 * Missionary to Cleric, in parts: Father Dietmar in Kernavė. Part one, "The broken bell": a church bell of 7 x 8 cells
   by the north road, beside a broken cart, picked up once, there from the first day; 2000 experience. The church in the party's
   fort and the promotion are part two, plan [fort-church](plan/fort-church.feature.draft.opus.md); Dietmar does not speak of it.
-* Sorcerer to Elementalist, "The four proofs", a quarter each: Tarvydas, in the lone house by Medvėgalis. Only the
-  Proof of fire can be had so far; the others: plan [sorcerer-proofs](plan/sorcerer-proofs.feature.draft.opus.md).
+* Sorcerer to Elementalist, "The four proofs", a quarter each: Girstautas, an old sorcerer in Kernavė's temple of the old
+  gods, who does nothing else there (the user, 2026-12-28; plan proofs-giver). Only the Proof of fire can be had so far, and
+  only it has a hint topic; the others: plan [sorcerer-proofs](plan/sorcerer-proofs.feature.draft.opus.md).
 * Herbalist to Alchemist, "Spirit of Alchemy", a quarter each: Milda, the žiniuonė of Medvėgalis. A reagent of each of the five
   colours; five different normal potions; one of every expert potion; two different master potions,
   bought from Skaistė in Kernavė (plan [alchemy-master](plan/solved/alchemy-master.feature.md)), who is no master

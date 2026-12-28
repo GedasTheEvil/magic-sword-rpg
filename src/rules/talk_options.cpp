@@ -25,6 +25,13 @@
 #include <string_view>
 #include <utility>
 
+const BuildingRow* servicesOf(const Tables& tables, const BuildingRow* building, const NpcRow& person) {
+	if (building == nullptr)
+		return nullptr;
+	const auto first = std::ranges::find(tables.npcs, building->id, &NpcRow::building);
+	return first == tables.npcs.end() || first->id == person.id ? building : nullptr;
+}
+
 TalkAccess talkAccess(const Talker& talker, const Party& party) {
 	if (!understands(party, *talker.person))
 		return TalkAccess::Foreign;
