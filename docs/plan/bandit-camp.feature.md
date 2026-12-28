@@ -25,8 +25,20 @@ The user, 2026-12-28: the first lair, small, for a party of level 4 to 5. It als
 * The camp: a shelf in a ridge's west side at 373 360, about 100 m south of the old road; a path from the forest's edge at 349 337. The cave: five rooms and a
   tight way round from the sleepers to the leader's den, drafted by `dungeon_gen.py`.
 * 7 bandits (one the watchman), 2 archers, the leader (`bandit_leader`, a family of its own: `bandit` has its three tiers).
-* Wear (`tools/balance.py`, no magic, no healing): 73 % at level 4, 63 % at 5. A party that only stands and strikes loses a third of its health at the mouth and two members in
-  the den, and wins: a rest before the den. Gold: 308 in purses, 820 in chests, 272 of goods at their full price, 1400 in all;
+* Wear (`tools/balance.py`, no magic, no healing): 73 % at level 4, 63 % at 5.
+* Measured with a throwaway simulator (not kept): the game's fight rules on the shipped cave, the play-test's level 4 party, 200 seeds a row. A simple player: first aid under
+  half health, Fire Bolt, else weapons; no potions, no retreat. "Down" is the most members down at once, "health left" the party's at the end, both of the won tries.
+
+  | Fight | Won | Lost | Unfinished | Down 0 / 1 / 2 / 3 | Health left | Rests 0 / 1 / 2 |
+  |---|---|---|---|---|---|---|
+  | The mouth, fresh | 199 | 1 | 0 | 198 / 1 / 0 / 0 | 90 % | none |
+  | The den, rested | 200 | 0 | 0 | 197 / 3 / 0 / 0 | 74 % | none |
+  | The den, rested, no magic, no healing | 185 | 15 | 0 | 15 / 44 / 51 / 75 | 31 % | none |
+  | The whole cave, room by room | 174 | 20 | 6 | 135 / 34 / 1 / 4 | 79 % | 42 / 126 / 6 |
+
+  The whole cave rests (out at the camp) under 70 % health before a room; most of its losses and unfinished tries (23 of 26) were in the hall. Unfinished: a room took over
+  400 s, or more than 8 rests. The watchman outside is in none of these.
+* Gold: 308 in purses, 820 in chests, 272 of goods at their full price, 1400 in all;
   the item each chest rolls and those of the corpses come on top, Butvilė's 200 too.
 * For the other lairs: the watchman outside has `once` and a key `camp_...`, which the gold test counts with the cave's.
 

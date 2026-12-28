@@ -35,7 +35,7 @@ layout and numbers the agent's, open to change): in Pagirys' forest over the riv
 path leads in from the forest's edge. A fire, two tents, the robbed cart, a watchman, and behind them the plank door of the cave
 (`content/maps/dungeons/bandit-camp/`, open from the first day): the mouth, the hall round its fire, the stores south, the sleepers' place north, the
 leader's den east, and a tight way round from the sleepers to the den.
-* 7 bandits (one outside), 2 archers, the leader; about 1000 experience each. Wear by `tools/balance.py`: 73 % of a level 4 party's health, 63 % at 5: a rest or two.
+* 7 bandits (one outside), 2 archers, the leader; about 1000 experience each. Wear by `tools/balance.py`: 73 % of a level 4 party's health, 63 % at 5; with first aid and Fire Bolt mostly one rest (measured: plan bandit-camp, Built).
 * Gold: about 310 in purses, 820 in the two chests (the leader's trapped, a needle of 4), 270 of furs, wax and jewellery; what the chests and corpses roll comes on top.
 * **What every lair keeps to** (the other four are plans of their own): the gold of its row in plan
   [bandits-thieves](../plan/solved/bandits-thieves.feature.md), held within 20 % by a unit test; the last chest holds the quest's item; raided once: those outside

@@ -32,7 +32,7 @@ struct Shipped {
 };
 
 const Shipped& shipped() {
-	static const Shipped s = [] {
+	static const Shipped SHIPPED = [] {
 		Paths::enterRootDir();
 		std::vector<std::string> errors;
 		std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
@@ -46,7 +46,7 @@ const Shipped& shipped() {
 		REQUIRE(land);
 		return Shipped{std::move(*tables), std::move(*party), std::move(*cave), std::move(*land)};
 	}();
-	return s;
+	return SHIPPED;
 }
 
 // Those of the lair: the cave's and the camp's outside (`id camp_...` in region.map).
@@ -101,7 +101,7 @@ TEST_CASE("bandit-camp: about 1500 gold in all, within 20 %: purses, chests and 
 	for (const PlacedChest& c : s.cave.chests) {
 		const std::optional<Dice> dice = parseDice(c.gold);
 		REQUIRE(dice);
-		gold += average(*dice);
+		gold += average(dice.value_or(Dice{}));
 		for (const std::string& id : c.holds)
 			goods += s.tables.item(id)->value;
 	}
@@ -139,7 +139,8 @@ TEST_CASE("bandit-camp: Butvilė asks for her brooch, waits, takes it: 200 gold,
 	InventoryGrid& grid = p.members[1].inventory;
 	const auto cell = grid.freeCell(ItemCells{});
 	REQUIRE(cell);
-	CHECK(grid.place(Item{.id = BROOCH}, cell->first, cell->second, ItemCells{}));
+	const auto [column, row] = cell.value_or(std::pair{0, 0});
+	CHECK(grid.place(Item{.id = BROOCH}, column, row, ItemCells{}));
 	CHECK(talk().said == quest->done);
 	CHECK(p.gold == gold + 200);
 	CHECK(p.members[0].experience == experience + 800);
