@@ -23,7 +23,7 @@ Obstacle blockOf(const PlacedPlot& p, float y) {
 
 // A door on the plot, `forward` metres from its middle to the front; its way out is the front's.
 RegionDoor doorOn(const PlacedPlot& p, float forward, const std::string& building) {
-	const PlanPoint at = blockOf(p, 0.f).world({0.f, forward});
+	const PlanPoint at = plotFront(p, forward);
 	RegionDoor door;
 	door.x = at.x;
 	door.z = at.z;
@@ -134,6 +134,22 @@ std::string craftsmanOf(const PlotWorks& works, const std::string& building) {
 	return {};
 }
 
+bool campStands(const PlacedPlot& plot, const PlotWorks& works, const StageTime& time) {
+	return !plot.camp.empty() && workOn(works, plot.id).building.empty() && time.done && time.done(plot.campFrom);
+}
+
+PlanPoint plotFront(const PlacedPlot& plot, float forward) { return blockOf(plot, 0.f).world({0.f, forward}); }
+
+const PlacedPlot* plotAt(const RegionText& text, float x, float z, float margin) {
+	const auto it = std::ranges::find_if(text.plots, [&](const PlacedPlot& p) {
+		Obstacle block = blockOf(p, 0.f);
+		block.box.halfX += margin;
+		block.box.halfZ += margin;
+		return block.contains(x, z);
+	});
+	return it == text.plots.end() ? nullptr : &*it;
+}
+
 void stageRegion(RegionText& text, const Tables& tables, const PlotWorks& works, const StageTime& time) {
 	fixKeys(text.monsters);
 	fixKeys(text.walkers);
@@ -149,7 +165,7 @@ void stageRegion(RegionText& text, const Tables& tables, const PlotWorks& works,
 		const PlotWork& work = workOn(works, p.id);
 		const PlotBuildingRow* row = tables.plotBuilding(work.building); // null: a ruin, or a row gone since the save
 		const PlotState state = row == nullptr ? PlotState::Ruin : plotState(work, time.day);
-		std::string model = PLOT_RUIN;
+		std::string model = campStands(p, works, time) ? p.camp : PLOT_RUIN;
 		if (state == PlotState::Scaffold)
 			model = PLOT_SCAFFOLD;
 		else if (state == PlotState::Built)
@@ -168,6 +184,8 @@ std::string stageMark(const RegionText& text, const PlotWorks& works, const Stag
 		const PlotWork& work = workOn(works, p.id);
 		const PlotState state = plotState(work, time.day);
 		mark += std::format("{}={}:{};", p.id, PLOT_STATE_NAMES[static_cast<size_t>(state)], work.building);
+		if (campStands(p, works, time)) // plan fort-steward
+			mark += "camp;";
 	}
 	for (const auto& [line, gate] : text.gates)
 		mark += stands(gate, time) ? '+' : '-';
@@ -216,6 +234,8 @@ void checkPlots(const Region& region, const Tables& tables, MapErrors& errors) {
 	for (const PlacedPlot& p : text.plots) {
 		if (!p.fixed.empty() && tables.plotBuilding(p.fixed) == nullptr)
 			errors.add(p.line, "plot " + p.id + ": fixed: '" + p.fixed + "' is not in plot_buildings.tsv");
+		if (!p.camp.empty()) // plan fort-steward
+			checkModel(p.camp, "a plot's camp", p.line, tables, errors);
 		const Obstacle block = blockOf(p, 0.f);
 		float low = region.heightAt(p.x, p.z), high = low;
 		bool inside = true;

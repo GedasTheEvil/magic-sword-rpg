@@ -1,0 +1,15 @@
+# Play-test of plan fort-steward: before the duke's hall with the three answers and 500 gold. Give them to Vytenis, then
+# talk to Mantrimas. He wants a tent: Saulius, in the market house down in the town, sells it. Back in the hall he comes along.
+map kernave
+quest answer_call done
+quest dukes_errand
+quest letter_medvegalis done
+quest letter_ritterburg done
+quest letter_belozersk done
+without invitation_letter
+give 1 answer_medvegalis
+give 1 answer_ritterburg
+give 2 answer_belozersk
+gold 500
+at 220.3 222.3
+face 45

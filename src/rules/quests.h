@@ -27,9 +27,10 @@
 // reputation (`FACTION:+N[,FACTION:-N]...`, plan reputation), promote and part (plan promotion-quests), with (taken
 // together with that quest) and gives (items handed over when it is taken; both plan dukes-errand), during (offered
 // while that quest is given and not done, plan errand-gifts), path (christian or pagan: the party takes it, plan
-// path-choice). The goal is `bring ITEM N [ITEM N]...`, `kill MAP
-// [MONSTER]...` or `pieces NAME WHAT | NAME WHAT...` (QuestPiece). Its own errors (a bad goal, an id again) into
-// `errors`.
+// path-choice), joins (who follows the party once it is done, plan fort-steward). The goal is `bring ITEM N [ITEM
+// N]...`, `show ITEM N...` (kept), `kill MAP [MONSTER]...`, `clear MAP KEY* [MONSTER]...` (those of the map's keys),
+// `raise ITEM MAP PLOT` (camp.h) or `pieces NAME WHAT | NAME WHAT...` (QuestPiece). Its own errors (a bad goal, an id
+// again) into `errors`.
 std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors);
 
 // The quests against the other tables: a giver in npcs.tsv, `needs` naming other quests with no circle, a goal's items
@@ -121,13 +122,16 @@ QuestTalk talkQuest(
 	std::string_view faction = {} // whose land the talk is in (plan reputation)
 );
 
-// On map `map` (its folder's name): each kill goal there that `cleared(monsters)` says is done is met from now on.
-// cleared: at least one monster of those ids (none: any) on the map, and every one dead. The quests met now.
-std::vector<const QuestRow*> markKills(
-	const PartyTables& tables,
-	Party& party,
-	std::string_view map,
-	const std::function<bool(const std::vector<std::string>&)>& cleared
-);
+// Whether the map's monsters of `ids` (none: any) whose keys begin with `keys` are all dead, at least one placed
+// (FightState::cleared).
+using Cleared = std::function<bool(const std::vector<std::string>& ids, const std::string& keys)>;
+// On map `map` (its folder's name): each kill goal there that `cleared` says is done is met from now on. The quests
+// met now.
+std::vector<const QuestRow*>
+markKills(const PartyTables& tables, Party& party, std::string_view map, const Cleared& cleared);
+
+// A quest item the party has no use for (plan fort-steward): it carries one, or every quest that asks for it is done. A
+// shop leaves it off its shelf, for nobody would buy it back. False for any other item.
+[[nodiscard]] bool questItemSpare(const PartyTables& tables, const Party& party, const ItemRow& item);
 
 #endif

@@ -49,7 +49,7 @@ The agent's choices, open to change:
 * Region header `hostile [until QUEST]` (`MapHeader`, `src/world/map_lines.cpp`; the quest gate as `until QUEST` on other lines). No
   line: normal. An unknown quest is a map error. An indoor map needs no line: always 3; `hostile` there is an error.
 * `vilkakalnis/region.map`: `hostile`, with no `until` yet, since no quest for clearing it exists. Plan
-  [fort-steward](fort-steward.feature.draft.opus.md) adds `until` with its quest. The other regions are normal. The Saturnians' desert gets the line when built.
+  [fort-steward](fort-steward.feature.md) adds `until` with its quest. The other regions are normal. The Saturnians' desert gets the line when built.
 * `src/rules/rest.*`: `restFood(party, place)` with an enum of the three places, less the cook's, never below 1; `canRest`, `eatForRest` and
   the rest run take the place. The place comes from the loaded map, asked in one function.
 * `src/rules/travel.*`: `roadFood` is the days (after the guide's `roadDays`). Prompt: "Travel to Kernavė? It takes 5 days and 5 food."

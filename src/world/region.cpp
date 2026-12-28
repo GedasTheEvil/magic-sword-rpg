@@ -45,7 +45,7 @@ void readSurface(const MapLine& line, RegionText& text, MapErrors& errors) {
 }
 
 void readEdge(const MapLine& line, RegionText& text, MapErrors& errors) {
-	LineReader r(line, errors, "edge SIDE REGION DAYS [needs QUEST]");
+	LineReader r(line, errors, "edge SIDE REGION DAYS [needs QUEST] [with NPC] [carrying ITEM] [until QUEST]");
 	const int days = r.integer(3, "days");
 	if (!r.ok())
 		return;
@@ -60,7 +60,17 @@ void readEdge(const MapLine& line, RegionText& text, MapErrors& errors) {
 	else if (days < 1)
 		errors.add(line.number, "travel days must be 1 or more");
 	else
-		edge = {r.word(2), days, line.number, r.optionWord("needs", "")}; // plan travel-locks
+		edge = {
+			r.word(2),
+			days,
+			line.number,
+			r.optionWord("needs", ""), // plan travel-locks
+			r.optionWord("with", ""), // plan fort-steward
+			r.optionWord("carrying", ""),
+			r.optionWord("until", "")
+		};
+	if (edge.with.empty() != edge.carrying.empty() || edge.with.empty() != edge.until.empty())
+		errors.add(line.number, "edge: with, carrying and until go together");
 }
 
 // plan foraging
@@ -197,11 +207,21 @@ void readSound(const MapLine& line, RegionText& text, MapErrors& errors) {
 }
 
 void readPlot(const MapLine& line, RegionText& text, MapErrors& errors) {
-	LineReader r(line, errors, "plot ID X Z yaw DEG [fixed BUILDING]");
-	PlacedPlot
-		p{r.word(1), r.number(2, "x"), r.number(3, "z"), r.number(5, "yaw"), r.optionWord("fixed", ""), line.number};
+	LineReader r(line, errors, "plot ID X Z yaw DEG [fixed BUILDING] [camp MODEL] [from QUEST]");
+	PlacedPlot p{
+		r.word(1),
+		r.number(2, "x"),
+		r.number(3, "z"),
+		r.number(5, "yaw"),
+		r.optionWord("fixed", ""),
+		line.number,
+		r.optionWord("camp", ""), // plan fort-steward
+		r.optionWord("from", "")
+	};
 	if (!r.ok())
 		return;
+	if (p.camp.empty() != p.campFrom.empty())
+		errors.add(line.number, "plot " + p.id + ": camp and from go together");
 	const auto same = std::ranges::find(text.plots, p.id, &PlacedPlot::id);
 	if (same != text.plots.end())
 		errors.add(line.number, "plot " + p.id + " again (first on line " + std::to_string(same->line) + ")");
@@ -361,6 +381,12 @@ void checkRegionIds(const RegionText& text, const Tables& tables, MapErrors& err
 			errors.add(f.line, "unknown item '" + f.item + "' (not in items/)");
 		else if (row->plant.empty())
 			errors.add(f.line, "'" + f.item + "' has no plant in reagents.tsv: not foraged");
+	}
+	for (const RegionEdge& e : text.edges) { // plan fort-steward
+		if (!e.with.empty() && tables.npc(e.with) == nullptr)
+			errors.add(e.line, "edge: with: no person '" + e.with + "' in npcs.tsv");
+		if (!e.carrying.empty() && tables.item(e.carrying) == nullptr)
+			errors.add(e.line, "edge: carrying: no item '" + e.carrying + "' in items/");
 	}
 	checkLyingItems(text.items, tables, errors);
 	checkChests(text.chests, tables, errors);

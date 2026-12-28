@@ -7,6 +7,7 @@
 
 #include "game_state.h"
 #include "party_names.h"
+#include "quests.h"
 #include "../world/movement.h"
 #include "../world/region.h"
 #include "../world/tables_fwd.h"
@@ -36,12 +37,8 @@ DownStep updateDown(GameState& g, bool down, float seconds);
 std::string hurtByFall(Party& party, float metres, bool water);
 
 // plan village-quests: the kill goals met on the map now (`cleared`: as markKills); a given quest's message.
-std::vector<std::string> questGoalsMet(
-	const Tables& tables,
-	const PartyTables& partyTables,
-	GameState& g,
-	const std::function<bool(const std::vector<std::string>&)>& cleared
-);
+std::vector<std::string>
+questGoalsMet(const Tables& tables, const PartyTables& partyTables, GameState& g, const Cleared& cleared);
 
 // plan magic-normal-spells: the buffs ended by the clock, and the weapons' coats (plan weapon-oils); each one's
 // message.

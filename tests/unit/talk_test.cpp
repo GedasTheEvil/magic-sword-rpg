@@ -186,6 +186,6 @@ TEST_CASE("duke-castle, kernave-duke: Kernavė's castle on the duke's hill, its 
 	std::vector<std::string> inside;
 	for (const NpcRow* n : tables->peopleIn("duke_hall"))
 		inside.push_back(n->id);
-	CHECK(inside == std::vector<std::string>{"vytenis", "daugirdas"});
+	CHECK(inside == std::vector<std::string>{"vytenis", "daugirdas", "mantrimas"});
 	CHECK(std::ranges::contains(kernave->text.walkers, std::string("budvydas"), &PlacedWalker::id));
 }

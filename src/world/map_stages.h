@@ -69,6 +69,12 @@ bool burnPlot(PlotWorks& works, const std::string& plot, int day);
 // The region as it stands: the lines of quests to come and of quests past taken out, each plot's model and, built, its
 // door put in. The monsters and walkers left keep the keys they had with every line there (saves name them).
 void stageRegion(RegionText& text, const Tables& tables, const PlotWorks& works, const StageTime& time);
+// Whether the plot's camp stands (plan fort-steward): its quest done, nothing built or being built there, nor burnt.
+[[nodiscard]] bool campStands(const PlacedPlot& plot, const PlotWorks& works, const StageTime& time);
+// A point `forward` metres from the plot's middle towards its front.
+[[nodiscard]] PlanPoint plotFront(const PlacedPlot& plot, float forward);
+// The plot (x, z) lies on, or within `margin` metres of; null: none.
+[[nodiscard]] const PlacedPlot* plotAt(const RegionText& text, float x, float z, float margin = 0.f);
 // What stageRegion would make of it, in a word to compare: another one, and the map must be loaded anew. The same
 // before and after stageRegion.
 [[nodiscard]] std::string stageMark(const RegionText& text, const PlotWorks& works, const StageTime& time);

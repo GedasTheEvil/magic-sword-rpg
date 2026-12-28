@@ -65,7 +65,7 @@ TEST_CASE("world update: the whole party down fades out DOWN_FADE_SECONDS, then 
 }
 
 TEST_CASE("world update: a kill goal met on its map says to go back to the giver, once given") {
-	const auto cleared = [](const std::vector<std::string>&) { return true; };
+	const auto cleared = [](const std::vector<std::string>&, const std::string&) { return true; };
 	const QuestRow& q = *shipped().party.quest("granary_rats");
 	GameState g = game();
 	CHECK(questGoalsMet(shipped().tables, shipped().party, g, cleared).empty()); // not given: met, no message

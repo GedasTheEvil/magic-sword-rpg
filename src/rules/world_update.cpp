@@ -68,16 +68,13 @@ std::string hurtByFall(Party& party, float metres, bool water) {
 	);
 }
 
-std::vector<std::string> questGoalsMet(
-	const Tables& tables,
-	const PartyTables& partyTables,
-	GameState& g,
-	const std::function<bool(const std::vector<std::string>&)>& cleared
-) {
+std::vector<std::string>
+questGoalsMet(const Tables& tables, const PartyTables& partyTables, GameState& g, const Cleared& cleared) {
 	std::vector<std::string> said;
 	for (const QuestRow* q : markKills(partyTables, g.party, mapName(g.mapDir), cleared))
 		if (questStep(g.party, *q) == QuestStep::Ready)
-			if (const NpcRow* giver = tables.npc(questHolder(g.party, *q)))
+			if (const NpcRow* giver = tables.npc(questHolder(g.party, *q));
+				giver != nullptr && !follows(g.party, giver->id)) // one who is there says so (followerQuest, camp.h)
 				said.push_back(std::format("Quest goal met: back to {}", giver->name));
 	return said;
 }

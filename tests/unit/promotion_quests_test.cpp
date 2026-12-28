@@ -277,7 +277,7 @@ TEST_CASE("promotion-quests: a party without the class gets the honorary award")
 
 TEST_CASE("promotion-quests: the bravery and the bear by their kills, met before they are given too") {
 	Party party = emptyParty();
-	const auto all = [](const std::vector<std::string>& ids) {
+	const auto all = [](const std::vector<std::string>& ids, const std::string&) {
 		return ids.empty() || ids == std::vector<std::string>{"bear_old"};
 	};
 	CHECK(markKills(partyTables(), party, "bog-cave", all).size() == 1);

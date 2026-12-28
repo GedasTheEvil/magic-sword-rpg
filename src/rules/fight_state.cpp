@@ -929,10 +929,11 @@ int FightState::corpseInReach(const FightParty& p) const {
 	return best;
 }
 
-bool FightState::cleared(const std::vector<std::string>& ids) const {
+bool FightState::cleared(const std::vector<std::string>& ids, const std::string& keys) const {
 	bool any = false;
 	for (const Monster& m : monsters_.all) {
-		if (m.key.starts_with(VILLAGER_KEY) || (!ids.empty() && !std::ranges::contains(ids, m.row->id)))
+		if (m.key.starts_with(VILLAGER_KEY) || !m.key.starts_with(keys) ||
+			(!ids.empty() && !std::ranges::contains(ids, m.row->id)))
 			continue;
 		if (m.alive())
 			return false;

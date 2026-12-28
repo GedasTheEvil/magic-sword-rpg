@@ -2093,6 +2093,29 @@ TEST_CASE("monster-conditions: a calmed guard leaves the party alone, the map's 
 	CHECK(left.kills.size() == 1);
 }
 
+TEST_CASE("fort-steward: a place is cleared by its keys, whoever of the same kind lives on elsewhere") {
+	Field f;
+	f.tables.monsters = shipped().tables.monsters;
+	f.region.text.monsters = {
+		{.id = "nykstukas", .x = 64.f, .z = 54.f, .key = "fort_gate"},
+		{.id = "rat_giant", .x = 60.f, .z = 50.f, .key = "village_rats"},
+		{.id = "nykstukas", .x = 20.f, .z = 20.f, .key = "village_road"}
+	};
+	f.enter("hill");
+	f.body.x = 64.f;
+	f.body.z = 56.f;
+	CHECK_FALSE(f.fight.cleared({}, "fort_"));
+	f.fight.killNearest(f.who());
+	CHECK(f.fight.cleared({}, "fort_"));
+	CHECK_FALSE(f.fight.cleared({"nykstukas"}));
+	CHECK_FALSE(f.fight.cleared({"nykstukas"}, "village_"));
+	f.body.x = f.body.z = 21.f;
+	f.fight.killNearest(f.who());
+	CHECK(f.fight.cleared({"nykstukas"}, "village_")); // the rat does not count
+	CHECK_FALSE(f.fight.cleared({}, "village_"));
+	CHECK_FALSE(f.fight.cleared({}, "mine_")); // nobody was there
+}
+
 TEST_CASE("monster-conditions: a quest's monster frightened off comes home, and killed later it still counts") {
 	for (const char* id : {"wolf_leader", "bear_old"}) {
 		CAPTURE(id);

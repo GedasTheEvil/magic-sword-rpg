@@ -25,12 +25,16 @@ struct QuestPiece {
 	Rank rank = Rank::Normal;
 };
 struct QuestGoal {
-	enum class Kind : std::uint8_t { Bring, Kill, Pieces };
+	// Show (plan fort-steward): as Bring, but the party keeps the items. Raise (the same): the one item put up on the
+	// map's plot (camp.h).
+	enum class Kind : std::uint8_t { Bring, Kill, Pieces, Show, Raise };
 	Kind kind = Kind::Bring;
 	std::vector<std::pair<std::string, int>> items; // bring: each item id and how many, taken from the grids
 	std::vector<QuestPiece> pieces; // pieces: the parts, each paying its share of the experience
 	std::string map; // kill: the map (its folder's name) whose monsters...
 	std::vector<std::string> monsters; // ...of these monsters.tsv ids (none: every one) are all dead
+	std::string keys; // kill, from `clear` (plan fort-steward): only those whose key begins so; empty: any
+	std::string plot; // raise: the plot of `map`
 };
 struct QuestRow {
 	std::string id;
@@ -60,6 +64,7 @@ struct QuestRow {
 	std::vector<std::pair<std::string, int>> reputation;
 	std::string offer, waiting, done; // said when it is given, asked about before the goal is met, rewarded
 	std::string part; // said when a piece is taken and more are missing
+	std::string joins; // the npcs.tsv person who follows the party from its reward on (plan fort-steward); empty: none
 	std::string log; // its line in the quest log (the Awards page's Current quests)
 	int line = 0;
 };

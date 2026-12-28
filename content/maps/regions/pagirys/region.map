@@ -1677,7 +1677,7 @@ monster deer 481 101 count 3 radius 3 wander 7
 # The old road to Vilkakalnis (plan vilkakalnis-region): from the ford south round the bog and east to the edge, five days on foot. Closed until
 # the duke's errand is done: the wood stands on it, and there is no word of a way. Then Laumkiemis' woodcutters have cut it free: stumps, stacked wood.
 # Levelled and painted with a one-off script not kept.
-edge east vilkakalnis 5 needs dukes_errand
+edge east vilkakalnis 5 needs steward_roof with mantrimas carrying folded_tent until fort_tent
 decor tree_pine 381.5 244.34 yaw 3.8 until dukes_errand
 decor tree_spruce 452.51 249.46 yaw 99.1 until dukes_errand
 decor tree_birch 471.49 251.96 yaw 118.4 until dukes_errand

@@ -265,8 +265,8 @@ class FightState {
 	// Kills the living monster nearest the party (the debug key, the scenario's `kill`): its experience to each.
 	void killNearest(const FightParty& p);
 	// Whether the map's monsters of these ids (none: any; the villagers turned monster left out) are all dead, at least
-	// one placed (plan village-quests: a kill goal).
-	[[nodiscard]] bool cleared(const std::vector<std::string>& ids) const;
+	// one placed (plan village-quests: a kill goal). `keys`: only those whose key begins so (plan fort-steward).
+	[[nodiscard]] bool cleared(const std::vector<std::string>& ids, const std::string& keys = {}) const;
 
 	// The living monsters' boxes, for the party's movement.
 	void addObstacles(std::vector<Obstacle>& out) const;

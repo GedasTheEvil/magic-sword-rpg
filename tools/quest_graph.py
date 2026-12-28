@@ -31,8 +31,10 @@ def records(path):
 def goal_items(goal):
     """The item ids a goal names (`colours` and `mixes` pieces name none: any reagent or potion does)."""
     words = goal.split()
-    if words[:1] == ["bring"]:
+    if words[:1] in (["bring"], ["show"]):
         return words[1::2]
+    if words[:1] == ["raise"]:
+        return words[1:2]
     if words[:1] != ["pieces"]:
         return []
     items = []

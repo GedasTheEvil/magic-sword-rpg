@@ -183,8 +183,9 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
   Laumkiemis blame the Order, or lightning; nobody saw it. Of the last scouts: a cold fire a year or two old, a buckle of foreign make, and a scroll in an
   unknown tongue that the nykštukai's headman keeps in his hoard.
 * **The order of things:**
-  1. The duke gives the deed and a steward, whose first quest is a tent: without one they refuse to go ("I'm not a wildling"). No road leads there without the steward and the tent.
-  2. The village is cleared, the tent put up; the steward gives the next quests. Then the fort, then the old mine under the hill.
+  1. The duke gives the deed and a steward (Mantrimas), whose first quest is a tent: without one they refuse to go ("I'm not a wildling"). No road leads there without the steward and the tent.
+  2. The way up to the fort is cleared, the tent put up on the hilltop, where the castle will stand; then the village is cleared (the user,
+     2026-12-28). The steward gives the next quests. Then the old mine under the hill.
   3. Engineers, the dwelling, the tavern: the basic fort. About then the link to Saturn opens, and the devil worshippers grow bold.
   4. More buildings, each with a craftsman to win; travellers go missing, bands show themselves, a black cube lies at the fort.
   5. The raid. What the party saves stays, what falls burns.
@@ -195,7 +196,7 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
   party as a delegation. On the Christian path the Order breaks its gate: complete extermination, for loot and gold alone.
 
 Plans, in order: [map-stages](plan/solved/map-stages.feature.md), [nykstukai](plan/solved/nykstukai.feature.md),
-[vilkakalnis-region](plan/solved/vilkakalnis-region.feature.md), [fort-steward](plan/fort-steward.feature.draft.opus.md),
+[vilkakalnis-region](plan/solved/vilkakalnis-region.feature.md), [fort-steward](plan/fort-steward.feature.md),
 [vilkakalnis-mine](plan/vilkakalnis-mine.feature.draft.opus.md), [fort-buildings](plan/fort-buildings.feature.draft.opus.md),
 [fort-masters](plan/fort-masters.feature.draft.opus.md), [saturn-signs](plan/saturn-signs.feature.draft.opus.md),
 [fort-raid](plan/fort-raid.feature.draft.opus.md), [path-envoys](plan/path-envoys.feature.draft.opus.md),

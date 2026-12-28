@@ -127,7 +127,8 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 | `bull` | the bull of test-animals beside the party: calm, a click refused; struck, he butts (plan bull) |
 | `nykstukai` | the three nykštukai of the test region come at the party of level 10 and fight; killed, they leave corpses, experience and gold (plan nykstukai) |
 | `bandits-thieves` | the bandits of test-outlaws shout, come and strike, the archer shoots from afar; killed, they leave gold and have taken none (plan bandits-thieves) |
-| `vilkakalnis-region`, `-climb`, `-hoard`, `-camp`, `-locked`, `-village-fight`, `-fort-fight` | from Pagirys to Vilkakalnis and back, 5 days; the way from the village up to the fort's gate walked; the hoard and its scroll; the camp's buckle; no road before the errand is done; a party of level 9 drives off two diggers of the village, kills the headman and his fighter in the hall (plan vilkakalnis-region) |
+| `vilkakalnis-region`, `-climb`, `-hoard`, `-camp`, `-locked`, `-village-fight`, `-fort-fight` | from Pagirys to Vilkakalnis and back, 5 days; the way from the village up to the fort's gate walked; the hoard and its scroll; the camp's buckle; no road before the steward has his tent; a party of level 9 drives off two diggers of the village, kills the headman and his fighter in the hall (plan vilkakalnis-region) |
+| `fort-steward`, `-joins`, `-road`, `-land`, `-rest` | the steward in the duke's hall and the tent at Saulius'; the tent shown, he joins; the road refused without the tent, then taken; the way up asked for on arrival, paid, the tent put up, the village's quest; a rest by the tent with enemies near (plan fort-steward) |
 | `forest-wildlife` | the herd at Pagirys' forest edge: the stag shot at comes with its antlers, the hinds run (plan forest-wildlife) |
 | `wolves-hunt-deer` | Pagirys' north-eastern pack runs at the deer while the party looks on, the hunt ends, the party is left alone (plan wolves-hunt-deer) |
 | `monsters-fight-monsters` | wolves and rats on test-foes fight each other, the party is left alone (plan monsters-fight-monsters) |
@@ -219,6 +220,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `follow NPC` | Setup. The person follows the party (a quest follower; plan hirelings). |
 | `visited MAP [DAYS]` | Setup. The party has been to the region (its folder's name; plan magic-master): Way Home offers its town. Nothing of it is seen on the map. DAYS: first that many days ago, 0 without (plan region-monster-reset; `day 730` and `visited pagirys 729`: its monsters are back at the next arrival from tomorrow on). |
 | `plot ID BUILDING built\|burnt\|DAYS` | Setup. The building (plot_buildings.tsv) stands on the start map's plot, lies burnt there, or is ready in DAYS days (plan map-stages). |
+| `cleared KEY` | Setup. The start map's monsters whose key begins with KEY (`id` in region.map) are dead and looted, without experience (plan fort-steward; `cleared fort_gate`). |
 | `date DAY MONTH YEAR` | Setup. The clock's date (plan calendar; `date 14 9 1251`), its hour kept. Without it day 1, 25 May 1250. |
 | `day N` | Setup. The clock's day, 1 a new game's first (plan weekdays; `day 3`), its hour kept: the date of that day (the later of `day` and `date` wins). |
 | `time HH:MM` | Setup. The clock's start (plan time-of-day; `time 17:30`). Without it a run starts at 14:20, the fixed day's sun (outdoor-lighting's), a play script at 09:00 as the game does. |

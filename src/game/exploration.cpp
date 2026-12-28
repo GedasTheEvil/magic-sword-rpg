@@ -9,6 +9,7 @@
 #include "../render/gl/gl_includes.h"
 #include "../render/precipitation.h"
 #include "../render/ui_draw.h"
+#include "../rules/camp.h"
 #include "../rules/character_stats.h"
 #include "../rules/combat.h"
 #include "../rules/hirelings.h"
@@ -35,6 +36,7 @@
 #include "../world/rule_names.h"
 #include "../world/spell_row.h"
 #include "../rules/party_tables.h"
+#include "../rules/quest_row.h"
 #include "../world/map_lines.h"
 #include "../rules/class_row.h"
 #include "../world/tables.h"
@@ -193,7 +195,13 @@ RestContext Exploration::restContext() {
 		std::holds_alternative<Indoors>(*p_.world),
 		[this](const std::string& quest) { return questDone(p_.game.party, quest); }
 	);
-	return RestContext{&p_.game.party, &p_.game.time, &p_.tables.months, &p_.tables.weekdays, enemiesNear_, place};
+	bool enemies = enemiesNear_;
+	if (const Outdoors* out = outdoors(); enemies && out != nullptr) { // plan fort-steward
+		const Body& body = p_.game.cam.body;
+		const StageTime time = stageTimeOf(p_.game.party, p_.game.time);
+		enemies = !byCamp(out->region.text, p_.game.maps[mapName(p_.game.mapDir)].plots, time, body.x, body.z);
+	}
+	return RestContext{&p_.game.party, &p_.game.time, &p_.tables.months, &p_.tables.weekdays, enemies, place};
 }
 
 Scenario::View Exploration::scenarioView() const {
@@ -273,6 +281,43 @@ Scenario::GoTaken Exploration::useTakes() const {
 		if (const int thing = target.use != nullptr ? target.inReach(*this) : -1; thing >= 0)
 			return {target.kind, thing};
 	return {};
+}
+
+const QuestRow* Exploration::campHere() const {
+	const Outdoors* out = outdoors();
+	if (out == nullptr)
+		return nullptr;
+	const GameState& g = p_.game;
+	const std::string map = mapName(g.mapDir);
+	static const PlotWorks NONE;
+	const auto state = g.maps.find(map);
+	const PlotWorks& works = state != g.maps.end() ? state->second.plots : NONE;
+	return campToRaise(p_.partyTables, g.party, out->region.text, works, map, g.cam.body.x, g.cam.body.z);
+}
+
+void Exploration::putUpCamp() {
+	const QuestRow* quest = campHere();
+	const Outdoors* out = outdoors();
+	if (quest == nullptr || out == nullptr)
+		return;
+	GameState& g = p_.game;
+	const auto cells = [](const ItemRow& item) { return itemCellsOf(item, MEDIA_DIR); };
+	ui::message(raiseCamp(p_.tables, p_.partyTables, g.party, g.selected, out->region.text, *quest, cells).message);
+	raised_ = quest;
+	timePassed_ = true; // the tent stands from the next frame on
+}
+
+void Exploration::followersSpeak() {
+	GameState& g = p_.game;
+	if (screens_.top() != nullptr || g.downFor >= 0.f || trip_ || p_.fight.state().hostile() > 0)
+		return;
+	const QuestRow* quest = std::exchange(raised_, nullptr);
+	if (quest == nullptr)
+		quest = followerQuest(p_.partyTables, g.party, mapName(g.mapDir));
+	if (quest == nullptr)
+		return;
+	if (const NpcRow* who = p_.tables.npc(quest->giver))
+		p_.links.openQuest(*who, quest->id);
 }
 
 // plan foraging
@@ -1086,6 +1131,7 @@ bool Exploration::update(int frame) {
 	timePassed_ = timePassed_ || p_.rest.running();
 	if (timePassed_ && !p_.rest.running() && (screens_.top() == nullptr || screens_.top() == &p_.rest))
 		running = restage() && running;
+	followersSpeak();
 	now_ = GameClock::now();
 	updateWorld(static_cast<float>(now_ - last_) / 1000.f, now_);
 	return running;
@@ -1237,7 +1283,9 @@ void Exploration::updateWorld(float seconds, int now) {
 	updateSoundscape(seconds);
 	animals_.update(p_.fight.state().monsters(), partySpot(), g.time, world, soundscape_);
 	fallAndWake(seconds);
-	say(questGoalsMet(p_.tables, p_.partyTables, g, [&](const auto& ids) { return p_.fight.state().cleared(ids); }));
+	say(questGoalsMet(p_.tables, p_.partyTables, g, [&](const auto& ids, const std::string& keys) {
+		return p_.fight.state().cleared(ids, keys);
+	}));
 	last_ = now;
 	updateMarks();
 	updateMovers(seconds);
@@ -1385,14 +1433,28 @@ void Exploration::updateMovers(float seconds) {
 			ui::message(std::format("Locked: it takes the {}", key->name));
 }
 
-// The region's edge asks to travel on (plan map-links); a thing coming in reach says what it is (reach.h).
-void Exploration::updateHints() {
+// The region's edge asks to travel on (plan map-links), or the follower it wants says what is missing (plan
+// fort-steward).
+void Exploration::watchEdges() {
+	const Outdoors* out = outdoors();
+	if (out == nullptr || p_.links.open())
+		return;
 	const Camera& cam = p_.game.cam;
 	const QuestDone done = [this](const std::string& quest) { return questDone(p_.game.party, quest); };
-	if (const Outdoors* out = outdoors(); out != nullptr && !p_.links.open())
-		if (const std::optional<Side> side = edgeWatch_.update(out->region, cam.body.x, cam.body.z, done))
-			if (const std::optional<Trip> over = tripOver(out->region, *side, cam.body.x, cam.body.z, cam.yawDeg, done))
-				p_.links.askTravel(*over, mapTitle(siblingMap(p_.game.mapDir, over->map)));
+	const std::optional<Side> side = edgeWatch_.update(out->region, cam.body.x, cam.body.z, done);
+	if (!side)
+		return;
+	const RegionEdge& edge = out->region.text.edges[static_cast<size_t>(*side)];
+	if (const std::string missing = escortMissing(edge, p_.tables, p_.game.party); !missing.empty())
+		ui::message(missing);
+	else if (const std::optional<Trip> over = tripOver(out->region, *side, cam.body.x, cam.body.z, cam.yawDeg, done))
+		p_.links.askTravel(*over, mapTitle(siblingMap(p_.game.mapDir, over->map)));
+}
+
+// The edges; a thing coming in reach says what it is (reach.h).
+void Exploration::updateHints() {
+	const Camera& cam = p_.game.cam;
+	watchEdges();
 	if (const Outdoors* out = outdoors()) { // plan reputation
 		const SacredForest* sacred = sacredForestAt(out->region.text, cam.body.x, cam.body.z);
 		if (sacred != nullptr && sacred != sacredNear_)

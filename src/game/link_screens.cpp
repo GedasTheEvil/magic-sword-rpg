@@ -46,7 +46,7 @@ Talker LinkScreens::talker() const {
 		tables_ != nullptr ? servicesOf(*tables_, building_, *who) : nullptr,
 		faction_ != nullptr ? std::string_view(*faction_) : std::string_view{},
 		time_ != nullptr ? time_->minutes : 0.0,
-		mapDir_ != nullptr ? mapName(*mapDir_) : std::string_view{}
+		mapDir_ != nullptr ? mapName(*mapDir_) : std::string{}
 	};
 }
 
@@ -94,6 +94,15 @@ void LinkScreens::openTalk(const NpcRow& person) {
 	people_ = {&person};
 	pick(0);
 	setOptions();
+}
+
+void LinkScreens::openQuest(const NpcRow& person, const std::string& quest) {
+	openTalk(person);
+	const auto tile = std::ranges::find_if(choices_, [&](const TalkOption& o) {
+		return o.kind == TalkOption::Kind::Quest && o.id == quest;
+	});
+	if (tile != choices_.end())
+		static_cast<void>(chooseTalk(static_cast<int>(tile - choices_.begin())));
 }
 
 void LinkScreens::askTravel(const Trip& trip, const std::string& place) {

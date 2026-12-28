@@ -695,7 +695,8 @@ open to change). `hirelings.tsv`: a profession's fee, share and work; a person w
   whether to send them home; then they stand at their old place again. The fee is not paid back.
 * **Quest followers:** in a talk file, right under a topic: `follow ID` makes a person join, `stays ID X Z` leaves them
   at that place of the map for good, `needs follower:ID` gates on them. "Following: ..." stands in the quest log
-  (Awards page). No content uses them yet.
+  (Awards page). A quest's `joins NPC` does the same from its reward on. First use: the steward Mantrimas
+  ([Quests](#quests), The steward).
 
 ## Combat
 
@@ -1371,7 +1372,9 @@ leaves at any hour.
 granted yet is not offered. An edge (`edge SIDE REGION DAYS needs QUEST`) or a coach route (`REGION STABLE DAYS GOLD
 WEEKDAYS needs QUEST`) names the quest that opens it: until that quest is done there is no prompt, no name on the map, no tile
 and no message, as if there were no neighbour. Opened, it stays open (the quests done are saved). First use: the way to
-Vilkakalnis, the party's own land (`dukes_errand`): Pagirys' east edge.
+Vilkakalnis, the party's own land (`steward_roof`): Pagirys' east edge. Behind `needs`, an edge can ask for company
+(plan fort-steward): `with NPC` following and `carrying ITEM` in the packs, `until QUEST` is done; else that person (or
+the message line, when they are not there) says what is missing, and nobody leaves.
 
 **Plots and stages** (plan map-stages; the user, 2026-12-26: the party builds a village and a fort at Vilkakalnis, a building
 takes 5 to 30 days, a raid can burn it). Map content that follows the story, on regions only:
@@ -1382,6 +1385,8 @@ takes 5 to 30 days, a raid can burn it). Map content that follows the story, on 
   [plot_buildings.tsv](../content/tables/plot_buildings.tsv); one of each on a map; a `fixed` plot takes its own alone. A craftsman set for the
   building is the only one inside; none set: whoever npcs.tsv puts there.
 * `from QUEST` and `until QUEST` at the end of a `decor`, `monster`, `walker` or `door` line: there once the quest is done, until it is done.
+* `camp MODEL from QUEST` at the end of a `plot` line (plan fort-steward): from that quest on the decor model stands there in the ruin's
+  place, a camp, until a building is ordered: the plot stays free for it. By a camp the party rests and waits, enemies near or not.
 * What stands changes when the party arrives or has let time pass (a rest, a wait, a night at an inn), never before its eyes: the map is then
   loaded anew round it, so the boxes, the walk grid and the monsters' ways follow. Orders and raids come with the fort's plans; the rules are
   `orderBuilding` and `burnPlot` (`src/world/map_stages.h`).
@@ -1398,7 +1403,7 @@ the agent's, open to change): the party's own land, east of Pagirys, 5 days on f
   with a burnt palisade on its rampart, one ramp along its south flank (9 degrees; walked, never jumped) to one gate, the old hall on top. Burnt
   35 years ago: black beams, moss, birches inside the houses, no ash.
 * **Plots** (all empty now, the ground level and kept clear by `decor.py`): `village_west`, `village_road`, `village_north`, `village_east`, `fort_west`,
-  `fort_south`, `fort_east` for any building; `dwelling` on the hilltop; `church` by the village, on the burnt holy building's place. The tent's place: 226 308.
+  `fort_south`, `fort_east` for any building; `dwelling` on the hilltop; `church` by the village, on the burnt holy building's place. The steward's tent stands on `dwelling` until it is built.
   `fixed` is added to `dwelling` and `church` by the plans that bring their buildings.
 * **Who holds it.** The village (easy at level 9): rats, bats, three diggers. The ramp, the gate, the yard and the hall (fair, a rest between two
   fights): diggers, fighters, smiths, the headman. By the mine's mouth two diggers and a fighter. Wolves in the north-east. Every enemy has a key that begins
@@ -1824,7 +1829,8 @@ line "New quest: ..."); given, its goal not met: the waiting text; met: the rewa
 gold, 150 experience each, Healing potion"); done: the done text again, nothing more. Goals: `bring ITEM N...` (the
 grids hold them; taken at the reward) or `kill MAP [MONSTER...]` (no monster of those ids, none named: any, lives on
 that map while the party is there; met once, it stays met, even before the quest is given: "Quest goal met: back to
-Vaidotas"). Rewards: gold to the purse, experience to each member not dead (MM's, no split), an item to the selected
+Vaidotas"). Plan fort-steward adds: `clear MAP KEY* [MONSTER...]`, a `kill` for the monsters whose key in region.map begins so (one
+place of a map); `show ITEM N...`, a `bring` that takes nothing; `raise ITEM MAP PLOT`, the item put up on that plot with Space, which pays at once. Rewards: gold to the purse, experience to each member not dead (MM's, no split), an item to the selected
 one's grid or the next one's with room (none anywhere: refused, nothing taken: "No room for the Bow: make room
 first"), the award to all four. The log: "Current quests" on top of the Awards page, the quests given and not done,
 their log line; a right-click its offer. Done ones move to the page's Quests group (their award).
@@ -1899,6 +1905,18 @@ back (a stage of its own, 500 experience, +1 with the Balts). In `quests.tsv`: `
 given and not done; `with
 QUEST`: taken together with that quest, no tile of its own before; `gives ITEM...`: handed over when it is taken (no
 room for all of it: not taken, "No room for the Letter to Skirmantas: make room first").
+
+**The steward** (the user, 2026-12-26 and 2026-12-28; plan [fort-steward](plan/fort-steward.feature.md); his name, the words and the
+numbers are the agent's). Mantrimas, a dry, proud townsman, stands in the duke's hall from the errand on. With the deed he is the party's, and asks:
+* "A roof for the steward": a folded tent, shown, kept by the party (Saulius in Kernavė, 200 gold, one at a time; not for sale, not thrown away).
+  500 experience, and he follows: no share, no hireling's slot. The road to Vilkakalnis opens, only with him and the tent until it stands.
+* "The way up", given on arrival (he speaks up himself): every `fort_*` enemy dead. 500 gold, 2000 experience.
+* "The tent": put up on the hilltop, on the plot `dwelling`. 500 experience; he stays there, the road is open for good.
+* "The village", asked for at the tent: every nykštukas of `village_*` dead, not the rats and bats. 300 gold, 1500 experience; a rest on the land eats
+  1 food from then on.
+
+A place cleared before it is asked for is paid at once. His next quests (engineers, guards, buildings) are plan
+[fort-buildings](plan/fort-buildings.feature.draft.opus.md); he does not speak of them. A follower offers a map's quest only on that map.
 
 ## Reputation
 
@@ -2022,7 +2040,7 @@ Implemented 2026-12-15 (plan calendar): day 1 is 25 May 1250; the real months, n
 highest at 12:20 at midwinter, 13:20 at midsummer (a smooth turn between, the user's clock: up 4:38 to 22:01 at
 midsummer, 8:45 to 15:54 at midwinter). Dawn and dusk: 45 minutes either side of sunrise and sunset; noon an hour
 either side of the sun's highest. The party's food is days (the user, 2026-12-28; plan food-as-days), whoever eats:
-a day on foot eats 1, a rest 1 in a region, 2 in a hostile one (`hostile`, [Maps](#maps): Vilkakalnis today), 3 in an
+a day on foot eats 1, a rest 1 in a region, 2 in a hostile one (`hostile`, [Maps](#maps): Vilkakalnis until its village is cleared), 3 in an
 indoor map; a hired cook makes a rest eat 1 less, never below 1. A new party has 5. A tavern fills the store up to its
 days ([Trade](#trade)). A rest heals every one of them to full health and mana and clears weak, afraid and unconscious; no rest or wait with a
 hostile monster within 30 m or any chasing the party. The rest screen runs the clock at 160 game minutes a real second

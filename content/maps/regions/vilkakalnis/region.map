@@ -11,10 +11,9 @@
 # After it (terrain.py's grids, by a one-off script not kept): the stream made knee deep, the old plough ridges, the hill with its rampart,
 # the ramp, the mine's yard and its two spoil heaps, the church's knoll, the camp's hollow, a level place for each plot; surfaces
 # again by height and slope, then the forest floor, the road, the trails.
-# Kept free for later plans: the tent's place on the green's south side (226 308, 13 x 13 m, level, its front to the south; plan
-# fort-steward); the ground before the mine's mouth, which gets its `door` line from plan vilkakalnis-mine; every plot's front; the ramp.
+# Kept free for later plans: the ground before the mine's mouth, which gets its `door` line from plan vilkakalnis-mine; every plot's front; the ramp.
 region vilkakalnis
-hostile # a rest eats 2 food (plan food-as-days); no quest clears it yet (plan fort-steward)
+hostile until fort_village # a rest eats 2 food (plan food-as-days) until the village is cleared (plan fort-steward)
 title Vilkakalnis
 music dungeon_2 # plan map-music
 ambience nature # birds, crickets, wind by the place, the hour and the season (plan nature-ambience)
@@ -36,7 +35,8 @@ start 24 252 yaw 270
 
 sound river 196 0 radius 5 path 172,52;150,116;176,170;166,222;172,280;186,330;222,366;280,398;330,430;346,452;354,511 # the Vilkupis
 
-# The road back to Pagirys (its `edge east vilkakalnis 5`, locked until the duke's errand is done).
+# The road back to Pagirys (its `edge east vilkakalnis 5`, locked until the steward has his tent, passed with both until it
+# stands: plan fort-steward).
 edge west pagirys 5
 
 # ---- the plots (plan map-stages; ruins until the steward's plans build on them). Seven take any building: four in the village, three in the
@@ -47,7 +47,8 @@ plot village_road 207 243 yaw 35
 plot village_north 233 242 yaw 357
 plot village_east 256 288 yaw 246
 plot church 284 312 yaw 237
-plot dwelling 356 163 yaw 355
+# The hilltop's: the steward's tent stands on it from the quest "The tent" until something is built there (plan fort-steward).
+plot dwelling 356 163 yaw 355 camp steward_tent from fort_tent
 plot fort_west 326 186 yaw 94
 plot fort_south 350 202 yaw 167
 plot fort_east 379 168 yaw 303

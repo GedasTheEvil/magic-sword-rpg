@@ -80,6 +80,8 @@ class LinkScreens : public Screen {
 	void openBuilding(const std::string& id);
 	// A walker's talk box (plan village-walkers).
 	void openTalk(const NpcRow& person);
+	// The same, the quest's tile taken at once: a quest follower speaks up (plan fort-steward).
+	void openQuest(const NpcRow& person, const std::string& quest);
 	void askTravel(const Trip& trip, const std::string& place);
 	[[nodiscard]] bool open() const { return kind_ != Kind::None; }
 	[[nodiscard]] bool travelPrompt() const { return kind_ == Kind::Travel; }

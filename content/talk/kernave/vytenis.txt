@@ -35,6 +35,13 @@ three of them are prices.
 
 Nobody promised me anything, and nobody threatened me either. That is a good year, for a duke with three such neighbours.
 
+topic steward Your steward
+needs quest:dukes_errand:done
+Mantrimas kept my granaries for twenty years. He is proud, he complains, and he is never wrong by more than a sack. The
+road to your hill is for him and for those who go with him: I want somebody there who can count.
+
+He says he does not go without a tent. I told him that you would not either.
+
 topic lands The hill fort
 Up and down the rivers stand the hill forts of the old days. Many lie empty since the wars; the forests have
 climbed their slopes. One of them, and the land round it, I keep for those who prove themselves worthy.

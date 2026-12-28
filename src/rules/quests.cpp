@@ -1,6 +1,7 @@
 #include "quests.h"
 #include "../core/paths.h"
 #include "awards.h"
+#include "hirelings.h"
 #include "reputation.h"
 #include "../world/tsv.h"
 #include "../world/item_row.h"
@@ -107,16 +108,44 @@ std::optional<QuestGoal> parsePieces(const std::vector<std::string>& words, std:
 	return goal;
 }
 
-// `bring ITEM N [ITEM N]...`, `kill MAP [MONSTER]...` or `pieces ...`; none with the reason in `why`.
+// `clear MAP KEY* [MONSTER]...` or `raise ITEM MAP PLOT` (plan fort-steward); none with the reason in `why`.
+std::optional<QuestGoal> parsePlaceGoal(const std::vector<std::string>& words, std::string& why) {
+	QuestGoal goal;
+	if (words[0] == "raise") {
+		if (words.size() != 4) {
+			why = "raise wants an item, a map and its plot (raise folded_tent vilkakalnis dwelling)";
+			return std::nullopt;
+		}
+		goal.kind = QuestGoal::Kind::Raise;
+		goal.items.emplace_back(words[1], 1);
+		goal.map = words[2];
+		goal.plot = words[3];
+		return goal;
+	}
+	if (words.size() < 3 || words[2].size() < 2 || !words[2].ends_with('*')) {
+		why = "clear wants a map and the start of its keys (clear vilkakalnis fort_*)";
+		return std::nullopt;
+	}
+	goal.kind = QuestGoal::Kind::Kill;
+	goal.map = words[1];
+	goal.keys = words[2].substr(0, words[2].size() - 1);
+	goal.monsters.assign(words.begin() + 3, words.end());
+	return goal;
+}
+
+// `bring ITEM N [ITEM N]...`, `show ...` as it, `kill MAP [MONSTER]...`, a place's (parsePlaceGoal) or `pieces ...`;
+// none with the reason in `why`.
 std::optional<QuestGoal> parseGoal(std::string_view text, std::string& why) {
 	const std::vector<std::string> words = wordsOf(text);
 	QuestGoal goal;
 	if (!words.empty() && words[0] == "pieces")
 		return parsePieces(words, why);
-	if (!words.empty() && words[0] == "bring") {
-		goal.kind = QuestGoal::Kind::Bring;
+	if (!words.empty() && (words[0] == "clear" || words[0] == "raise"))
+		return parsePlaceGoal(words, why);
+	if (!words.empty() && (words[0] == "bring" || words[0] == "show")) {
+		goal.kind = words[0] == "show" ? QuestGoal::Kind::Show : QuestGoal::Kind::Bring;
 		if (words.size() < 3 || words.size() % 2 == 0) {
-			why = "bring wants ITEM N pairs (bring chanterelle 5 bilberry 5)";
+			why = "bring and show want ITEM N pairs (bring chanterelle 5 bilberry 5)";
 			return std::nullopt;
 		}
 		for (size_t i = 1; i + 1 < words.size(); i += 2) {
@@ -137,7 +166,9 @@ std::optional<QuestGoal> parseGoal(std::string_view text, std::string& why) {
 		goal.monsters.assign(words.begin() + 2, words.end());
 		return goal;
 	}
-	why = "a goal is `bring ITEM N...`, `kill MAP [MONSTER]...` or `pieces NAME WHAT | NAME WHAT...`";
+	why =
+		"a goal is `bring ITEM N...`, `show ITEM N...`, `kill MAP [MONSTER]...`, `clear MAP KEY* [MONSTER]...`, `raise "
+		"ITEM MAP PLOT` or `pieces NAME WHAT | NAME WHAT...`";
 	return std::nullopt;
 }
 
@@ -259,6 +290,10 @@ std::string reward(
 	for (const auto& [whose, by] : moved)
 		if (const std::string text = changeReputation(tables, party, whose, by); !text.empty())
 			message += ". " + text;
+	if (const NpcRow* who = tables.npc(quest.joins)) { // plan fort-steward
+		follow(party, who->id);
+		message += ". " + who->name + " joins";
+	}
 	return message;
 }
 
@@ -362,7 +397,8 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 									 {"promote"}, // plan promotion-quests
 									 {"part"},		  {"with"}, // plan dukes-errand
 									 {"gives"},		  {"during"}, // plan errand-gifts
-									 {"path"}}; // plan path-choice
+									 {"path"}, // plan path-choice
+									 {"joins"}}; // plan fort-steward
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
 	std::vector<QuestRow> rows;
@@ -414,6 +450,7 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 		q.with = r.id("with");
 		q.gives = r.ids("gives");
 		q.during = r.id("during");
+		q.joins = r.id("joins");
 		if (r.rowOk() && std::ranges::contains(rows, q.id, &QuestRow::id))
 			r.error("id", "'" + q.id + "' again");
 		if (r.rowOk())
@@ -442,7 +479,7 @@ void checkQuests(
 			for (const auto& [item, n] : p.items)
 				if (tables.item(item) == nullptr)
 					e.add(q.line, "goal: no item '" + item + "' in items/");
-		if (q.goal.kind == QuestGoal::Kind::Kill && !std::filesystem::is_directory(Paths::findDir(mapsDir, q.goal.map)))
+		if (!q.goal.map.empty() && !std::filesystem::is_directory(Paths::findDir(mapsDir, q.goal.map)))
 			e.add(q.line, "goal: no map '" + q.goal.map + "' in " + mapsDir);
 		for (const std::string& m : q.goal.monsters)
 			if (tables.monster(m) == nullptr)
@@ -469,6 +506,8 @@ void checkQuests(
 			e.add(q.line, "during: no other quest '" + q.during + "' in quests.tsv");
 		if (needsItself(partyTables, q))
 			e.add(q.line, "needs: '" + q.id + "' needs itself, by way of its needs");
+		if (const NpcRow* who = tables.npc(q.joins); !q.joins.empty() && (who == nullptr || who->model.empty()))
+			e.add(q.line, "joins: no person '" + q.joins + "' with a model in npcs.tsv");
 		if (!q.item.empty() && tables.item(q.item) == nullptr)
 			e.add(q.line, "item: no item '" + q.item + "' in items/");
 	}
@@ -485,6 +524,12 @@ void checkEdgeQuests(
 	for (const RegionEdge& edge : region.text.edges)
 		if (!edge.needs.empty() && partyTables.quest(edge.needs) == nullptr)
 			e.add(edge.line, "edge: needs: no quest '" + edge.needs + "' in quests.tsv");
+	for (const RegionEdge& edge : region.text.edges) // plan fort-steward
+		if (!edge.until.empty() && partyTables.quest(edge.until) == nullptr)
+			e.add(edge.line, "edge: until: no quest '" + edge.until + "' in quests.tsv");
+	for (const PlacedPlot& p : region.text.plots)
+		if (!p.camp.empty() && partyTables.quest(p.campFrom) == nullptr)
+			e.add(p.line, "plot " + p.id + ": from: no quest '" + p.campFrom + "' in quests.tsv");
 	const HeaderValue& hostile = region.text.header.hostile; // plan food-as-days
 	if (!hostile.value.empty() && partyTables.quest(hostile.value) == nullptr)
 		e.add(hostile.line, "hostile: until: no quest '" + hostile.value + "' in quests.tsv");
@@ -541,7 +586,7 @@ QuestStep questStep(const Party& party, const QuestRow& quest) {
 	if (it->second.done)
 		return QuestStep::Done;
 	bool met = it->second.met;
-	if (quest.goal.kind == QuestGoal::Kind::Bring)
+	if (quest.goal.kind == QuestGoal::Kind::Bring || quest.goal.kind == QuestGoal::Kind::Show)
 		met = std::ranges::all_of(quest.goal.items, [&](const auto& want) {
 			return countInGrids(party, want.first) >= want.second;
 		});
@@ -696,27 +741,28 @@ QuestTalk talkQuest(
 	case QuestStep::Ready:
 		break;
 	}
-	// The reward: its item first, refused without room before anything is taken.
+	// The reward: its item first, refused without room before anything is taken. What is only shown stays (plan
+	// fort-steward).
+	const bool takes = quest.goal.kind != QuestGoal::Kind::Show;
+	const auto takeGoal = [&](Party& from) {
+		for (const auto& [id, n] : quest.goal.items)
+			if (takes)
+				takeFromGrids(from, id, n);
+	};
 	if (const ItemRow* item = tables.item(quest.item)) {
 		// The bring goal's items leave the grids first: their cells may be the item's room.
 		Party after = party;
-		for (const auto& [id, n] : quest.goal.items)
-			takeFromGrids(after, id, n);
+		takeGoal(after);
 		if (putInGrids(tables, after, selected, *item, cells(*item)) < 0)
 			return {quest.waiting, "No room for the " + item->name + ": make room first"};
 		party = std::move(after);
 	} else
-		for (const auto& [id, n] : quest.goal.items)
-			takeFromGrids(party, id, n);
+		takeGoal(party);
 	return {quest.done, reward(tables, partyTables, party, quest, quest.experience, faction)};
 }
 
-std::vector<const QuestRow*> markKills(
-	const PartyTables& tables,
-	Party& party,
-	std::string_view map,
-	const std::function<bool(const std::vector<std::string>&)>& cleared
-) {
+std::vector<const QuestRow*>
+markKills(const PartyTables& tables, Party& party, std::string_view map, const Cleared& cleared) {
 	std::vector<const QuestRow*> met;
 	for (const QuestRow& q : tables.quests) {
 		if (q.goal.kind != QuestGoal::Kind::Kill || q.goal.map != map)
@@ -724,10 +770,26 @@ std::vector<const QuestRow*> markKills(
 		const auto it = party.quests.find(q.id);
 		if (it != party.quests.end() && it->second.met)
 			continue;
-		if (cleared(q.goal.monsters)) {
+		if (cleared(q.goal.monsters, q.goal.keys)) {
 			party.quests[q.id].met = true;
 			met.push_back(&q);
 		}
 	}
 	return met;
+}
+
+bool questItemSpare(const PartyTables& tables, const Party& party, const ItemRow& item) {
+	if (item.kind != ItemKind::Quest)
+		return false;
+	if (countInGrids(party, item.id) > 0)
+		return true;
+	bool asked = false;
+	for (const QuestRow& q : tables.quests) {
+		if (!std::ranges::contains(q.goal.items, item.id, &std::pair<std::string, int>::first))
+			continue;
+		if (!questDone(party, q.id))
+			return false;
+		asked = true;
+	}
+	return asked;
 }

@@ -1,4 +1,5 @@
 #include "exploration.h"
+#include "../rules/camp.h"
 #include "../world/people_row.h"
 #include "../world/walkers.h"
 #include <algorithm>
@@ -103,6 +104,12 @@ const std::array<ReachTarget, REACH_TARGETS>& Exploration::reachTargets() {
 				[](const Exploration& e, int plant) {
 					return plantHint(e.p_.game.party, e.p_.game.forage.spots()[static_cast<size_t>(plant)]);
 				},
+		},
+		{
+			.kind = ReachKind::Camp, // plan fort-steward
+			.inReach = [](const Exploration& e) { return e.campHere() != nullptr ? 0 : -1; },
+			.use = [](Exploration& e, int) { e.putUpCamp(); },
+			.hint = [](const Exploration& e, int) { return campHint(e.p_.tables, *e.campHere()); },
 		},
 		{
 			.kind = ReachKind::Switch, // plan map-movers

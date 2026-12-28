@@ -219,7 +219,7 @@ TEST_CASE(
 		REQUIRE(e != edges.end());
 		return *e;
 	};
-	CHECK(to(*pagirys, "vilkakalnis").needs == "dukes_errand");
+	CHECK(to(*pagirys, "vilkakalnis").needs == "steward_roof"); // plan fort-steward
 	CHECK(to(*pagirys, "vilkakalnis").days == 5);
 	CHECK(to(vilkakalnis().region, "pagirys").needs.empty());
 	CHECK(to(vilkakalnis().region, "pagirys").days == 5);

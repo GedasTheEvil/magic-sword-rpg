@@ -613,7 +613,7 @@ void foldSetup() {
 			break;
 		}
 		default: // give, without, wear, spell, quick, reputation, path: giveItems; award, know, forget, quest, gold,
-				 // food, health, hire, follow: grantAwards; visited: markVisited; plot: setPlots
+				 // food, health, hire, follow: grantAwards; visited: markVisited; plot: setPlots; cleared: setCleared
 			break;
 		}
 	}
@@ -783,6 +783,31 @@ void markVisited(const Tables& tables, GameState& game, std::vector<std::string>
 				else
 					arrive(state, nullptr, day);
 			}
+}
+
+void setCleared(const Tables& tables, GameState& game, std::vector<std::string>& errors) {
+	std::optional<Region> region;
+	for (size_t i = 0; i < gRun.script.setupEnd; i++) {
+		const Command& c = gRun.script.commands[i];
+		if (c.cmd != Cmd::Cleared)
+			continue;
+		if (!region)
+			region = loadRegion(game.mapDir, tables, errors);
+		if (!region)
+			return;
+		bool any = false;
+		std::map<std::string, int> ordinals;
+		for (const PlacedMonster& m : region->text.monsters) {
+			const std::string key = lineKey(ordinals, m.id, m.key);
+			if (!key.starts_with(c.word))
+				continue;
+			any = true;
+			for (int n = 0; n < m.count; n++)
+				game.maps[mapName(game.mapDir)].kills[groupKey(key, n)] = {.x = m.x, .z = m.z, .looted = true};
+		}
+		if (!any)
+			errors.push_back(std::format("{} line {}: {}: no monster of that key", gRun.path, c.line, c.text));
+	}
 }
 
 void setPlots(const Tables& tables, GameState& game, std::vector<std::string>& errors) {

@@ -22,6 +22,7 @@ enum class ReachKind : std::uint8_t {
 	Chest,
 	Trap, // on the floor, seen
 	Plant, // a lying item too
+	Camp, // a place to put a tent up (plan fort-steward)
 	Switch, // the use key asks every mover then (UseMover)
 	SecretDoor, // a mover: only its hint is its own
 	SpellMark, // never used, struck by a spell: no row in the list, only its number in NearThings (updateMarks)
@@ -38,6 +39,7 @@ constexpr std::array HINT_ORDER = {
 	ReachKind::Chest,
 	ReachKind::Trap,
 	ReachKind::SecretDoor,
+	ReachKind::Camp,
 };
 
 // The number of the thing of each kind that is near; -1: none. Its hint is said as it comes near.

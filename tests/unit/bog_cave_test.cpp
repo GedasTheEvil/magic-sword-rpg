@@ -141,7 +141,7 @@ TEST_CASE("bog-cave: a `kill bog-cave` goal is met once every one of its dead is
 
 	const IndoorMap map = cave();
 	Monsters monsters(MonsterGround(map), tables(), {}, 1);
-	const auto cleared = [&](const std::vector<std::string>& ids) {
+	const auto cleared = [&](const std::vector<std::string>& ids, const std::string& /*keys*/) {
 		CHECK(ids.empty()); // any monster of the map
 		return std::ranges::none_of(monsters.all, &Monster::alive);
 	};

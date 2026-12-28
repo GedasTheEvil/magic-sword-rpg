@@ -344,6 +344,7 @@ GameState NewGameState(const Session& s, Party party, const Camera& start) {
 	Scenario::markVisited(s.tables, game, s.errors);
 	arrive(game.maps[mapName(game.mapDir)], nullptr, game.time.day()); // plan region-monster-reset: nothing dead yet
 	Scenario::setPlots(s.tables, game, s.errors);
+	Scenario::setCleared(s.tables, game, s.errors);
 	return game;
 }
 

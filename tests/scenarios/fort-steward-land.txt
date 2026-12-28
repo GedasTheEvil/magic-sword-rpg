@@ -1,0 +1,66 @@
+# Plan fort-steward: from the road to the hill with the steward: he asks for the way up, it is cleared (the last by the debug
+# key), the tent goes up on the hilltop, the party sleeps by it with an enemy near, and the village's quest is taken.
+map vilkakalnis
+size 960x540
+at 340 176
+face 60
+quest answer_call done
+quest dukes_errand done
+quest steward_roof done
+follow mantrimas
+give 1 folded_tent
+cleared fort_ramp
+cleared fort_gate
+cleared fort_gate_smith
+cleared fort_diggers
+cleared fort_yard_smith
+cleared fort_hall
+gold 0
+time 11:00
+weather clear
+wait 2
+expect screen == talk
+expect npc == mantrimas
+expect topic == fort_way
+expect quests == 1
+shot way
+key Escape
+wait 1
+kill
+wait 5
+expect screen == talk
+expect topic == fort_way
+expect gold == 500
+shot clear
+key Escape
+wait 3
+expect screen == talk
+expect topic == fort_tent
+shot tent-asked
+key Escape
+wait 1
+go 354 168
+face 340
+wait 2
+shot before
+use
+wait 5
+expect screen == talk
+expect topic == fort_tent
+expect following == 0
+expect items 1 == 4
+shot raised
+tile fort_village
+wait 1
+expect topic == fort_village
+shot village
+key Escape
+wait 2
+go 350 176
+face 330
+wait 2
+shot tent
+expect quests == 1
+go npc mantrimas
+wait 1
+shot steward

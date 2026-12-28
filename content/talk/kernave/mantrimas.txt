@@ -1,0 +1,52 @@
+# Mantrimas, the party's steward (plan fort-steward; game-lore.md, Vilkakalnis): a townsman of Kernavė, dry, proud, good at
+# the work. He waits in the duke's hall from the errand on, follows the party with his tent and stays by it on the hill of
+# Vilkakalnis. His quests: quests.tsv. He promises nothing the game does not have yet.
+admit quest:dukes_errand
+
+greeting
+needs quest:fort_village:done
+Good, you are back. Nothing burned, nothing was stolen, and I have it in writing.
+
+greeting
+needs quest:fort_tent:done
+Wipe your boots. I know it is a tent. Wipe them all the same.
+
+greeting
+needs quest:steward_roof
+You are back. I am looking at your packs, and I am hoping.
+
+greeting
+needs quest:dukes_errand:done
+So you are the lords of Vilkakalnis. Mantrimas, your steward. The duke says I will like it there. The duke has a bed.
+
+greeting
+Mantrimas. I count the duke's grain, and I am told I may soon count somebody else's. Nobody tells me whose.
+
+topic work A steward's work
+I know what comes in, what goes out, and who says it went out when it did not. Twenty years I kept the granaries under
+this hill, and in twenty years I was wrong by one sack. I still think about it.
+
+topic roof The tent
+needs quest:dukes_errand:done
+I was born in Kernavė, in a house with a door that shuts. My father was a townsman and his father too. Other people sleep in
+the forest and tell stories about it afterwards. I have heard the stories.
+
+topic hill The hill
+needs quest:fort_tent:done
+Whoever chose this place could count. One way up, and you see for half a day who is on it. Then it burned, and nobody
+wrote down why. That is what I cannot forgive them.
+
+topic mine The door in the hill
+needs quest:fort_tent:done
+There is a plank door in the hill's north foot, and nykštukai before it with sacks. It is neither the fort nor the village, so
+I keep it on a page of its own.
+
+topic buckle The foreign buckle
+needs quest:fort_tent:done item:foreign_buckle
+I kept a market's toll books, and every smith's work came past me. Not this. And it has not lain in the rain for thirty-five
+years, or for five. Somebody was here, not long ago, and did not come to say good day.
+
+topic scroll The scroll
+needs quest:fort_tent:done item:foreign_scroll
+I read Baltic and Olden, and I can tell an Order's letter from a Slavic one across a table. This I cannot even hold the right way
+up. A headman of the nykštukai kept it with his gold, so somebody gave it to him or left it behind. Put it away, please.

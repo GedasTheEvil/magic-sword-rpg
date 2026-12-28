@@ -31,7 +31,7 @@ struct Talker {
 	// nobody's.
 	std::string_view faction = {};
 	double now = 0.0; // the clock's game minutes: a donation's window, how long a night is
-	std::string_view map = {}; // its folder's name: where a follower stays (plan hirelings)
+	std::string map = {}; // its folder's name: where a follower stays (plan hirelings)
 };
 
 // `building` when `person`, on its screen, gives its services (Heal, Donate, Cure, Steam); null for everyone after its

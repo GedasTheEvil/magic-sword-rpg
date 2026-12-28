@@ -1,6 +1,6 @@
 # The steward, the folded tent and the first camp
 
-Status: draft 2026-12-26, size M, needs [vilkakalnis-region](solved/vilkakalnis-region.feature.md) first.
+Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-26, size M, needs [vilkakalnis-region](solved/vilkakalnis-region.feature.md) first.
 
 ## Idea
 
@@ -42,7 +42,22 @@ The user, 2026-12-28, the order on the map (it replaces the tent on the village 
 * Tests: no road without the steward, none without the tent, open once it stands; follow, stay, the old save; no tent before the way is clear; the village's quest not offered before the tent
   stands, done with the rats and bats alive, paid at once when the nykštukai died before. Docs: design.md (Quests, Hired help), game-lore.md ("The order of things": the fort's way, the tent, then the village).
 
+## Built (2026-12-28, the agent's choices)
+
+* The steward is Mantrimas (`mantrimas`), in the duke's hall from the errand on; his quest comes with the errand done. Portrait and walker of his own.
+* Quest one's goal is `show folded_tent 1`, not `bring`: nothing is taken, the party carries the tent. He follows by the quest's `joins mantrimas`
+  and stays by the tent's quest, so no talk line `follow` or `stays` is used.
+* Putting the tent up is a quest of its own between the two clearings, "The tent" (`raise folded_tent vilkakalnis dwelling`, 500 experience): its
+  line in the log says what to do, and its end is what opens the road, the camp and the village's quest. No new save data.
+* The clearings: `clear MAP KEY* [MONSTER...]`. A follower speaks up by himself on arrival and when the goal is met: there is no other way to talk to him.
+* The edge: `needs steward_roof with mantrimas carrying folded_tent until fort_tent`. The plot: `camp steward_tent from fort_tent` (the guards' tent model).
+* Saulius hides the tent while the party has one and once it stands; two a week.
+* The tent is put up with Space on the old foundations, not from the packs.
+* `Talker::map` was a view of a dead string (plan hirelings; nothing had used it): now a string.
+
 ## Play-test
 
-* The duke's hall with the three answers: the deed and the steward, who will not go without a tent. Buy one at Saulius', come back: the steward joins. 
-* A second script on the ramp with the steward and the tent, the way all but clear: finish it, put the tent up on the hilltop, take the village's quest.
+* `fort-steward`: give Vytenis the three answers: the deed, and the steward Mantrimas, who will not go without a tent. Buy one at Saulius' in the market
+  house, come back: he comes along.
+* `fort-steward.fort`: at the fort's gate with the steward and the tent, the way half clear. Kill the rest, up to the headman in the old hall: he pays
+  and asks for the tent. Put it up on the old foundations (Space), look at it, sleep by it (R), take the village's quest.

@@ -1,0 +1,19 @@
+# Plan fort-steward: the road to Vilkakalnis with the steward and no tent: he says what is missing, no prompt; with the tent it
+# is the parked vilkakalnis-region.txt's way.
+map pagirys
+size 960x540
+at 508 250
+face 270
+quest answer_call done
+quest dukes_errand done
+quest steward_roof done
+follow mantrimas
+time 10:00
+weather clear
+wait 2
+hold W 2s
+wait 2
+expect screen == game
+expect map == pagirys
+expect x > 510
+shot missing

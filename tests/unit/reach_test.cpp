@@ -14,6 +14,7 @@ TEST_CASE("reach: the use key asks a corpse first, a switch last") {
 		ReachKind::Chest,
 		ReachKind::Trap,
 		ReachKind::Plant,
+		ReachKind::Camp,
 		ReachKind::Switch,
 	};
 	for (size_t i = 0; i < ORDER.size(); i++)
@@ -28,6 +29,7 @@ TEST_CASE("reach: the hint said last is read: a trap's over a chest's over a pla
 		ReachKind::Chest,
 		ReachKind::Trap,
 		ReachKind::SecretDoor,
+		ReachKind::Camp,
 	};
 	CHECK(std::ranges::equal(HINT_ORDER, ORDER));
 }

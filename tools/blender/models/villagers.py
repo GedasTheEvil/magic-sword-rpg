@@ -159,6 +159,13 @@ ROSTER = {
         face=dict(skin="#d8a684", eye="#4a5a6a", hair="#9a968e", hair_style="short", hair_asset="short01", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.2,
                   cloth=WOAD, trim=LINEN, bg="#4a5468", female=False),
         height=1.76, walker=False),
+    "mantrimas": dict(  # the party's steward (plan fort-steward), about 50: neat greying hair, a moustache he is proud of, well fed; a
+        # townsman's plum coat (madder over woad), a linen collar
+        macros=dict(gender=1.0, age=0.76, muscle=0.36, weight=0.68,
+                    targets={"head/head-round": 0.4, "chin/chin-width-incr": 0.3}),
+        face=dict(skin="#e0b08e", eye="#4e5e52", hair="#6a5846", hair_style="short", hair_asset="short04", beard_asset="rehmanpolanski_moustache_viking", beard="full", brow=1.05,
+                  cloth="#5a3444", trim=LINEN, bg="#77704e", female=False),
+        height=1.74, walker=True, model="steward_1"),
     "budvydas": dict(  # a gate guard, about 30: brown hair, stubble, strong; brown wool, a dark hood
         macros=dict(gender=1.0, age=0.55, muscle=0.78, weight=0.55,
                     targets={"head/head-square": 0.4, "chin/chin-width-incr": 0.3}),

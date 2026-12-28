@@ -76,6 +76,8 @@ void markVisited(const Tables& tables, GameState& game, std::vector<std::string>
 // Its `plot ID BUILDING built|burnt|DAYS` lines (plan map-stages) on the start map's plots, as if ordered before. A
 // plot that may not hold the building is an error.
 void setPlots(const Tables& tables, GameState& game, std::vector<std::string>& errors);
+// The `cleared` lines (plan fort-steward): the start map's monsters whose keys begin so dead and looted.
+void setCleared(const Tables& tables, GameState& game, std::vector<std::string>& errors);
 // The setup's `class N CLASS [LEVEL]` lines (plan tier3-perks): the character at that level (with its experience), then
 // of that classes.tsv row, whole. An unknown row is an error.
 void changeClasses(const PartyTables& tables, Party& party, std::vector<std::string>& errors);

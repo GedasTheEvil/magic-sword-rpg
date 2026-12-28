@@ -176,7 +176,7 @@ TEST_CASE("quest: a reward item with no room keeps the quest ready, nothing take
 	Party party = emptyParty();
 	const QuestRow& q = *partyTables().quest("bat_cave");
 	talk(party, "bat_cave");
-	markKills(partyTables(), party, "bat-cave", [](const auto&) { return true; });
+	markKills(partyTables(), party, "bat-cave", [](const auto&, const std::string&) { return true; });
 	for (int m = 0; m < PARTY_SIZE; m++)
 		give(party, m, "whetstone", GRID_WIDTH * GRID_HEIGHT);
 	const int gold = party.gold;
@@ -192,7 +192,7 @@ TEST_CASE("quest: a kill goal is met on its map once its monsters are all dead, 
 	const QuestRow& q = *partyTables().quest("granary_rats");
 	std::vector<std::string> asked;
 	bool clear = false;
-	const auto cleared = [&](const std::vector<std::string>& ids) {
+	const auto cleared = [&](const std::vector<std::string>& ids, const std::string& /*keys*/) {
 		asked = ids;
 		return clear;
 	};

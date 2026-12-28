@@ -2,7 +2,7 @@
 # id, name: the row; picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel
 # size, 64 a cell); model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the
 # model's; value: gold. text: what it says, read by a right-click (plan invitation-letter): content/texts/<text>.txt.
-# Not sold, not dropped.
+# Not dropped, and no shop buys one; a shop sells one with a value (the folded tent, plan fort-steward) while the party needs it.
 # lies (plan promotion-quests): the decor.tsv row that draws it where a map's `item` line lays it; empty: none does.
 # type (plan item-info-box): the info box's Type where the derived one (the skill, the slot, the kind) is wrong;
 # description: the info box's text, one to three sentences in our own world's voice; every item has one.
@@ -23,3 +23,4 @@ clay_pot	Clay pot							Pot	Quest item: Skirmantas' pot of black clay, with a li
 fire_pot	Pot of embers							Pot	Quest item: Skirmantas' clay pot, full of living embers under ash. The fire of Laumkiemis' oak, for the chief of Medvėgalis.
 foreign_buckle	Foreign buckle						belt_foreign	Clue	Quest item: a bronze buckle on a torn strap, a snake that bites its own tail, one red stone for an eye. No smith from the sea to the Slavic rivers works like this, and the strap has not lain out here for many winters.
 foreign_scroll	Scroll in an unknown tongue					foreign_scroll		Clue	Quest item: a scroll of dark skin on two black sticks, in rust red signs that run downwards. It lay in the hoard of the nykštukai, and they did not write it.
+folded_tent	Folded tent				200			Tent	Quest item: a tent of waxed linen for one who will not sleep under the sky, rolled round its poles and tied. The steward Mantrimas goes nowhere without it. It takes up a good part of a pack.

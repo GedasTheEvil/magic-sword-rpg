@@ -122,6 +122,13 @@ class Exploration {
 	static const std::array<ReachTarget, REACH_TARGETS>& reachTargets();
 	// The use key: the first kind with a thing in reach, else a switch or a mover. False: none in reach.
 	bool use();
+	// Plan fort-steward: the quest whose tent the party can put up where it stands (campToRaise); its use: put up, the
+	// map staged anew, then its giver speaks.
+	[[nodiscard]] const QuestRow* campHere() const;
+	void putUpCamp();
+	// A follower with a quest for this map speaks up (followerQuest), once nothing chases the party and no screen is
+	// open; so does the one whose tent was just put up.
+	void followersSpeak();
 	// What the use key would take where the party stands and looks, the movers aside (plan scenario-goto).
 	[[nodiscard]] Scenario::GoTaken useTakes() const;
 	void pickPlant(int spot); // plan foraging: into the selected one's grid, or the next one's with room
@@ -200,6 +207,7 @@ class Exploration {
 	static void say(const std::vector<std::string>& messages); // on the message line
 	[[nodiscard]] const std::vector<Obstacle>& obstaclesHere() const; // the map's decor
 	void updateMovers(float seconds);
+	void watchEdges();
 	void updateHints();
 	void hidePicked();
 	void turnHated(); // plan reputation: its people attack a party their faction hates
@@ -226,6 +234,7 @@ class Exploration {
 	ScreenStack screens_;
 	ScreenContext context_; // this frame's, for the events
 	bool timePassed_ = false; // out of the party's sight, not looked at yet (restage)
+	const QuestRow* raised_ = nullptr; // the tent put up just now: its giver has to speak yet (plan fort-steward)
 	std::optional<Trip> trip_; // a door's or the travel prompt's, taken before the next move (plan map-links)
 	EdgeWatch edgeWatch_;
 	const SacredForest* sacredNear_ = nullptr; // the one the party is in (plan reputation): its name shows on entering

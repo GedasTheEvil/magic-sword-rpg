@@ -37,6 +37,7 @@ audrius	Audrius	the wind reader	Audrius reads the winds and keeps the Guild of A
 anselm	Anselm	a missionary	Brother Anselm, a monk of the Order who left its walls to live among the tribes. He speaks their tongue, and teaches it and his own, and the letters and Latin of the church.		missionary_house							olden baltic germanic latin	
 vytenis	Vytenis	the Duke of Kernavė	Vytenis, Duke of the Baltic lands and lord of Kernavė. His letters went out to every land; the peoples who answered them fill his city.		duke_hall							baltic olden	
 daugirdas	Daugirdas	the duke's steward	Daugirdas, the duke's steward. He keeps the hall's door and the castle's stores, and he remembers every face that came up the ramp.		duke_hall							baltic olden	
+mantrimas	Mantrimas	the steward	Mantrimas, a townsman of Kernavė, the steward the duke gave the party for its land. He writes everything down, and he has never slept without a roof.		duke_hall		steward_1		1.74		0.9	baltic olden	
 budvydas	Budvydas	a gate guard	Budvydas, a guard of Kernavė's south gate. He watches the river road for the duke.				guard_1		1.84		0.8	baltic olden	
 visgirdas	Visgirdas	a gate guard	Visgirdas, the guard of Kernavė's west gate. He leans on nothing and complains about his knees.			gate_guards	guard_1		1.83		0.8	baltic olden	
 gedvilas	Gedvilas	a gate guard	Gedvilas watches the east gate and the ford below it. He knows every merchant's wagon by its squeak.			gate_guards	guard_1		1.8		0.8	baltic olden	

@@ -48,6 +48,7 @@ enum class Cmd : std::uint8_t {
 	Follow,
 	Visited,
 	Plot,
+	Cleared,
 	Time,
 	Date,
 	Day,

@@ -203,8 +203,13 @@ void addQuests(
 	const PartyTables& partyTables,
 	bool done
 ) {
+	// Plan fort-steward: a follower asks for what is to be done on a map once the party is there (followerQuest).
+	const bool along = follows(party, talker.person->id);
+	const auto waitsForMap = [&](const QuestRow& q) {
+		return along && !q.goal.map.empty() && q.goal.map != talker.map && questStep(party, q) == QuestStep::Offer;
+	};
 	for (const QuestRow* q : questsOf(partyTables, party, talker.person->id))
-		if (questDone(party, q->id) == done)
+		if (questDone(party, q->id) == done && !waitsForMap(*q))
 			options.push_back({TalkOption::Kind::Quest, q->id, q->title, TalkOption::Icon::Quest});
 }
 

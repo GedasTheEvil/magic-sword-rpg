@@ -1,0 +1,21 @@
+# Plan fort-steward: by the tent the party sleeps with the fort's diggers awake near it, for 2 food while the village is not
+# clear.
+map vilkakalnis
+size 960x540
+at 352 170
+face 340
+quest answer_call done
+quest dukes_errand done
+quest steward_roof done
+quest fort_tent done
+food 7
+health 1 10
+time 11:00
+weather clear
+wait 1
+key R
+wait 1
+shot rest
+click 43.2 65.5
+wait 5s
+expect food == 5

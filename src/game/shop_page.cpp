@@ -3,6 +3,7 @@
 #include "item_info_view.h"
 #include "../render/ui_draw.h"
 #include "../world/people_row.h"
+#include "../rules/quests.h"
 #include "../rules/shop_row.h"
 #include "../world/tables.h"
 #include <algorithm>
@@ -79,6 +80,9 @@ ui::FieldGrid ShopPage::grid(const ui::TalkLayout& l) const {
 ShopPage::Shelf ShopPage::shelfShown(const ShopDeal& deal) {
 	Shelf s;
 	s.wares = shelf(*deal.tables, *shop_, *deal.party, [this](const ItemRow& row) { return cells_.cells(row); });
+	std::erase_if(s.wares, [&](const Ware& w) { // plan fort-steward
+		return questItemSpare(*deal.partyTables, *deal.party, *w.row);
+	});
 	for (const Ware& w : s.wares)
 		s.of = std::max(s.of, w.page + 1);
 	s.shown = shelf_ = (shelf_ % s.of + s.of) % s.of;
