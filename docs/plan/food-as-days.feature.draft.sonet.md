@@ -1,52 +1,69 @@
-# Food shows as days of travel
+# Food counts days, a rest costs by the place
 
-Status: draft 2026-12-28, size S, needs nothing first.
+Status: draft 2026-12-28, size M, needs nothing first.
 
 ## Idea
 
-The user, 2026-12-28: "food shows as days. For example, how many days of traveling it lasts. Traveling 7 days, and having 7 food
-shown in HUD, you will arrive normally with 0 remaining. The party will not be weak."
+The user, 2026-12-28:
 
-Today the bar shows meals (`Party::food`), and a day eats up to 4 of them: 7 shown is less than two days.
+* "food shows as days. For example, how many days of traveling it lasts. Traveling 7 days, and having 7 food shown in HUD, you will
+  arrive normally with 0 remaining. The party will not be weak."
+* The number does not depend on who eats.
+* "Resting in the map consumes 1 food in a normal map (town). 2 food in a hostile map (fort before cleanup, desert of Saturnians, ...), 3
+  food in a dungeon."
+* "Saves are not important yet."
+
+Today food is meals: a rest or a day on foot eats one for each member not dead or stoned, less the cook's.
 
 ## Rule
 
-* Food shown = whole days it lasts: `food / restFood(party)`, rounded down. A rest and a day on foot both eat one day.
-* N shown is always enough for a road of N days: the party arrives not weak, with 0 shown.
-* Nothing the player reads counts meals as the party's food any more: the bar, the rest screen, the travel prompt, the tavern.
+* `Party::food` is days, the number the bar shows. How many eat, dead or stoned members: no matter.
+* A day on foot: 1 food. A road of N days with N food: arrives with 0, not weak. Less: weak, as now.
+* A rest, by the map the party is in:
 
-The choices below are the agent's, open to change:
+  | Map | Food |
+  | --- | --- |
+  | normal region | 1 |
+  | hostile region | 2 |
+  | indoor map (dungeon, cave) | 3 |
 
-* The store stays in meals; only the display changes. So saves, prices, the cook and the taverns' fill work as now.
-* The number follows who eats: a dead or stoned member or a hired cook makes the same food last longer (12 meals: 3 days for four,
-  4 for three), and a revival makes it shorter.
-* Rounded down, so a part of a day left over shows as 0, never as a day the party does not have.
-* Nobody eats (`restFood` is 0): count with `PARTY_SIZE`, no division by zero.
+* Too little food for the place's rest: refused, as now ("Not enough food.").
+* A tavern's room, the coach and waiting: no food, as now.
+
+The agent's choices, open to change:
+
+* The cook: a rest eats 1 less, never below 1. So it helps in hostile maps and dungeons, not in towns or on the road.
+* A new party has 5 food (12 meals were 3 days; a dungeon rest now takes 3).
+* The taverns keep their days (5 and 7). The price is a day's: today's meal price x 4 (8 gold and 12 gold), so a fill for four costs as now.
 
 ## Plan
 
-* `src/rules/rest.*`: `int foodDays(const Party&)`, the one place that divides. All texts below use it.
-* `src/game/party_hud.cpp`: the count shows `foodDays`; the info box "Food: 3 days" ("1 day").
-* `src/game/rest_screen.cpp`: "Food: 3 days (a rest eats 1)".
-* `src/rules/travel.cpp`, `travelQuestion`: "Travel to Kernavė? It takes 5 days and 5 food."; short: "You have 3: the party will arrive
-  weak." The days are after the guide's help (`roadDays`), as now. `makeJourney` stays: it already compares meals.
-* `src/rules/shops.cpp`, `buyFood`: "Bought food for 5 days for 28 gold" is wrong for a part fill, so say the result: "You have food for
-  5 days now, for 28 gold"; refused: "Not enough gold: food for 5 days costs 28". The tile's title stays.
-* `shops.tsv`'s `meal` and `hirelings.tsv`'s `meals` stay; the cook's text "A rest eats 2 meals less." becomes "The food lasts longer: 2
-  meals less a day."
-* Scenario `food N` and `expect food` stay in meals (say so in testing.md), so no script changes.
-* Unit tests:
-  * `foodDays`: 12 meals is 3, 11 is 2, 3 is 0; a dead member, a cook, nobody eating.
-  * The user's case: `foodDays` 7, a journey of 7 days: nobody weak, `foodDays` 0. Also with meals left over, with a dead member and
-    with a cook. `foodDays` 6, 7 days: weak.
-  * Texts changed in `travel_test.cpp`, `shops_test.cpp`, `talk_options_test.cpp`.
-* Docs: design.md (Trade, Time, the travel prompt, the cook), glossary.md (food, road food, travel prompt, counts), testing.md.
-* [tavern-food-days](tavern-food-days.feature.md) may still wait for its play-test: update the numbers in its `## Play-test` (the bar goes
-  from 1 to 5, not from 6 to 20).
+* Region header `hostile [until QUEST]` (`MapHeader`, `src/world/map_lines.cpp`; the quest gate as `until QUEST` on other lines). No
+  line: normal. An unknown quest is a map error. An indoor map needs no line: always 3; `hostile` there is an error.
+* `vilkakalnis/region.map`: `hostile`, with no `until` yet, since no quest for clearing it exists. Plan
+  [fort-steward](fort-steward.feature.draft.opus.md) adds `until` with its quest. The other regions are normal. The Saturnians' desert gets the line when built.
+* `src/rules/rest.*`: `restFood(party, place)` with an enum of the three places, less the cook's, never below 1; `canRest`, `eatForRest` and
+  the rest run take the place. The place comes from the loaded map, asked in one function.
+* `src/rules/travel.*`: `roadFood` is the days (after the guide's `roadDays`). Prompt: "Travel to Kernavė? It takes 5 days and 5 food."
+* `src/rules/shops.*`: `mealsMissing` becomes `daysMissing` = the tavern's days - food. Messages: "Bought 4 days of food for 32 gold", "Not
+  enough gold: 4 days of food cost 32". The tile's "Food for 5 days: 32 gold" stays (the price of the missing days).
+* `shops.tsv`: `meal` becomes gold a day (rename the column if cheap). `hirelings.tsv`: the cook's `meals` 2 becomes 1, its text "A rest eats
+  1 food less, never below 1."
+* `START_FOOD` 5. Bar info box: "Food: 5 days" ("1 day"). Rest screen: "Food: 5 (a rest here eats 2)".
+* Saves: nothing converted. The tag `food` stays, so an old save loads and its number is read as days. No new version.
+* Scenarios: `food N` and `expect food` are days now. Fix the numbers in the scripts that rest, walk or buy (`grep -rnE "^food|expect food"
+  tests/scenarios tests/play`, `solved/` too).
+* Unit tests: 7 food and 7 days: 0 left, nobody weak; 6 food: weak; the same with a dead member. A rest at each of the three places, with
+  and without a cook; refused at 2 food in a dungeon. `hostile`, `hostile until QUEST` before and after. The shipped maps: Vilkakalnis
+  hostile, the other regions normal. The fill and its price. Existing ones: `rest_test`, `travel_test`, `shops_test`, `hirelings_test`,
+  `talk_options_test`, `talk_tile_icons_test`.
+* Docs: design.md (Maps, Trade, Time, Hired help), glossary.md (food, road food, rest, travel prompt, counts; new: hostile map), testing.md.
+* [tavern-food-days](tavern-food-days.feature.md) may still wait for its play-test: update its play script and `## Play-test` numbers.
 
 ## Play-test
 
-`tests/play/food-as-days.txt`: at a region's edge with a road of 7 days (Medvėgalis to Kernavė), 28 meals, no hirelings.
+`tests/play/food-as-days.txt`, at Medvėgalis' edge to Kernavė (7 days), 7 food, no hirelings; a second start in the bat cave and a third
+in Vilkakalnis (`tests/play/food-as-days.<variant>.txt`), 7 food each, no enemy near.
 
-* The bar shows 7 food; right-click: "Food: 7 days".
-* Walk over the edge: the prompt says 7 days and 7 food, no warning. Travel: the party arrives, 0 food, nobody weak.
+* Edge: the bar shows 7. The prompt says 7 days and 7 food, no warning. Travel: 0 food, nobody weak.
+* Bat cave: rest (R): 7 goes to 4. Vilkakalnis: 7 goes to 5. A town: 1 less.
