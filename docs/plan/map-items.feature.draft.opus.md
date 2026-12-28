@@ -1,4 +1,4 @@
-# Map items: apples from the trees, lucky horseshoes by the coach
+# Map items: apples from the trees, a fisherman's fish, lucky horseshoes by the coach
 
 Status: draft 2026-12-28, size M, needs [region-monster-reset](region-monster-reset.feature.draft.opus.md) first.
 
@@ -9,12 +9,22 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
 * **Apple**: used, +1 day of food, no upper limit. Picked from apple trees: up to 6 from a tree, one a day, the count starts over next year. Only at the
   end of summer and in autumn.
 * **Lucky horseshoe**: lies near the coach. Used, +2 skill points to the party member that used it.
+* **Fish** (added the same day): a fisherman sells dried, smoked and salted fish. Used, +1 day of food, as the apple. Dearer than the food at an inn.
 
 ## Rule (what is not above: the agent's, open to change)
 
 * **Using** is dropping the item on a member's paper doll, as a potion is drunk; the item is gone. Who may: as for a potion.
 * **Apple**: "Egle eats the Apple: 6 days of food". The food goes to the party's one store, past a tavern's fill too; the tavern then says "You have food
   enough", as now (`daysMissing` never goes below 0). Value 1 gold. Each takes one cell, no stacking.
+* **Fish**: three items, `dried_fish`, `smoked_fish`, `salted_fish`, all the same +1 day, no upper limit, one cell each. Sold all year:
+
+  | Seller | Wares, anew each First Day |
+  |---|---|
+  | Gaudrimas, fisherman in Laumkiemis | dried fish 4, smoked fish 4 |
+  | Nezhdana, who sells her husband Gostomysl's catch in Belozersk | salted fish 6, dried fish 4 |
+
+* **The fish's price**: value 3 gold each; an inn's day costs 0.7 to 1 coin. Even after the best haggling and reputation a fish costs more than the
+  dearest inn's day: raise the value if the test says no. They sell only, and buy nothing.
 * **The apple season**: 15 August to 30 November. Out of it the tree gives nothing and shows no hint.
 * **Picking**: Space, F or a click on the tree within reach, one apple a pick. Anyone can, no foraging knowledge needed. Hints: "Apple tree: Space to pick an
   apple"; already picked today "Apple tree: come back tomorrow"; six picked "Apple tree: no apples left this year". No room: "No room for the Apple", and it
@@ -27,10 +37,12 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
 
 ## Plan
 
-* **Items**: `apple` and `lucky_horseshoe` in `content/tables/items/misc.tsv`, with a new column `use`: `food N` or `skill_points N`, checked on load. Two
+* **Items**: `apple`, `dried_fish`, `smoked_fish`, `salted_fish` and `lucky_horseshoe` in `content/tables/items/misc.tsv`, with a new column `use`: `food N` or `skill_points N`, checked on load. Five
   inventory pictures, 1 x 1 cell.
 * **Using**: `drop` in `src/rules/character_screen.cpp`, beside `drink`: a pure rule `useItem` (`src/rules/character.*`) that takes the party and the member. An
   action sound each (`ActionEvent`; the drinking and the put-down sounds will do at first). The info box says what the use does.
+* **Fish shops**: two rows in `content/tables/shops.tsv` (keepers `gaudrimas`, `nezhdana`), no `fill_price`, `buys` empty (allow that if `checkShops` does not). A
+  line in their talk files about the fish. Nezhdana speaks only Slavic, as now: no shared tongue, no trade.
 * **Horseshoes** need no new system: an `item lucky_horseshoe X Z yaw D id coach_horseshoe` line by each `decor coach` line (`lyingSpots`,
   `src/rules/forage.*`) that ends in a new word `returns`: the region's reset drops its key from `MapState::picked`. Quest items' lines do not have it. And a `lies` decor row with a small model. Off the coach's box and the horse's, within reach on foot.
 * **Apple trees**: a new model `tree_apple` (`tools/blender/models/trees.py`), low and broad; the apples a second model or part, drawn only while the tree has
@@ -40,7 +52,7 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
 * **State**: `MapState` gets the trees by key: the year, how many were picked in it, the day of the last pick. The rule is a pure function of that and
   the clock's day (`dateOf`, `src/world/calendar.h`). Saved under a new tag; an old save has none, so every tree is full.
 * `bin/mapcheck`: every fruit tree and horseshoe can be reached; ids once per map.
-* **Tests** (unit): a reset brings a taken horseshoe back, not a quest's lying item nor a plant; the season's first and last day; one a day; the sixth and the seventh; the next year; two trees apart; no room; food above a tavern's
+* **Tests** (unit): each fish +1 day; a fish at the lowest price dearer than a day at any inn; a reset brings a taken horseshoe back, not a quest's lying item nor a plant; the season's first and last day; one a day; the sixth and the seventh; the next year; two trees apart; no room; food above a tavern's
   fill; the skill points go to the user of it alone; save, load and an old save. A scenario with a shot of a tree in and out of season.
 * Docs: design.md (Items, Time: the open question on food beyond the tavern, Maps), glossary.md, where-is-x.md, development.md (the line).
 
@@ -48,5 +60,6 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
 
 * `tests/play/map-items.txt`: Laumkiemis, 1 September, by an apple tree and the coach. Pick an apple, try again (tomorrow), rest, pick another.
 * Drop an apple on a doll: food goes up by 1, above the tavern's 7 too.
+* Buy a smoked fish from Gaudrimas by the pier, drop it on a doll: 1 day of food more. Compare its price with Rimgailė's.
 * Take the horseshoe by the coach, drop it on one member: 2 skill points more for that member only.
 * `tests/play/map-items.june.txt`: the same tree in June: no apples, no hint.
