@@ -769,6 +769,7 @@ struct Monsters::Step {
 	void takeWing();
 	void act();
 	void chase();
+	bool keepAway();
 	void attack();
 	void shoot();
 	void wander();
@@ -1026,7 +1027,25 @@ void Monsters::Step::act() {
 	}
 }
 
+// An archer with a clear shot (plan bandits-thieves): it waits where it is for its next one, or backs off from a party
+// that came too near; cornered it looks at it. False: it has to come nearer.
+bool Monsters::Step::keepAway() {
+	const float d = them.distanceTo(target, i);
+	if (row.keep <= 0.f || d > row.shotRange || !them.sees(world, i, target.x, target.eye, target.z))
+		return m.backing = false;
+	m.backing = d < row.keep * (m.backing ? std::min(KEEP_SLACK, row.shotRange / row.keep) : 1.f);
+	if (m.backing)
+		them.flee(world, ground, m, target, seconds);
+	else
+		m.halted = true;
+	if (m.halted)
+		face();
+	return true;
+}
+
 void Monsters::Step::chase() {
+	if (keepAway())
+		return;
 	m.pathAge -= seconds;
 	if (free || them.grid.straight(m.x, m.z, target.x, target.z)) {
 		// It stops short of the one it is after, inside its reach: before the party's view, not under it.

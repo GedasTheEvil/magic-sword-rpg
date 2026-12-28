@@ -60,6 +60,8 @@ constexpr float WASTE_SECONDS = 30.f; // a drain's length from the last hit (pla
 constexpr float WASTE_TICK = 3.f; // ...its health lost once every so many seconds
 constexpr float SHOT_SECONDS = 1.2f; // a shot with the bow, drawn to lowered (plan village-guards)...
 constexpr float SHOT_AFTER = 0.4f; // ...the arrow leaves this long before its end
+constexpr float KEEP_SLACK =
+	1.4f; // an archer that backs off goes on to this many times its `keep` (plan bandits-thieves)
 constexpr float PACK_CALL = 25.f; // metres round a pack's one that notices the party its kin come along (plan wolves)
 constexpr float HERD_CALL = 20.f; // metres round one that runs its herd runs with it (plan forest-wildlife)
 // Plan monsters-fight-monsters.
@@ -213,7 +215,10 @@ struct Monster {
 	std::vector<PlanPoint> path; // the cells' middles to the goal, the next last
 	float pathAge = 0.f; // seconds until it searches its way anew
 	float toNext = 0.f, held = 0.f; // the nearest it came to its way's next point; seconds since it came nearer
-	bool halted = false; // no way on (a fence, a corner; plan creatures-fences): it stands, whatever its state
+	// It stands, whatever its state: no way on (a fence, a corner; plan creatures-fences), or an archer that waits to
+	// shoot.
+	bool halted = false;
+	bool backing = false; // an archer on its way back to its distance (MonsterRow::keep, plan bandits-thieves)
 
 	// Its way found anew at the next step.
 	void forgetWay() {

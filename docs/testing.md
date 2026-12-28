@@ -126,6 +126,7 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 | `animals-fight-back` | a cow in Pagirys' pen struck lightly butts the party, below half its health it runs (plan animals-fight-back) |
 | `bull` | the bull of test-animals beside the party: calm, a click refused; struck, he butts (plan bull) |
 | `nykstukai` | the three nykštukai of the test region come at the party of level 10 and fight; killed, they leave corpses, experience and gold (plan nykstukai) |
+| `bandits-thieves` | the bandits of test-outlaws shout, come and strike, the archer shoots from afar; killed, they leave gold and have taken none (plan bandits-thieves) |
 | `vilkakalnis-region`, `-climb`, `-hoard`, `-camp`, `-locked`, `-village-fight`, `-fort-fight` | from Pagirys to Vilkakalnis and back, 5 days; the way from the village up to the fort's gate walked; the hoard and its scroll; the camp's buckle; no road before the errand is done; a party of level 9 drives off two diggers of the village, kills the headman and his fighter in the hall (plan vilkakalnis-region) |
 | `forest-wildlife` | the herd at Pagirys' forest edge: the stag shot at comes with its antlers, the hinds run (plan forest-wildlife) |
 | `wolves-hunt-deer` | Pagirys' north-eastern pack runs at the deer while the party looks on, the hunt ends, the party is left alone (plan wolves-hunt-deer) |

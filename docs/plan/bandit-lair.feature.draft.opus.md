@@ -1,6 +1,6 @@
 # The bandit lair near Medvėgalis: the ransomed daughter
 
-Status: draft 2026-12-28, size L, needs [bandits-thieves](bandits-thieves.feature.draft.opus.md), [bandit-camp](bandit-camp.feature.draft.opus.md) first.
+Status: draft 2026-12-28, size L, needs [bandits-thieves](bandits-thieves.feature.md), [bandit-camp](bandit-camp.feature.draft.opus.md) first.
 
 ## Idea
 

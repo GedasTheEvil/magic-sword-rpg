@@ -728,6 +728,9 @@ Monster magic: its own later plan.
 `shot_range`, metres): an archer hostile to the party and with a clear view of it shoots an arrow at one character while
 the party is within the range and out of its reach, on its own recovery. Between shots it comes nearer; in reach it strikes
 with its `damage`. The arrow flies as the party's do and rolls to hit when it lands. In turn mode it shoots in its turn.
+**One that keeps away** (plan [bandits-thieves](plan/bandits-thieves.feature.md); monsters.tsv `keep`, metres; so far the bandit archer, 9 m): with a clear shot
+it comes no nearer but waits where it is, and backs off from a party nearer than that, stopping to shoot; so the party catches it, and
+in reach it strikes. A shot may be another thing than an arrow (`missile`, a model of `media/models/items/`: the master thief's knives).
 
 **Monsters that cast** (plan [monster-spells](plan/solved/monster-spells.feature.md); numbers the agent's, open to
 change): a shot with a damage type (`shot_type`, `shot_name`) is a spell, by the archers' rules but for: it always lands,
@@ -1681,6 +1684,24 @@ test cuts it away. They hold Vilkakalnis (Maps, Vilkakalnis).
 
 Their **headman** (plan vilkakalnis-region; `nykstukas_headman`, a family of his own) sits in the old hall of the fort: the fighter's model
 with a face and colours of his own, 120 hit points, armour 18, never flees, a treasure of the third tier for certain.
+
+**Bandits and thieves** (plan [bandits-thieves](plan/bandits-thieves.feature.md), 2026-12-28; the numbers and looks the agent's, open to change): the first
+human enemies, two families of three for a party of level 4 to 9. People of no land and no faction: killing them moves no
+reputation, no guard minds. **Thieves do not take gold away from the party** (the user, 2026-12-28); what they carry is ordinary loot.
+
+| | Level | Looks | Fights | Gold, item |
+|---|---|---|---|---|
+| bandit | 4 | red beard, pale sheepskin, a spiked club | comes near | 4d10, 15 % of level 1 |
+| bandit archer | 6 | moss-green hood, bow, quiver | shoots from 22 m, keeps away, an axe when caught | 8d10, 25 % of level 2 |
+| bandit captain | 9 | rusty kettle hat, scales, torn red cloak, sword, shield; the tallest | never flees; one a lair | 15d10, 60 % of level 3 |
+| thief | 5 | dun hood, grey tunic, a knife | quick; flees at half his health | 3d10, 15 % of level 1 |
+| cutthroat | 7 | black, his face covered, green vials, a long knife | quick; 25 % poisoned | 7d10, 25 % of level 2 |
+| master thief | 9 | wide hat, long blue cloak, a strap of knives | throws knives from 14 m, comes nearer; one a lair | 12d10, 60 % of level 3 |
+
+Bandits stand upright and broad and are slower than the party walks; thieves go bent, about as fast as it walks, and strike more often.
+But for the captain the wounded flee. The first of a family to see the party shouts (`shout` in monsters.tsv, one of its lines, in the
+message line), a bandit with a "hey", a thief with a whistle; they have no talk screen. One model for each family (`outlaws.py`), the gear picked by the texture as the nykštukai's. On the
+test map test-outlaws; their lairs are plans of their own.
 
 NPCs and villagers are MPFB humans like the party's (`doll_body.py` presets).
 Items (`media/models/items/`): weapons, missiles, potions, chests, rings, amulets.

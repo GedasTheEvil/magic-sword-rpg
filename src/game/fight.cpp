@@ -19,6 +19,7 @@
 namespace {
 
 constexpr float ARROW_LENGTH = 0.8f; // metres
+constexpr float KNIFE_LENGTH = 0.38f; // a monster's thrown weapon
 constexpr float HURT_TINT[3] = {1.f, 0.45f, 0.45f};
 constexpr float GHOST_GLOW = 1.5f; // a see-through one is paler than the light on it (plan bog-dead)
 
@@ -102,17 +103,21 @@ void Fight::enter(
 	std::vector<std::string>& errors
 ) {
 	state_.enter(world, tables, decor, state, shapeOf(), errors);
-	if (!world.empty() && !arrow_) {
-		arrow_ = std::make_unique<AnimatedModel>();
-		if (arrow_->Load(Paths::find(MEDIA_DIR "models/items", "arrow.md3").c_str()) != 0) {
-			arrowTexture_.LoadPNG(Paths::find(MEDIA_DIR "textures/items", "arrow.png").c_str());
-			arrow_->BindTexture(arrowTexture_.ID());
-			arrow_->Centrify();
-			arrow_->Compile();
-		} else
-			arrow_.reset();
-	}
+	if (!world.empty() && !arrow_.model)
+		loadThrown(arrow_, "arrow", ARROW_LENGTH);
 	play();
+}
+
+void Fight::loadThrown(Thrown& thrown, const std::string& name, float length) {
+	auto model = std::make_unique<AnimatedModel>();
+	if (model->Load(Paths::find(MEDIA_DIR "models/items", name + ".md3").c_str()) == 0)
+		return;
+	thrown.texture.LoadPNG(Paths::find(MEDIA_DIR "textures/items", name + ".png").c_str());
+	model->BindTexture(thrown.texture.ID());
+	model->Centrify();
+	model->Compile();
+	thrown.model = std::move(model);
+	thrown.length = length;
 }
 
 int Fight::join(const Tables& tables, const std::vector<Joiner>& walkers, int first, bool attacked) {
@@ -195,8 +200,11 @@ void Fight::play() {
 		case FightEvent::Kind::Hit:
 			hit_.Play(0.7f);
 			break;
-		case FightEvent::Kind::Release:
-			release_.Play(0.7f);
+		case FightEvent::Kind::Release: // a thrown knife leaves no bow (plan bandits-thieves)
+			if (e.monster >= 0 && !state_.monsters()[static_cast<size_t>(e.monster)].row->missile.empty())
+				swing_.Play(0.7f);
+			else
+				release_.Play(0.7f);
 			break;
 		case FightEvent::Kind::ArrowHit:
 			arrowHit_.Play(0.7f);
@@ -245,6 +253,8 @@ Fight::Look* Fight::lookFor(const MonsterRow& row, std::vector<std::string>& err
 		MakeClipModels(shape->info, std::move(meshes), shape->clips);
 	}
 	look->shape = shape;
+	if (!row.missile.empty() && !knives_.contains(row.missile))
+		loadThrown(knives_[row.missile], row.missile, KNIFE_LENGTH);
 	look->texture.LoadPNG(Paths::find(MEDIA_DIR "textures/" + folder, row.texture + ".png").c_str());
 	if (sound_) {
 		const std::string bite = Paths::find(MEDIA_DIR "sounds/monsters", row.model + "_att.wav");
@@ -336,21 +346,30 @@ void Fight::draw(float eyeX, float eyeZ, float aheadX, float aheadZ) const {
 			continue;
 		show(i);
 	}
-	for (const FightState::Missile& m : state_.missiles())
-		if (!m.glows()) // drawSpells
-			drawArrow({m.x, m.y, m.z}, {m.dx, m.dy, m.dz});
+	for (const FightState::Missile& m : state_.missiles()) {
+		if (m.glows()) // drawSpells
+			continue;
+		const auto knife = m.from.monster()
+							   ? knives_.find(state_.monsters()[static_cast<size_t>(m.from.index)].row->missile)
+							   : knives_.end();
+		drawThrown(knife != knives_.end() ? knife->second : arrow_, {m.x, m.y, m.z}, {m.dx, m.dy, m.dz});
+	}
 }
 
 void Fight::drawArrow(const std::array<float, 3>& at, const std::array<float, 3>& way) const {
-	if (!arrow_)
+	drawThrown(arrow_, at, way);
+}
+
+void Fight::drawThrown(const Thrown& thrown, const std::array<float, 3>& at, const std::array<float, 3>& way) {
+	if (!thrown.model)
 		return;
 	gMv.push();
 	gMv.translate(at[0], at[1], at[2]);
 	gMv.rotate(degrees(std::atan2(way[0], way[2])), 0.f, 1.f, 0.f);
 	// The model lies along its y: turned onto the flight, up or down by its slope.
 	gMv.rotate(90.f - degrees(std::asin(std::clamp(way[1], -1.f, 1.f))), 1.f, 0.f, 0.f);
-	gMv.scale(ARROW_LENGTH, ARROW_LENGTH, ARROW_LENGTH);
-	arrow_->Show(AnimPlayback{}, arrowTexture_.ID());
+	gMv.scale(thrown.length, thrown.length, thrown.length);
+	thrown.model->Show(AnimPlayback{}, thrown.texture.ID());
 	gMv.pop();
 }
 

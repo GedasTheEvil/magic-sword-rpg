@@ -120,6 +120,7 @@ struct MonsterRow {
 	AnimalVoice voice;
 	std::vector<std::string> enemies; // the families it attacks where it sees them (plan monsters-fight-monsters)
 	std::vector<std::string> hunts; // the families it hunts, only while the party sees it (plan wolves-hunt-deer)
+	std::vector<std::string> shouts; // plan bandits-thieves: one of them in the message line when it notices the party
 	std::string verb = "bites"; // what its blow does in the message line: "Cow butts Darius for 2"
 	// Noticing the party, it brings its kin near it along (plan wolves); a timid one that runs takes the herd with it:
 	// all timid ones near with `pack`, of any family (plan forest-wildlife).
@@ -139,6 +140,10 @@ struct MonsterRow {
 	std::string shotName; // a spell's: "Cold breath"
 	Inflicts shotInflicts; // the shot's own condition and break percent, not the bite's
 	int shotBreaks = 0;
+	// Plan bandits-thieves: an archer that keeps away: with a clear shot it comes no nearer, and backs off from a party
+	// nearer than this many metres; caught, it strikes as the others do. 0: between two shots it comes nearer.
+	float keep = 0.f;
+	std::string missile; // its shot's model in media/models/items/ (a thrown knife: `dagger`); empty: an arrow
 	[[nodiscard]] bool casts() const { return shotRange > 0.f && shotType != DamageType::Physical; }
 	int breaks = 0; // percent: a hit that lands breaks one of the victim's worn items (plan repair-skill); 0 never
 	Inflicts inflicts; // plan party-conditions: a hit that lands gives the victim this condition by the percent

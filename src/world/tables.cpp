@@ -103,7 +103,8 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"hover"},			 {"opacity"},	  {"inflicts"},		 {"shot"},			{"shot_range"},
 	{"shot_type"},		 {"shot_name"},	  {"shot_inflicts"}, {"shot_break"},	{"treasure"},
 	{"voice"},			 {"verb"},		  {"enemies"},		 {"walk"},			{"carries"},
-	{"hunts"},			 {"stronger"},	  {"weaker"},
+	{"hunts"},			 {"stronger"},	  {"weaker"},		 {"keep"},			{"missile"},
+	{"shout"},
 };
 
 constexpr TsvColumn MONSTER_HOUR_COLUMNS[] = {{"id", true}, {"sight"}, {"attack"}, {"damage"}};
@@ -601,7 +602,14 @@ void readShot(TsvReader& r, MonsterRow& m) {
 	m.shotBreaks = r.integer("shot_break", 0, 100, 0);
 	if ((m.shotType != DamageType::Physical) != !m.shotName.empty())
 		r.error("shot_name", "a shot with a type (a spell) needs its name, and only it");
-	for (const char* column : {"shot_type", "shot_inflicts", "shot_break"})
+	// Plan bandits-thieves.
+	m.keep = r.number("keep", 0.f, 100.f, 0.f);
+	if (m.keep > 0.f && (m.keep <= m.reach || m.keep >= m.shotRange))
+		r.error("keep", "between its reach and its shot_range");
+	m.missile = r.id("missile", "");
+	if (!m.missile.empty() && m.shotType != DamageType::Physical)
+		r.error("missile", "a spell flies as a ball");
+	for (const char* column : {"shot_type", "shot_inflicts", "shot_break", "missile"})
 		if (r.has(column) && m.shotRange <= 0.f)
 			r.error(column, "only with a shot");
 }
@@ -681,6 +689,18 @@ std::vector<std::string> readFamilies(const TsvReader& r, const char* column) {
 	return out;
 }
 
+// A `shout` cell (plan bandits-thieves): lines, a `|` between two.
+std::vector<std::string> readShouts(const TsvReader& r) {
+	std::vector<std::string> out;
+	std::istringstream lines{std::string(r.cell("shout"))};
+	for (std::string line; std::getline(lines, line, '|');) {
+		const size_t first = line.find_first_not_of(' ');
+		if (first != std::string::npos)
+			out.push_back(line.substr(first, line.find_last_not_of(' ') - first + 1));
+	}
+	return out;
+}
+
 // The `stronger` and `weaker` hours (plan monster-time-of-day), never the same.
 void readHours(TsvReader& r, MonsterRow& m) {
 	m.stronger.when = static_cast<HourOf>(r.choice("stronger", HOUR_OF_NAMES, 0));
@@ -755,6 +775,7 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		m.enemies = readFamilies(r, "enemies");
 		m.hunts = readFamilies(r, "hunts");
 		readHours(r, m);
+		m.shouts = readShouts(r);
 		if (r.has("verb"))
 			m.verb = r.cell("verb");
 		if (m.verb.empty())
@@ -1526,6 +1547,10 @@ void checkTableFiles(
 			m.clips == ClipSet::Villager
 		);
 		needFile(monsters, m.line, "texture", Paths::find(mediaDir + "textures/" + folder, m.texture + ".png"));
+		if (!m.missile.empty()) {
+			needFile(monsters, m.line, "missile", Paths::find(mediaDir + "models/items", m.missile + ".md3"));
+			needFile(monsters, m.line, "missile", Paths::find(mediaDir + "textures/items", m.missile + ".png"));
+		}
 	}
 	keep(errors, monsters);
 	MapErrors decor(tablesDir + "/decor.tsv");

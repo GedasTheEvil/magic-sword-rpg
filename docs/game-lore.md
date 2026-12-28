@@ -67,6 +67,7 @@ Under the myths lie the traces of an older power of our own making (the role MM'
 | žaltys | Baltic | the sacred grass snake: never to be harmed, a sign of luck |
 | Velnias | Baltic | the folk trickster of the tales; deals, tricks; no foe of the story |
 | nykštukai | Baltic | little underground people, half a man's height, broad and bearded, in felt and leather: diggers, fighters, wire-smiths (plan nykstukai); they hold the abandoned village, fort and mine ([Vilkakalnis](#vilkakalnis)), carry garnets they dig and coins of no land known here |
+| bandits, thieves | every people | men without a lord: deserters, runaways, thieves of the towns, Balts, Germans and Slavs together; no land and no faction stands by them (plan bandits-thieves) |
 | devil worshippers | foreign (our own) | people, foes of all; fought in the midgame |
 | devils | Saturn (our own) | the servants of the great one; the late game's main foes |
 | the dead, ghosts | Baltic, Christian | from the graves and the bogs; the bog's dead (plan bog-dead): men once given to Raganų raistas with a rope round the neck, and those who went astray in it; the peat keeps them; they fear fire |

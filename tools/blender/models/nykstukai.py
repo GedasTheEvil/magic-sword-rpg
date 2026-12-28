@@ -34,6 +34,7 @@ import math
 import os
 import random
 import sys
+from types import SimpleNamespace
 
 import bmesh
 import bpy
@@ -80,7 +81,8 @@ TIERS = {
     "digger": dict(texture=NAME, tunic=("#82704f", "#5a4931", "#9a8867"), trousers=("#5c5040", "#3c3428"),
                    boots=("#4a3524", "#2a1d13"), belt=("#33241a", "#1c130d"), beard="#8a8176", soot=0.15),
     "fighter": dict(texture=NAME + "_fighter", tunic=("#863528", "#5a2016", "#9a4c3b"), trousers=("#4a4b4e", "#303135"),
-                    boots=("#3a2c22", "#211811"), belt=("#5a4128", "#33241a"), beard="#4b4542", soot=0.05, scales=True),
+                    boots=("#3a2c22", "#211811"), belt=("#5a4128", "#33241a"), beard="#4b4542", soot=0.05,
+                    chest=lambda: scales_material("scales")),
     "smith": dict(texture=NAME + "_smith", tunic=("#66727c", "#434d55", "#7f8b95"), trousers=("#3a3128", "#241e18"),
                   boots=("#2e2620", "#191410"), belt=("#33241a", "#1c130d"), beard="#a19d94", soot=0.28),
 }
@@ -182,14 +184,14 @@ def sooty(mat, amount):
     return mat
 
 
-def body_materials(tier):
+def body_materials(tier, kind):
     """The tier's materials by the names of the body's slots."""
-    t = TIERS[tier]
-    face = dict(FACE, hair=t["beard"])
+    t = kind.tiers[tier]
+    face = dict(kind.face, hair=t["beard"])
     out = {"skin": sooty(pd.skin_material("skin_" + tier, face, 1.0), t["soot"])}
     for part in ("tunic", "trousers", "boots", "belt"):
         out[part] = bd.mottled("%s_%s" % (part, tier), t[part], 5.0, 110.0, 0.9)
-    out["chest"] = scales_material("scales") if t.get("scales") else out["tunic"]
+    out["chest"] = t["chest"]() if "chest" in t else out["tunic"]
     out["trim"] = bd.mottled("trim_" + tier, (t["belt"][0], t["belt"][1]), 30.0, 120.0, 0.9)
     return out
 
@@ -207,19 +209,20 @@ def wear(src, name, slot, keep, grow, smooth=2, fill=False):
     return ob
 
 
-def hang(ob, waist, hem):
+def hang(ob, waist, hem, wider=0.05):
     """A skirt hung wider towards its hem: room for the knees."""
     for v in ob.data.vertices:
         out = V((v.co.x, v.co.y, 0))
-        v.co += out.normalized() * 0.05 * pd.smoothstep(waist, hem, v.co.z)
+        v.co += out.normalized() * wider * pd.smoothstep(waist, hem, v.co.z)
 
 
-def clothes(src, objs):
+def clothes(src, objs, over_knee=0.02, wider=0.05):
+    """The tunic to `over_knee` metres over the knee and `wider` at its hem, its belt, trousers, boots: the belt's height."""
     W, J = pd.W, pd.J
     tights, skirt, arms, legs = W["tights"], W["skirt"], W["arms"], W["legs"]
     hands = [a + b for a, b in zip(W["handR"], W["handL"])]
     waist = (J["l_hip"].z + J["neck"].z) * 0.5 - 0.12
-    hem = J["l_kn"].z + 0.02
+    hem = J["l_kn"].z + over_knee
     ankle = J["l_an"].z
 
     def sleeve(i, co, end):
@@ -237,10 +240,10 @@ def clothes(src, objs):
     tunic["chest"] = [p.index for p in tunic.data.polygons if max(arms[orig[i].value] for i in p.vertices) < 0.5]
     objs.append(tunic)
     skirt_ob = wear(src, "tunic_skirt", "tunic", lambda i, co: skirt[i] > 0.5 and co.z > hem, 0.03)
-    hang(skirt_ob, waist, hem)
+    hang(skirt_ob, waist, hem, wider)
     objs.append(skirt_ob)
     objs.append(wear(src, "hem", "trim", lambda i, co: skirt[i] > 0.5 and hem < co.z < hem + 0.06, 0.036))
-    hang(objs[-1], waist, hem)
+    hang(objs[-1], waist, hem, wider)
     objs.append(wear(src, "cuffs", "trim", lambda i, co: tights[i] > 0.5 and arms[i] > 0.5 and sleeve(i, co, 0.74)
                      and pd.forearm_t(i, co, "r" if co.x < 0 else "l") > 0.5, 0.026))
     objs.append(wear(src, "trousers", "trousers", lambda i, co: tights[i] > 0.5 and arms[i] < 0.3
@@ -645,10 +648,10 @@ def carry(w=0.0, breath=0.0):
                 wl=(0.1, -0.15, 1.0), wr=(-0.12, -0.22, 1.0))
 
 
-def step(poser, t, gait, sink, bounce, stance):
-    """The legs of a round: feet, pelvis, hips' yaw and roll."""
+def step(poser, t, gait, sink, bounce, stance, base=None):
+    """The legs of a round: feet, pelvis, hips' yaw and roll; the rest as `base` has it (carry)."""
     c = 2 * math.pi
-    p = carry()
+    p = dict(base or carry())
     vg.STANCE = stance
     p["root"] = (0.035 * math.cos(c * t), 0.0, -gait.drop_low - sink + bounce * (0.5 + 0.5 * math.cos(2 * c * t)))
     p["yaw"] = -9 * math.cos(c * (t - 0.7))
@@ -724,21 +727,21 @@ def die(poser, t):
 POSES = {"walk": walk, "run": run, "idle": idle, "att": att, "die": die, "att_ranged": fling}
 
 
-def make_clips(rig, poser):
+def make_clips(rig, poser, clips, poses):
     rig.animation_data_create()
-    for name, _, frames in CLIPS:
+    for name, _, frames in clips:
         action = bpy.data.actions.new(name)
         rig.animation_data.action = action
         loop = name not in ("die", "att_ranged")
         for f in range(frames + 1 if loop else frames):
-            poser.put(POSES[name](poser, (f % frames) / frames if loop else f / (frames - 1)))
+            poser.put(poses[name](poser, (f % frames) / frames if loop else f / (frames - 1)))
             vg.key_all(rig, f)
 
 
 # ---------------------------------------------------------------- build
 
 
-def hang_beard(card, src, eye):
+def hang_beard(card, src, eye, longer=2.1):
     """The beard grown long and broad from the chin down, laid over the tunic: no strand of it inside the chest."""
     surf = bd.Surface(src)
     chin = eye.z - 0.14
@@ -746,7 +749,7 @@ def hang_beard(card, src, eye):
         d = chin - v.co.z
         if d > 0:
             v.co.x *= 1.0 + 0.9 * pd.smoothstep(0.0, 0.12, d) - 0.5 * pd.smoothstep(0.12, 0.3, d)
-            v.co.z = chin - d * 2.1
+            v.co.z = chin - d * longer
         if v.co.z < eye.z - 0.16:
             v.co = surf.out(v.co, 0.05)
 
@@ -766,26 +769,28 @@ def cards_of(body, src, eye):
     return out
 
 
-def tiles_for(cards, tier, size):
-    """The cards' tiles in the tier's beard colour."""
-    colour = pd.hexc(TIERS[tier]["beard"])[:3]
+def tiles_for(cards, look, size):
+    """The cards' tiles in the look's beard colour; those of its `bare` assets left clear (no such beard, no hair)."""
+    colour = pd.hexc(look["beard"])[:3]
     out = []
     for c in cards:
         asset = doll_hair.find(c.name)
         mh = doll_hair.Mhclo()
         mh.load(asset)
-        c.data.materials[0] = doll_hair.material("%s_%s" % (c.name, tier), mh.material, colour)
+        c.data.materials[0] = doll_hair.material("%s_%s" % (c.name, look["texture"]), mh.material, colour)
         out.append(doll_hair.tile(c, int(size * vg.CARD_STRIP), vg.CARD_ALPHA))
+        if c.name in look.get("bare", ()):
+            out[-1][..., 3] = 0.0
     return out
 
 
-def lift_edges(a):
-    """The cards' alpha with a floor (still cut away) in the two texels round each strand: the mipmaps keep the beard's
+def lift_edges(a, halo=2):
+    """The cards' alpha with a floor (still cut away) in the `halo` texels round each strand: the mipmaps keep the beard's
     coverage, the picture up close is the same."""
     import numpy as np
 
     near = a > vg.CARD_ALPHA
-    for _ in range(2):
+    for _ in range(halo):
         grown = near.copy()
         grown[1:] |= near[:-1]
         grown[:-1] |= near[1:]
@@ -795,7 +800,7 @@ def lift_edges(a):
     return np.where(near & (a <= vg.CARD_ALPHA), np.maximum(a, 0.2), a)
 
 
-def clear_others(path, tier, size):
+def clear_others(path, tier, size, cells, cells_v, halo):
     """The other tiers' cells of the texture made see-through; the cards' edges lifted for the mipmaps."""
     import numpy as np
 
@@ -804,10 +809,10 @@ def clear_others(path, tier, size):
     px = np.empty(size * size * 4, np.float32)
     img.pixels.foreach_get(px)
     px = px.reshape(size, size, 4)
-    for name, (left, right) in CELLS.items():
+    for name, (left, right) in cells.items():
         if name != tier:
-            px[int(CELLS_V * size):int(CARDS_V * size), int(left * size):int(right * size), 3] = 0.0
-    px[int(CARDS_V * size):, :, 3] = lift_edges(px[int(CARDS_V * size):, :, 3])
+            px[int(cells_v * size):int(CARDS_V * size), int(left * size):int(right * size), 3] = 0.0
+    px[int(CARDS_V * size):, :, 3] = lift_edges(px[int(CARDS_V * size):, :, 3], halo)
     img.pixels.foreach_set(px.ravel())
     img.filepath_raw = path
     img.file_format = "PNG"
@@ -821,12 +826,19 @@ def copy_of(o):
     return c
 
 
-def build(bake=True, tier=None, export=False, samples=24, size=1024, only=None):
+# What `build` makes a family of: the names, looks, builders and poses. outlaws.py has two of its own.
+KIND = SimpleNamespace(
+    name=NAME, tiers=TIERS, face=FACE, macros=MACROS, body=SmallBody, clothes=clothes, gear=gear, cards=cards_of,
+    poser=Poser, clips=CLIPS, poses=POSES, part_verts=PART_VERTS, rects=RECTS, cells=CELLS, cells_v=CELLS_V, tall=TALL,
+    feet_in=1.0, walk_reach=0.19, run_reach=0.25, keep_bones=vg.KEEP_BONES, lines=1.0, halo=2)
+
+
+def build(bake=True, tier=None, export=False, samples=24, size=1024, only=None, kind=KIND):
     """bake False: the review of `tier` (NYK) alone, its gear, unbaked materials."""
-    tier = tier or os.environ.get("NYK", "digger")
+    tier = tier or os.environ.get("NYK", next(iter(kind.tiers)))
     pd.setup_scene(samples)
     pd._MATS.clear()
-    body = SmallBody(MACROS)
+    body = kind.body(kind.macros)
     vg.init_parts(body)
     rig = body.rig
     src = body.posed(body.ref_coords, "src")
@@ -842,27 +854,27 @@ def build(bake=True, tier=None, export=False, samples=24, size=1024, only=None):
         return (hands[i] > 0.2 or co.z > J["neck"].z - 0.08 and W["arms"][i] < 0.3
                 or W["arms"][i] > 0.5 and pd.forearm_t(i, co, "r" if co.x < 0 else "l") > 0.5)
     skin = doll_body.region(src, bare, 0, "skin", fill=False)
-    pd.paint_skin(skin, head, dict(FACE), doll_body.people_of(MACROS), 1.0)
+    pd.paint_skin(skin, head, dict(kind.face), doll_body.people_of(kind.macros), kind.lines)
     skin["slot"] = "skin"
     objs = [skin]
-    waist = clothes(src, objs)
+    waist = kind.clothes(src, objs)
     eyes = []
-    pd.eye_objects(head, FACE, eyes)
+    pd.eye_objects(head, kind.face, eyes)
     body.last_rest = body.ref_coords
     marks = []
-    pd.brow_objects(head, FACE, marks, body.ref_coords)
+    pd.brow_objects(head, kind.face, marks, body.ref_coords)
     feet = [v.co for v in next(o for o in objs if o.name == "shoes").data.vertices if v.co.x > 0 and v.co.z < 0.12]
     ankle = rig.data.bones["foot.L"].head_local
     vg.SHOE.update(sole=min(p.z for p in feet), back=max(p.y for p in feet) - ankle.y, front=ankle.y - min(p.y for p in feet))
-    vg.FEET_IN, vg.LIFT = 1.0, 0.05
-    poser = Poser(rig)
-    vg.REACH = 0.19
+    vg.FEET_IN, vg.LIFT = kind.feet_in, 0.05
+    poser = kind.poser(rig)
+    vg.REACH = kind.walk_reach
     poser.walk_gait = vg.Gait(rig)
-    vg.REACH = 0.25
+    vg.REACH = kind.run_reach
     poser.run_gait = vg.Gait(rig)
     skull = Skull(src, eye)
-    kit, rigid = gear(src, skull, eye, waist, poser)
-    cards = cards_of(body, src, eye)
+    kit, rigid = kind.gear(src, skull, eye, waist, poser)
+    cards = kind.cards(body, src, eye)
     bpy.data.objects.remove(src)
     everything = [o for obs in kit.values() for o in obs]
     vg.skin_to_rig(objs + eyes + everything + cards, body, rigid)
@@ -891,13 +903,13 @@ def build(bake=True, tier=None, export=False, samples=24, size=1024, only=None):
             g.add(fists, 0.25, "REPLACE")
     parts = [copy_of(o) for o in objs + eyes]
     for o, c in zip(objs, parts):
-        if o.name in PART_VERTS:
-            vg.decimate(c, PART_VERTS[o.name], "face_detail" if o is skin else None)
+        if o.name in kind.part_verts:
+            vg.decimate(c, kind.part_verts[o.name], "face_detail" if o is skin else None)
     high = vg.join_all(objs + eyes, "high")
-    low = vg.join_all(parts, NAME)
+    low = vg.join_all(parts, kind.name)
     high = vg.join_all([high] + marks, "high")
     body.ref.hide_viewport = True
-    looks = {t: body_materials(t) for t in TIERS}
+    looks = {t: body_materials(t, kind) for t in kind.tiers}
     names = [m.name for m in high.data.materials]
 
     def dress(ob, t):
@@ -909,8 +921,11 @@ def build(bake=True, tier=None, export=False, samples=24, size=1024, only=None):
         print("GEAR", t, len(o.data.vertices), "vertices", sum(len(p.vertices) - 2 for p in o.data.polygons), "triangles")
     if not bake:
         dress(low, tier)
-        tiles_for(cards, tier, 256)
-        low = vg.join_all([low, sets[tier]] + cards, NAME)
+        tiles_for(cards, kind.tiers[tier], 256)
+        for c in [c for c in cards if c.name in kind.tiers[tier].get("bare", ())]:
+            cards.remove(c)
+            bpy.data.objects.remove(c)
+        low = vg.join_all([low, sets[tier]] + cards, kind.name)
         for t, o in sets.items():
             if t != tier:
                 bpy.data.objects.remove(o)
@@ -918,46 +933,46 @@ def build(bake=True, tier=None, export=False, samples=24, size=1024, only=None):
         neck = J["neck"].z
         common.uv_unwrap(low, [1 if v.co.z > neck else 0 for v in low.data.vertices], boost={1: (eye, 1.7)})
         layer = low.data.uv_layers.active.name
-        vg.uv_into(low, *RECTS["body"])
+        vg.uv_into(low, *kind.rects["body"])
         for t, o in sets.items():
             for old in list(o.data.uv_layers):
                 o.data.uv_layers.remove(old)
             common.uv_unwrap(o, [0] * len(o.data.vertices))
-            u, v, w, h = RECTS[t]  # a margin inside: nothing of the neighbours along its edge
+            u, v, w, h = kind.rects[t]  # a margin inside: nothing of the neighbours along its edge
             vg.uv_into(o, u + 0.007, v + 0.007, w - 0.014, h - 0.014, layer)
         for k, c in enumerate(cards):
             vg.uv_into(c, k * vg.CARD_STRIP, CARDS_V, vg.CARD_STRIP, vg.CARD_STRIP, layer)
-        low = vg.join_all([low] + list(sets.values()), NAME)
-        for t in TIERS if bake is True else ():
+        low = vg.join_all([low] + list(sets.values()), kind.name)
+        for t in kind.tiers if bake is True else ():
             if only and t != only:
                 continue
             worn = copy_of(high)
             dress(worn, t)
             worn = vg.join_all([worn] + [copy_of(o) for o in kit[t]], "high_" + t)
-            path = os.path.join(TEXTURES, TIERS[t]["texture"] + ".png")
-            vg.bake(worn, low, path, size, samples, tiles_for(cards, t, size))
-            clear_others(path, t, size)
+            path = os.path.join(TEXTURES, kind.tiers[t]["texture"] + ".png")
+            vg.bake(worn, low, path, size, samples, tiles_for(cards, kind.tiers[t], size))
+            clear_others(path, t, size, kind.cells, kind.cells_v, kind.halo)
             bpy.data.objects.remove(worn)
-        low = vg.join_all([low] + cards, NAME)
+        low = vg.join_all([low] + cards, kind.name)
     for o in [high] + everything:
         bpy.data.objects.remove(o)
     low.vertex_groups.remove(low.vertex_groups["face_detail"])
-    print("MODEL %s: %d vertices, %d triangles" % (NAME, len(low.data.vertices),
+    print("MODEL %s: %d vertices, %d triangles" % (kind.name, len(low.data.vertices),
                                                     sum(len(p.vertices) - 2 for p in low.data.polygons)))
     low.parent = rig
     low.modifiers.new("Armature", "ARMATURE").object = rig
-    make_clips(rig, poser)
-    k = TALL / vg.HEIGHT
+    make_clips(rig, poser, kind.clips, kind.poses)
+    k = kind.tall / vg.HEIGHT
     rig.rotation_euler = (0, 0, math.pi)
     rig.scale = (k, k, k)
     rig.animation_data.action = bpy.data.actions["walk"]
     doll_body._update()
-    vg.WALK_FRAMES = CLIPS[0][2]
-    vg.report(low, rig, bpy.data.actions["walk"], NAME, k, 2 * poser.walk_gait.reach / 0.6)
-    print("PACE walk %.2f run %.2f m/s at 12.5 frames a second" % (2 * poser.walk_gait.reach / 0.6 * k * 12.5 / CLIPS[0][2],
-                                                                    2 * poser.run_gait.reach / 0.42 * k * 12.5 / CLIPS[1][2]))
+    vg.WALK_FRAMES = kind.clips[0][2]
+    vg.report(low, rig, bpy.data.actions["walk"], kind.name, k, 2 * poser.walk_gait.reach / 0.6)
+    print("PACE walk %.2f run %.2f m/s at 12.5 frames a second" % (2 * poser.walk_gait.reach / 0.6 * k * 12.5 / kind.clips[0][2],
+                                                                    2 * poser.run_gait.reach / 0.42 * k * 12.5 / kind.clips[1][2]))
     if export:
-        common.export_glb(low, rig, NAME, CLIPS, CATEGORY, keep=vg.KEEP_BONES, alpha_cutoff=vg.CARD_ALPHA)
+        common.export_glb(low, rig, kind.name, kind.clips, CATEGORY, keep=kind.keep_bones, alpha_cutoff=vg.CARD_ALPHA)
     return low, rig
 
 

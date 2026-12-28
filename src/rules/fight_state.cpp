@@ -276,8 +276,16 @@ void FightState::update(const Ground& ground, const FightParty& p, float seconds
 		else if (e.kind == MonsterEvent::Kind::Shot && bites)
 			shoot(p, e.monster);
 		else if (e.kind == MonsterEvent::Kind::Noticed) {
-			if (called.insert(monsters_.all[static_cast<size_t>(e.monster)].row->family).second)
-				sound(FightEvent::Kind::Notice, e.monster);
+			const MonsterRow& row = *monsters_.all[static_cast<size_t>(e.monster)].row;
+			if (!called.insert(row.family).second)
+				continue;
+			sound(FightEvent::Kind::Notice, e.monster);
+			if (!row.shouts.empty()) // plan bandits-thieves
+				say(std::format(
+					"{}: \"{}\"",
+					row.name,
+					row.shouts[static_cast<size_t>(rng_.range(0, static_cast<int>(row.shouts.size()) - 1))]
+				));
 		} else if (e.kind == MonsterEvent::Kind::Wasted)
 			died(p, e.monster);
 	flyMissiles(p, seconds);

@@ -98,12 +98,19 @@ class Fight {
   private:
 	struct Shape; // a model's clips, shared by the rows that use it (plan fast-loading)
 	struct Look; // a monster row's clips, texture and sounds
+	struct Thrown { // a missile's model (media/models/items/) and its length, metres
+		std::unique_ptr<AnimatedModel> model;
+		Texture texture;
+		float length = 0.f;
+	};
 
 	// Row's clips, texture and sounds, loaded once (an error to `errors`: null).
 	Look* lookFor(const MonsterRow& row, std::vector<std::string>& errors);
 	[[nodiscard]] FightState::ShapeOf shapeOf();
 	[[nodiscard]] Look* lookOf(size_t i) const; // monster i's
 	void show(size_t i) const; // monster i posed and shown where it stands
+	static void loadThrown(Thrown& thrown, const std::string& name, float length);
+	static void drawThrown(const Thrown& thrown, const std::array<float, 3>& at, const std::array<float, 3>& way);
 	void play(); // the state's events: sounds and messages
 
 	FightState& state_;
@@ -111,8 +118,8 @@ class Fight {
 	bool frozen_ = false;
 	std::map<std::string, std::shared_ptr<Shape>> shapes_; // by model and clip set
 	std::map<std::string, std::unique_ptr<Look>> looks_; // by row id
-	std::unique_ptr<AnimatedModel> arrow_;
-	Texture arrowTexture_;
+	Thrown arrow_;
+	std::map<std::string, Thrown> knives_; // what a monster's row throws (MonsterRow::missile, plan bandits-thieves)
 	Sound swing_, hit_, release_, arrowHit_, coins_;
 	Sound cast_, spellHit_; // plan magic-normal-spells
 };

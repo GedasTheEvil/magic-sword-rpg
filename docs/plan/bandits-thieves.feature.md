@@ -1,6 +1,6 @@
 # Bandits and thieves: the first human enemies
 
-Status: draft 2026-12-28, size L, needs nothing first.
+Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size L, needs nothing first.
 
 ## Idea
 
@@ -49,6 +49,19 @@ The lairs (levels and gold the agent's, shown to the user):
 * Tests: the archer, the poisoned knife, the gold they carry, a hit that leaves the party's gold alone, no reputation moved. `tools/balance.py` for the levels above.
 * Docs: design.md (Monsters, Combat), game-lore.md (Creatures), glossary.md.
 
+## As built (2026-12-28)
+
+* `shy` is the timid animals' alone, and a `shot` came nearer between its shots: a new column `keep` holds the archer at his distance. New too: `missile` (the thrown
+  knife) and `shout`.
+* The bandit has the club alone (the archer strikes with the axe). The clips for other people: `draw_bow` and `fling` in `outlaws.py`.
+* `bin/balance test-outlaws=LEVEL`, a plain party with no magic at each one's level (its blows to bring one member down; the four's seconds to kill it):
+  bandit 12, 5 s; archer 13, 6 s; captain 8, 25 s; thief 16, 5 s; cutthroat 16, 9 s; master 11, 16 s. One of each, one after the other: 121 % of the
+  party's health at level 6, 90 % at 9.
+
 ## Play-test
 
-* A test map with three of each: can you tell them apart at 15 m? Do the thieves feel quicker than the bandits, and does the archer keep away?
+* `bin/game --play tests/play/bandits-thieves.txt`: a level-7 party on test-outlaws, the bandits 50 m ahead to the left, the thieves to the right. Turn mode (Enter)
+  holds them still to look.
+* At 15 m: can you tell the two families apart, and the three of each?
+* Do the thieves feel quicker than the bandits? Does the archer keep away, back off, and can you still catch him? The master's knives?
+* Their shouts and sounds. Does the cutthroat's poison come too often? No gold gone after a fight with the thieves.

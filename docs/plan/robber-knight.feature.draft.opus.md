@@ -1,11 +1,11 @@
 # The robber knight's ruin near Ritterburg
 
-Status: draft 2026-12-28, size L, needs [bandits-thieves](bandits-thieves.feature.draft.opus.md), [bandit-camp](bandit-camp.feature.draft.opus.md) first.
+Status: draft 2026-12-28, size L, needs [bandits-thieves](bandits-thieves.feature.md), [bandit-camp](bandit-camp.feature.draft.opus.md) first.
 
 ## Idea
 
 The user, 2026-12-28 (one lair a region, the agent's proposal the user took up): a robber knight in a ruin, for a party of level 9. Region `ritterburg`. The enemies
-are plan [bandits-thieves](bandits-thieves.feature.draft.opus.md)'s bandits in worn mail; the knight is the captain's row with a plate harness and a name.
+are plan [bandits-thieves](bandits-thieves.feature.md)'s bandits in worn mail; the knight is the captain's row with a plate harness and a name.
 
 ## Plan (the agent's, open to change)
 

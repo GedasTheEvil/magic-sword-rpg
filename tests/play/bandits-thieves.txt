@@ -1,0 +1,24 @@
+# Play-test of plan bandits-thieves: on test-outlaws a party of level 7, 50 m from both families: the bandits ahead to the left
+# (north-west), the thieves ahead to the right (north-east). They come once the party is about 20 m away.
+map test-outlaws
+at 64 96
+face 0
+time 14:00
+weather clear
+class 1 fighter 7
+class 2 herbalist 7
+class 3 missionary 7
+class 4 sorcerer 7
+skill 1 sword expert 5
+skill 1 medium_armour normal 4
+skill 1 bow normal 4
+skill 3 mace normal 4
+wear 1 sword
+wear 1 mail_hauberk
+wear 1 iron_helm
+wear 1 bow
+wear 3 mace
+quick 4 fire_bolt
+give 1 potion_healing
+give 2 potion_healing
+give 3 potion_healing

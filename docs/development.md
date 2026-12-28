@@ -88,7 +88,7 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   (`map/decor.py`, the sets in `map/sets/`; their tests `map/*_test.py`), the terrain textures
   (`textures/terrain.py`), the indoor textures (`textures/surfaces.py`), the UI pictures
   (`textures/ui.py`, first painting only), the spell pictures (`textures/spells.py`), the letters (`textures/letters.py`), the furs (`textures/fur.py`), the wax and honey (`textures/wares.py`), the garnets and coins (`textures/hoard.py`), the rune signs (`textures/runes.py`), the duke's sign (`textures/duke_sign.py`),
-  the title still (`textures/title.sh`), the world map (`textures/world_map.py`), the scouts' clues (`textures/clues.py`), the nykštukai headman's texture (`textures/nykstukas_headman.py`), the sounds (`audio/footsteps.py`, `audio/weather.py`, `audio/actions.py`, `audio/bog_dead.py`, `audio/nykstukai.py`, `audio/nature.py`, `audio/animals.py`), the portraits and the
+  the title still (`textures/title.sh`), the world map (`textures/world_map.py`), the scouts' clues (`textures/clues.py`), the nykštukai headman's texture (`textures/nykstukas_headman.py`), the sounds (`audio/footsteps.py`, `audio/weather.py`, `audio/actions.py`, `audio/bog_dead.py`, `audio/nykstukai.py`, `audio/outlaws.py`, `audio/nature.py`, `audio/animals.py`), the portraits and the
   paper doll (`portraits.py`, its tests `portraits_test.py`; `paper_doll.py`), the buildings' insides (`interiors.py`), the UI's icons (`ui_icons.py`), the scenario runs (`run_scenarios.sh`),
   the check scripts (`check_*.sh`, `tidy.sh`, `load_gate.sh`, its tests `load_gate_test.sh`), headless Blender (`render.sh`: one at a time, niced), `friction_report.py` (what the
   checks and rules cost agents, from the Claude Code transcripts), `where.py` (the rows of
@@ -324,7 +324,7 @@ a regroup is a `git mv` and nothing else. The rules (`tools/media_check.py`, run
 | Folders | Groups by | Groups |
 |---|---|---|
 | `textures/inventory`, `textures/items`, `models/items`, `sounds/items`, `content/texts` | the item's kind | `weapons` (melee, ranged, ammunition, their sounds), `armour`, `jewellery` (rings, amulets), `alchemy` (reagents, potions), `magic` (spell books, runes), `quest` (keys, notes), `containers` (chests, jars, their lids), `food`, `misc` |
-| `textures/monsters`, `models/monsters`, `sounds/monsters` | the monster's kind | `animals`, `vermin` (insects, spiders, worms, ooze), `undead`, `constructs` (statues, figures), `mimics`, `plants`, `people` (who fight with tools and arms: the nykštukai) |
+| `textures/monsters`, `models/monsters`, `sounds/monsters` | the monster's kind | `animals`, `vermin` (insects, spiders, worms, ooze), `undead`, `constructs` (statues, figures), `mimics`, `plants`, `people` (who fight with tools and arms: the nykštukai, bandits, thieves) |
 | `textures/decor`, `models/decor` | what it is | `buildings`, `village` (fences, pier, well, altar, lights), `trees` (trees, bushes, stumps), `plants` (forage plants, ferns, reeds), `rocks`, `dungeons` (what stands only indoors: the proving grounds' roots, bowls, posts) |
 | `textures/villagers`, `models/villagers` | the people's culture | `baltic`, `germanic`, `slavic` |
 | `sounds/characters` | whose | `party` (its jump and landings) |

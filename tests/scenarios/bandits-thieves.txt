@@ -1,0 +1,44 @@
+# Plan bandits-thieves: the bandits shout, come and strike, the archer shoots from afar; then the thieves, their master throws knives.
+# Killed, they leave gold and take none.
+size 960x540
+map test-outlaws
+at 40 62
+face 0
+time 14:00
+weather clear
+class 1 fighter 7
+class 2 herbalist 7
+class 3 missionary 7
+class 4 sorcerer 7
+skill 1 sword expert 5
+skill 1 medium_armour normal 4
+skill 1 bow normal 4
+skill 3 mace normal 4
+wear 1 sword
+wear 1 mail_hauberk
+wear 1 iron_helm
+wear 1 bow
+wear 3 mace
+quick 4 fire_bolt
+give 1 potion_healing
+give 2 potion_healing
+give 3 potion_healing
+gold 200
+wait 1
+shot bandits
+expect hostile > 0
+wait 3s
+shot shot
+wait 3s
+expect gold == 200
+shot blows
+kill
+kill
+kill
+wait 3s
+expect corpses == 3
+expect xp 1 > 0
+use
+wait 1
+expect gold > 200
+shot looted
