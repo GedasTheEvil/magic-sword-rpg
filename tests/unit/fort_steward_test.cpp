@@ -68,6 +68,7 @@ constexpr const char* STEWARD = "mantrimas";
 constexpr const char* TENT = "folded_tent";
 constexpr const char* LAND = "vilkakalnis";
 constexpr float TOP_X = 356.f, TOP_Z = 163.f; // the plot `dwelling`
+constexpr float FIRE_X = 352.8f, FIRE_Z = 170.8f; // the old fire pit before it
 
 const QuestRow& quest(const std::string& id) {
 	const QuestRow* q = shipped().party.quest(id);
@@ -247,7 +248,7 @@ TEST_CASE("fort-steward: on the land he speaks up: the way first, the tent once 
 	CHECK(way->id == "fort_way");
 	talk(p, "fort_way");
 	CHECK(followerQuest(s.party, p, LAND) == nullptr); // given, not done
-	CHECK(raisable(p, TOP_X, TOP_Z) == nullptr); // no tent before the way is clear
+	CHECK(raisable(p, FIRE_X, FIRE_Z) == nullptr); // no tent before the way is clear
 
 	CHECK(met(p, {"village_rats", "mine_", "fort_gate", "fort_hall"}).empty()); // the headman lives
 	CHECK(met(p, {"fort_"}) == std::vector<std::string>{"fort_way"}); // the same kinds alive in the village
@@ -257,7 +258,7 @@ TEST_CASE("fort-steward: on the land he speaks up: the way first, the tent once 
 	CHECK(p.gold == gold + way->gold);
 	REQUIRE(followerQuest(s.party, p, LAND) != nullptr);
 	CHECK(followerQuest(s.party, p, LAND)->id == "fort_tent");
-	CHECK(raisable(p, TOP_X, TOP_Z) == nullptr);
+	CHECK(raisable(p, FIRE_X, FIRE_Z) == nullptr);
 	talk(p, "fort_tent");
 	CHECK(followerQuest(s.party, p, LAND) == nullptr);
 }
@@ -287,22 +288,28 @@ TEST_CASE("fort-steward: the tent goes up on the hilltop alone, he stays by it, 
 	CHECK(offered(p) == std::vector<std::string>{"fort_tent"}); // the village not before the tent stands
 	CHECK(raisable(p, 226.f, 308.f) == nullptr); // the village's green
 	CHECK(raisable(p, 326.f, 186.f) == nullptr); // another plot of the fort
-	const QuestRow* q = raisable(p, TOP_X + 3.f, TOP_Z - 2.f);
+	const QuestRow* q = raisable(p, FIRE_X + 1.f, FIRE_Z + 1.f);
 	REQUIRE(q != nullptr);
-	CHECK(campHint(s.tables, *q) == "A level place: Space to put up the folded tent");
+	CHECK(raisable(p, TOP_X, TOP_Z) == nullptr); // by the old fire pit, not on the ruin
 	const PlotWorks built{{"dwelling", {.building = "tavern", .craftsman = {}, .readyDay = 1, .burnt = false}}};
-	CHECK(campToRaise(s.party, p, text, built, LAND, TOP_X, TOP_Z) == nullptr);
+	CHECK(campToRaise(s.party, p, text, built, LAND, FIRE_X, FIRE_Z) == nullptr);
 	CHECK_FALSE(byCamp(text, {}, timeOf(p), TOP_X, TOP_Z));
 
-	CHECK(raiseCamp(s.tables, s.party, p, 0, text, *q, cells).said == q->done);
+	CHECK(raiseCamp(s.tables, s.party, p, 0, *q, cells).said == q->done);
 	CHECK(countInGrids(p, TENT) == 0);
 	CHECK_FALSE(follows(p, STEWARD));
-	REQUIRE(p.settled.contains(STEWARD));
-	const SettledAt& at = p.settled.at(STEWARD);
-	CHECK(at.map == LAND);
-	CHECK(plotAt(text, at.x, at.z) == nullptr); // off the plot: something will be built on it
-	CHECK(std::hypot(at.x - TOP_X, at.z - TOP_Z) < 9.f);
-	CHECK(raisable(p, TOP_X, TOP_Z) == nullptr);
+	CHECK(p.settled.empty()); // no walker: he is inside, not to be met or killed outside
+	const auto inside = [&](const Party& who, const char* building) {
+		const std::vector<const NpcRow*> people = peopleAt(s.tables, who, building);
+		return std::ranges::contains(people, std::string(STEWARD), &NpcRow::id);
+	};
+	CHECK(inside(p, "steward_tent"));
+	CHECK_FALSE(inside(p, "duke_hall"));
+	CHECK(company(p).empty());
+	CHECK_FALSE(inside(onTheWay(), "steward_tent"));
+	CHECK_FALSE(inside(onTheWay(), "duke_hall")); // with the party: in the bar
+	CHECK(company(onTheWay()) == std::vector<std::string>{STEWARD});
+	CHECK(raisable(p, FIRE_X, FIRE_Z) == nullptr);
 	CHECK(offered(p) == std::vector<std::string>{"fort_village"});
 	CHECK(escortMissing(road(), s.tables, p).empty());
 
@@ -318,6 +325,19 @@ TEST_CASE("fort-steward: the tent goes up on the hilltop alone, he stays by it, 
 	};
 	CHECK(onTop({}) == "steward_tent");
 	CHECK(onTop(built) != "steward_tent");
+	// The way into it, before and after, and once something is built; the fire pit before it.
+	const auto staged = [&](const Party& who, const PlotWorks& works) {
+		RegionText now = text;
+		stageRegion(now, s.tables, works, timeOf(who));
+		return std::pair{
+			std::ranges::count(now.doors, "steward_tent", &RegionDoor::screen),
+			std::ranges::count(now.decor, CAMP_FIRE, &PlacedDecor::id)
+		};
+	};
+	const auto fires = std::ranges::count(text.decor, CAMP_FIRE, &PlacedDecor::id);
+	CHECK(staged(landed(), {}) == std::pair{0L, fires + 1});
+	CHECK(staged(p, {}) == std::pair{1L, fires + 1});
+	CHECK(staged(p, built) == std::pair{0L, fires});
 	CHECK(stageMark(text, {}, timeOf(p)) != stageMark(text, {}, timeOf(landed())));
 	CHECK(byCamp(text, {}, timeOf(p), TOP_X + 4.f, TOP_Z));
 	CHECK_FALSE(byCamp(text, {}, timeOf(p), TOP_X + 20.f, TOP_Z));
@@ -388,6 +408,7 @@ TEST_CASE("fort-steward: the quests' new goals and a road's and a plot's new wor
 	CHECK(mapFaults("edge east b 5 needs q with n carrying i until r") == 0);
 	CHECK(mapFaults("edge east b 5 with n") == 1);
 	CHECK(mapFaults("edge east b 5 with n carrying i") == 1);
-	CHECK(mapFaults("plot p 10 10 yaw 0 camp tent from q") == 0);
+	CHECK(mapFaults("plot p 10 10 yaw 0 camp tent screen hut from q") == 0);
+	CHECK(mapFaults("plot p 10 10 yaw 0 camp tent from q") == 1);
 	CHECK(mapFaults("plot p 10 10 yaw 0 camp tent") == 1);
 }

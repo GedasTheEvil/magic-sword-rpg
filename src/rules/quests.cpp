@@ -506,8 +506,8 @@ void checkQuests(
 			e.add(q.line, "during: no other quest '" + q.during + "' in quests.tsv");
 		if (needsItself(partyTables, q))
 			e.add(q.line, "needs: '" + q.id + "' needs itself, by way of its needs");
-		if (const NpcRow* who = tables.npc(q.joins); !q.joins.empty() && (who == nullptr || who->model.empty()))
-			e.add(q.line, "joins: no person '" + q.joins + "' with a model in npcs.tsv");
+		if (!q.joins.empty() && tables.npc(q.joins) == nullptr)
+			e.add(q.line, "joins: no person '" + q.joins + "' in npcs.tsv");
 		if (!q.item.empty() && tables.item(q.item) == nullptr)
 			e.add(q.line, "item: no item '" + q.item + "' in items/");
 	}

@@ -4,7 +4,7 @@ scene a function, SCENES at the end; run by interiors.py."""
 import math
 import random
 
-from interior_parts import bench, bundle, camera, candle, cauldron, haze, hearth
+from interior_parts import beam, bench, bundle, camera, candle, cauldron, draped, haze, hearth, lathe, light, log, mesh, straw_on, table
 from interior_props import *  # noqa: F403
 from mathutils import Vector as V
 
@@ -1261,5 +1261,62 @@ def drill_hall():
     camera((0.0, -0.7, 1.62), (0.05, 4.4, 1.18), 23.5)
 
 
-SCENES = {f.__name__: f for f in (church_planks, church_brick, church_domes, temple_baltic, pirtis, banya, guild_fire, guild_air, guild_water, guild_earth, guild_body, guild_spirit, guild_mind,
+
+def steward_tent():
+    """The steward's tent on the hill of Vilkakalnis (plan fort-steward): waxed linen over a ridge pole, the day warm through it, a camp
+    bed made as if at home, a table with his page book, ink and the tally sticks, a locked chest, his good cloak on a peg."""
+    random.seed(77)
+    M = Materials()
+    X, Y, Z = 2.35, 4.7, 2.75  # half the width, the back, the ridge
+    floor(M, "earth")
+    straw_on(M["straw"], -X, X, 0.5, Y, 900)
+    for s in (-1, 1):
+        draped("side", [(0, -1.8, Z), (0, Y, Z), (s * X, Y, 0.0), (s * X, -1.8, 0.0)], M["cloth_white"], folds=0.05, hang=0.0, k=70)
+        for y in (0.4, 2.1, 3.8):  # the seams
+            beam((s * 0.03, y, Z - 0.035), (s * (X - 0.03), y, 0.02), 0.03, 0.008, M["sack"], bevel=0.001)
+        log((s * X * 1.02, Y - 0.1, 0), (-s * 0.12, Y - 0.1, Z + 0.12), 0.04, M["pale"])
+    mesh("back", [(-X, Y, 0), (X, Y, 0), (0, Y, Z)], [[0, 1, 2]], M["cloth_white"], smooth=False)
+    log((0, -1.8, Z + 0.03), (0, Y + 0.2, Z + 0.03), 0.045, M["pale"])
+    draped("band", [(-X * 0.86, Y - 0.03, 0.42), (X * 0.86, Y - 0.03, 0.42), (X * 0.93, Y - 0.03, 0.24), (-X * 0.93, Y - 0.03, 0.24)], M["cloth_red"], folds=0.006)
+    # a rug, so that the boots stop there
+    draped("rug", [(-0.75, 1.75, 0.03), (0.75, 1.75, 0.03), (0.75, 3.0, 0.03), (-0.75, 3.0, 0.03)], M["wool"], folds=0.012)
+    # the camp bed on the left, its linen folded square
+    for y in (2.35, 4.25):
+        beam((-1.75, y, 0.0), (-1.75, y, 0.42), 0.06, 0.06, M["beam"])
+        beam((-0.98, y, 0.0), (-0.98, y, 0.42), 0.06, 0.06, M["beam"])
+        beam((-1.8, y, 0.36), (-0.93, y, 0.36), 0.05, 0.07, M["board"])
+    block(M["sack"], (-1.76, 2.3, 0.38), (-0.97, 4.3, 0.52), 0.05)
+    draped("blanket", [(-1.8, 2.28, 0.55), (-0.93, 2.28, 0.55), (-0.93, 3.6, 0.55), (-1.8, 3.6, 0.55)], M["cloth_blue"], folds=0.012)
+    draped("blanket_side", [(-0.925, 2.28, 0.55), (-0.925, 3.6, 0.55), (-0.90, 3.6, 0.26), (-0.90, 2.28, 0.26)], M["cloth_blue"], folds=0.02)
+    block(M["cloth_white"], (-1.68, 3.78, 0.52), (-1.05, 4.22, 0.65), 0.06)
+    # the table by the back: the page book, ink and quill, scrolls, a candle, the tally sticks
+    tx, ty, th = 0.42, 3.75, 0.76
+    table(M, (tx, ty), 1.35, 0.7, th)
+    open_book(M, (tx - 0.12, ty - 0.08, th + 0.01), 0.5, 0.34, 6)
+    lathe([(0.001, 0), (0.035, 0.0), (0.04, 0.03), (0.02, 0.055), (0.022, 0.065), (0.001, 0.06)], (tx + 0.27, ty + 0.06, th + 0.01), M["clay_dark"])
+    beam((tx + 0.27, ty + 0.06, th + 0.05), (tx + 0.36, ty + 0.12, th + 0.30), 0.02, 0.004, M["chalk"], bevel=0.001)
+    for k, (x, y, turn) in enumerate(((0.44, -0.16, 12), (0.47, -0.09, 20), (-0.5, 0.18, -8))):
+        scroll(M, (tx + x, ty + y, th + 0.01), 0.26, 0.02, turn)
+    for k in range(6):
+        block(M["pale"], (tx - 0.58 + 0.035 * k, ty - 0.2, th + 0.01), (tx - 0.56 + 0.035 * k, ty + 0.04, th + 0.025), 0.002)
+    candle(M, (tx + 0.02, ty + 0.24, th + 0.01), 0.18)
+    stool(M, (0.3, 3.05), 0.45)
+    # the right: the chest with the land's money, his boots side by side, folded cloth, the good cloak
+    chest(M, (1.42, 3.0, 0), 0.72, 0.42, 0.42, 90)
+    folded(M, (1.42, 3.0, 0.5), "cloth_white")
+    for x in (1.0, 1.14):
+        lathe([(0.001, 0), (0.05, 0.0), (0.055, 0.05), (0.045, 0.2), (0.055, 0.30), (0.05, 0.30), (0.001, 0.1)], (x, 2.35, 0.02), M["leather_dark"])
+        ball((x, 2.27, 0.06), (0.045, 0.09, 0.045), M["leather_dark"])
+    log((1.05, Y - 0.35, 0), (1.05, Y - 0.35, 1.5), 0.03, M["pale"])
+    beam((0.85, Y - 0.35, 1.45), (1.25, Y - 0.35, 1.45), 0.03, 0.03, M["pale"])
+    cloak(M, (1.05, Y - 0.42, 1.44), "cloth_purple", 0.42, 1.0)
+    lantern(M, (-0.35, 2.9, 1.72), Z - 0.45, 26)
+    # the day through the linen, from the open front too
+    light("POINT", (0.0, 2.3, 1.75), 45, (1.0, 0.86, 0.62), 0.35)
+    fill(130, (0.0, -1.5, 1.7), (0.0, 3.6, 0.8), (1.0, 0.92, 0.78), 1.8)
+    haze(0.010)
+    camera((0.0, -0.75, 1.5), (0.02, 3.9, 0.98), 23.5)
+
+
+SCENES = {f.__name__: f for f in (steward_tent, church_planks, church_brick, church_domes, temple_baltic, pirtis, banya, guild_fire, guild_air, guild_water, guild_earth, guild_body, guild_spirit, guild_mind,
                                   hall_duke, hall_chief, terem, hall_commander, herb_house, charm_house, scriptorium, drill_hall)}

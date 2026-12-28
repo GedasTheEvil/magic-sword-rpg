@@ -165,7 +165,7 @@ ROSTER = {
                     targets={"head/head-round": 0.4, "chin/chin-width-incr": 0.3}),
         face=dict(skin="#e0b08e", eye="#4e5e52", hair="#6a5846", hair_style="short", hair_asset="short04", beard_asset="rehmanpolanski_moustache_viking", beard="full", brow=1.05,
                   cloth="#5a3444", trim=LINEN, bg="#77704e", female=False),
-        height=1.74, walker=True, model="steward_1"),
+        height=1.74, walker=False),  # never met on the street: in the hall, with the party, in his tent
     "budvydas": dict(  # a gate guard, about 30: brown hair, stubble, strong; brown wool, a dark hood
         macros=dict(gender=1.0, age=0.55, muscle=0.78, weight=0.55,
                     targets={"head/head-square": 0.4, "chin/chin-width-incr": 0.3}),

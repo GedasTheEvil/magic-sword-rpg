@@ -39,6 +39,8 @@ struct NpcRow {
 	std::string info; // who they are: a right-click on their talk portrait
 	std::string portrait; // media/textures/npcs/<portrait>.png; default: the id
 	std::string building; // a buildings.tsv row; empty: a walker
+	// `moves` BUILDING QUEST (plan fort-steward): once the quest is done they live in that building; empty: they stay.
+	std::string movesTo, movesOnce;
 	std::string talk; // content/talk/<talk>.txt (talk.h); default: the id
 	std::string model; // a walker's: media/models/villagers/<model>.glb (walk and idle); empty: inside only
 	std::string texture; // media/textures/villagers/<texture>.png; default: the model's

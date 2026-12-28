@@ -1,4 +1,5 @@
 #include "party_hud.h"
+#include "../rules/hirelings.h"
 #include "../rules/turn_mode.h"
 #include "../render/gl/gl_includes.h"
 #include "../world/daylight.h"
@@ -282,18 +283,19 @@ void PartyHud::portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot
 		ui::strokeRect(f, ui::ORNAMENT_WHITE, 1.f - static_cast<float>(now - frame.actedAt) / ACTED_FLASH_MS, 3.f);
 }
 
-// Greyed: a healer who has healed today. Above the bar (a narrow window) they would lie on an open screen: not drawn.
+// The hired help and the quest followers (plan fort-steward). Greyed: a healer who has healed today. Above the bar they
+// would lie on an open screen: not drawn.
 void PartyHud::hirelings(const ui::PartyBarLayout& layout, const PartyHudFrame& frame) {
-	const std::vector<Hireling>& hired = frame.game->party.hirelings;
-	if (frame.data == nullptr || (layout.hiredAbove && frame.screenInfo))
+	if (frame.data == nullptr)
 		return;
-	for (size_t i = 0; i < hired.size() && i < ui::HIRED_SLOTS; i++) {
-		const NpcRow* who = frame.data->npc(hired[i].npc);
-		const HirelingRow* work = frame.tables->hireling(hired[i].profession);
-		if (who == nullptr || work == nullptr)
+	const std::vector<Hireling>& hired = frame.game->party.hirelings;
+	const std::vector<std::string> people = company(frame.game->party);
+	for (size_t i = 0; i < people.size() && i < ui::HIRED_SLOTS; i++) {
+		const NpcRow* who = frame.data->npc(people[i]);
+		if (who == nullptr || (layout.aboveBar(static_cast<int>(i)) && frame.screenInfo))
 			continue;
 		const Rect& r = layout.hired[i];
-		const bool spent = hired[i].castDay == frame.game->time.day();
+		const bool spent = i < hired.size() && hired[i].castDay == frame.game->time.day();
 		const float tint = spent ? RECOVERING_TINT : 1.f;
 		ui::beginShapes();
 		if (const int id = people_.texture(who->portrait); id != 0)

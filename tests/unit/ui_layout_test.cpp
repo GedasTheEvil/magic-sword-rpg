@@ -378,7 +378,9 @@ TEST_CASE("the hired help's portraits: in the canvas, off the bar's other parts,
 		for (const Rect& r : l.hired)
 			for (const Rect& other : parts)
 				CHECK_FALSE(r.overlaps(other));
-		CHECK_FALSE(l.hired[0].overlaps(l.hired[1]));
+		for (int i = 0; i < ui::HIRED_SLOTS; i++) // plan fort-steward: the followers too
+			for (int k = 0; k < i; k++)
+				CHECK_FALSE(l.hired[i].overlaps(l.hired[k]));
 		for (int i = 0; i < ui::HIRED_SLOTS; i++) {
 			const Rect& r = l.hired[i];
 			CHECK(r.within({0.f, 0.f, canvasW, ui::hudCanvasH()}));

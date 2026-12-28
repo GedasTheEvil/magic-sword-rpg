@@ -42,7 +42,8 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
 * Models: the storage of looks a people exists ([design.md](../design.md#buildings-of-the-peoples)); each must fit the plot. Docs: design.md, a section of its own.
 
 * The plots are on the map (plan vilkakalnis-region): `village_west`, `village_road`, `village_north`, `village_east`, `fort_west`, `fort_south`, `fort_east`;
-  `dwelling` on the hilltop gets its `fixed` here, with the row in `plot_buildings.tsv`.
+  `dwelling` on the hilltop gets its `fixed` here, with the row in `plot_buildings.tsv`. The steward's tent and its door go once the dwelling is ordered: he must move
+  to a place the party can reach from the scaffold's first day on (npcs.tsv `moves` knows one move; plan [fort-steward](fort-steward.feature.md)).
 
 ## Play-test
 

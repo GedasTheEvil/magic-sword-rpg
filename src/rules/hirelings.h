@@ -25,7 +25,7 @@ constexpr int HIRELING_SLOTS = 2;
 std::vector<HirelingRow> parseHirelings(std::string_view text, MapErrors& errors);
 
 // The talk files' `hire`, `follow` and `stays` lines: a profession of the table, on nobody who gives or takes a quest,
-// keeps a shop or shares a talk file; a follower is a person with a walker's model. Errors as
+// keeps a shop or shares a talk file; who `stays` somewhere is a person with a walker's model. Errors as
 // `<talkDir>/tauras.txt:5: ...`.
 void checkHires(
 	const PartyTables& partyTables,
@@ -46,8 +46,17 @@ HireCheck hire(const PartyTables& tables, Party& party, std::string_view npc, co
 // The slot's person goes home: out of the party, their help gone. False: nobody there.
 bool dismiss(const PartyTables& tables, Party& party, int slot);
 
-// A follower joins (once), or stays at (x, z) on `map` from now on.
+// Who is in the building `id` now, npcs.tsv's order: those who moved in are there, those who moved out or walk with the
+// party are not (plan fort-steward: the steward, from the duke's hall to his tent).
+[[nodiscard]] std::vector<const NpcRow*> peopleAt(const Tables& tables, const Party& party, std::string_view id);
+
+// The portraits left of the party's: the hired ones by their slots, then the followers (plan fort-steward), npcs.tsv
+// ids.
+[[nodiscard]] std::vector<std::string> company(const Party& party);
+
+// A follower joins (once), leaves for the building they live in, or stays at (x, z) on `map` from now on.
 void follow(Party& party, std::string_view npc);
+void leave(Party& party, std::string_view npc);
 void stay(Party& party, std::string_view npc, std::string_view map, float x, float z);
 
 // What the hired ones do for the party (Party::help, Character::aid), set anew: after a hire, a dismissal, and each

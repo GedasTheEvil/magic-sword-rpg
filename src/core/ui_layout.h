@@ -138,7 +138,9 @@ struct PortraitSlot {
 	Rect icon; // the condition icon, in the face's top right corner
 };
 
-constexpr int HIRED_SLOTS = 2; // HIRELING_SLOTS (hirelings.h)
+constexpr int HIRED_SLOTS = 4; // two rows of two: HIRELING_SLOTS and the quest followers (company, hirelings.h)
+
+constexpr int HIRED_COLUMNS = 2;
 
 struct PartyBarLayout {
 	float scale = 1.f; // 1, less in a window too narrow for the parts
@@ -151,9 +153,11 @@ struct PartyBarLayout {
 	Rect dial; // the sundial (plan calendar): a stone dial seen aslant, the style's shadow on its hour lines
 	Rect message; // the line above the bar, its text centred
 	// The hired help's portraits (plan hirelings), drawn when there is any: smaller, in the bar left of the party's; in
-	// a window too narrow for that (4:3) above the bar's left end.
+	// a window too narrow for that (4:3) above the bar's left end. The third and fourth (plan fort-steward) a row
+	// higher.
 	Rect hired[HIRED_SLOTS];
 	bool hiredAbove = false;
+	[[nodiscard]] bool aboveBar(int slot) const { return hiredAbove || slot >= HIRED_COLUMNS; } // over the view
 };
 
 // The bar on a canvas `canvasW` wide (hudCanvasW).

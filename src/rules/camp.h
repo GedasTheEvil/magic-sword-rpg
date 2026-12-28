@@ -24,8 +24,8 @@
 // met. Null: none.
 [[nodiscard]] const QuestRow* followerQuest(const PartyTables& tables, const Party& party, std::string_view map);
 
-// The quest whose camp the party at (x, z) can put up here and now (a `raise` goal): given, its item in the packs, on
-// its plot or a step from it, nothing built there. Null: none.
+// The quest whose camp the party at (x, z) can put up here and now (a `raise` goal): given, its item in the packs, by
+// the old fire pit before its plot (campFire), nothing built there. Null: none.
 [[nodiscard]] const QuestRow* campToRaise(
 	const PartyTables& tables,
 	const Party& party,
@@ -35,16 +35,15 @@
 	float x,
 	float z
 );
-// The hint there: "A level place: Space to put up the folded tent".
-[[nodiscard]] std::string campHint(const Tables& tables, const QuestRow& quest);
-// Puts it up: the item taken, the quest done and paid (talkQuest), its giver no follower any more: he stays before the
-// plot. The camp itself stands once the map is staged anew.
+// The status bar's hint there.
+constexpr const char* CAMP_HINT = "Old fire pit: Space to build the tent";
+// Puts it up: the item taken, the quest done and paid (talkQuest), its giver no follower any more: he lives in it
+// (npcs.tsv `moves`; peopleAt). The camp itself stands once the map is staged anew.
 QuestTalk raiseCamp(
 	const Tables& tables,
 	const PartyTables& partyTables,
 	Party& party,
 	int selected,
-	const RegionText& text,
 	const QuestRow& quest,
 	const std::function<ItemCells(const ItemRow&)>& cells
 );

@@ -690,9 +690,9 @@ open to change). `hirelings.tsv`: a profession's fee, share and work; a person w
 * **Work:** a skill's levels go to all four, also to one who does not know the skill (at normal rank). Two of a
   profession add up. A rest never eats less than 1 food, a journey never takes less than a day; a coach keeps its
   time.
-* **The bar:** their portraits, smaller, left of the party's; in a 4:3 window above the bar's left end, hidden while a
-  screen is open. A click: the healer heals (greyed until the next day), another says what they do. A right-click asks
-  whether to send them home; then they stand at their old place again. The fee is not paid back.
+* **The bar:** their portraits, the quest followers' after them (the user, 2026-12-28), smaller, left of the party's, the third and fourth a row higher; in a 4:3 window above the bar's left end, hidden while a
+  screen is open. A click: the healer heals (greyed until the next day), another says what they do. A click on a follower talks to them, not with
+  enemies near; they cannot be sent home. A right-click on a hired one asks whether to send them home; then they stand at their old place again. The fee is not paid back.
 * **Quest followers:** in a talk file, right under a topic: `follow ID` makes a person join, `stays ID X Z` leaves them
   at that place of the map for good, `needs follower:ID` gates on them. "Following: ..." stands in the quest log
   (Awards page). A quest's `joins NPC` does the same from its reward on. First use: the steward Mantrimas
@@ -1385,7 +1385,7 @@ takes 5 to 30 days, a raid can burn it). Map content that follows the story, on 
   [plot_buildings.tsv](../content/tables/plot_buildings.tsv); one of each on a map; a `fixed` plot takes its own alone. A craftsman set for the
   building is the only one inside; none set: whoever npcs.tsv puts there.
 * `from QUEST` and `until QUEST` at the end of a `decor`, `monster`, `walker` or `door` line: there once the quest is done, until it is done.
-* `camp MODEL from QUEST` at the end of a `plot` line (plan fort-steward): from that quest on the decor model stands there in the ruin's
+* `camp MODEL screen BUILDING from QUEST` at the end of a `plot` line (plan fort-steward): an old fire pit lies before the plot; from that quest on the decor model, its door to that building's screen, stands there in the ruin's
   place, a camp, until a building is ordered: the plot stays free for it. By a camp the party rests and waits, enemies near or not.
 * What stands changes when the party arrives or has let time pass (a rest, a wait, a night at an inn), never before its eyes: the map is then
   loaded anew round it, so the boxes, the walk grid and the monsters' ways follow. Orders and raids come with the fort's plans; the rules are
@@ -1911,8 +1911,9 @@ numbers are the agent's). Mantrimas, a dry, proud townsman, stands in the duke's
 * "A roof for the steward": a folded tent, shown, kept by the party (Saulius in Kernavė, 200 gold, one at a time; not for sale, not thrown away).
   500 experience, and he follows: no share, no hireling's slot. The road to Vilkakalnis opens, only with him and the tent until it stands.
 * "The way up", given on arrival (he speaks up himself): every `fort_*` enemy dead. 500 gold, 2000 experience.
-* "The tent": put up on the hilltop, on the plot `dwelling`. 500 experience; he stays there, the road is open for good.
-* "The village", asked for at the tent: every nykštukas of `village_*` dead, not the rats and bats. 300 gold, 1500 experience; a rest on the land eats
+* "The tent": put up by the old fire pit on the hilltop, on the plot `dwelling`. 500 experience; the road is open for good. He lives inside it from then on
+  (`moves` in npcs.tsv: a building and the quest that moves a person there): a person the game needs is never a walker, who could be killed (the user, 2026-12-28).
+* "The village", asked for in the tent: every nykštukas of `village_*` dead, not the rats and bats. 300 gold, 1500 experience; a rest on the land eats
   1 food from then on.
 
 A place cleared before it is asked for is paid at once. His next quests (engineers, guards, buildings) are plan

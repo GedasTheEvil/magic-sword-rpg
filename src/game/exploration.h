@@ -183,7 +183,8 @@ class Exploration {
 	void mouse(const SDL_Event& event); // the clicks and free look's turn
 	void leftClick(const SDL_Event& event);
 	void rightClick(const SDL_Event& event);
-	[[nodiscard]] int hirelingAt(float x, float y) const; // the hired help's portrait there; -1: none
+	[[nodiscard]] int hirelingAt(float x, float y) const; // the hired help's or a follower's portrait there; -1: none
+	[[nodiscard]] const NpcRow* followerAt(int slot) const; // that portrait's person if a follower; null: hired, nobody
 	void toggleFreeLook();
 	// Plan save-load: the main menu opened; a save into a slot (false: not written, the message line says so); a save
 	// file loaded (false: `error` says why); F9; the menu's Load or Save taken.

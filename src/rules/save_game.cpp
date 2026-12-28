@@ -2,6 +2,7 @@
 #include "inventory.h"
 #include "../world/item_row.h"
 #include "../world/monster_row.h"
+#include "../world/people_row.h"
 #include "../world/rule_names.h"
 #include "../world/spell_row.h"
 #include "party_tables.h"
@@ -464,6 +465,8 @@ class Reader {
 		if (tag == "follower")
 			party.followers.push_back(h.npc);
 		else if (tag == "settled") {
+			if (!t_.tables.npc(h.npc)->movesTo.empty()) // lives in a building now (plan fort-steward), no walker
+				return true;
 			place.map = at(2);
 			party.settled[h.npc] = place;
 		} else if (h.profession = at(2); t_.partyTables.hireling(h.profession) == nullptr)

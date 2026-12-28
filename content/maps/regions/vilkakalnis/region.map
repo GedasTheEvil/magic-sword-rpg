@@ -47,8 +47,9 @@ plot village_road 207 243 yaw 35
 plot village_north 233 242 yaw 357
 plot village_east 256 288 yaw 246
 plot church 284 312 yaw 237
-# The hilltop's: the steward's tent stands on it from the quest "The tent" until something is built there (plan fort-steward).
-plot dwelling 356 163 yaw 355 camp steward_tent from fort_tent
+# The hilltop's: an old fire pit before it, where the steward's tent is put up; it stands from the quest "The tent" until something is
+# built there, the steward inside (npcs.tsv `moves`; plan fort-steward).
+plot dwelling 356 163 yaw 355 camp steward_tent screen steward_tent from fort_tent
 plot fort_west 326 186 yaw 94
 plot fort_south 350 202 yaw 167
 plot fort_east 379 168 yaw 303

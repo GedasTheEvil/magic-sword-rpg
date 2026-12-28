@@ -7,12 +7,13 @@
 #include "../world/tables.h"
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <format>
 
 namespace {
 
 constexpr float STEP_FROM = 1.5f; // metres off the plot the party still stands on it: its ruin may be in the way
-constexpr float GIVER_BEFORE = 1.f; // metres before the plot's front, out of the way of what is built there
+constexpr float FIRE_REACH = 2.5f; // metres from the old fire pit, where the tent is put up from
 
 // "the folded tent": an item's name within a sentence.
 std::string within(const ItemRow& item) {
@@ -60,8 +61,11 @@ const QuestRow* campToRaise(
 		if (q.goal.kind != QuestGoal::Kind::Raise || q.goal.map != map || questStep(party, q) != QuestStep::Waiting ||
 			countInGrids(party, q.goal.items.front().first) == 0)
 			continue;
-		const PlacedPlot* plot = plotAt(text, x, z, STEP_FROM);
-		if (plot == nullptr || plot->id != q.goal.plot)
+		const auto plot = std::ranges::find(text.plots, q.goal.plot, &PlacedPlot::id);
+		if (plot == text.plots.end())
+			continue;
+		const PlanPoint fire = campFire(*plot);
+		if (std::hypot(x - fire.x, z - fire.z) > FIRE_REACH)
 			continue;
 		const auto work = works.find(plot->id);
 		if (work == works.end() || work->second.building.empty())
@@ -70,27 +74,17 @@ const QuestRow* campToRaise(
 	return nullptr;
 }
 
-std::string campHint(const Tables& tables, const QuestRow& quest) {
-	const ItemRow* item = tables.item(quest.goal.items.front().first);
-	return item == nullptr ? std::string{} : "A level place: Space to put up " + within(*item);
-}
-
 QuestTalk raiseCamp(
 	const Tables& tables,
 	const PartyTables& partyTables,
 	Party& party,
 	int selected,
-	const RegionText& text,
 	const QuestRow& quest,
 	const std::function<ItemCells(const ItemRow&)>& cells
 ) {
 	party.quests[quest.id].met = true;
 	QuestTalk said = talkQuest(tables, partyTables, party, selected, quest, cells);
-	const auto plot = std::ranges::find(text.plots, quest.goal.plot, &PlacedPlot::id);
-	if (plot != text.plots.end() && !quest.giver.empty()) {
-		const PlanPoint at = plotFront(*plot, PLOT_METRES / 2.f + GIVER_BEFORE);
-		stay(party, quest.giver, quest.goal.map, at.x, at.z);
-	}
+	leave(party, quest.giver);
 	return said;
 }
 

@@ -71,6 +71,9 @@ bool burnPlot(PlotWorks& works, const std::string& plot, int day);
 void stageRegion(RegionText& text, const Tables& tables, const PlotWorks& works, const StageTime& time);
 // Whether the plot's camp stands (plan fort-steward): its quest done, nothing built or being built there, nor burnt.
 [[nodiscard]] bool campStands(const PlacedPlot& plot, const PlotWorks& works, const StageTime& time);
+// The old fire pit before a plot with a camp, where the tent is put up from (plan fort-steward).
+constexpr const char* CAMP_FIRE = "camp_fire_old";
+[[nodiscard]] PlanPoint campFire(const PlacedPlot& plot);
 // A point `forward` metres from the plot's middle towards its front.
 [[nodiscard]] PlanPoint plotFront(const PlacedPlot& plot, float forward);
 // The plot (x, z) lies on, or within `margin` metres of; null: none.

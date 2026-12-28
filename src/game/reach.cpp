@@ -109,7 +109,7 @@ const std::array<ReachTarget, REACH_TARGETS>& Exploration::reachTargets() {
 			.kind = ReachKind::Camp, // plan fort-steward
 			.inReach = [](const Exploration& e) { return e.campHere() != nullptr ? 0 : -1; },
 			.use = [](Exploration& e, int) { e.putUpCamp(); },
-			.hint = [](const Exploration& e, int) { return campHint(e.p_.tables, *e.campHere()); },
+			.hint = [](const Exploration&, int) { return std::string(CAMP_HINT); },
 		},
 		{
 			.kind = ReachKind::Switch, // plan map-movers

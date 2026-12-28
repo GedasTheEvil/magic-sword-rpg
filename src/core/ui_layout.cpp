@@ -176,11 +176,13 @@ PartyBarLayout partyBar(float canvasW) {
 	// The hired help, the first nearest the party.
 	const float side = HIRED * s, gap = BAR_PAD * s;
 	const float room = x0 + gap; // left of the first portrait
-	l.hiredAbove = room < HIRED_SLOTS * (side + gap) + gap;
+	l.hiredAbove = room < HIRED_COLUMNS * (side + gap) + gap;
 	for (int i = 0; i < HIRED_SLOTS; i++) {
-		const float step = static_cast<float>(i) * (side + gap);
-		l.hired[i] = l.hiredAbove ? Rect{gap + step, l.message.y + l.message.h + MESSAGE_GAP, side, side}
-								  : Rect{room - gap - side - step, gap, side, side};
+		const float step = static_cast<float>(i % HIRED_COLUMNS) * (side + gap);
+		const int row = i / HIRED_COLUMNS + (l.hiredAbove ? 0 : -1); // -1: in the bar
+		const float y = row < 0 ? gap
+								: l.message.y + l.message.h + MESSAGE_GAP + static_cast<float>(row) * (side + gap);
+		l.hired[i] = {l.hiredAbove ? gap + step : room - gap - side - step, y, side, side};
 	}
 	return l;
 }

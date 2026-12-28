@@ -39,8 +39,14 @@ expect topic == fort_tent
 shot tent-asked
 key Escape
 wait 1
-go 354 168
-face 340
+click 11.8 93.5
+wait 2
+expect screen == talk
+expect npc == mantrimas
+key Escape
+wait 1
+go 353.5 172.5
+face 20
 wait 2
 shot before
 use
@@ -61,6 +67,9 @@ face 330
 wait 2
 shot tent
 expect quests == 1
-go npc mantrimas
-wait 1
+go door steward_tent
+use
+wait 2
+expect screen == building
+expect npc == mantrimas
 shot steward

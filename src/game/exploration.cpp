@@ -297,12 +297,11 @@ const QuestRow* Exploration::campHere() const {
 
 void Exploration::putUpCamp() {
 	const QuestRow* quest = campHere();
-	const Outdoors* out = outdoors();
-	if (quest == nullptr || out == nullptr)
+	if (quest == nullptr)
 		return;
 	GameState& g = p_.game;
 	const auto cells = [](const ItemRow& item) { return itemCellsOf(item, MEDIA_DIR); };
-	ui::message(raiseCamp(p_.tables, p_.partyTables, g.party, g.selected, out->region.text, *quest, cells).message);
+	ui::message(raiseCamp(p_.tables, p_.partyTables, g.party, g.selected, *quest, cells).message);
 	raised_ = quest;
 	timePassed_ = true; // the tent stands from the next frame on
 }
@@ -708,7 +707,12 @@ void Exploration::leftClick(const SDL_Event& event) {
 	const int portrait = ui::portraitAt(layout, x, y);
 	if (const int slot = hirelingAt(x, y); slot >= 0) { // plan hirelings
 		GameState& g = p_.game;
-		if (g.downFor < 0.f)
+		if (g.downFor >= 0.f)
+			return;
+		if (const NpcRow* who = followerAt(slot); who != nullptr) // plan fort-steward: a quest's person: they talk
+			p_.fight.state().hostile() > 0 ? ui::message(who->name + " will not talk with enemies near")
+										   : p_.links.openTalk(*who);
+		else
 			ui::message(askHireling(p_.tables, p_.partyTables, g.party, slot, g.time.day(), g.time.minutes, g.brewRng));
 	} else if (aim_ && aim_->spell->target == SpellTarget::Character && portrait >= 0)
 		aimAt(-1, portrait); // plan magic-normal-spells
@@ -727,7 +731,14 @@ void Exploration::leftClick(const SDL_Event& event) {
 
 int Exploration::hirelingAt(float x, float y) const {
 	const int slot = ui::hirelingAt(context_.barLayout(), x, y);
-	return slot < static_cast<int>(p_.game.party.hirelings.size()) ? slot : -1;
+	return slot < static_cast<int>(company(p_.game.party).size()) ? slot : -1;
+}
+
+const NpcRow* Exploration::followerAt(int slot) const {
+	const Party& party = p_.game.party;
+	const std::vector<std::string> all = company(party);
+	const bool follower = slot >= static_cast<int>(party.hirelings.size()) && slot < static_cast<int>(all.size());
+	return follower ? p_.tables.npc(all[static_cast<size_t>(slot)]) : nullptr;
 }
 
 // The right button on a hired helper asks whether to send them home (plan hirelings); on a portrait or the spellbook
@@ -738,6 +749,10 @@ void Exploration::rightClick(const SDL_Event& event) {
 	const auto [x, y] = context_.barPoint(event.button.x, event.button.y);
 	const ui::PartyBarLayout layout = context_.barLayout();
 	if (const int slot = screens_.top() == nullptr ? hirelingAt(x, y) : -1; slot >= 0) {
+		if (const NpcRow* who = followerAt(slot); who != nullptr) { // plan fort-steward
+			ui::message(std::format("{}, {}: with the party for a quest", who->name, who->role));
+			return;
+		}
 		const Hireling& h = p_.game.party.hirelings[static_cast<size_t>(slot)]; // plan hirelings
 		p_.links.ask("Hired help", dismissQuestion(p_.tables, p_.partyTables, h), [this, slot] {
 			const std::string who = p_.tables.npc(p_.game.party.hirelings[static_cast<size_t>(slot)].npc)->name;

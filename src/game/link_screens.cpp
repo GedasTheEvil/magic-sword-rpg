@@ -56,7 +56,9 @@ void LinkScreens::openBuilding(const std::string& id) {
 	const BuildingRow* row = tables_ != nullptr ? tables_->building(id) : nullptr;
 	building_ = row;
 	title_ = tables_ != nullptr ? buildingName(*tables_, id) : displayName(id);
-	people_ = tables_ != nullptr ? tables_->peopleIn(id) : std::vector<const NpcRow*>{};
+	people_ = tables_ == nullptr  ? std::vector<const NpcRow*>{}
+			  : party_ != nullptr ? peopleAt(*tables_, *party_, id)
+								  : tables_->peopleIn(id);
 	if (const std::string keeper = craftsman_ ? craftsman_(id) : std::string{}; !keeper.empty()) {
 		const NpcRow* who = tables_ != nullptr ? tables_->npc(keeper) : nullptr;
 		people_ = who != nullptr ? std::vector{who} : std::vector<const NpcRow*>{};

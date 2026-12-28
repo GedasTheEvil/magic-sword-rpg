@@ -453,6 +453,7 @@ constexpr TsvColumn NPC_COLUMNS[] = {
 	{"speed"},
 	{"speaks"},
 	{"fights"},
+	{"moves"}, // plan fort-steward
 };
 
 } // namespace
@@ -1317,6 +1318,13 @@ std::vector<NpcRow> parseNpcs(std::string_view text, const std::vector<BuildingR
 		n.fights = r.id("fights", "villager");
 		if (!n.building.empty() && findRow(buildings, n.building) == nullptr)
 			r.error("building", "unknown building '" + n.building + "' (not in buildings.tsv)");
+		std::istringstream moves{std::string(r.cell("moves"))}; // plan fort-steward
+		if (std::string more; moves >> n.movesTo) {
+			if (!(moves >> n.movesOnce) || moves >> more)
+				r.error("moves", "a building and the quest that moves them there");
+			else if (n.building.empty() || findRow(buildings, n.movesTo) == nullptr)
+				r.error("moves", "from one building of buildings.tsv to another, not '" + n.movesTo + "'");
+		}
 		if (n.building.empty() && n.model.empty())
 			r.error("model", "a walker (no building) needs a model");
 		if (r.rowOk() && ids.add(r, n.id))

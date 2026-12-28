@@ -49,22 +49,25 @@ The user, 2026-12-28, the order on the map (it replaces the tent on the village 
   and stays by the tent's quest, so no talk line `follow` or `stays` is used.
 * Putting the tent up is a quest of its own between the two clearings, "The tent" (`raise folded_tent vilkakalnis dwelling`, 500 experience): its
   line in the log says what to do, and its end is what opens the road, the camp and the village's quest. No new save data.
-* The clearings: `clear MAP KEY* [MONSTER...]`. A follower speaks up by himself on arrival and when the goal is met: there is no other way to talk to him.
-* The edge: `needs steward_roof with mantrimas carrying folded_tent until fort_tent`. The plot: `camp steward_tent from fort_tent` (the guards' tent model).
+* The clearings: `clear MAP KEY* [MONSTER...]`. A follower speaks up by himself on arrival and when the goal is met; a click on his portrait in the bar talks to him too.
+* The edge: `needs steward_roof with mantrimas carrying folded_tent until fort_tent`. The plot: `camp steward_tent screen steward_tent from fort_tent` (the guards' tent model).
 * Saulius hides the tent while the party has one and once it stands; two a week.
-* The tent is put up with Space on the old foundations, not from the packs.
+* The tent is put up by the old fire pit before the old foundations (the user, 2026-12-28; the status bar: "Old fire pit: Space to build the tent"), not from
+  the packs. Then he is inside it (`moves` in npcs.tsv), behind the tent's door, never a walker: he is a person the game needs. A save that has him
+  outside puts him in.
 * `Talker::map` was a view of a dead string (plan hirelings; nothing had used it): now a string.
 
 ## Play-test
 
 * `fort-steward`: give Vytenis the three answers: the deed, and the steward Mantrimas, who will not go without a tent. Buy one at Saulius' in the market
-  house, come back: he comes along.
+  house, come back: he comes along, his portrait in the bar left of the party's; click it to talk to him.
 * `fort-steward.fort`: at the fort's gate with the steward and the tent, the way half clear. Kill the rest, up to the headman in the old hall: he pays
-  and asks for the tent. Put it up on the old foundations (Space), look at it, sleep by it (R), take the village's quest.
+  and asks for the tent. Put it up by the old fire pit (Space), look at it, sleep by it (R), go in to him and take the village's quest.
 
 ## Play-test feedback
 
 ### Round 1 (2026-12-28)
 
-- [ ] The steward was not shown as a hireling: he is a quest hireling and belongs in the hireling list
-- [ ] He is a mandatory person of the game, so he cannot be a walker: he must be in the tent
+- [x] The steward was not shown as a hireling: he is a quest hireling and belongs in the hireling list
+- [x] He is a mandatory person of the game, so he cannot be a walker: he must be in the tent
+- [x] The tent is built near an old fire pit; the status bar there says to build the tent

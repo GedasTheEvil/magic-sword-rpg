@@ -207,7 +207,7 @@ void readSound(const MapLine& line, RegionText& text, MapErrors& errors) {
 }
 
 void readPlot(const MapLine& line, RegionText& text, MapErrors& errors) {
-	LineReader r(line, errors, "plot ID X Z yaw DEG [fixed BUILDING] [camp MODEL] [from QUEST]");
+	LineReader r(line, errors, "plot ID X Z yaw DEG [fixed BUILDING] [camp MODEL] [screen BUILDING] [from QUEST]");
 	PlacedPlot p{
 		r.word(1),
 		r.number(2, "x"),
@@ -216,12 +216,13 @@ void readPlot(const MapLine& line, RegionText& text, MapErrors& errors) {
 		r.optionWord("fixed", ""),
 		line.number,
 		r.optionWord("camp", ""), // plan fort-steward
+		r.optionWord("screen", ""),
 		r.optionWord("from", "")
 	};
 	if (!r.ok())
 		return;
-	if (p.camp.empty() != p.campFrom.empty())
-		errors.add(line.number, "plot " + p.id + ": camp and from go together");
+	if (p.camp.empty() != p.campFrom.empty() || p.camp.empty() != p.campScreen.empty())
+		errors.add(line.number, "plot " + p.id + ": camp, screen and from go together");
 	const auto same = std::ranges::find(text.plots, p.id, &PlacedPlot::id);
 	if (same != text.plots.end())
 		errors.add(line.number, "plot " + p.id + " again (first on line " + std::to_string(same->line) + ")");

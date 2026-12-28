@@ -138,6 +138,8 @@ bool campStands(const PlacedPlot& plot, const PlotWorks& works, const StageTime&
 	return !plot.camp.empty() && workOn(works, plot.id).building.empty() && time.done && time.done(plot.campFrom);
 }
 
+PlanPoint campFire(const PlacedPlot& plot) { return blockOf(plot, 0.f).world({-2.5f, HALF + 1.5f}); }
+
 PlanPoint plotFront(const PlacedPlot& plot, float forward) { return blockOf(plot, 0.f).world({0.f, forward}); }
 
 const PlacedPlot* plotAt(const RegionText& text, float x, float z, float margin) {
@@ -173,6 +175,16 @@ void stageRegion(RegionText& text, const Tables& tables, const PlotWorks& works,
 		else if (state == PlotState::Burnt)
 			model = row->burnt;
 		text.decor.push_back({model, p.x, p.z, p.yawDeg, p.line});
+		if (!p.camp.empty() && work.building.empty()) { // plan fort-steward
+			const PlanPoint fire = campFire(p);
+			text.decor.push_back({CAMP_FIRE, fire.x, fire.z, p.yawDeg, p.line});
+			if (const DecorRow* tent = tables.decorRow(p.camp); tent != nullptr && campStands(p, works, time)) {
+				float front = 0.f;
+				for (const CollisionBox& b : tent->box.boxes)
+					front = std::max(front, b.offZ + b.halfZ);
+				text.doors.push_back(doorOn(p, front, p.campScreen));
+			}
+		}
 		if (state == PlotState::Built)
 			text.doors.push_back(doorOn(p, row->door, row->building));
 	}
@@ -234,8 +246,12 @@ void checkPlots(const Region& region, const Tables& tables, MapErrors& errors) {
 	for (const PlacedPlot& p : text.plots) {
 		if (!p.fixed.empty() && tables.plotBuilding(p.fixed) == nullptr)
 			errors.add(p.line, "plot " + p.id + ": fixed: '" + p.fixed + "' is not in plot_buildings.tsv");
-		if (!p.camp.empty()) // plan fort-steward
+		if (!p.camp.empty()) { // plan fort-steward
 			checkModel(p.camp, "a plot's camp", p.line, tables, errors);
+			checkModel(CAMP_FIRE, "a camp's fire pit", p.line, tables, errors);
+			if (tables.building(p.campScreen) == nullptr)
+				errors.add(p.line, "plot " + p.id + ": screen: '" + p.campScreen + "' is not in buildings.tsv");
+		}
 		const Obstacle block = blockOf(p, 0.f);
 		float low = region.heightAt(p.x, p.z), high = low;
 		bool inside = true;

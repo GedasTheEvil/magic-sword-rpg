@@ -172,6 +172,26 @@ bool withParty(const Party& party, std::string_view npc) {
 	return follows(party, npc) || std::ranges::contains(party.hirelings, npc, &Hireling::npc);
 }
 
+std::vector<const NpcRow*> peopleAt(const Tables& tables, const Party& party, std::string_view id) {
+	std::vector<const NpcRow*> out;
+	for (const NpcRow& n : tables.npcs) {
+		const auto quest = party.quests.find(n.movesOnce);
+		const bool moved = !n.movesTo.empty() && quest != party.quests.end() && quest->second.done;
+		if ((moved ? n.movesTo : n.building) == id && !withParty(party, n.id) && !party.settled.contains(n.id))
+			out.push_back(&n);
+	}
+	return out;
+}
+
+std::vector<std::string> company(const Party& party) {
+	std::vector<std::string> out;
+	out.reserve(party.hirelings.size() + party.followers.size());
+	for (const Hireling& h : party.hirelings)
+		out.push_back(h.npc);
+	out.insert(out.end(), party.followers.begin(), party.followers.end());
+	return out;
+}
+
 HireCheck canHire(const Party& party, const HirelingRow& row) {
 	if (static_cast<int>(party.hirelings.size()) >= HIRELING_SLOTS)
 		return HireCheck::Slots;
@@ -202,8 +222,10 @@ void follow(Party& party, std::string_view npc) {
 		party.followers.emplace_back(npc);
 }
 
+void leave(Party& party, std::string_view npc) { std::erase(party.followers, npc); }
+
 void stay(Party& party, std::string_view npc, std::string_view map, float x, float z) {
-	std::erase(party.followers, npc);
+	leave(party, npc);
 	party.settled[std::string(npc)] = {std::string(map), x, z};
 }
 

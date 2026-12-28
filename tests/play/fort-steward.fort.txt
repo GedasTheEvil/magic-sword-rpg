@@ -1,6 +1,6 @@
 # Play-test of plan fort-steward: at the fort's gate on Vilkakalnis with the steward and his tent, the ramp, the gate and the
-# diggers dealt with. The smith in the yard, the headman and his fighter in the old hall are left; then the tent, on the old
-# foundations at the top (Space), and the village's quest. R by the tent sleeps whoever is near.
+# diggers dealt with. The smith in the yard, the headman and his fighter in the old hall are left; then the tent, by the old
+# fire pit at the top (Space), and the village's quest from him inside. R by the tent sleeps whoever is near.
 map vilkakalnis
 quest answer_call done
 quest dukes_errand done
