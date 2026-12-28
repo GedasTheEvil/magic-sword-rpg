@@ -1,6 +1,6 @@
 # A region's monsters come back every two years
 
-Status: draft 2026-12-28, size S, needs nothing first.
+Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size S, needs nothing first.
 
 ## Idea
 
@@ -42,6 +42,14 @@ Today a kill stays for the game (`MapState::kills`); design.md left "regions ref
 
 ## Play-test
 
-* `tests/play/region-monster-reset.txt`: Pagirys, its monsters by the road killed, the clock just short of 2 years after the first visit. Leave for Kernavė and
-  come back: they are there again, the corpses gone; a plant picked before grows again.
-* The bat cave, cleared before: still empty.
+* `tests/play/region-monster-reset.txt`: under a linden north of Laumkiemis on the last day of Pagirys' two years. Pick the blossoms (Space), kill
+  the animals round you (K, a few times); walk north over the edge to Kernavė and back: they are there again, the corpses gone, the linden blooms.
+* `tests/play/region-monster-reset.cave.txt`: the bat cave on the same day. Empty it (K), go out, north over the edge to Kernavė, back into the cave:
+  still empty.
+
+## Built
+
+* The rule: `arrive`, `resetDue`, `resetRegion` (`src/world/map_state.*`), called by `Exploration::takeTrip` and for a new game's start; the days
+  are saved as `visits`. An indoor map keeps its days too, but is never reset.
+* `once` is the last word of a region's `monster` line (after `id KEY`, before a `from` or `until QUEST`).
+* The scenario command `visited MAP [DAYS]`: first visited that many days ago.

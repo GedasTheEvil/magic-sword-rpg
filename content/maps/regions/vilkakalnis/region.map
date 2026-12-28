@@ -184,26 +184,27 @@ chest hoard 323.95 165.8 level 3 yaw 88 gold 10d40 items 2 trap flame 8 holds fo
 chest cellar 261.05 231.97 level 2 yaw 320
 
 # ---- who holds it. The keys tell the steward's quests (plan fort-steward) what belongs where: village_*, fort_*, mine_*. Keep them.
+# `once`: they never come back, or they would overrun the fort the party rebuilds (plan region-monster-reset).
 # The village: easy for a party of level 8 to 10.
-monster nykstukas 209 256 count 2 radius 2 id village_road
-monster nykstukas 254 262 id village_ramp
-monster rat_giant 212 318 count 3 radius 3 id village_rats
-monster rat_plague 260 312 id village_plague_rat
-monster rat_giant 226 226 count 2 radius 2 id village_north_rats
-monster bat_giant 290 296 count 3 radius 3 id village_bats
-monster bat_vampire 276 318 id village_vampire
+monster nykstukas 209 256 count 2 radius 2 id village_road once
+monster nykstukas 254 262 id village_ramp once
+monster rat_giant 212 318 count 3 radius 3 id village_rats once
+monster rat_plague 260 312 id village_plague_rat once
+monster rat_giant 226 226 count 2 radius 2 id village_north_rats once
+monster bat_giant 290 296 count 3 radius 3 id village_bats once
+monster bat_vampire 276 318 id village_vampire once
 # The fort: fair. Sentries half-way up the ramp, the gate, the yard, the headman and his men in the old hall.
-monster nykstukas 330 235 count 2 radius 1.5 wander 2 id fort_ramp
-monster nykstukas_fighter 393 188 wander 2 id fort_gate
-monster nykstukas_smith 384 184 wander 2 id fort_gate_smith
-monster nykstukas 361 183 count 2 radius 2 id fort_diggers
-monster nykstukas_smith 349 189 wander 2 id fort_yard_smith
+monster nykstukas 330 235 count 2 radius 1.5 wander 2 id fort_ramp once
+monster nykstukas_fighter 393 188 wander 2 id fort_gate once
+monster nykstukas_smith 384 184 wander 2 id fort_gate_smith once
+monster nykstukas 361 183 count 2 radius 2 id fort_diggers once
+monster nykstukas_smith 349 189 wander 2 id fort_yard_smith once
 
-monster nykstukas_headman 327.89 167.67 wander 2 id fort_headman
-monster nykstukas_fighter 331.75 166.41 wander 2 id fort_hall
+monster nykstukas_headman 327.89 167.67 wander 2 id fort_headman once
+monster nykstukas_fighter 331.75 166.41 wander 2 id fort_hall once
 # The mine's mouth: carriers and their guard.
-monster nykstukas 327 108 count 2 radius 2 id mine_diggers
-monster nykstukas_fighter 333 111 id mine_guard
+monster nykstukas 327 108 count 2 radius 2 id mine_diggers once
+monster nykstukas_fighter 333 111 id mine_guard once
 # Animals: crows over the ruins; far off in the wood game, and the wolves the hill is named after (plans forest-wildlife, wolves).
 monster crow 238 312 count 3 radius 4 wander 6
 monster crow 96 270 count 3 radius 5 wander 8

@@ -186,6 +186,8 @@ TEST_CASE("Scenario script: the talk_scroll field (plan house-text-overflow)") {
 
 TEST_CASE("Scenario script: visited MAP, a setup line (plan magic-master)") {
 	CHECK(good("visited kernave\nwait 1\n").setupEnd == 1);
+	CHECK(good("visited kernave\nwait 1\n").commands[0].member == 0);
+	CHECK(good("visited kernave 729\nwait 1\n").commands[0].member == 729); // plan region-monster-reset
 }
 
 TEST_CASE("Scenario script: day N, a setup line, and the weekday field (plan weekdays)") {

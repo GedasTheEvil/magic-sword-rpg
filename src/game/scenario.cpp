@@ -774,8 +774,15 @@ void giveItems(const Tables& tables, Party& party, std::vector<std::string>& err
 void markVisited(const Tables& tables, GameState& game, std::vector<std::string>& errors) {
 	for (size_t i = 0; i < gRun.script.setupEnd; i++)
 		if (const Command& c = gRun.script.commands[i]; c.cmd == Cmd::Visited)
-			if (const std::optional<Region> region = loadRegion(siblingMap(game.mapDir, c.word), tables, errors))
-				enterExplored(game.maps[c.word], *region);
+			if (const std::optional<Region> region = loadRegion(siblingMap(game.mapDir, c.word), tables, errors)) {
+				MapState& state = game.maps[c.word];
+				enterExplored(state, *region);
+				const int day = game.time.day() - c.member; // plan region-monster-reset
+				if (day < 1)
+					errors.push_back(std::format("{} line {}: {}: before the first day", gRun.path, c.line, c.text));
+				else
+					arrive(state, nullptr, day);
+			}
 }
 
 void setPlots(const Tables& tables, GameState& game, std::vector<std::string>& errors) {

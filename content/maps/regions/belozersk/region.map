@@ -884,7 +884,7 @@ decor rock_low 379.4 45.8 yaw 110
 decor rock_flat 388.6 39.9 yaw 15
 decor rock_low 391.2 47.6 yaw 250
 decor rock_tall 383.9 52.3 yaw 200
-monster bear_old 385 45
+monster bear_old 385 45 once
 
 # ---- the trades (plan slavic-shops): the church in the kremlin; the tavern, the market and the smith in the izbas
 # north-east, south-east and south-west of the square.

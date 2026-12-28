@@ -70,8 +70,8 @@ void grantAwards(
 	Party& party,
 	std::vector<std::string>& errors
 );
-// Its `visited MAP` lines (plan magic-master): the region is one the party has been to, nothing of it seen. One that
-// does not load is an error.
+// Its `visited MAP [DAYS]` lines (plan magic-master): the region is one the party has been to, first that many days ago
+// (0 without), nothing of it seen. One that does not load is an error.
 void markVisited(const Tables& tables, GameState& game, std::vector<std::string>& errors);
 // Its `plot ID BUILDING built|burnt|DAYS` lines (plan map-stages) on the start map's plots, as if ordered before. A
 // plot that may not hold the building is an error.

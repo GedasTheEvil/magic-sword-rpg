@@ -41,6 +41,9 @@ struct TrapMark {
 };
 
 struct MapState {
+	// The clock's days the party first came here and last arrived (plan region-monster-reset, arrive); 0: not yet, or
+	// not since an older save.
+	int firstVisit = 0, lastVisit = 0;
 	std::map<std::string, DeadMonster> kills; // by Monster::key
 	std::map<std::string, Wasting> wasting; // by Monster::key: the ones a drain is on
 	bool provoked = false; // its villagers attacked: they are monsters (plan village-walkers)
@@ -56,6 +59,18 @@ struct MapState {
 };
 
 using MapStates = std::map<std::string, MapState>; // by map name
+
+// A region's monsters, animals and plants come back every two years, counted from the party's first visit (plan
+// region-monster-reset, design.md Maps).
+constexpr int RESET_DAYS = 2 * 365;
+// Whether a period of RESET_DAYS from the day `first` has ended since the day `last`.
+[[nodiscard]] bool resetDue(int first, int last, int today);
+// The kills, corpses and drains of the region's `monster` lines without `once` forgotten, and the picks of its `forage`
+// lines. The villagers' kills, the lying items taken and all else stay.
+void resetRegion(MapState& state, const RegionText& text);
+// The party arrives on a map by a trip, or starts there (a load is no arrival): the days kept, the region reset when
+// due. `region` null: an indoor map, never reset. Before the fight and the forage read the state.
+void arrive(MapState& state, const RegionText* region, int today);
 
 // The party arrives on a map: its explored grid made on the first visit, kept after.
 void enterExplored(MapState& state, const Region& region);

@@ -342,6 +342,7 @@ GameState NewGameState(const Session& s, Party party, const Camera& start) {
 	n.seed = run ? 1U : SDL_GetTicksNS(); // the fight (plan monster-combat): a run's random stream the same every time
 	GameState game = newGameState(s.partyTables, std::move(party), n);
 	Scenario::markVisited(s.tables, game, s.errors);
+	arrive(game.maps[mapName(game.mapDir)], nullptr, game.time.day()); // plan region-monster-reset: nothing dead yet
 	Scenario::setPlots(s.tables, game, s.errors);
 	return game;
 }

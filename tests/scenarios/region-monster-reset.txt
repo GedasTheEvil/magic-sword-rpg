@@ -1,0 +1,42 @@
+# region-monster-reset: Pagirys on the last day of the two years since the first visit: a fly agaric picked, the four
+# nearest monsters killed; to Kernavė on foot and back, they are all there again, the corpses gone.
+map pagirys
+size 640x360
+day 730
+visited pagirys 729
+at 402 99.5
+face 0
+food 20
+wait 2
+expect plants == 56
+expect alive == 71
+key Space
+wait 2
+kill
+kill
+kill
+kill
+wait 2s
+expect plants == 55
+expect alive == 67
+expect corpses == 4
+go 402 6
+face 0
+hold W 2s
+wait 2
+expect screen == travel
+key Space
+wait 30
+expect map == kernave
+expect day == 735
+turn right 180
+hold W 3s
+wait 2
+expect screen == travel
+key Space
+wait 30
+expect map == pagirys
+expect day == 740
+expect plants == 56
+expect alive == 71
+expect corpses == 0

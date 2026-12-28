@@ -167,6 +167,8 @@ std::string runsOf(const std::vector<std::uint8_t>& seen) {
 
 void putMap(Out& out, const std::string& name, const MapState& s) {
 	out.put("map-state", name);
+	if (s.firstVisit > 0)
+		out.put("visits", s.firstVisit, s.lastVisit);
 	out.put("provoked", s.provoked);
 	for (const auto& [key, d] : s.kills) {
 		out.put("kill", key, d.x, d.y, d.z, d.yawDeg, d.looted);
@@ -710,6 +712,8 @@ class Reader {
 			s.provoked = on != 0;
 			return true;
 		}
+		if (tag == "visits") // plan region-monster-reset; an older save has none: the next arrival is the first
+			return num(1, s.firstVisit) && num(2, s.lastVisit) ? true : bad();
 		if (tag == "kill") {
 			DeadMonster d;
 			int looted = 0;

@@ -131,6 +131,7 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 | `wolves-hunt-deer` | Pagirys' north-eastern pack runs at the deer while the party looks on, the hunt ends, the party is left alone (plan wolves-hunt-deer) |
 | `monsters-fight-monsters` | wolves and rats on test-foes fight each other, the party is left alone (plan monsters-fight-monsters) |
 | `village-guards` | a guard of Laumkiemis shot at: he shoots back, then comes nearer (plan village-guards) |
+| `region-monster-reset` | Pagirys two years after the first visit: a plant picked and animals killed are back after the way to Kernavė and back (plan region-monster-reset) |
 | `coach` | the coach from Laumkiemis' stable to Kernavė's: 30 gold, a day, no food; the next day's to Medvėgalis refused to a short purse (plan coach) |
 | `coach-medvegalis` | Kernavė's two rides: to Medvėgalis 2 days for 40 gold, and back (plan coach-medvegalis) |
 | `coach-schedules` | Kernavė's one tile of the day: Ritterburg, after a night's rest Medvėgalis, and the ride there (plan coach-schedules) |
@@ -215,7 +216,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `mana N AMOUNT` | Setup. The same for mana (plan alchemy-grey; `mana 2 0`: spent). |
 | `hire NPC` | Setup. The person (npcs.tsv, a talk file with a `hire` line) is hired from the start, for no fee (plan hirelings; `hire mingaile`). |
 | `follow NPC` | Setup. The person follows the party (a quest follower; plan hirelings). |
-| `visited MAP` | Setup. The party has been to the region (its folder's name; plan magic-master): Way Home offers its town. Nothing of it is seen on the map. |
+| `visited MAP [DAYS]` | Setup. The party has been to the region (its folder's name; plan magic-master): Way Home offers its town. Nothing of it is seen on the map. DAYS: first that many days ago, 0 without (plan region-monster-reset; `day 730` and `visited pagirys 729`: its monsters are back at the next arrival from tomorrow on). |
 | `plot ID BUILDING built\|burnt\|DAYS` | Setup. The building (plot_buildings.tsv) stands on the start map's plot, lies burnt there, or is ready in DAYS days (plan map-stages). |
 | `date DAY MONTH YEAR` | Setup. The clock's date (plan calendar; `date 14 9 1251`), its hour kept. Without it day 1, 25 May 1250. |
 | `day N` | Setup. The clock's day, 1 a new game's first (plan weekdays; `day 3`), its hour kept: the date of that day (the later of `day` and `date` wins). |

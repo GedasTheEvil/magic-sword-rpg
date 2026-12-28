@@ -1039,6 +1039,8 @@ bool Exploration::takeTrip(const Trip& trip) {
 	);
 	if (took) {
 		const std::string way = makeJourney(g.party, g.time, trip); // the days, the food or the fare (plan coach)
+		const Outdoors* region = outdoors(); // plan region-monster-reset
+		arrive(g.maps[common(*p_.world).name], region != nullptr ? &region->region.text : nullptr, g.time.day());
 		enterWorld();
 		const std::string place = mapTitle(g.mapDir);
 		const std::string hate = hated(g.party, g.faction) ? ". The people here hate the party" : "";

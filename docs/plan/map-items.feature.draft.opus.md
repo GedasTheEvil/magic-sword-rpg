@@ -1,6 +1,6 @@
 # Map items: apples from the trees, a fisherman's fish, lucky horseshoes by the coach
 
-Status: draft 2026-12-28, size M, needs [region-monster-reset](region-monster-reset.feature.draft.opus.md) first.
+Status: draft 2026-12-28, size M, needs [region-monster-reset](region-monster-reset.feature.md) first.
 
 ## Idea
 
@@ -47,7 +47,7 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
 * **Where**: 2 to 4 trees a region, by yards and farmsteads in Pagirys, Kernavė, Medvėgalis, Ritterburg and Belozersk; one wild tree in Vilkakalnis.
 * **Horseshoe**: one at each of the five stables' coaches (Laumkiemis, Kernavė, Medvėgalis, Ritterburg, Belozersk), on the ground. Taken, it
   comes back with the region's reset, every 2 years (the user, 2026-12-28; plan
-  [region-monster-reset](region-monster-reset.feature.draft.opus.md)): 10 skill points a round. "Darius feels lucky: 2 skill points". Not sold in shops, not in loot; value 25 gold.
+  [region-monster-reset](region-monster-reset.feature.md)): 10 skill points a round. "Darius feels lucky: 2 skill points". Not sold in shops, not in loot; value 25 gold.
 
 ## Plan
 

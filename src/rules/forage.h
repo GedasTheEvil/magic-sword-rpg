@@ -14,7 +14,8 @@
 // Foraging (plan foraging, design.md Alchemy): reagents grow in a region where its `forage` lines put them, each spot
 // drawn as its reagent's plant (a decor row), picked once with the use key or a click within reach: the item goes to
 // the selected character's grid, else the next one's with room. A picked spot stays picked, in its map's state
-// (MapState::picked; regrowth waits for time: design.md, open question 2). GL-free; tests/unit/forage_test.cpp.
+// (MapState::picked), until the region's reset brings the plants back (plan region-monster-reset). GL-free;
+// tests/unit/forage_test.cpp.
 
 namespace ForageTuning {
 constexpr float REACH = FORAGE_REACH; // metres from the party's middle to a spot's, in front of it...

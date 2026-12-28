@@ -129,7 +129,7 @@ without a window. The drawing of the world stays in the game, reading the sim's 
 What a save game holds (plan save-load, [Save games](#save-games)) is the `GameState` (`src/rules/game_state.h`), all of the game's mutable
 state, nothing of it kept elsewhere (plan game-state-complete): a new thing that changes in play and must outlive a
 trip or a load goes there, not into a screen, a view or a static. Per map it holds a `MapState`
-(`src/world/map_state.h`, `GameState::maps` by map name): its kills, forage picks, explored grid and movers. The parts
+(`src/world/map_state.h`, `GameState::maps` by map name): its first visit and last arrival (`visits`, plan region-monster-reset), kills, forage picks, explored grid and movers. The parts
 that play on a map (`FightState`, `ForageState`, `MapMovers`) read it on entering the map (`EnterMap`, `LoadWorld`)
 and write it back on leaving (`StoreMap`); they keep no memory of other maps.
 

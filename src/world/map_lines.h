@@ -35,6 +35,7 @@ struct PlacedMonster {
 	// Plan town-horses: it stands at its place looking this way (0 north, anticlockwise from above: a horse before its
 	// wagon), one alone, and never wanders; none: any way.
 	std::optional<float> yaw;
+	bool once = false; // ends in `once`: killed, it stays dead (plan region-monster-reset); outdoors only
 };
 
 // A decor model placed on a map (`decor` lines, region.h and indoor.h): `decor ID X Z [yaw DEG]` outdoors (on the

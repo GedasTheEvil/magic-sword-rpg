@@ -319,8 +319,8 @@ one adds nothing. An oil dropped on the doll beside the weapon is drunk: the Poi
 as its reagent's plant (reagents.tsv's `plant`, a decor row `plant_<id>`, walked through). Within 2.5 m and 60
 degrees of the look (or 1 m, any way) the message line says "Chanterelles: Space to pick"; Space, F or a click on it
 picks it: the item goes to the selected character's grid, else the next one's with room ("Darius picks
-Chanterelle"; "No room for the Chanterelle", the plant stays). Picked, it is gone for the game, remembered per
-map and saved; regrowth waits for time (open question 2). Pagirys: chanterelles and fly agaric in the forest, bilberries and lingonberries at the bog's edge,
+Chanterelle"; "No room for the Chanterelle", the plant stays). Picked, it is gone, remembered per
+map and saved, until the region's [reset](#reset). Pagirys: chanterelles and fly agaric in the forest, bilberries and lingonberries at the bog's edge,
 St John's wort and wormwood by the fields, linden blossom under the village's lindens.
 
 **Foraging is a knowledge**, not a skill (the user, 2026-12-15; plan
@@ -811,7 +811,7 @@ room; no room: the gold is taken and the item stays on the corpse. Animals and v
 (the user, 2026-12-26: "XP is NEVER divided"; plan kill-experience-minimum): each character able to act gets the monster's
 whole `xp`, the Learning bonus on top; unconscious, dead, stoned or paralysed ones get none. Every living thing gives at
 least 1. Killed monsters
-stay dead for the game (their map's state, saved); regions refill with time (time-of-day, open question 2). A character at 0 health or below
+stay dead (their map's state, saved) until their region's [reset](#reset), two years after the first visit; in a dungeon for the game. A character at 0 health or below
 is unconscious, at minus endurance or below dead; monsters still hit the unconscious, not the dead. The whole party
 down: fade out, all wake at the first village with 1 health each (the dead too), half the gold lost; healing and
 raising otherwise with their own plans.
@@ -1197,6 +1197,7 @@ too), an `item` or a `forage` line may end in `id KEY` (lower-case letters, digi
 names its kills and picks by (plan game-state-complete; development.md, Saved data). Without one the key is the row id
 and its ordinal among that row's lines (`rat:2`), so a line added before another of the same row moves the later
 ones' keys: give the lines an `id` once saves exist and lines get added.
+A region's `monster` line may end in `once` (after its `id KEY`): killed, it stays dead ([Reset](#reset)); indoors an error.
 
 `sound KIND X Z [radius METRES] [path X,Z;X,Z...]` (plan nature-ambience): a `river`, `lake` or `bog` heard in full
 within the radius of its point, or of the line on through the path. The checker wants water (moss for a bog) within the
@@ -2067,6 +2068,17 @@ grounds; `medieval_2` and `slavic_2` wait for new maps. `menu` plays on the titl
 menu over a game keeps the map's track, a house its region's. Tracks fade into each other (1.5 s). A map without a line:
 `medieval_1` outdoors, its exit region's or `dungeon_1` indoors; `music none`: silence (the test maps). A missing file:
 `medieval_1`, one line in the log. Only CC0 tracks.
+
+### Reset
+
+A region's monsters, animals and plants come back every two years (the user, 2026-12-28; plan region-monster-reset):
+730 days on the clock, counted from the first visit to the map. An arrival in a later period than the last one's brings
+them back, once however many periods went by; never under the party's eyes, and with no message. Each stands at its place, at full
+health; the old corpses and what was on them are gone. **Only villagers, guards and chests do not come back** (the user).
+Lying quest items, doors, traps, the explored map and buildings stay as they are. Dungeons never reset. Story monsters stay dead by their
+line's `once` ([Maps](#maps)): Vilkakalnis' nykštukai and vermin, or they would overrun the rebuilt fort, and Belozersk's old bear.
+A kill goal once met stays met; one not met starts over with the monsters. A load is no arrival; in a save from before this the
+two years start at the next arrival.
 
 ## Open questions
 

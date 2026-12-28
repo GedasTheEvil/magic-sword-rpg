@@ -105,6 +105,8 @@ GameState playedGame() {
 		 .until = g.time.minutes + 90.0}
 	);
 	MapState& here = g.maps["pagirys"];
+	here.firstVisit = 3;
+	here.lastVisit = 11;
 	here.provoked = true;
 	here.kills["rat:2#0"] = {.x = 10.5f, .y = 1.f, .z = 20.f, .yawDeg = 90.f, .looted = true};
 	here.picked.insert("chanterelle:1#0");
@@ -754,6 +756,34 @@ TEST_CASE("water-walk: the shore kept saves and loads; an older save has none") 
 	REQUIRE_MESSAGE(old, error);
 	CHECK_FALSE(old->shore);
 	CHECK(warnings.empty());
+}
+
+TEST_CASE("region-monster-reset: a map's visits save and load, a load brings nothing back; an older save starts anew") {
+	GameState g = playedGame();
+	g.time.minutes = (3 + RESET_DAYS - 1) * static_cast<double>(MINUTES_PER_DAY); // the day the period ends
+	const std::string text = writeSave(g, headOf(g));
+	std::vector<std::string> warnings;
+	std::string error;
+	const std::unique_ptr<GameState> back = load(text, warnings, error);
+	REQUIRE_MESSAGE(back, error);
+	MapState& here = back->maps.at("pagirys");
+	CHECK(here.firstVisit == 3);
+	CHECK(here.lastVisit == 11);
+	CHECK(here.kills.contains("rat:2#0")); // no arrival yet
+	CHECK(resetDue(here.firstVisit, here.lastVisit, back->time.day())); // the next one is due
+
+	const std::unique_ptr<GameState> old = load(without(text, "visits"), warnings, error);
+	REQUIRE_MESSAGE(old, error);
+	CHECK(warnings.empty());
+	MapState& before = old->maps.at("pagirys");
+	CHECK(before.firstVisit == 0);
+	RegionText region;
+	region.monsters = {{.id = "rat"}, {.id = "rat"}};
+	arrive(before, &region, 5000); // its first visit from now on: nothing comes back at once
+	CHECK(before.kills.contains("rat:2#0"));
+	CHECK(before.firstVisit == 5000);
+	arrive(before, &region, 5000 + RESET_DAYS);
+	CHECK_FALSE(before.kills.contains("rat:2#0"));
 }
 
 TEST_CASE(

@@ -327,6 +327,16 @@ std::string parsePlot(Command& c) { // plan map-stages; member: the days left, 0
 	return {};
 }
 
+std::string parseVisited(Command& c) { // member: days ago (plan region-monster-reset)
+	const std::vector<std::string>& w = c.words;
+	const std::optional<int> days = w.size() == 2 ? whole<int>(w[1]) : std::optional(0);
+	if (w.empty() || w.size() > 2 || !days || *days < 0)
+		return "MAP [DAYS] (0 or more, since the first visit)";
+	c.word = w[0];
+	c.member = *days;
+	return {};
+}
+
 std::string parseQuest(Command& c) { // member 1: done (plan travel-locks), 2: met (plan promotion-quests)
 	const std::vector<std::string>& w = c.words;
 	if (w.empty() || w.size() > 2 || (w.size() == 2 && w[1] != "done" && w[1] != "met"))
@@ -528,7 +538,7 @@ constexpr std::array COMMANDS = {
 	},
 	CommandDef{Cmd::Hire, "hire", "NPC", true, false, parseWord},
 	CommandDef{Cmd::Follow, "follow", "NPC", true, false, parseWord},
-	CommandDef{Cmd::Visited, "visited", "MAP", true, false, parseWord},
+	CommandDef{Cmd::Visited, "visited", "MAP [DAYS]", true, false, parseVisited},
 	CommandDef{Cmd::Plot, "plot", "ID BUILDING built|burnt|DAYS", true, false, parsePlot},
 	CommandDef{Cmd::Time, "time", "HH:MM", true, false, parseTime},
 	CommandDef{Cmd::Date, "date", "DAY MONTH YEAR", true, false, parseDate},

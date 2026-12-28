@@ -351,11 +351,19 @@ void checkLyingItems(const std::vector<LyingItem>& items, const Tables& tables, 
 }
 
 std::optional<PlacedMonster> readPlacedMonster(const MapLine& line, bool withY, MapErrors& errors) {
+	MapLine head = line; // `once` is a word alone, the line's last (plan region-monster-reset)
+	const bool once = head.words.back() == "once";
+	if (once)
+		head.words.pop_back();
+	if (once && withY) {
+		errors.add(line.number, "once is for a region: an indoor map's monsters never come back");
+		return std::nullopt;
+	}
 	LineReader r(
-		line,
+		head,
 		errors,
 		withY ? "monster ID X Y Z [count N] [radius METRES] [id KEY]"
-			  : "monster ID X Z [count N] [radius METRES] [wander METRES] [yaw DEG] [id KEY]"
+			  : "monster ID X Z [count N] [radius METRES] [wander METRES] [yaw DEG] [id KEY] [once]"
 	);
 	const size_t zAt = withY ? 4 : 3;
 	PlacedMonster m{r.word(1), r.number(2, "x"), r.number(zAt, "z"), 1, 0.f, line.number};
@@ -372,6 +380,7 @@ std::optional<PlacedMonster> readPlacedMonster(const MapLine& line, bool withY, 
 	if (!r.ok() || !key)
 		return std::nullopt;
 	m.key = *key;
+	m.once = once;
 	if (m.count < 1 || m.radius < 0.f || m.wander.value_or(0.f) < 0.f) {
 		errors.add(
 			line.number,
