@@ -12,10 +12,13 @@ skill, between a lowest and a highest price per kind. In Laumkiemis:
 | Guild membership | 40 | 60 | 150 | 50, fixed |
 | Knowledge | 75 | 120 | 250 | 150 to 500, fixed |
 | Language | 175 | 300 | 700 | 100 to 300, fixed |
-| Skill (none to normal) | 250 | 500 | 1500 | 50 to 400 (light, dark 1000), haggle and reputation |
+| Skill (none to normal) | 250 | 500 | 1500 | 50 to 400, haggle and reputation |
+| Light or Dark magic | 1000 | 2000 | 6000 | 1000, haggle and reputation |
 
 * Each region adds its tax to all three numbers. Laumkiemis has none: the starting village is the cheapest place to learn.
   Kernavė +10 %, the other towns +20 %.
+* Light and Dark magic are special, mid-game skills: 1000 is their lowest price, the rest scaled up from it (the user,
+  2026-12-28; the skill row x 4, the agent's reading).
 * A grandmaster of Merchant pays the lowest price in every region, even with a Hated reputation.
 
 This replaces the prices of 2026-12-17 (tongues 100 to 300, a membership 50) and "a guild's fee is fixed".
@@ -30,7 +33,7 @@ This replaces the prices of 2026-12-17 (tongues 100 to 300, a membership 50) and
   * Haggle 30 below grandmaster (master 10): the lowest from reputation 0 up, the base at Hated.
   * Grandmaster: `s` = 1 whatever the reputation. Test the rank, not `haggle() == 30`: a master 10 has that too.
 * **The lowest price has the tax on it too**: a grandmaster pays 250 for a skill in Laumkiemis, 275 in Kernavė, 300 elsewhere.
-* **One price per kind**: every skill costs the same, every tongue too. The per-row prices go.
+* **One price per kind**: every skill but Light and Dark costs the same, every tongue too. The per-row prices go.
 * **Kinds.** Language: Baltic, Slavic, Germanic, Latin (Olden is never taught). Knowledge: letters, rune lore, cartography,
   calendar, foraging. Membership: the `guild_*` rows.
 * **Rank trainers stay fixed** (500, 2000, 5000; the user, 2026-12-22), without a tax. So do training, healing, food, beds.
@@ -50,16 +53,15 @@ Samples, a skill (the unit test's table):
 
 (412.5 rounds down; round down everywhere.)
 
-## Open questions for the user
+## Open question for the user
 
 * **A start without a Balt.** A new party has 200 gold; Baltic goes from 100 to 300. Without it nobody in Laumkiemis talks to the
   party. Until told otherwise: keep 200 gold, and check that the party can earn the rest before it speaks Baltic (loot sold
   in the shops, which trade without the tongue).
-* **Light and dark magic** cost 1000 to learn today, though nobody teaches them yet. Here they cost what any skill does.
 
 ## Plan
 
-* `content/tables/lesson_prices.tsv`: a row per kind (`membership`, `knowledge`, `language`, `skill`), columns `lowest`, `base`,
+* `content/tables/lesson_prices.tsv`: a row per kind (`membership`, `knowledge`, `language`, `skill`, `path_skill`: Light and Dark), columns `lowest`, `base`,
   `highest`. The loader refuses a missing kind and anything but 0 < lowest <= base <= highest.
 * `knowledge.tsv`: the `price` column becomes `kind` (`language` or `knowledge`; a guild row `membership`; Olden empty: never
   taught, and `checkTeachers` says so). `skills.tsv`: drop `learn_price` and `checkSkillTeachers`' check of it.
@@ -71,7 +73,7 @@ Samples, a skill (the unit test's table):
   character's price, so the greeting and the tile never differ; it follows when another one is selected.
 * Skills: `canLearnSkill`, `learnSkill`, `learnSkillTitle` the same.
 * The Merchant skill's text in skills.tsv: it haggles lessons too.
-* Tests: the sample table, all four kinds at their three numbers, the grandmaster at -50, master 10 against grandmaster at
+* Tests: the sample table, all five kinds at their three numbers, the grandmaster at -50, master 10 against grandmaster at
   Hated, the tax inherited indoors, the loader's refusals. Update the tests that name old prices (`knowledge_test`,
   `skill_teachers_test`, `reputation_test`, `talk_tile_icons_test`) and any scenario that pays for a lesson.
 * Docs: design.md (Skills, Knowledge, Magic guilds, Reputation's "What it does", foraging's 150 gold), glossary (lesson price,
