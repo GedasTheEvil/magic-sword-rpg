@@ -3,7 +3,7 @@
 #
 #   tools/lane.sh start NAME                  branch NAME and worktree ../msr-NAME, from the local main
 #   tools/lane.sh finish NAME [SCENARIO...]   rebase on main, build, make check and the lane's scenarios, fast-forward
-#                                             main, build there, remove the worktree and its branch
+#                                             main, build there, remove the worktree and its branch, warn of a large tmp/
 #   tools/lane.sh push [TAG]                  tools/push_check.sh, then git push origin main [TAG]: once for several lanes
 #   tools/lane.sh list                        each lane: branch, commits ahead of main, clean or dirty, running jobs
 #
@@ -32,6 +32,7 @@ say() { echo "lane.sh: $*"; }
 
 job=$(dirname "$(realpath "$0")")/job.sh
 push_check=$(dirname "$(realpath "$0")")/push_check.sh
+tmp_size=$(dirname "$(realpath "$0")")/tmp_size.sh
 called_from=$(pwd -P)
 common=$(git rev-parse --git-common-dir 2>/dev/null) || die "not in a git folder"
 common=$(realpath "$common")
@@ -236,6 +237,8 @@ cmd_finish() {
 	git worktree remove "$dir" || fail "merged, but the worktree is kept: see above"
 	git branch -q -d "$name" || fail "merged, worktree removed, but branch $name is kept"
 	say "$name: finished, main is $(git log --oneline -1 | cut -c1-80); not pushed (tools/lane.sh push)"
+	# Only a warning, when tmp/ is large (plan tmp-size-limit).
+	"$tmp_size" --quiet 9>&- || true
 }
 
 cmd_push() {

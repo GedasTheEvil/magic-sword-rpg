@@ -79,6 +79,7 @@ plan_checks+=(
 	tools/run_checks_test.sh
 	tools/run_scenarios_test.sh
 	'python3 -I tools/table_test.py'
+	tools/tmp_size_test.sh
 )
 stage plan "./tools/plan.py links; tools/run_checks.sh $(printf '%q ' "${plan_checks[@]}")"
 stage format "$make --no-print-directory format; $make --no-print-directory format-check-changed"

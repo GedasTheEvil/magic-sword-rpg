@@ -85,7 +85,8 @@ The build uses C++23 (`-std=c++23` in `CXXFLAGS` and `TIDY_CPPFLAGS`, `makefile`
   `plan_test.py`, [plans.md](plans.md)), waits (`job.sh`, the wait-loop hook in `hooks/`), the doc-hint hook
   (`hooks/doc_hints.py`: the doc to read before the first change of UI, save code, maps, models), the before-vs-after
   runs on HEAD in `tmp/baseline` (`baseline.sh`), a commit and push by the rules (`commit.sh`, its tests `commit_test.sh`; what a push must pass, `push_check.sh`), a
-  worktree task started and finished (`lane.sh`, its tests `lane_test.sh`), the unit test shards (`unit_shards.sh`), the docs drift check
+  worktree task started and finished (`lane.sh`, its tests `lane_test.sh`), the unit test shards (`unit_shards.sh`), the size of `tmp/` (`tmp_size.sh`: a cache that stays, under 10 GB;
+  warns over 8 GB, also at the end of `lane.sh finish`; `--trim` deletes down to 8 GB; its tests `tmp_size_test.sh`), the docs drift check
   (`docs_check.py`), the map picture (`map/render.py`, its test `map/render_test.py`), a region's first draft and its terrain
   edits (`map/region_gen.py`, `map/terrain.py`), a dungeon's first draft (`map/dungeon_gen.py`), a region's decor scattered by surface and area or placed as a set
   (`map/decor.py`, the sets in `map/sets/`; their tests `map/*_test.py`), the terrain textures
@@ -352,7 +353,7 @@ match instead of reading it all.
 * `make check`: builds, rewrites markdown links to plans that moved (`tools/plan.py links`), checks the plans' names
   and Status lines (`plan.py lint`) and runs the plan tool's tests, checks the docs' `#anchor` links and backticked
   code names (`tools/docs_check.py`: a name that is only an example goes in its `ALLOWED` list), tests `tools/job.sh`,
-  `tools/baseline.sh`, `tools/commit.sh`, `tools/lane.sh` and the wait-loop hook (`tools/job_test.sh`, `tools/baseline_test.sh`, `tools/commit_test.sh`, `tools/lane_test.sh`, `tools/hooks/test_no_wait_loops.sh`, `tools/hooks/doc_hints_test.py`), these all at
+  `tools/baseline.sh`, `tools/commit.sh`, `tools/lane.sh`, `tools/tmp_size.sh` and the wait-loop hook (`tools/job_test.sh`, `tools/baseline_test.sh`, `tools/commit_test.sh`, `tools/lane_test.sh`, `tools/tmp_size_test.sh`, `tools/hooks/test_no_wait_loops.sh`, `tools/hooks/doc_hints_test.py`), these all at
   the same time (`tools/run_checks.sh`, its tests `run_checks_test.sh`; `check_stages.sh` lists them one a line, in
   alphabetical order), then `format`, the stability check of
   `format-check` on the changed files only (`tools/check_format.sh --changed`), then `tidy` and `unit` at the same time

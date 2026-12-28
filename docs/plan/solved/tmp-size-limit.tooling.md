@@ -1,6 +1,6 @@
 # Keep tmp/ under 10 GB
 
-Status: draft 2026-12-28, size S, needs nothing first.
+Status: solved 2026-12-28. Was: draft 2026-12-28, size S, needs nothing first.
 
 ## Problem
 

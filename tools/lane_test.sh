@@ -52,7 +52,12 @@ echo b >b.txt
 git add b.txt && git commit -q -m 'main moves'
 run 0 list
 has '1 ahead  clean' 'list'
-run 0 finish one tests/scenarios/old.txt
+# A large tmp/ is warned of at the end; finish still exits 0 (plan tmp-size-limit).
+mkdir -p "$work/big/tmp"
+echo x >"$work/big/tmp/x"
+TMP_SIZE_DIR=$work/big/tmp TMP_SIZE_WARN=1 TMP_SIZE_MAX=999999 run 0 finish one tests/scenarios/old.txt
+has 'tmp_size.sh: warning' 'no tmp warning'
+[ -f "$work/big/tmp/x" ] || fail "finish trimmed tmp"
 [ "$(git log --format=%s | tr '\n' ,)" = 'lane one,main moves,first,' ] || fail "history: $(git log --format=%s)"
 [ "$(tr '\n' , <"$work/ran")" = 'tests/scenarios/new.txt,tests/scenarios/old.txt,' ] || fail "scenarios: $(cat "$work/ran")"
 [ ! -e "$lane" ] || fail "worktree kept"
