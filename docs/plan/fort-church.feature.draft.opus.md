@@ -1,46 +1,46 @@
 # The fort's church: the Order's investment, the Missionary's promotion to Cleric
 
-Status: draft 2026-12-20, size M, needs [hirelings](solved/hirelings.feature.md), [promotion-quests](solved/promotion-quests.feature.md) first. On hold: waits for the Vilkakalnis fort arc (the region, the burnt village, the ruin), not drafted yet; the user, 2026-12-20.
+Status: draft 2026-12-20, size M, needs [hirelings](solved/hirelings.feature.md), [promotion-quests](solved/promotion-quests.feature.md), [fort-steward](fort-steward.feature.draft.opus.md) first. the user, 2026-12-20.
 
 ## Idea
 
-The user, 2026-12-20 (grill on the Missionary's promotions; MM6's temple repaired by a carpenter and a stonemason).
-The Missionary's promotion to Cleric is not in the three regions of the duke's errand but at the party's own fort,
-later than the other classes' on purpose: the Order invests in the party's church, which is why it feels betrayed
-on the Pagan path ([game-lore.md](../game-lore.md#the-path-and-betrayal)).
+The user, 2026-12-20, 2026-12-23 and 2026-12-28 (refined; MM6's temple repaired by a carpenter and a stonemason). The second part of the
+Missionary's second promotion. The first is built: the broken bell brought to Father Dietmar in Kernavė (`broken_bell`, plan
+[promotion-quests](solved/promotion-quests.feature.md)). Now he gives the party an allowance to hire craftsmen, and they raise a church in the
+party's own land. It is the Order's investment, which is why the Order feels betrayed on the Pagan path
+([game-lore.md](../game-lore.md#the-path-and-betrayal)). The church stays bare, with no bell, until the path is chosen: plan
+[fort-temple](fort-temple.feature.draft.opus.md) completes it.
 
-**Changed by the user, 2026-12-23 (a draft story, the details come later); where the text below differs, this wins:**
+## Rule
 
-* This is the second part of the Missionary's second promotion. The first: the broken bell brought to a monk in Kernavė's
-  church, who takes it for repairs (plan [promotion-quests](solved/promotion-quests.feature.md)).
-* For the bell the party gets an allowance to hire craftsmen, the Order's investment: they rebuild the church in the
-  party's own land, at its fort. It is not completed: bare, no bell, before the path choice.
-* The promotion to Cleric comes here, when the church stands, not at the bell. The party can return the bell long before
-  it holds the fort; the monk's second part then waits for the party's own land.
-* The giver is Kernavė's monk, not Ritterburg's prior.
-* Completing it is the third promotion's quest: plan [fort-temple](fort-temple.feature.draft.opus.md).
+* **The giver**: Father Dietmar, to every party. Offered once the bell is brought and the village of Vilkakalnis is cleared (plan
+  [fort-steward](fort-steward.feature.draft.opus.md), its quest "The village"; the agent's reading of "the party's own land").
+* **The allowance**: 1000 gold when the quest is taken (`advance`).
+* **The mason**: Eckart in Ritterburg (npcs.tsv, there already), 800 gold. He speaks only Germanic, and so does his offer.
+* **The carpenter**, one of two, the party's choice:
+  * a plain one, a walker in a town's street, 200 gold: with Eckart exactly the allowance;
+  * a master in his house in Medvėgalis, 1000 gold, from the party's own purse. He lives in a house and so cannot die: the quest never locks.
+  * What the master gives for the price (the agent's): the church stands in half the days, and his name is in the award's text.
+* Both **follow the party** (`follow ID`, `stays ID X Z`; [design.md](../design.md#hired-help), Quest followers) to the plot `church`. With both
+  there the building is ordered; they stay by it until it stands.
+* **The promotion** comes when the church stands, not at the bell: the party's Missionaries become Clerics; a party without one gets the award
+  "Honorary Cleric". Both awards are in awards.tsv. Told by Dietmar, in Kernavė.
+* **It cannot burn** (the user, 2026-12-28): the raid passes it by, as the dwelling (plan [fort-raid](fort-raid.feature.draft.opus.md)).
 
 ## Plan
 
-* **The giver:** the Order's prior in Ritterburg (a monk, not the commander; plan order-town). Once the party holds
-  Vilkakalnis's deed, he offers: build a house of God in the fort's village, and your brother will be ordained.
-* **The Order's part:** a Germanic stonemason (and the stone, or its cost) follows the party as a quest follower
-  (plan [hirelings](solved/hirelings.feature.md)): the Order's investment.
-* **The party's part:** a carpenter, hired and walked to the site:
-  * a carpenter walker in a town street (Kernavė, Belozersk, ...), 200 gold, a plain worker;
-  * or the master carpenter, in his house in the Baltic town (agent's default: Medvėgalis; plan pagan-town), at least
-    1000 gold. He lives in a building so he cannot die; the walkers can, so the quest never locks.
-* **The site:** the ruin of the burnt village's holy building at Vilkakalnis. Both craftsmen there: the building
-  stands, bare, no signs of either faith (one model, three looks: this bare one here, the two of plan
-  [fort-temple](fort-temple.feature.draft.opus.md) later). The prior or a monk comes to see it.
-* **The reward:** the party's Missionaries become Clerics (plan [promotion-quests](solved/promotion-quests.feature.md),
-  `promote`); a party without one gets the award "Honorary Cleric". Open to every party.
-* Terms: walkers' roles say their trade ("a carpenter"); "a townsman" in towns, "a villager" in villages, "a peasant"
-  for the Order's rural Balts (the user, 2026-12-20; glossary).
-
-* On the map already (plan vilkakalnis-region): the plot `church` at 284 312 by the village, among the burnt holy building's beams; its `fixed` comes here.
+* The plot `church` is on the map, 284 312, on the knoll among the stones of the burnt holy place: give it its `fixed`. The cold `fire_bowl` beside it stays.
+* A row in plot_buildings.tsv and buildings.tsv, about 20 days (the agent's). Empty inside: no services, no keeper.
+* The model: a small timber church, bare, no sign of either faith. Build it so that plan fort-temple can dress it in two ways.
+* The quest: a row after `broken_bell` with `needs`, `promote missionary_cleric`. Its goal is new: a building standing on a plot. Check
+  whether plan fort-buildings has brought such a goal by then.
+* Eckart gone from Ritterburg: his house and his boy Veit stay, Veit's talk knows where he is. He goes home once the church stands.
+* A walker's trade is in the role ("a carpenter"; the user, 2026-12-20; glossary).
+* Tests: not offered before the village is cleared; the allowance once; each carpenter; the plain one dead, the master still there; no order with
+  one craftsman missing; the promotion only once it stands; never burnt. Docs: design.md (Quests, Promotions; Hired help: "no content uses them
+  yet" goes), game-lore.md.
 
 ## Play-test
 
-* A play script at Vilkakalnis with the stonemason and a carpenter following: the bare church stands, the Missionary
-  is a Cleric; a party with no Missionary gets "Honorary Cleric".
+* A script in Kernavė with the bell brought, the village cleared: take the quest, hire Eckart in Ritterburg and a carpenter, walk them to the knoll.
+* A second at Vilkakalnis, both craftsmen following: the scaffold, a rest until the church stands, bare. Then Dietmar: the Missionary is a Cleric.

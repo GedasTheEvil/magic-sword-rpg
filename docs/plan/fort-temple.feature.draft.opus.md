@@ -1,33 +1,49 @@
-# The fort's temple by the path: a priest or a Krivis, the Missionary's third promotion
+# The fort's temple by the path: a church or a temple of the old gods, the Missionary's third promotion
 
-Status: draft 2026-12-20, size M, needs [fort-church](fort-church.feature.draft.opus.md), [path-choice](solved/path-choice.feature.md) first. On hold: waits for the fort arc and the path-choice event; the user, 2026-12-20.
+Status: draft 2026-12-20, size L, needs [fort-church](fort-church.feature.draft.opus.md), [path-choice](solved/path-choice.feature.md), [path-envoys](path-envoys.feature.draft.opus.md) first. the user, 2026-12-20.
 
 ## Idea
 
-The user, 2026-12-20 (grill on the Missionary's promotions): after the path choice the party invites someone to serve
-in the fort's church (plan [fort-church](fort-church.feature.draft.opus.md)). One building, adapted by the path.
+The user, 2026-12-20, 2026-12-23 and 2026-12-28 (refined). After the oath the bare church at the party's fort (plan
+[fort-church](fort-church.feature.draft.opus.md)) is completed by the path: one building, two looks. It is the quest of the Missionary's third
+promotion. Three pieces on either path, brought in any order (goal `pieces`), each paying its share of the experience, the promotion with the last.
 
-**Changed by the user, 2026-12-23 (a draft story, the details come later); where the text below differs, this wins:**
+## Rule
 
-* The third promotion's quest: the building of plan [fort-church](fort-church.feature.draft.opus.md), rebuilt but not
-  complete, is completed by the path.
-* **Christian path** (to Inquisitor): given by the archbishop of Ritterburg. He hands over the bell, repaired, as a quest
-  item, to be brought to the church. Also needed: craftsmen, decorations, a monk or a priest to serve in it.
-* **Pagan path** (to Vaidila / Vaidilutė): given by the krivis in Medvėgalis. Similar: workers, materials, a vaidila to
-  serve in the temple. No bell; the agent's proposal: the eternal fire, carried from an old altar.
+| | Christian path | Pagan path |
+|---|---|---|
+| Giver | the archbishop of Ritterburg, a new person in its stone church | the krivis Almantas in Medvėgalis |
+| The heart | **the bell**, mended: he hands it over, a big thing to carry | **the eternal fire** from Medvėgalis' grove, in a pot; it must not die on the way |
+| The dress | **decorations**: an altar cloth, candlesticks, a cross | **sacred plants**: oak, rue, linden |
+| Who serves | **Brother Anno**, the monk of Ritterburg | **Mintautas**, the vaidila of Medvėgalis' grove |
+| The Cleric becomes | Inquisitor | Vaidila / Vaidilutė |
+
+* The one who serves follows the party (`follow`, `stays`) and is the building's keeper from then on.
+* **The fire** (the numbers the agent's): the pot of embers lasts the longest way on foot from Medvėgalis to Vilkakalnis and 3 days more, counted from
+  when it is filled. Dead, it is a pot of ash: Almantas fills it again, for nothing but the way back. He says so when he gives it.
+* **The decorations** (the agent's): the cloth from a weaver, the candlesticks from a smith, the cross from Ritterburg's church; bought, about
+  500 gold together. **The plants**: an oak sapling, rue and a linden sapling, from the herb women and the woods.
+* The Pagan path takes over what the Order paid for: the betrayal in stone ([game-lore.md](../game-lore.md#the-path-and-betrayal)). Almantas knows it and says it.
+* Done, the building is the fort's temple: healing, curing, donations (as plan church-temple's), for the faction of the path. Raising the dead: later.
+* A party without a Cleric gets the honorary award ("Honorary Inquisitor" / "Honorary Vaidila"). It cannot burn, as the bare church.
+* No second hiring of craftsmen (the user, 2026-12-28): it would repeat plan fort-church.
 
 ## Plan
 
-* **Christian path:** the prior sends a priest; crosses on and around the building; the church consecrated. The
-  party's Clerics become Inquisitors.
-* **Pagan path:** a Krivis comes; the building adapted: Baltic signs instead of crosses, an eternal fire inside,
-  sacred plants round it (oak, rue, linden). The party's Clerics become Vaidila / Vaidilutė. The Order's investment
-  taken over: the betrayal in stone ([game-lore.md](../game-lore.md#the-path-and-betrayal)).
-* Either way the building is the fort's temple from then on: healing, curing conditions, later raising the dead (the
-  temple's services as plan church-temple's).
-* A party without a Cleric gets the honorary award ("Honorary Inquisitor" / "Honorary Vaidila").
-* Models: the two dressed looks of fort-church's building (signs, crosses or fire, plants as decor).
+* Offered only on the giver's own path: the gate described in plan [third-promotions](third-promotions.feature.draft.opus.md); whichever plan comes
+  first builds it. `needs` the quest of plan fort-church. `promote missionary_cleric path`.
+* Two looks of fort-church's model, a row each in plot_buildings.tsv: the plot `church` must take the dressed one in place of the bare one (a `fixed`
+  plot takes one building today).
+  * Church: the bell in its gable, a cross on the roof, crosses round it.
+  * Temple: Baltic signs, the fire inside and the old `fire_bowl` beside it lit, the oak, the rue and the linden planted round it.
+* A new goal piece, a follower brought to a place, unless plan fort-church has it. Items: the mended bell (as `broken_bell`, 7 x 8 cells), the pot
+  (as `fire_pot`), the decorations, the plants.
+* The dress shows when the party comes back or has let time pass (design.md, Plots and stages).
+* Anno and Mintautas gone from their old places (Mintautas' goat too): the talks of others that name them are checked.
+* Tests: each path's quest not offered on the other; the pieces in any order; the fire dead a day late, filled again; both looks; the services; the
+  promotion and the honorary award. Docs: design.md (Party, Quests), game-lore.md.
 
 ## Play-test
 
-* A play script at the church after each path: the dressed building, the priest or the Krivis, the promotion.
+* Two scripts, one a path, at Vilkakalnis with everything in the packs and the servant following: hand it over, rest, look at the building, be healed in it.
+* A third in Medvėgalis: fill the pot and carry the fire home on foot. Is the time fair?
