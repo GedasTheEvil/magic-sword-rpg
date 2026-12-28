@@ -1,0 +1,91 @@
+# Easter egg: a father and two sons by the lake
+
+Status: draft 2026-12-28, size M, needs nothing first.
+
+## Idea
+
+The user, 2026-12-28: an easter egg, people with faces similar to the user's family, under their own first names, in
+any Baltic region. Three Balts: Gediminas (38) and his sons Laurynas (17) and Arnas (12).
+
+Reference: `docs/plan/references/me-and-kids.jpg`. Local only (git-ignored): never commit it, never use it or a crop of
+it as a texture.
+
+The user, 2026-12-28: "not a cut-out of the pictures, but make the models as close to the face as it's reasonable." So the
+likeness is the point of this plan: modelled faces, recognisable at once, not villagers with the right hair colour.
+
+## People
+
+Three new `ROSTER` entries in `tools/blender/models/villagers.py` (no `people`: Baltic), `walker=True`, each its own
+model: a shared one would lose the likeness. Starting values, then tune by eye against the photo:
+
+| Id | Place in the photo | age | Build | Face | Hair |
+|---|---|---|---|---|---|
+| `gediminas` | middle | 0.6 | broad, heavy, strong shoulders | broad and round, full cheeks, calm look | dark brown, very short, high forehead; short goatee and moustache, stubble on the jaw |
+| `laurynas` | right | 0.32 | tall, slim, the tallest of the three | long and narrow, straight nose, slight smile | dark brown, short, a short fringe; no beard |
+| `arnas` | left | 0.21 | a boy, a head shorter | round, soft cheeks, a smile | light brown to dark blond, short, fringe to one side; no beard |
+
+* Eyes: light, blue-grey; check on the photo.
+* Clothes: the game's, not the photo's: white linen shirts with the red trim ([design.md](../design.md#setting), Clothing).
+* Heights: Gediminas about 1.80, Laurynas about 1.86, Arnas about 1.52 (guesses from the photo).
+* Portraits: `tools/portraits.py --npcs`. Walkers: `tools/blender/models/villager.py`; model names are generic by its
+  rule (`boy_1` is taken).
+
+## Likeness
+
+* Shape by MPFB's face targets (`data/targets/`: head, forehead, eyebrows, eyes, nose, mouth, ears, chin, cheek, neck; about
+  290). Most villagers use 2 or 3; here set every feature that differs from the photo, left and right apart where the face is
+  uneven. The table's words are only the start.
+* The Baltic base targets lie under the person's own (`doll_body.PEOPLES`): counter them where the photo differs (the mouth's
+  width, the cheekbones, the nose).
+* Order: head outline and jaw, then the spacing of eyes, nose and mouth, then each feature, then hair line, brows and beard,
+  then skin and eye colour. Outline and spacing carry most of a likeness.
+* Compare at each round: a render at the photo's angle and crop beside the photo, in `tmp/` (git-ignored). Measure ratios on
+  both (face width to height, eye distance, nose length, mouth width, chin height) instead of judging by eye alone.
+* Hair and beard: the nearest MPFB assets; if none gives Gediminas' goatee with short stubble round it, combine a small beard
+  asset with painted stubble (design.md, Hair).
+* Expression: the calm look and the two slight smiles belong to the likeness; small mouth targets (`mouth-angles-up`), if
+  the neutral portrait allows it.
+* The portrait is where the likeness counts most. The walker takes the same head; raise its `verts` (default 2400) if the
+  decimate loses the face.
+* Reasonable: stop when a round no longer brings it visibly closer. No sculpted heads, no new face system.
+* The user judges it: show the three portraits beside the photo before building camp and talk.
+
+## Place
+
+Pagirys, the shore of Laumežeris (centre 170, 392, radius 40) across the water from the pier (about 202, 367): the
+south-west side, off every road and path. The player finds them only by walking round the lake. No quest, map note or
+villager points there.
+
+* Three `walker` lines standing close together (`yaw` to the water or to each other), Gediminas in the middle as in the photo.
+* A small camp from decor that exists: `camp_fire_old`, `bench`, a `boat` at the water. No new decor models.
+* No monster's wander or chase area reaches the camp; it stands clear of the bog and the hummock.
+
+## Talk
+
+`npcs.tsv` rows and `content/talk/laumkiemis/{gediminas,laurynas,arnas}.txt`, a greeting and one or two topics each.
+Warm and light, a wink at the maker without breaking the world. Proposal:
+
+* Gediminas ("a father"): he knows this land as if he had laid every stone and tree of it himself. "If you find a hole
+  in the world, tell me. I will mend it in the evening."
+* Laurynas ("the elder son"): dry humour about his father, who says "one more small thing" and is gone until night.
+* Arnas ("the younger son"): wants to hear about the party's monsters, asks which one was the biggest.
+* Never in the game or its files: the surname, exact ages, or anything else about the real people.
+* No trade, reward, quest or hire; `fights` stays empty.
+
+## Checks
+
+* Unit test (plan family-easter-egg): the three rows load, each has its portrait and a talk that parses, and Pagirys places
+  each once.
+* `bin/mapcheck` clean on Pagirys.
+* A shot of the three walkers together, compared with the photo, before the plan is moved.
+* `docs/design.md`: one line under Pagirys, so no later plan builds over the spot.
+
+## Open
+
+* The talk is a proposal: real family jokes from the user would be better.
+
+## Play-test
+
+* Start by the camp on the lake's far shore: three people stand together, the father in the middle.
+* Talk to each: does the portrait look like him? Does the walker?
+* Read the topics: anything that does not sound right?
