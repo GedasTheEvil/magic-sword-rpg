@@ -19,13 +19,15 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
   | Herbalist | 8000 | 5 | herbs, bottles, potions to expert and 1 master potion a week | gold |
   | Store | 10000 | 10 | goods, the best taxes | gold |
   | Stable | 10000 | 10 | a coach to the towns | gold |
-  | Workshop | 12000 | 10 | the next buildings sooner, cheaper repairs | gold |
+  | Workshop | 12000 | 10 | the next buildings sooner, cheaper repairs | none to find: the engineers move in |
   | Smithy | 15000 | 15 | arms, armour, repair | gold |
-  | Training hall | 25000 | 20 | levels, weapon teachers | a gift |
-  | Scriptorium / rune house | 25000 | 20 | scrolls, books or rune stones | a gift |
+  | Training hall | 25000 | 20 | levels up to 20, no skill ranks | a gift |
+  | Magic shop, after the oath only | 40000 | 20 | scrolls or rune sticks, magic items, by the path | none to find: the ally sends the keeper |
 
   The church is plan [fort-church](fort-church.feature.draft.opus.md)'s. The masters, a price and a favour more: plan
   [fort-masters](fort-masters.feature.draft.opus.md).
+* The workshop, the training hall and the magic shop as above: the user, 2026-12-28. The magic shop's price went up from 25000 (the agent's), since it has no
+  master to pay: the whole fort stays over 200 000.
 * Three ways to win a craftsman: gold; a thoughtful gift (as the errand's gifts); gold and a favour (the masters).
 * **Basic fort**: engineers, dwelling and tavern. It is the turn of the story (plan [saturn-signs](saturn-signs.feature.draft.opus.md)).
 * **Prosperity**: 1 a building, 2 with a master, a burnt one 0. No upkeep, nothing else to watch.

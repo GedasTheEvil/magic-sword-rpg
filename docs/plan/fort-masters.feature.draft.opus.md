@@ -7,25 +7,53 @@ Status: draft 2026-12-26, size L, needs [fort-buildings](fort-buildings.feature.
 The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](../game-lore.md#vilkakalnis)): a common craftsman asks for gold alone; a master asks for a favour (a quest) as well. A common one can be replaced by a master later (the agent's
 reading).
 
+## Rule (refined by the user, 2026-12-28)
+
+* **One step a building**: the common craftsman, then the master. For the store and the smithy the craftsman decides **what quality of goods is
+  sold**: whom the party brings, not materials it delivers.
+* **Any path, also before the oath**: the tavern, the stable, the training hall, the workshop and the store.
+* **By the path, after the oath** (agreed by the user, 2026-12-26): the herbalist, the smithy, the guardhouse.
+* **The magic shop has no common craftsman and no master**: it can be ordered only after the oath, and the ally sends its keeper.
+* The price (the agent's): as much again as the building, but for the chef, 1000 gold (the user's). Seven plots, the dwelling and every master
+  come to about 210 000 gold at the most.
+
+## The masters of any path
+
+What each gives over the common one, and the favour, are the agent's proposals, but for the chef's food and price.
+
+| Building | Master | Gives | The favour |
+|---|---|---|---|
+| Tavern | a specialised chef, found in a house, 1000 gold | twice the food (days x 2) | three things for one pot, from three towns (honey, salt, a cheese) |
+| Stable | a horse breeder in Belozersk, a friend of the groom Ratibor | the coach costs nothing and goes every day | the wolves that take the foals: a pack to kill |
+| Training hall | an old master at arms who serves no lord | levels up to 30 (the common trainer: 20, as Kernavė's drill hall) | a proof: the strongest beast of three regions |
+| Workshop | a master builder in Ritterburg's or Belozersk's street | buildings in half the days, burnt ones for half | the measuring cord and drawings lost in the old mine (plan [vilkakalnis-mine](vilkakalnis-mine.feature.draft.opus.md)) |
+| Store | a travelled merchant, stuck in a town by a debt | goods of the towns' best, enchanted pieces | a cart of wares lost on the road, to be brought back |
+
+* The training hall trains **levels only, no skill's rank** (plan [rank-teachers-at-home](rank-teachers-at-home.feature.draft.opus.md)). After the
+  oath a Leitis or a knight stands in it as well: a look and a voice, no more.
+* The engineers live in the workshop; their master builder leads them, and none of them goes home.
+
+## The masters of a path
+
+| Building | Pagan | Christian |
+|---|---|---|
+| Herbalist | by a quest, up to **grandmaster potions** | none |
+| Smithy | sky-iron, from the nykštukai after the peace | the Order's armourer: heavy armour, plate |
+| Guardhouse | Leitis riders | men-at-arms, crossbows |
+| Magic shop (its only keeper) | **rune sticks** and magic items of the Balts | **scrolls** and magic items of the Order |
+
+* The magic shop sells no books and no rune stones: those stay with the guilds and the towns.
+
 ## Plan
 
-* Before the oath, on any path: masters of the tavern, the store, the stable and the workshop, one each, in the houses of the five towns. The tavern's
-  is a **specialised chef**, 1000 gold, found in a house: the tavern sells twice the food (days x 2).
-* Price (the agent's): as much again as the building, but for the chef. With masters seven plots and the dwelling come to about 220 000 gold.
-* After the oath, by the path (agreed by the user):
-
-  | Building | Pagan master | Christian master |
-  |---|---|---|
-  | Herbalist | by a quest, up to **grandmaster potions** | none |
-  | Smithy | sky-iron, from the nykštukai after the peace | the Order's armourer: heavy armour, plate |
-  | Scriptorium / rune house | rune stones | spell books up to master |
-  | Training hall | a Leitis | a knight |
-  | Guardhouse | Leitis riders | men-at-arms, crossbows |
-
-* Each favour is a quest by the rules of [design.md](../design.md#quests) (Stages); draft them one by one, the four free ones first.
-* Grandmaster potions do not exist yet: plan [alchemy-grandmaster](alchemy-grandmaster.feature.draft.opus.md).
-* Tests: replaced, the common one goes home; a master of the other path refuses.
+* Each favour is a quest by the rules of [design.md](../design.md#quests) (Stages); draft them one by one, the five of any path first.
+* A shop's row by its keeper (shops.tsv has a row a keeper already): the master brings a stock of his own.
+* Grandmaster potions do not exist yet: plan [alchemy-grandmaster](alchemy-grandmaster.feature.draft.opus.md). Sky-iron arms: plan
+  [nykstukai-city](nykstukai-city.feature.draft.opus.md).
+* Tests: replaced, the common one goes home; a master of the other path refuses; the magic shop cannot be ordered before the oath; the level caps;
+  the store's stock changes with its keeper.
 
 ## Play-test
 
 * A fort with a tavern: find the chef, bring them home, buy food for twice the days.
+* A fort with a store: its goods before and after the master came. After the oath, a script a path: order the magic shop, look at its shelf.
