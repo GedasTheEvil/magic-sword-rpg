@@ -1,11 +1,11 @@
 # Monsters stronger or weaker by the time of day
 
-Status: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
+Status: solved 2026-12-28 (play-tested by the user). Was: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-20 (an idea for later, outside the scope then): monsters are always on their map, day and night
-([design.md](../design.md#monsters), No hidden monsters), but the time of day may make them stronger or weaker.
+([design.md](../../design.md#monsters), No hidden monsters), but the time of day may make them stronger or weaker.
 
 ## Plan
 
@@ -24,7 +24,7 @@ With the user, 2026-12-27: wolves and the dead stronger at night, bats weaker by
 
 ## Decided by the agent
 
-Open to change; the rule as built: [design.md](../design.md#monsters), By the time of day.
+Open to change; the rule as built: [design.md](../../design.md#monsters), By the time of day.
 
 * Two columns in monsters.tsv, `stronger` and `weaker` (`night`, `day`, `dusk`, `daylight`; empty: no change), and
   `content/tables/monster_hours.tsv` with one row for each: stronger +30 % sight, +20 % attack, +15 % damage; weaker

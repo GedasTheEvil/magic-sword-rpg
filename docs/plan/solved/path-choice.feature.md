@@ -1,10 +1,10 @@
 # The path choice: the party's Christian or Pagan path and what it gates
 
-Status: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [promotion-quests](solved/promotion-quests.feature.md) first.
+Status: solved 2026-12-28 (play-tested by the user). Was: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [promotion-quests](promotion-quests.feature.md) first.
 
 ## Idea
 
-Found 2026-12-20: the path (Christian or Pagan, [design.md](../design.md#party), The path) gates the master teachers,
+Found 2026-12-20: the path (Christian or Pagan, [design.md](../../design.md#party), The path) gates the master teachers,
 the third promotion, Light and Dark, and the other side's guards (plan path-hostility), but the game has no path. This
 plan builds the path's state and what it gates; the story event that makes the choice comes with the main quest,
 which the user drafts over time.
@@ -15,22 +15,22 @@ which the user drafts over time.
   none for old saves).
 * A quest reward `path christian|pagan` sets it (the event itself: a later story plan); a play-script command too.
 * What it gates, as design.md says: master of a magic school only from a teacher of the party's path (plan
-  [rank-trainers](solved/rank-trainers.feature.md) reads it); grandmaster of elemental schools Pagan only, self
+  [rank-trainers](rank-trainers.feature.md) reads it); grandmaster of elemental schools Pagan only, self
   schools Christian only; Light or Dark after the third promotion by the path.
 * Third promotion: a quest reward `promote` reads the path for the tier-3 row (Paladin or Leitis, ...). Its givers:
-  below; the mechanism here (plan [promotion-quests](solved/promotion-quests.feature.md) builds the
+  below; the mechanism here (plan [promotion-quests](promotion-quests.feature.md) builds the
   `promote` reward).
 * Who gives the third promotion, and its quests: moved to plan
-  [third-promotions](third-promotions.feature.draft.opus.md) (2026-12-27), with the user's decisions.
+  [third-promotions](../third-promotions.feature.draft.opus.md) (2026-12-27), with the user's decisions.
 * The Awards page shows the path.
 * Unit tests: set once, refused twice; each gate; the tier-3 row by path.
 
-* The teachers of magic from master on: plan [magic-master-teachers](magic-master-teachers.feature.md).
+* The teachers of magic from master on: plan [magic-master-teachers](../magic-master-teachers.feature.md).
 
 ## The event
 
 Decided by the user, 2026-12-26: after the raid on the party's fort, two envoys, two lords, an oath: plan
-[path-envoys](path-envoys.feature.draft.opus.md). This plan can be built before it, with the play-script command.
+[path-envoys](../path-envoys.feature.draft.opus.md). This plan can be built before it, with the play-script command.
 
 ## Built
 

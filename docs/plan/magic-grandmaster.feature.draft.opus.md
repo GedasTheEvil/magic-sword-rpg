@@ -1,6 +1,6 @@
 # Magic: the grandmaster-rank spells
 
-Status: draft 2026-12-15, size M, prio low, needs [magic-master-teachers](magic-master-teachers.feature.md), [monsters-fight-monsters](solved/monsters-fight-monsters.feature.md) first. On hold: grandmaster is a third tier class's and hangs on the path, the user's choice event; the spells below are a proposal.
+Status: draft 2026-12-15, size M, prio low, needs [magic-master-teachers](solved/magic-master-teachers.feature.md), [monsters-fight-monsters](solved/monsters-fight-monsters.feature.md) first. On hold: grandmaster is a third tier class's and hangs on the path, the user's choice event; the spells below are a proposal.
 
 ## Idea
 
@@ -22,7 +22,7 @@ skill audit; not to be implemented before the path exists: nobody could cast the
 
 * Bound Will needs plan [monsters-fight-monsters](solved/monsters-fight-monsters.feature.md). What the bound monster
   kills gives the party no experience: only the party's own last hit does (the user, 2026-12-26).
-* The teachers are there: plan [magic-master-teachers](magic-master-teachers.feature.md), which has no grandmaster
+* The teachers are there: plan [magic-master-teachers](solved/magic-master-teachers.feature.md), which has no grandmaster
   books. This plan adds them, books only as at master (the user's rule there, 2026-12-27: no stones from master up), sold
   where the master's are: Ambrosius (R) and Wendel (K).
 

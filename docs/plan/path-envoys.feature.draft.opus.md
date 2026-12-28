@@ -1,6 +1,6 @@
 # The envoys, the two lords and the oath: how the path is chosen
 
-Status: draft 2026-12-26, size M, needs [path-choice](path-choice.feature.md), [fort-raid](fort-raid.feature.draft.opus.md) first.
+Status: draft 2026-12-26, size M, needs [path-choice](solved/path-choice.feature.md), [fort-raid](fort-raid.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -18,7 +18,7 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
 
 ## Plan
 
-* The state and its gates: plan [path-choice](path-choice.feature.md) (`path christian|pagan` as a reward).
+* The state and its gates: plan [path-choice](solved/path-choice.feature.md) (`path christian|pagan` as a reward).
 * If the tavern burnt, the envoys wait at the steward's.
 * Tests: -8 comes, -9 not, later yes; both letters; the oath once; the taxes. Docs: design.md (The path), game-lore.md.
 

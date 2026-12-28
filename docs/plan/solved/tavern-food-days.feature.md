@@ -1,11 +1,11 @@
 # Tavern food: filled up to the tavern's days, never stacked
 
-Status: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-26, size S, needs nothing first.
+Status: solved 2026-12-28 (play-tested by the user). Was: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-26, size S, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-26 (the grill on Vilkakalnis): "food is filled to the number of days at the tavern, and does not stack." MM's
-way. Today Buy food adds a meal for each who eats at every click, without end ([design.md](../design.md#trade)), so a party
+way. Today Buy food adds a meal for each who eats at every click, without end ([design.md](../../design.md#trade)), so a party
 can carry food for a year.
 
 ## Rule

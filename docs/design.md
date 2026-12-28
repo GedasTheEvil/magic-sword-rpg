@@ -385,12 +385,12 @@ promotion follows the party's path. The path gates:
   before the choice, as far as the character's class and promotions allow (the user, 2026-12-15).
 * Light and Dark are learned only after the third promotion: Light on the Christian path, Dark on the Pagan path,
   never both.
-* Built (plan [path-choice](plan/path-choice.feature.md); the agent's choices): the party's path is none until a
+* Built (plan [path-choice](plan/solved/path-choice.feature.md); the agent's choices): the party's path is none until a
   quest with the reward `path christian|pagan` (quests.tsv) sets it, once; the reputations move with it. Such a quest is
   not offered, and not rewarded, to a party that has a path. A talk file's master of an elemental or a self school names
   its teacher's side (`trains fire master pagan`). The Awards page shows the path to everyone, first under Promotions. No
   quest sets it yet (plan [path-envoys](plan/path-envoys.feature.draft.opus.md)).
-* The teachers (the user, 2026-12-27; plan [magic-master-teachers](plan/magic-master-teachers.feature.md); towns as
+* The teachers (the user, 2026-12-27; plan [magic-master-teachers](plan/solved/magic-master-teachers.feature.md); towns as
   in the table of [who teaches which rank](#party)). Slavic priests count for the Christian path.
 
   | School | Pagan master | Christian master | Grandmaster |
@@ -906,7 +906,7 @@ change): learned and cast by an expert of the school and above.
   minute). A slow does not wear off so: it still fights.
 * Ice Spear and Icy Breath slow whom they hurt by half for 5 seconds.
 * The master rank (plan [magic-master](plan/solved/magic-master.feature.md); names and numbers the agent's, open to change): learned
-  from books only, no master stones (the user, 2026-12-27; plan [magic-master-teachers](plan/magic-master-teachers.feature.md)), or cast
+  from books only, no master stones (the user, 2026-12-27; plan [magic-master-teachers](plan/solved/magic-master-teachers.feature.md)), or cast
   from scrolls and rune sticks at level 7, master.
 
 | School | Spells |
@@ -1539,7 +1539,7 @@ halved; an identified one at its value (`itemValue`: the row's value times the e
 event makes one appear. A monster may look hidden (under water, in the grass, still as a stone) but attacks once the
 party comes in range, day or night.
 
-**By the time of day** (plan [monster-time-of-day](plan/monster-time-of-day.feature.md); the user, 2026-12-27: wolves and
+**By the time of day** (plan [monster-time-of-day](plan/solved/monster-time-of-day.feature.md); the user, 2026-12-27: wolves and
 the dead stronger at night, bats weaker by day, the dead weaker in full daylight, mild numbers; the numbers and hours the
 agent's, open to change). When: the columns `stronger` and `weaker` of monsters.tsv; how much:
 [monster_hours.tsv](../content/tables/monster_hours.tsv), the same steps for all.
@@ -1901,7 +1901,7 @@ the Balts' (the party's own is Vilkakalnis).
 * An animal killed in a sacred forest: -10 with the Balts. Only a kill, and never of a beast that attacked first. A
   forest is a `sacred X Z RADIUS NAME...` line of region.map, its name shown on entering; `animal` in monsters.tsv says what
   counts as one. So far: the grove of Medvėgalis, with three crows (the agent's choice).
-* The path (`choosePath`, `pathChosen`; plan [path-choice](plan/path-choice.feature.md)): Christian +20
+* The path (`choosePath`, `pathChosen`; plan [path-choice](plan/solved/path-choice.feature.md)): Christian +20
   with the Order and -20 with the Balts, pagan the other way round.
 
 **What it does.** Prices: 1 % a point, at most 25 %, on buying, selling, repairs and a new skill's fee, on top of the

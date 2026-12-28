@@ -145,7 +145,7 @@ a speed-up, a missile guard, regeneration (plan magic-expert-effects), any state
 | [dungeon-chests](plan/solved/dungeon-chests.feature.md) | nothing to find, nothing to trap |
 | [traps-secret-doors](plan/solved/traps-secret-doors.feature.md) | dead: perception, disarm traps |
 | [alchemy-grey](plan/solved/alchemy-grey.feature.md) | the rest of alchemy at master |
-| [magic-master](plan/solved/magic-master.feature.md), [magic-master-self](plan/solved/magic-master-self.feature.md) | 18 master spells, from scrolls; from books too since plan [magic-master-teachers](plan/magic-master-teachers.feature.md) |
+| [magic-master](plan/solved/magic-master.feature.md), [magic-master-self](plan/solved/magic-master-self.feature.md) | 18 master spells, from scrolls; from books too since plan [magic-master-teachers](plan/solved/magic-master-teachers.feature.md) |
 
 On hold, tied to the path or the third tier: [magic-grandmaster](plan/magic-grandmaster.feature.draft.opus.md),
 [magic-light-dark](plan/magic-light-dark.feature.draft.opus.md),

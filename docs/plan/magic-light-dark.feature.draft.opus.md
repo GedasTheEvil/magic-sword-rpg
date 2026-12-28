@@ -1,6 +1,6 @@
 # Magic: the Light and Dark schools
 
-Status: draft 2026-12-15, size L, prio low, needs [path-choice](path-choice.feature.md) first. On hold: learned only after the third promotion (path-choice); the spells below are a proposal, to be split in two plans of size M once off hold.
+Status: draft 2026-12-15, size L, prio low, needs [path-choice](solved/path-choice.feature.md) first. On hold: learned only after the third promotion (path-choice); the spells below are a proposal, to be split in two plans of size M once off hold.
 
 ## Idea
 

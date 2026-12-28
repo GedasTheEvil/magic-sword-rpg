@@ -1,6 +1,6 @@
 # The master and grandmaster teachers of magic, one on each path
 
-Status: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-24, size S, needs [path-choice](path-choice.feature.md), [magic-master](solved/magic-master.feature.md), [magic-master-self](solved/magic-master-self.feature.md) first. The teachers below are decided (the user, 2026-12-27).
+Status: solved 2026-12-28 (play-tested by the user). Was: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-24, size S, needs [path-choice](path-choice.feature.md), [magic-master](magic-master.feature.md), [magic-master-self](magic-master-self.feature.md) first. The teachers below are decided (the user, 2026-12-27).
 
 ## Idea
 

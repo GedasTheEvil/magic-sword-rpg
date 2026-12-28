@@ -1,8 +1,0 @@
-# Play-test of plan path-choice: the party has chosen the Pagan path. I, then A: the Awards page shows it, first under
-# Promotions, for all four; the Stats page: Friendly with the Balts.
-map pagirys
-path pagan
-award 1 promotion_fighter_champion
-class 1 fighter_champion 10
-time 11:00
-weather clear

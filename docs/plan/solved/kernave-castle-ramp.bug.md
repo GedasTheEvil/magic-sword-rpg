@@ -1,6 +1,6 @@
 # Kernavė: the ramp to the duke's castle is too steep to walk at its top
 
-Status: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-27, size S, needs nothing first.
+Status: solved 2026-12-28 (play-tested by the user). Was: implemented 2026-12-27, waiting for the user's play-test. Was: draft 2026-12-27, size S, needs nothing first.
 
 Found 2026-12-27 by the scenario command `go` (plan scenario-goto).
 

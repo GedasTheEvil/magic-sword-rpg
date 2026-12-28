@@ -1,5 +1,0 @@
-# Plan kernave-castle-ramp: at the foot of the ramp to the duke's castle; W held walks up through the gate, no jump.
-map kernave
-at 273 275.5
-face 45
-time 10:00

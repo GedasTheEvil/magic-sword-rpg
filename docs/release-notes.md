@@ -556,3 +556,19 @@ Bugs:
 Features:
 
 * `map-stages`: Map content that follows the story: plots, scaffolds, buildings that burn
+
+## 0.59.0 (2026-12-28)
+
+Features:
+
+* `magic-master-teachers`: The master and grandmaster teachers of magic, one on each path
+* `monster-time-of-day`: Monsters stronger or weaker by the time of day
+* `nykstukai`: The nykštukai: the little people of the abandoned fort
+* `path-choice`: The path choice: the party's Christian or Pagan path and what it gates
+* `tavern-food-days`: Tavern food: filled up to the tavern's days, never stacked
+* `vilkakalnis-region`: Vilkakalnis: the region, the burnt village and the fort full of nykštukai
+
+Bugs:
+
+* `kernave-castle-ramp`: Kernavė: the ramp to the duke's castle is too steep to walk at its top
+* `vilkakalnis-floating-ruins`: Vilkakalnis: burnt ruins stand half in the air on slopes

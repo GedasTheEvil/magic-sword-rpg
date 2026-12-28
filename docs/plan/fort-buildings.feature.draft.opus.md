@@ -1,6 +1,6 @@
 # The fort's buildings: plots, common craftsmen, prosperity and taxes
 
-Status: draft 2026-12-26, size L, needs [map-stages](solved/map-stages.feature.md), [fort-steward](fort-steward.feature.draft.opus.md), [tavern-food-days](tavern-food-days.feature.md) first.
+Status: draft 2026-12-26, size L, needs [map-stages](solved/map-stages.feature.md), [fort-steward](fort-steward.feature.draft.opus.md), [tavern-food-days](solved/tavern-food-days.feature.md) first.
 
 ## Idea
 
@@ -30,7 +30,7 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
 * **Basic fort**: engineers, dwelling and tavern. It is the turn of the story (plan [saturn-signs](saturn-signs.feature.draft.opus.md)).
 * **Prosperity**: 1 a building, 2 with a master, a burnt one 0. No upkeep, nothing else to watch.
 * **Taxes**: 1 % of what the standing buildings cost, each First Day, into the steward's chest, at most 4 weeks' worth, taken in person.
-* Food fills up to the tavern's days (plan [tavern-food-days](tavern-food-days.feature.md)).
+* Food fills up to the tavern's days (plan [tavern-food-days](solved/tavern-food-days.feature.md)).
 
 ## Plan
 

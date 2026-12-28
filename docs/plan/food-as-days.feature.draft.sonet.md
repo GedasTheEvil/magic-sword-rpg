@@ -60,7 +60,7 @@ The agent's choices, open to change:
   hostile, the other regions normal. The fill and its price. Existing ones: `rest_test`, `travel_test`, `shops_test`, `hirelings_test`,
   `talk_options_test`, `talk_tile_icons_test`.
 * Docs: design.md (Maps, Trade, Time, Hired help), glossary.md (food, road food, rest, travel prompt, counts; new: hostile map), testing.md.
-* [tavern-food-days](tavern-food-days.feature.md) may still wait for its play-test: update its play script and `## Play-test` numbers.
+* [tavern-food-days](solved/tavern-food-days.feature.md) may still wait for its play-test: update its play script and `## Play-test` numbers.
 
 ## Play-test
 

@@ -1,6 +1,6 @@
 # The third promotions: who gives them on each path, and their quests
 
-Status: draft 2026-12-27, size L, needs [path-choice](path-choice.feature.md), [path-envoys](path-envoys.feature.draft.opus.md) first.
+Status: draft 2026-12-27, size L, needs [path-choice](solved/path-choice.feature.md), [path-envoys](path-envoys.feature.draft.opus.md) first.
 
 ## Idea
 
