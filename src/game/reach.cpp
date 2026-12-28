@@ -1,4 +1,5 @@
 #include "exploration.h"
+#include "../rules/builders.h"
 #include "../rules/camp.h"
 #include "../world/people_row.h"
 #include "../world/walkers.h"
@@ -110,6 +111,12 @@ const std::array<ReachTarget, REACH_TARGETS>& Exploration::reachTargets() {
 			.inReach = [](const Exploration& e) { return e.campHere() != nullptr ? 0 : -1; },
 			.use = [](Exploration& e, int) { e.putUpCamp(); },
 			.hint = [](const Exploration&, int) { return std::string(CAMP_HINT); },
+		},
+		{
+			.kind = ReachKind::Site, // plan fort-church
+			.inReach = [](const Exploration& e) { return e.buildingSite() != nullptr ? 0 : -1; },
+			.use = [](Exploration& e, int) { e.beginBuilding(); },
+			.hint = [](const Exploration& e, int) { return siteHint(e.p_.tables, e.p_.game.party, *e.buildingSite()); },
 		},
 		{
 			.kind = ReachKind::Switch, // plan map-movers

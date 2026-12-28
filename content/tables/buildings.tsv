@@ -91,6 +91,7 @@ kantautas_house	Kantautas' house	home_baltic
 weaver_hill_house	The belt weaver's house	home_baltic
 digger_house	The bog iron digger's house	home_baltic
 burner_house	The charcoal burner's house	home_baltic
+carpenter_house	Dailius' house	home_baltic	Nobody is in. The bench is swept, and the good axe is gone from its nail.
 druzhina_house	The guards' izba	home_slavic
 putyata_house	Putyata's izba	home_slavic
 gostomysl_house	Gostomysl's izba	home_slavic
@@ -107,7 +108,9 @@ tanner_house	Tilman's house	home_germanic
 shoemaker_house	A shoemaker's house	home_germanic
 order_cooper_house	A cooper's house	home_germanic
 nailsmith_house	A nailsmith's cottage	home_germanic
-mason_house	Eckart's cottage	home_germanic
+mason_house	Eckart's cottage	home_germanic	Nobody is in. A line and a trowel hang by the door. The better ones are gone.
 order_weaver_house	A weaver's cottage	home_germanic
 widow_house	An old widow's house	home_germanic
 steward_tent	The steward's tent	steward_tent
+# Plan fort-church: bare, no keeper and no services.
+fort_church	The church	church_bare	Nobody is here. Four walls of stone, and a roof that still smells of resin.

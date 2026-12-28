@@ -214,7 +214,6 @@ walker berthold 347.4 260.4 yaw 0
 # by the tithe barn, in the lane under the west wall.
 walker volkmar 289 290 path 289,268
 walker lutz 291 296 path 291.4,266;291.4,226;291,204
-walker eckart 284 256 path 283,232
 walker gisela 297.5 244.5 radius 4
 walker trude 299.5 254.5 path 309,258;338,258
 walker walburga 308.5 236.5 radius 2.5

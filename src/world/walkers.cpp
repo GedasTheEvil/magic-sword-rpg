@@ -96,7 +96,7 @@ bool Walkers::arrange(
 			continue;
 		Walker w;
 		w.row = s.row;
-		w.key = s.row->id + "@settled";
+		w.key = settledKey(s.row->id);
 		w.x = w.homeX = w.goalX = s.x;
 		w.z = w.homeZ = w.goalZ = s.z;
 		w.y = region.heightAt(w.x, w.z);

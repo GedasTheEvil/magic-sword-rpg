@@ -876,8 +876,8 @@ void setPlots(const Tables& tables, GameState& game, std::vector<std::string>& e
 			continue;
 		}
 		works[c.word].readyDay = day + std::max(c.member, 0);
-		if (c.member < 0)
-			burnPlot(works, c.word, day);
+		if (c.member < 0 && !burnPlot(tables, works, c.word, day))
+			errors.push_back(std::format("{} line {}: {}: it cannot burn", gRun.path, c.line, c.text));
 	}
 }
 

@@ -115,9 +115,9 @@ TEST_CASE("map-stages: a plot is a ruin, a scaffold until its day, then a buildi
 	CHECK(plotState(works["a"], 3 + days) == PlotState::Built);
 	CHECK(craftsmanOf(works, "smith") == "vaidotas");
 	CHECK(craftsmanOf(works, "tavern").empty());
-	CHECK_FALSE(burnPlot(works, "a", 4)); // not a scaffold
-	CHECK_FALSE(burnPlot(works, "b", 4)); // not a ruin
-	CHECK(burnPlot(works, "a", 50));
+	CHECK_FALSE(burnPlot(tables(), works, "a", 4)); // not a scaffold
+	CHECK_FALSE(burnPlot(tables(), works, "b", 4)); // not a ruin
+	CHECK(burnPlot(tables(), works, "a", 50));
 	CHECK(plotState(works["a"], 50) == PlotState::Burnt);
 	CHECK(plotState(works["a"], 500) == PlotState::Burnt);
 	CHECK(orderBuilding(text, tables(), works, "a", "smith", "", 60) == PlotCheck::Ok);
@@ -205,7 +205,7 @@ TEST_CASE("map-stages: plot_buildings.tsv: its rows' models stay on the plot, th
 	const auto errorsWith = [](std::string row) {
 		MapErrors errors("t");
 		const std::vector<PlotBuildingRow> rows = parsePlotBuildings(
-			"building\tbuilt\tburnt\tdays\tdoor\n" + row + "\n",
+			"building\tbuilt\tburnt\tdays\tdoor\tscaffold\n" + row + "\n",
 			errors
 		);
 		checkPlotBuildings(rows, tables(), errors);
@@ -222,6 +222,8 @@ TEST_CASE("map-stages: plot_buildings.tsv: its rows' models stay on the plot, th
 	CHECK(has(errorsWith("smith\tsmithy\t\t7\t9"), "door: over 0"));
 	CHECK(has(errorsWith("smith\tsmithy\t\t7\t2.75\nsmith\tsmithy\t\t7\t2.75"), "'smith' again"));
 	CHECK_FALSE(errorsWith("smith\tsmithy\t\t0\t2.75").empty());
+	CHECK(errorsWith("smith\tsmithy\tnever\t7\t2.75\tfort_church_scaffold").empty()); // plan fort-church
+	CHECK(has(errorsWith("smith\tsmithy\tnever\t7\t2.75\tno_poles"), "'no_poles' is not in decor.tsv"));
 }
 
 TEST_CASE("map-stages: the map's plots: level, dry, on the region, nothing else on them") {

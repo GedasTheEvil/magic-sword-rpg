@@ -8,3 +8,8 @@ haystack, but it is a good haystack.
 
 topic father His father
 He built that gable. And that one. When I am big I shall build a wall with a hole in it, so that one can get out.
+
+topic gone Where Eckart is
+needs away:eckart
+Gone to build a church, on a hill called Vilkakalnis, where there are wolves. He took the good trowel. He comes home when
+it stands, he said. I am minding the house. I am minding it from here.

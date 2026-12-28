@@ -291,6 +291,10 @@ market_table_eggs	Eggs and mushrooms	market_table_eggs	town_order			2.2 0.85 1.1
 plot_ruin	Burnt ruin	plot_ruin				2.0 2.0 0.9 1.5 -0.9; 0.4 0.4 1.5 -3.45 2.5; 0.4 0.4 1.05 3.5 -2.45; 0.4 0.4 0.7 -3.45 -2.5
 plot_scaffold	A house going up	plot_scaffold				7.6 5.4 4; 7.8 2.4 2 0 3.5; 1.2 4 0.8 5 -0.1; 0.6 0.6 0.5 -4.9 1
 plot_burnt	Burnt house	plot_burnt				7.6 5.4 2
+# The church of Vilkakalnis (plan fort-church, tools/blender/models/fort_church.py): the nave (first: the door is in it), the choir, the step
+# before the door left out; the walls going up, open to none, with what waits beside them.
+fort_church	Stone church	fort_church				6.9 7.9 4 0 1.25; 4.7 2.9 3.2 0 -4.1
+fort_church_scaffold	A church going up	fort_church_scaffold				6.9 11 2 0 -0.1; 7.6 1.1 2.4 0 5.9; 1.9 3 0.8 5.1 1.2; 1.5 0.9 0.4 4.95 -2.6; 1.3 4.5 0.6 -5.1 1.6; 1.6 1.8 0.4 -5 -2.7
 # Vilkakalnis burnt 35 years ago (plan vilkakalnis-region, tools/blender/models/ruins.py): the old hall, walked into by the gap in its
 # front (its walls, the taller posts, the hearth); two houses, the low one hardly more than its ring of stones; the palisade in pieces of
 # 6 m as `palisade`; the gate's posts, the way between them free. Too high to jump onto where it should stop, the low

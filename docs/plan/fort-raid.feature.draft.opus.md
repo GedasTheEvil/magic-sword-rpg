@@ -12,7 +12,7 @@ that is the push to find an ally (plan [path-envoys](path-envoys.feature.draft.o
 * It comes when **the dwelling, the tavern, the guardhouse and one more building** stand and the mine is done; the black cube first. On the party's next
   arrival after that, never while it is away.
 * **Every building has health.** The attackers go for buildings and people at several places at once; a building at 0 burns.
-* The dwelling cannot be destroyed (the agent's), nor the church, which is of stone (the user, 2026-12-28; plan [fort-church](fort-church.feature.draft.opus.md)): no attackers go for them. A burnt building is built anew for part of its price; its craftsman waits and never dies.
+* The dwelling cannot be destroyed (the agent's), nor the church, which is of stone (the user, 2026-12-28; plan [fort-church](fort-church.feature.md)): no attackers go for them. A burnt building is built anew for part of its price; its craftsman waits and never dies.
 * No loss ends the story: the party down wakes at the dwelling, the raiders gone, more burnt.
 * The guards of the guardhouse fight along.
 * After it the **taxes are 0** until there is an ally. The shops stay open.

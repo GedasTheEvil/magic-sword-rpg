@@ -25,7 +25,8 @@ constexpr int HIRELING_SLOTS = 2;
 std::vector<HirelingRow> parseHirelings(std::string_view text, MapErrors& errors);
 
 // The talk files' `hire`, `follow` and `stays` lines: a profession of the table, on nobody who gives or takes a quest,
-// keeps a shop or shares a talk file; who `stays` somewhere is a person with a walker's model. Errors as
+// keeps a shop or shares a talk file; who `stays` somewhere is a person with a walker's model; every craftsman of a
+// quest's building can be hired in their own talk (plan fort-church). Errors as
 // `<talkDir>/tauras.txt:5: ...`.
 void checkHires(
 	const PartyTables& partyTables,
@@ -37,6 +38,8 @@ void checkHires(
 
 // Whether the person walks with the party, hired or following: not at their place.
 [[nodiscard]] bool withParty(const Party& party, std::string_view npc);
+// Whether they are not at their place: with the party, or left somewhere (stay).
+[[nodiscard]] bool away(const Party& party, std::string_view npc);
 [[nodiscard]] bool follows(const Party& party, std::string_view npc);
 
 enum class HireCheck : std::uint8_t { Ok, Slots, Gold };

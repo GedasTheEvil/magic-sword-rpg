@@ -50,6 +50,9 @@ constexpr float ARROW_STAYS = 20.f; // seconds it sticks there
 // Act: it does its work where it stands; now the archer's practice alone (plan archer-practice).
 enum class WalkerState : std::uint8_t { Stand, Walk, Wait, Act };
 
+// The key of one who stays where the party left them (Party::settled), not at a `walker` line's place.
+[[nodiscard]] inline std::string settledKey(const std::string& npc) { return npc + "@settled"; }
+
 struct Walker {
 	const NpcRow* row = nullptr;
 	std::string key; // its walker line's (lineKey on the npc id): "villager:2"; its kill is remembered by it

@@ -4,7 +4,8 @@ scene a function, SCENES at the end; run by interiors.py."""
 import math
 import random
 
-from interior_parts import beam, bench, bundle, camera, candle, cauldron, draped, haze, hearth, lathe, light, log, mesh, straw_on, table
+import bpy
+from interior_parts import beam, bench, bundle, camera, candle, cauldron, draped, haze, hearth, lathe, light, log, mesh, rough_stuff, straw_on, table
 from interior_props import *  # noqa: F403
 from mathutils import Vector as V
 
@@ -175,6 +176,81 @@ def church_domes():
     fill(170, (-0.8, -1.3, 3.0), (0, 5.6, 1.8), (1.0, 0.86, 0.66))
     light("AREA", (-3.0, 2.8, 3.8), 90, (0.80, 0.88, 1.0), 0.9, (0.4, 6.4, 1.6))
     haze(0.009, (-5, -2.2, -0.1), (5, 8, 6))
+    camera((0.0, -0.7, 1.62), (0.0, 4.6, 1.72), 23.5)
+
+
+def pale_stone():
+    return bpy.data.materials.get("stone_pale") or rough_stuff("stone_pale", (0.20, 0.185, 0.165), (0.38, 0.35, 0.31), 5, 0.02)
+
+
+def field_wall(M, p0, p1, top, size=0.3, holes=()):
+    """A wall of field stones in lime from p0 to p1 (plan positions), `top` metres high at a share of the way; holes: (share from, to, foot, top)."""
+    p0, p1 = V((*p0, 0)), V((*p1, 0))
+    along = (p1 - p0).normalized()
+    turn = math.atan2(along.y, along.x)
+    long = (p1 - p0).length
+    kinds = [M["stone"]] * 3 + [M["stone_red"], M["stone_red"]] + [pale_stone()] * 3
+    z = size * 0.4
+    row = 0
+    while z < max(top(k / 40) for k in range(41)):
+        u = -size * 0.5 * (row % 2)
+        while u < long:
+            w = size * random.uniform(0.7, 1.7)
+            t = min(1.0, max(0.0, (u + w / 2) / long))
+            if z < top(t) and not any(a < t < b and lo < z < hi for a, b, lo, hi in holes):
+                ob = stone((0, 0, 0), (0.5, 0.5, 0.5), random.choice(kinds), 0.42)
+                at = p0 + along * (u + w / 2) + V((0, 0, z + random.uniform(-0.02, 0.02)))
+                ob.matrix_world = Matrix.Translation(at) @ Matrix.Rotation(turn, 4, "Z") @ Matrix.Rotation(random.uniform(-0.16, 0.16), 4, "Y") @ Matrix.Diagonal((w * 0.56, 0.05, size * random.uniform(0.46, 0.56), 1))
+            u += w * 0.98
+        z += size * 0.86
+        row += 1
+
+
+def church_bare():
+    """The church raised at Vilkakalnis (plan fort-church), as its builders left it: field stones in lime, an open roof of fresh
+    boards, one round-headed window, a floor of earth. No altar, no sign, nothing on the walls: plan fort-temple dresses it."""
+    random.seed(74)
+    M = Materials()
+    X, Y, Z, RISE = 3.2, 7.4, 2.9, 3.0
+    floor(M, "earth")
+    win = (0.0, 2.35, 0.8, 1.9)
+    x, z, w, h = win
+    # the lime the stones lie in
+    back = solid(M["lime"], (-X - 0.3, Y + 0.04, 0), (X + 0.3, Y + 0.6, Z + RISE + 0.2))
+    cut(back, flat(arched(w, h), (x, Y + 0.8, z - h / 2), 1.0, M["lime"], 1.0))
+    sky = flat(arched(w * 1.1, h * 1.1), (x, Y + 0.5, z - h / 2 - 0.05), 1.0, M["sky"], 0.01)
+    sky.visible_shadow = False
+    block(M["board_gold"], (x - 0.02, Y + 0.34, z - h / 2), (x + 0.02, Y + 0.38, z + h / 2 - 0.02), 0.004)
+    for k in (0.3, 0.6):
+        block(M["board_gold"], (x - w / 2, Y + 0.34, z - h / 2 + k * h - 0.02), (x + w / 2, Y + 0.38, z - h / 2 + k * h + 0.02), 0.004)
+    long = 2 * X
+    field_wall(M, (-X, Y), (X, Y), lambda t: Z + RISE * (1 - abs(2 * t - 1)), 0.3, [((x - w / 2 - 0.3 + X) / long, (x + w / 2 + 0.3 + X) / long, z - h / 2 - 0.28, z + h / 2 + 0.24)])
+    for s in (-1, 1):
+        solid(M["lime"], (s * (X + 0.04), -2, 0), (s * (X + 0.4), Y + 0.3, Z + 0.1))
+        field_wall(M, (s * X, -1.6), (s * X, Y), lambda t: Z, 0.3)
+    # dressed stones round the window: its sides, its arch, the sill
+    for s in (-1, 1):
+        for k in range(5):
+            v = z - h / 2 + 0.30 * k
+            block(M["slabs"], (x + s * w / 2, Y - 0.09, v + 0.006), (x + s * (w / 2 + (0.3 if k % 2 else 0.22)), Y + 0.2, v + 0.294), 0.015)
+    top = z + h / 2 - w / 2
+    n = 9
+    for i in range(n):
+        a0, a1 = math.pi * i / n, math.pi * (i + 0.94) / n
+        a = (a0 + a1) / 2
+        d = V((math.cos(a), 0, math.sin(a)))
+        c = V((x, Y - 0.09, top)) + d * (w / 2 + 0.13)
+        beam(c, c + V((0, 0.29, 0)), (w / 2 + 0.13) * (a1 - a0), 0.26, M["slabs"], up=d, wear=0.0, bevel=0.015)
+    block(M["slabs"], (x - w / 2 - 0.3, Y - 0.14, z - h / 2 - 0.2), (x + w / 2 + 0.3, Y + 0.3, z - h / 2), 0.02)
+    open_roof(M, X, Y, Z, (1.2, 3.3, 5.4), RISE, None, "board_gold", "log_gold")
+    straw_on(M["pale"], -2.6, 2.6, 2.0, 6.8, 420, 0.02)  # shavings of the door and the roof
+    for k in range(4):  # what was left of the boards
+        block(M["board_gold"], (2.0 + 0.03 * (k % 2), 4.2, 0.02 + 0.045 * k), (2.75 + 0.03 * (k % 2), 7.0, 0.06 + 0.045 * k), 0.006)
+    beam((-2.5, 6.5, 0.02), (-2.95, 7.2, 2.5), 0.24, 0.035, M["board_gold"])
+    day(win, Y, 14000, 90, from_x=-0.7)
+    fill(260, (-0.8, -1.4, 2.8), (0, 5.4, 1.4), (0.92, 0.94, 1.0))
+    light("POINT", (0, 3.6, 3.2), 40, (0.95, 0.95, 1.0), 0.5)
+    haze(0.008, (-5, -2.2, -0.1), (5, 8.6, 6.4))
     camera((0.0, -0.7, 1.62), (0.0, 4.6, 1.72), 23.5)
 
 
@@ -1318,5 +1394,5 @@ def steward_tent():
     camera((0.0, -0.75, 1.5), (0.02, 3.9, 0.98), 23.5)
 
 
-SCENES = {f.__name__: f for f in (steward_tent, church_planks, church_brick, church_domes, temple_baltic, pirtis, banya, guild_fire, guild_air, guild_water, guild_earth, guild_body, guild_spirit, guild_mind,
+SCENES = {f.__name__: f for f in (steward_tent, church_planks, church_brick, church_domes, church_bare, temple_baltic, pirtis, banya, guild_fire, guild_air, guild_water, guild_earth, guild_body, guild_spirit, guild_mind,
                                   hall_duke, hall_chief, terem, hall_commander, herb_house, charm_house, scriptorium, drill_hall)}

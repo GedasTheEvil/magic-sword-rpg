@@ -29,8 +29,9 @@
 // while that quest is given and not done, plan errand-gifts), path (christian or pagan: the party takes it, plan
 // path-choice), joins (who follows the party once it is done, plan fort-steward). The goal is `bring ITEM N [ITEM
 // N]...`, `show ITEM N...` (kept), `kill MAP [MONSTER]...`, `clear MAP KEY* [MONSTER]...` (those of the map's keys),
-// `raise ITEM MAP PLOT` (camp.h) or `pieces NAME WHAT | NAME WHAT...` (QuestPiece). Its own errors (a bad goal, an id
-// again) into `errors`.
+// `raise ITEM MAP PLOT` (camp.h), `build BUILDING MAP PLOT [by WHO...]` (builders.h; WHO one person or a choice,
+// `eckart` or `domazhir|dailius:2`, `:N` N times as fast) or `pieces NAME WHAT | NAME WHAT...` (QuestPiece). Its own
+// errors (a bad goal, an id again) into `errors`.
 std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors);
 
 // The quests against the other tables: a giver in npcs.tsv, `needs` naming other quests with no circle, a goal's items
@@ -52,8 +53,9 @@ void checkQuests(
 // by it only once it has one.
 [[nodiscard]] bool questOpen(const Party& party, const QuestRow& quest);
 
-// The ways a quest opens (plan travel-locks) name one of quests.tsv: a region's `edge ... needs QUEST` lines and its
-// lines' `from` and `until QUEST` (plan map-stages; errors as
+// What the quests and a region say of each other: the plots the goals `raise` and `build` name are there and take that
+// building (plan fort-church); the ways a quest opens (plan travel-locks) name one of quests.tsv: a region's `edge ...
+// needs QUEST` lines and its lines' `from` and `until QUEST` (plan map-stages; errors as
 // `<dir>/region.map:20: ...`), the coaches of buildings.tsv (as `<tablesDir>/buildings.tsv:9: ...`).
 void checkEdgeQuests(
 	const PartyTables& partyTables,
@@ -94,7 +96,8 @@ questsOf(const PartyTables& tables, const Party& party, std::string_view npc);
 pieceHeld(const Tables& tables, const Party& party, const QuestPiece& piece);
 // "Brought: fire. Missing: air, water, earth."; empty for a quest not in pieces.
 [[nodiscard]] std::string piecesText(const Party& party, const QuestRow& quest);
-// The quest's line in the log: its `log`, with "(1 of 4)" for one in pieces.
+// The quest's line in the log: its `log`, with "(1 of 4)" for one in pieces, how a building to `build` by craftsmen
+// goes on (plan fort-church).
 [[nodiscard]] std::string questLogLine(const Party& party, const QuestRow& quest);
 
 // The class row the quest promotes to, for a party on `path`: its `promote` row, or by the path the tier 3 row after it

@@ -1094,6 +1094,7 @@ walker jost 349 296 path 349,264
 walker mechtild 326 293 radius 5
 walker zhdan 357 352 path 323,322
 walker zlata 341 338 radius 4
+walker domazhir 333 332 radius 4
 
 # Life in the districts: hens in the yards, a dog on the Slavic lane.
 monster hen 353 273 count 3 radius 2 wander 4

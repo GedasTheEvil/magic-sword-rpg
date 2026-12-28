@@ -108,6 +108,47 @@ std::optional<QuestGoal> parsePieces(const std::vector<std::string>& words, std:
 	return goal;
 }
 
+// `ID[:N][|ID[:N]]...` (plan fort-church): the craftsmen of one trade, the party's choice; none: not such a word.
+std::optional<std::vector<QuestBuilder>> parseBuilders(const std::string& word) {
+	std::vector<QuestBuilder> out;
+	std::istringstream in(word);
+	for (std::string one; std::getline(in, one, '|');) {
+		const size_t colon = one.find(':');
+		QuestBuilder who{one.substr(0, colon)};
+		std::string why;
+		if (colon != std::string::npos) {
+			const std::optional<int> haste = parseCount(one.substr(colon + 1), why);
+			if (!haste)
+				return std::nullopt;
+			who.haste = *haste;
+		}
+		if (!isId(who.npc))
+			return std::nullopt;
+		out.push_back(std::move(who));
+	}
+	return out.empty() ? std::nullopt : std::optional(out);
+}
+
+// `build BUILDING MAP PLOT [by WHO...]` (plan fort-church); none with the reason in `why`.
+std::optional<QuestGoal> parseBuildGoal(const std::vector<std::string>& words, std::string& why) {
+	why = "build wants a building, a map, its plot and who raises it (build fort_church vilkakalnis church by eckart "
+		  "domazhir|dailius:2)";
+	if (words.size() < 4 || words.size() == 5 || (words.size() > 4 && words[4] != "by"))
+		return std::nullopt;
+	QuestGoal goal;
+	goal.kind = QuestGoal::Kind::Build;
+	goal.building = words[1];
+	goal.map = words[2];
+	goal.plot = words[3];
+	for (size_t i = 5; i < words.size(); i++) {
+		const std::optional<std::vector<QuestBuilder>> trade = parseBuilders(words[i]);
+		if (!trade)
+			return std::nullopt;
+		goal.by.push_back(*trade);
+	}
+	return goal;
+}
+
 // `clear MAP KEY* [MONSTER]...` or `raise ITEM MAP PLOT` (plan fort-steward); none with the reason in `why`.
 std::optional<QuestGoal> parsePlaceGoal(const std::vector<std::string>& words, std::string& why) {
 	QuestGoal goal;
@@ -142,6 +183,8 @@ std::optional<QuestGoal> parseGoal(std::string_view text, std::string& why) {
 		return parsePieces(words, why);
 	if (!words.empty() && (words[0] == "clear" || words[0] == "raise"))
 		return parsePlaceGoal(words, why);
+	if (!words.empty() && words[0] == "build")
+		return parseBuildGoal(words, why);
 	if (!words.empty() && (words[0] == "bring" || words[0] == "show")) {
 		goal.kind = words[0] == "show" ? QuestGoal::Kind::Show : QuestGoal::Kind::Bring;
 		if (words.size() < 3 || words.size() % 2 == 0) {
@@ -168,7 +211,7 @@ std::optional<QuestGoal> parseGoal(std::string_view text, std::string& why) {
 	}
 	why =
 		"a goal is `bring ITEM N...`, `show ITEM N...`, `kill MAP [MONSTER]...`, `clear MAP KEY* [MONSTER]...`, `raise "
-		"ITEM MAP PLOT` or `pieces NAME WHAT | NAME WHAT...`";
+		"ITEM MAP PLOT`, `build BUILDING MAP PLOT [by WHO...]` or `pieces NAME WHAT | NAME WHAT...`";
 	return std::nullopt;
 }
 
@@ -276,8 +319,13 @@ std::string reward(
 	done.done = true;
 	party.gold += quest.gold;
 	giveAll(partyTables, party, experience);
+	// Plan fort-church: a craftsman whose name is in the award: the row `AWARD_NPC`, where there is one.
+	std::string award = quest.award;
+	for (const std::string& piece : done.pieces)
+		if (partyTables.award(quest.award + "_" + piece) != nullptr)
+			award = quest.award + "_" + piece;
 	for (int m = 0; m < PARTY_SIZE; m++)
-		grant(partyTables, party, m, quest.award);
+		grant(partyTables, party, m, award);
 	std::string message = rewardText(tables, quest, experience);
 	for (const std::string& text : choosePath(tables, party, quest.path)) // plan path-choice: before a promotion by it
 		message += ". " + text;
@@ -481,6 +529,13 @@ void checkQuests(
 					e.add(q.line, "goal: no item '" + item + "' in items/");
 		if (!q.goal.map.empty() && !std::filesystem::is_directory(Paths::findDir(mapsDir, q.goal.map)))
 			e.add(q.line, "goal: no map '" + q.goal.map + "' in " + mapsDir);
+		if (q.goal.kind == QuestGoal::Kind::Build &&
+			tables.plotBuilding(q.goal.building) == nullptr) // plan fort-church
+			e.add(q.line, "goal: no building '" + q.goal.building + "' in plot_buildings.tsv");
+		for (const std::vector<QuestBuilder>& trade : q.goal.by)
+			for (const QuestBuilder& who : trade)
+				if (const NpcRow* row = tables.npc(who.npc); row == nullptr || row->model.empty())
+					e.add(q.line, "goal: no person '" + who.npc + "' with a model in npcs.tsv");
 		for (const std::string& m : q.goal.monsters)
 			if (tables.monster(m) == nullptr)
 				e.add(q.line, "goal: no monster '" + m + "' in monsters.tsv");
@@ -537,7 +592,18 @@ void checkEdgeQuests(
 		for (const std::string& quest : {gate.from, gate.until})
 			if (!quest.empty() && partyTables.quest(quest) == nullptr)
 				e.add(line, "from/until: no quest '" + quest + "' in quests.tsv");
+	MapErrors goals("quests.tsv");
+	for (const QuestRow& q : partyTables.quests) { // plan fort-church
+		if (q.goal.plot.empty() || q.goal.map != region.text.header.name.value)
+			continue;
+		const auto plot = std::ranges::find(region.text.plots, q.goal.plot, &PlacedPlot::id);
+		if (plot == region.text.plots.end())
+			goals.add(q.line, "goal: no plot '" + q.goal.plot + "' on the map " + q.goal.map);
+		else if (!q.goal.building.empty() && plot->fixed != q.goal.building && !plot->fixed.empty())
+			goals.add(q.line, "goal: the plot '" + q.goal.plot + "' takes only its own '" + plot->fixed + "'");
+	}
 	errors.insert(errors.end(), e.all().begin(), e.all().end());
+	errors.insert(errors.end(), goals.all().begin(), goals.all().end());
 }
 
 void checkCoachQuests(
@@ -670,9 +736,11 @@ std::string piecesText(const Party& party, const QuestRow& quest) {
 }
 
 std::string questLogLine(const Party& party, const QuestRow& quest) {
+	const auto it = party.quests.find(quest.id);
+	if (it != party.quests.end() && !quest.goal.by.empty()) // plan fort-church
+		return quest.log + (it->second.met ? " (it stands)" : it->second.pieces.empty() ? "" : " (they are at work)");
 	if (quest.goal.pieces.empty())
 		return quest.log;
-	const auto it = party.quests.find(quest.id);
 	return std::format(
 		"{} ({} of {})",
 		quest.log,

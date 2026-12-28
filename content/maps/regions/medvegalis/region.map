@@ -1509,7 +1509,7 @@ decor coach 410.90 329.00 yaw 98
 monster horse_harnessed_dun 414.02 328.56 yaw 278
 monster horse_bay 421.50 324.70 yaw 180
 monster horse 420.00 324.60 yaw 180
-# Every house its door: five with a text of their own, the rest share `hill_house`, on the fort `fort_house`.
+# Every house its door: six with a text of their own, the rest share `hill_house`, on the fort `fort_house`.
 door 159.39 173.51 screen fort_house yaw 250.4
 door 182.23 170.11 screen warriors_house yaw 196.3
 door 200.88 168.32 screen fort_house yaw 134.6
@@ -1525,7 +1525,7 @@ door 396.72 329.50 screen kantautas_house yaw 349
 door 261.87 307.69 screen digger_house yaw 192
 door 237.87 312.99 screen hill_house yaw 192
 door 360.51 268.72 screen weaver_hill_house yaw 52
-door 352.07 253.69 screen hill_house yaw 232
+door 352.07 253.69 screen carpenter_house yaw 232
 door 322.80 344.20 screen burner_house yaw 287
 door 329.82 366.67 screen hill_house yaw 279
 door 345.04 361.86 screen hill_house yaw 101

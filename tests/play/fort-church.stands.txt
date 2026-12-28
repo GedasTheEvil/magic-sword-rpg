@@ -1,0 +1,16 @@
+# Plan fort-church: on the knoll of Vilkakalnis, the work ends tomorrow.
+map vilkakalnis
+quest answer_call done
+quest dukes_errand done
+quest steward_roof done
+quest fort_way done
+quest fort_tent done
+quest broken_bell done
+quest fort_village done
+cleared village_
+quest fort_church
+plot church fort_church 1
+food 30
+at 273.5 305.2
+face 237
+time 20:00

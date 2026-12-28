@@ -11,7 +11,10 @@ gold, 150 experience each, Healing potion"); done: the done text again, nothing 
 grids hold them; taken at the reward) or `kill MAP [MONSTER...]` (no monster of those ids, none named: any, lives on
 that map while the party is there; met once, it stays met, even before the quest is given: "Quest goal met: back to
 Vaidotas"). Plan fort-steward adds: `clear MAP KEY* [MONSTER...]`, a `kill` for the monsters whose key in region.map begins so (one
-place of a map); `show ITEM N...`, a `bring` that takes nothing; `raise ITEM MAP PLOT`, the item put up on that plot with Space, which pays at once. Rewards: gold to the purse, experience to each member not dead (MM's, no split), an item to the selected
+place of a map); `show ITEM N...`, a `bring` that takes nothing; `raise ITEM MAP PLOT`, the item put up on that plot with Space, which pays at once.
+Plan fort-church adds: `build BUILDING MAP PLOT [by WHO...]`, that building standing on that plot, whoever ordered it. With `by` the party
+walks the craftsmen there itself (`by eckart domazhir|dailius:2`: Eckart and one of two carpenters, the second twice as fast). Space on the
+spot begins the work when one of each trade is with the party; the hint says who is missing. They stand beside it until it stands, then go home. Rewards: gold to the purse, experience to each member not dead (MM's, no split), an item to the selected
 one's grid or the next one's with room (none anywhere: refused, nothing taken: "No room for the Bow: make room
 first"), the award to all four. The log: "Current quests" on top of the Awards page, the quests given and not done,
 their log line; a right-click its offer. Done ones move to the page's Quests group (their award).
@@ -71,8 +74,11 @@ A whole quest pays 8000 experience each, about what a party of level 10 needs fo
 * Hunter to Tracker, "The old bear": Tikhon, a hunter in the forest over the ford from Belozersk, neutral: for neither
   the Order nor the Balts; one old giant bear (`bear_old`) among the rocks west of his glade; 1000 gold. Best with arrows.
 * Missionary to Cleric, in parts: Father Dietmar in Kernavė. Part one, "The broken bell": a church bell of 7 x 8 cells
-  by the north road, beside a broken cart, picked up once, there from the first day; 2000 experience. The church in the party's
-  fort and the promotion are part two, plan [fort-church](../plan/fort-church.feature.draft.opus.md); Dietmar does not speak of it.
+  by the north road, beside a broken cart, picked up once, there from the first day; 2000 experience. Part two, "A church of stone" (plan
+  [fort-church](../plan/fort-church.feature.md)): once the bell is brought and the village of Vilkakalnis is cleared he gives 1000 gold for a
+  mason and a carpenter, and the party walks both to the knoll. Eckart of Ritterburg costs 800 (Germanic only); the carpenter is Domazhir
+  in Kernavė's Slavic lane, 200, or Dailius, the master in Medvėgalis, 1000, who halves the 20 days and whose name is in the award. When the church
+  stands, Dietmar makes the Clerics; 6000 experience, no gold (the allowance was it), +3 with the Order.
 * Sorcerer to Elementalist, "The four proofs", a quarter each: Girstautas, an old sorcerer in Kernavė's temple of the old
   gods, who does nothing else there (the user, 2026-12-28; plan proofs-giver). Only the Proof of fire can be had so far, and
   only it has a hint topic; the others: plan [sorcerer-proofs](../plan/sorcerer-proofs.feature.draft.opus.md). Done, it brings +1 with the duke and

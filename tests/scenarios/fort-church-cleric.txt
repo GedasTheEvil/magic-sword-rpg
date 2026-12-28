@@ -1,0 +1,18 @@
+# Plan fort-church: the church stands, Father Dietmar in Kernavė makes Bruno the Missionary a Cleric.
+map kernave
+size 960x540
+time 10:00
+weather clear
+quest broken_bell done
+quest fort_village done
+quest fort_church met
+without invitation_letter
+at 336 299
+go door town_church
+use
+wait 2
+tile fort_church
+wait 1
+expect topic == fort_church
+expect quests == 1
+shot cleric

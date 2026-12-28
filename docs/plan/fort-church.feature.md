@@ -1,6 +1,6 @@
 # The fort's church: the Order's investment, the Missionary's promotion to Cleric
 
-Status: draft 2026-12-20, size M, needs [hirelings](solved/hirelings.feature.md), [promotion-quests](solved/promotion-quests.feature.md), [fort-steward](solved/fort-steward.feature.md) first.
+Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-20, size M, needs [hirelings](solved/hirelings.feature.md), [promotion-quests](solved/promotion-quests.feature.md), [fort-steward](solved/fort-steward.feature.md) first.
 
 ## Idea
 
@@ -40,7 +40,20 @@ party's own land. It is the Order's investment, which is why the Order feels bet
   one craftsman missing; the promotion only once it stands; never burnt. Docs: design.md (Quests, Promotions; Hired help: "no content uses them
   yet" goes), game-lore.md.
 
+## Built
+
+* Goal `build BUILDING MAP PLOT [by WHO...]` (quests.tsv header; `src/rules/builders.h`): without `by` any building on a plot, for plan
+  fort-buildings. The craftsmen follow until both trades are at the plot; Space begins the work, the hint says who is missing.
+* 20 days, 10 with Dailius (`dailius:2`). They stand beside the site, then go home. One killed there stays dead; the church stands all the same.
+* Eckart moved into his cottage: a person a quest needs is no walker who can be killed. The plain carpenter is Domazhir, in Kernavė's
+  Slavic lane (Slavic and Olden). Both craftsmen's tiles show only while the quest wants their trade.
+* Talk files: `price GOLD`, `needs away:ID`. plot_buildings.tsv: burnt `never`, a `scaffold` of its own.
+* Reward: 6000 experience, no gold, +3 with the Order; the master's name in an award row of his own.
+* The model: an empty arch over the gable, `BELL`, `RIDGE`, `SIGN` in `fort_church.py` for plan fort-temple; the inside `church_bare`.
+
 ## Play-test
 
-* A script in Kernavė with the bell brought, the village cleared: take the quest, hire Eckart in Ritterburg and a carpenter, walk them to the knoll.
-* A second at Vilkakalnis, both craftsmen following: the scaffold, a rest until the church stands, bare. Then Dietmar: the Missionary is a Cleric.
+* `fort-church`: Kernavė. Take Dietmar's quest (1000 gold), hire Domazhir in the Slavic lane. Eckart is in Ritterburg, south-east lane; Dailius in Medvėgalis.
+* `fort-church.site`: the knoll, Eckart and Dailius with you. Space: the scaffold, both beside it; ten days (a way to Pagirys and back).
+* `fort-church.stands`: the same place on the last evening. Rest a night: the church stands, bare. Go in.
+* `fort-church.cleric`: Kernavė, the church stands. Tell Dietmar: Bruno is a Cleric.

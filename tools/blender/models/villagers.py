@@ -257,6 +257,12 @@ ROSTER = {
         face=dict(skin="#eabe9c", eye="#5a7aa0", hair="#9a7448", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.75,
                   cloth="#e6dfcc", trim="#b0281e", bg="#8a9a7a", female=True, collar=True, belt="#b0281e"),
         height=1.67, walker=True, model="slav_woman_1"),
+    "domazhir": dict(  # a carpenter in the lane, about 45 (plan fort-church): the fisherman Gostomysl's model, not Zhdan's beside him
+        macros=dict(people="slavic", gender=1.0, age=0.62, muscle=0.82, weight=0.5,
+                    targets={"head/head-rectangular": 0.4, "chin/chin-width-incr": 0.2}),
+        face=dict(skin="#d09870", eye="#5a6a4a", hair="#6a5038", hair_style="short", hair_asset="short04", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.3,
+                  cloth="#8a7c62", trim="#9a2a20", bg="#8a6a44", female=False, collar=True, belt="#5a3a24"),
+        height=1.8, walker=False),
     # ---- Belozersk (plan slavic-prince): the prince and his boyar in the terem, the townsfolk in the streets
     "mstislav": dict(  # the prince, about 45: chestnut hair, a full beard, a ready smile; a red coat, a sable-edged cap
         macros=dict(people="slavic", gender=1.0, age=0.64, muscle=0.7, weight=0.62,
@@ -488,6 +494,12 @@ ROSTER = {
         face=dict(skin="#c49068", eye="#4a6a7a", hair="#5a3c24", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.15,
                   cloth=LINEN, trim=RED_TRIM, bg="#8a825a", female=False),
         height=1.78, walker=False),
+    "dailius": dict(  # the master carpenter (townsman_1's hair, beard and tunic; plan fort-church), about 50
+        macros=dict(gender=1.0, age=0.7, muscle=0.8, weight=0.55,
+                    targets={"head/head-square": 0.4, "chin/chin-prominent-incr": 0.35}),
+        face=dict(skin="#c08a66", eye="#4a5a6a", hair="#4a3e34", hair_style="short", hair_asset="short02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.35,
+                  cloth=UNDYED, trim=RED_TRIM, bg="#8a6a3e", female=False),
+        height=1.8, walker=False),
     "daumantas": dict(  # an old man (old_man_1's bald head, beard and shirt), about 70
         macros=dict(gender=1.0, age=0.84, muscle=0.45, weight=0.56,
                     targets={"head/head-round": 0.4, "chin/chin-width-incr": 0.3}),

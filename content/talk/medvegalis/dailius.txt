@@ -1,0 +1,18 @@
+# Dailius, the master carpenter of Medvėgalis (plan fort-church), in his house: the dear one of the two who can roof the
+# fort's church.
+greeting
+needs away:dailius
+Twice as fast, I said, and not a day more. Do not lean on that. It is measured.
+
+greeting
+Wipe your feet. The floor is oak, and I laid it myself.
+
+topic work His work
+The posts of the chief's hall, both of them, and every board between. I cut a joint once. If it needs a nail, it was
+not a joint.
+
+topic join Hire Dailius
+follow dailius
+price 1000
+For the Order. So. My father burnt their timber, and I shall sell them mine: that is what getting old is. It will stand
+in half the time, and my name goes with it. Which way?

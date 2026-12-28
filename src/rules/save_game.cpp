@@ -531,8 +531,11 @@ class Reader {
 		}
 		if (tag == "quest-piece") { // plan promotion-quests: missing in an older save, none brought
 			const QuestRow* quest = t_.partyTables.quest(at(1));
-			if (quest == nullptr ||
-				std::ranges::find(quest->goal.pieces, at(2), &QuestPiece::name) == quest->goal.pieces.end())
+			const auto builds = [this](const std::vector<QuestBuilder>& trade) { // plan fort-church
+				return std::ranges::contains(trade, at(2), &QuestBuilder::npc);
+			};
+			if (quest == nullptr || (!std::ranges::contains(quest->goal.pieces, at(2), &QuestPiece::name) &&
+									 std::ranges::none_of(quest->goal.by, builds)))
 				warn(std::format("unknown piece '{}' of quest '{}' dropped", at(2), at(1)));
 			else
 				party.quests[std::string(at(1))].pieces.emplace(at(2));

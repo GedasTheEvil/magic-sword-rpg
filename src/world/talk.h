@@ -30,8 +30,9 @@
 //                          with the teacher's path, `trains fire master pagan` (christian or pagan; plan path-choice)
 //   needs GATE...          right under a greeting or a topic line, before its text (plan talk-options): it shows
 //                          only while every gate holds; `quest:ID` (given), `quest:ID:done` (rewarded), `item:ID` (a
-//                          member carries it), `follower:ID` (person ID follows the party; plan hirelings). Evaluated
-//                          and checked in src/rules/talk_options.h.
+//                          member carries it), `follower:ID` (person ID follows the party; plan hirelings), `away:ID`
+//                          (they follow it, are hired, or stay where they were left; plan fort-church). Evaluated and
+//                          checked in src/rules/talk_options.h.
 //   admit GATE...          alone on its line (plan kernave-duke): a person behind a door keeper, shown on their
 //                          building's screen only while every gate of one `admit` line holds (the gates as `needs`');
 //                          none: always shown. The steward lets the party in to the duke: `admit
@@ -40,7 +41,9 @@
 //   hire PROFESSION        alone on its line: the party can hire them as that (hirelings.tsv; plan hirelings,
 //                          src/rules/hirelings.h)
 //   follow ID              right under a topic line, before its text: taking the topic, person ID (npcs.tsv) joins the
-//                          party as a follower
+//                          party as a follower. Not shown while they are away; a craftsman of a quest's building only
+//                          while it wants one of their trade (src/rules/builders.h; plan fort-church)
+//   price GOLD             as `follow`: what taking the topic costs, on its tile with a coin (plan fort-church)
 //   stays ID X Z           as `follow`: follower ID stays at (X, Z) on the map of this talk
 //   bounty REGION STEP     they pay the month's bounty of that region (plan monthly-bounties, src/rules/bounties.h);
 //                          under it what they say: STEP `offer` when it is taken, `waiting` asked again before the
@@ -55,7 +58,7 @@ constexpr const char* TALK_DIR = CONTENT_DIR "talk";
 
 // A gate on a topic or a greeting (plan talk-options): what the party must have for it to show.
 struct TalkNeed {
-	enum class Kind : std::uint8_t { Quest, QuestDone, Item, Follower };
+	enum class Kind : std::uint8_t { Quest, QuestDone, Item, Follower, Away };
 	Kind kind = Kind::Quest;
 	std::string id; // a quests.tsv, an items/ or an npcs.tsv id
 	int line = 0;
@@ -67,6 +70,7 @@ struct Topic {
 	std::vector<TalkNeed> needs; // none: always shown
 	std::string follow, stays; // plan hirelings: who joins the party, who leaves it, taken; empty: nobody
 	float stayX = 0.f, stayZ = 0.f; // where
+	int price = 0; // plan fort-church: gold, paid as it is taken; 0: free
 };
 
 // A greeting with gates: said instead of the plain one while they hold.

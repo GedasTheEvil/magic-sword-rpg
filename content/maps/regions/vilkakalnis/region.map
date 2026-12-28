@@ -47,7 +47,7 @@ plot village_west 202 292 yaw 117
 plot village_road 207 243 yaw 35
 plot village_north 233 242 yaw 357
 plot village_east 256 288 yaw 246
-plot church 284 312 yaw 237
+plot church 284 312 yaw 237 fixed fort_church
 # The hilltop's: an old fire pit before it, where the steward's tent is put up; it stands from the quest "The tent" until something is
 # built there, the steward inside (npcs.tsv `moves`; plan fort-steward).
 plot dwelling 356 163 yaw 355 camp steward_tent screen steward_tent from fort_tent

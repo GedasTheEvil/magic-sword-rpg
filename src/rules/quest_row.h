@@ -24,17 +24,26 @@ struct QuestPiece {
 	int count = 0;
 	Rank rank = Rank::Normal;
 };
+// A craftsman of a `build` goal (plan fort-church): an npcs.tsv person; `haste`: the building takes one part in so many
+// of its days with them.
+struct QuestBuilder {
+	std::string npc;
+	int haste = 1;
+};
 struct QuestGoal {
 	// Show (plan fort-steward): as Bring, but the party keeps the items. Raise (the same): the one item put up on the
-	// map's plot (camp.h).
-	enum class Kind : std::uint8_t { Bring, Kill, Pieces, Show, Raise };
+	// map's plot (camp.h). Build (plan fort-church): a building stands on the map's plot (builders.h).
+	enum class Kind : std::uint8_t { Bring, Kill, Pieces, Show, Raise, Build };
 	Kind kind = Kind::Bring;
 	std::vector<std::pair<std::string, int>> items; // bring: each item id and how many, taken from the grids
 	std::vector<QuestPiece> pieces; // pieces: the parts, each paying its share of the experience
 	std::string map; // kill: the map (its folder's name) whose monsters...
 	std::vector<std::string> monsters; // ...of these monsters.tsv ids (none: every one) are all dead
 	std::string keys; // kill, from `clear` (plan fort-steward): only those whose key begins so; empty: any
-	std::string plot; // raise: the plot of `map`
+	std::string plot; // raise, build: the plot of `map`
+	std::string building; // build: the plot_buildings.tsv row that has to stand there
+	// build: who raises it, one of each trade, all brought to the plot by the party; none: it is ordered elsewhere.
+	std::vector<std::vector<QuestBuilder>> by;
 };
 struct QuestRow {
 	std::string id;

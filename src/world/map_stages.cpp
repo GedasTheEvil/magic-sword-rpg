@@ -119,9 +119,11 @@ PlotCheck orderBuilding(
 	return check;
 }
 
-bool burnPlot(PlotWorks& works, const std::string& plot, int day) {
+bool burnPlot(const Tables& tables, PlotWorks& works, const std::string& plot, int day) {
 	const auto it = works.find(plot);
 	if (it == works.end() || plotState(it->second, day) != PlotState::Built)
+		return false;
+	if (const PlotBuildingRow* row = tables.plotBuilding(it->second.building); row != nullptr && row->burnt.empty())
 		return false;
 	it->second.burnt = true;
 	return true;
@@ -138,9 +140,11 @@ bool campStands(const PlacedPlot& plot, const PlotWorks& works, const StageTime&
 	return !plot.camp.empty() && workOn(works, plot.id).building.empty() && time.done && time.done(plot.campFrom);
 }
 
-PlanPoint campFire(const PlacedPlot& plot) { return blockOf(plot, 0.f).world({-2.5f, HALF + 1.5f}); }
+PlanPoint plotPoint(const PlacedPlot& plot, PlanPoint off) { return blockOf(plot, 0.f).world(off); }
 
-PlanPoint plotFront(const PlacedPlot& plot, float forward) { return blockOf(plot, 0.f).world({0.f, forward}); }
+PlanPoint campFire(const PlacedPlot& plot) { return plotPoint(plot, {-2.5f, HALF + 1.5f}); }
+
+PlanPoint plotFront(const PlacedPlot& plot, float forward) { return plotPoint(plot, {0.f, forward}); }
 
 const PlacedPlot* plotAt(const RegionText& text, float x, float z, float margin) {
 	const auto it = std::ranges::find_if(text.plots, [&](const PlacedPlot& p) {
@@ -169,10 +173,10 @@ void stageRegion(RegionText& text, const Tables& tables, const PlotWorks& works,
 		const PlotState state = row == nullptr ? PlotState::Ruin : plotState(work, time.day);
 		std::string model = campStands(p, works, time) ? p.camp : PLOT_RUIN;
 		if (state == PlotState::Scaffold)
-			model = PLOT_SCAFFOLD;
+			model = row->scaffold;
 		else if (state == PlotState::Built)
 			model = row->built;
-		else if (state == PlotState::Burnt)
+		else if (state == PlotState::Burnt && !row->burnt.empty())
 			model = row->burnt;
 		text.decor.push_back({model, p.x, p.z, p.yawDeg, p.line});
 		if (!p.camp.empty() && work.building.empty()) { // plan fort-steward
@@ -223,11 +227,12 @@ void checkPlotBuildings(const std::vector<PlotBuildingRow>& rows, const Tables& 
 	if (rows.empty())
 		return;
 	checkModel(PLOT_RUIN, "every ruin", rows.front().line, tables, errors);
-	checkModel(PLOT_SCAFFOLD, "every scaffold", rows.front().line, tables, errors);
 	for (const PlotBuildingRow& row : rows) {
 		if (tables.building(row.building) == nullptr)
 			errors.add(row.line, "building: '" + row.building + "' is not in buildings.tsv");
-		checkModel(row.burnt, "burnt", row.line, tables, errors);
+		if (!row.burnt.empty())
+			checkModel(row.burnt, "burnt", row.line, tables, errors);
+		checkModel(row.scaffold, "scaffold", row.line, tables, errors);
 		if (row.door <= 0.f || row.door > HALF)
 			errors.add(row.line, std::format("door: over 0, at most {} (the plot's front)", HALF));
 		const DecorRow* built = checkModel(row.built, "built", row.line, tables, errors);

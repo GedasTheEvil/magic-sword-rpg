@@ -38,6 +38,8 @@ quest_answer_call	quest	Answered the duke's call	Brought Duke Vytenis his letter
 quest_proof_bravery	quest	Proved their bravery	Cleared the bog cave of its dead for the master of arms in Ritterburg.	
 quest_old_bear	quest	Killed the old bear	Killed the giant bear in the forest by Belozersk.	
 quest_broken_bell	quest	Brought back the broken bell	Carried the broken church bell from the north road to Father Dietmar in Kernavė.	
+quest_fort_church	quest	Raised a church at Vilkakalnis	Raised a church of stone on the knoll of Vilkakalnis, with the Order's gold and Eckart the mason.	
+quest_fort_church_dailius	quest	Raised a church at Vilkakalnis with Dailius	Raised a church of stone on the knoll of Vilkakalnis, with Eckart the mason. Its roof is the work of Dailius, the master carpenter of Medvėgalis.	
 quest_four_proofs	quest	Brought the four proofs	Brought the proofs of fire, air, water and earth to Kernavė.	
 quest_spirit_alchemy	quest	The spirit of alchemy	Brought the žiniuonė of Medvėgalis every colour and every rank of the craft.	
 quest_letter_medvegalis	quest	Carried the duke's letter to Medvėgalis	Brought Duke Vytenis' letter to Skirmantas, the chief of Medvėgalis, and took his answer.	

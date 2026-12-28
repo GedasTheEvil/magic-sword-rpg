@@ -65,6 +65,8 @@ std::optional<TalkNeed> parseNeed(std::string_view word, int line) {
 		}
 	} else if (kind == "follower") // plan hirelings
 		need.kind = TalkNeed::Kind::Follower;
+	else if (kind == "away") // plan fort-church
+		need.kind = TalkNeed::Kind::Away;
 	else if (kind != "item")
 		return std::nullopt;
 	if (!isId(id))
@@ -117,7 +119,7 @@ class Reader {
 			hire(number, trimmed(s.substr(word.size())));
 			return;
 		}
-		if (word == "follow" || word == "stays") {
+		if (word == "follow" || word == "stays" || word == "price") {
 			moves(number, word, trimmed(s.substr(word.size())));
 			return;
 		}
@@ -163,10 +165,17 @@ class Reader {
 		block.needs = gatesOf(number, "needs", gates);
 	}
 
-	// Someone joins the party or leaves it with the topic just opened (plan hirelings), before its text.
+	// Someone joins the party or leaves it with the topic just opened (plan hirelings), or it costs gold, before its
+	// text.
 	void moves(int number, std::string_view word, std::string_view rest) {
 		if (block.kind != Block::Kind::Topic || !block.text.empty()) {
 			errors.add(number, "'" + std::string(word) + "' right under a 'topic' line, before its text");
+			return;
+		}
+		if (word == "price") { // plan fort-church
+			const auto [end, ec] = std::from_chars(rest.data(), rest.data() + rest.size(), topic.price);
+			if (ec != std::errc{} || end != rest.data() + rest.size() || topic.price < 1)
+				errors.add(number, "'price GOLD': 1 or more");
 			return;
 		}
 		if (word == "follow") {
@@ -210,7 +219,7 @@ class Reader {
 	std::vector<TalkNeed> gatesOf(int number, const std::string& keyword, std::string_view gates) {
 		std::vector<TalkNeed> out;
 		if (gates.empty())
-			errors.add(number, "'" + keyword + " GATE...': quest:ID, quest:ID:done, item:ID or follower:ID");
+			errors.add(number, "'" + keyword + " GATE...': quest:ID, quest:ID:done, item:ID, follower:ID or away:ID");
 		while (!gates.empty()) {
 			const size_t space = gates.find_first_of(" \t");
 			const std::string_view word = gates.substr(0, space);
@@ -220,7 +229,7 @@ class Reader {
 			else
 				errors.add(
 					number,
-					keyword + " '" + std::string(word) + "': quest:ID, quest:ID:done, item:ID or follower:ID"
+					keyword + " '" + std::string(word) + "': quest:ID, quest:ID:done, item:ID, follower:ID or away:ID"
 				);
 		}
 		return out;

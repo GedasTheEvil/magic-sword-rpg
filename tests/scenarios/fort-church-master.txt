@@ -1,0 +1,21 @@
+# Plan fort-church: Dailius, the master carpenter, in his house in Medvėgalis: 1000 gold, refused to a short purse, then paid.
+map medvegalis
+size 960x540
+time 10:00
+weather clear
+quest broken_bell done
+quest fort_village done
+quest fort_church
+follow eckart
+gold 1000
+at 350 256
+go door carpenter_house
+use
+wait 2
+expect npc == dailius
+shot master
+tile join
+wait 1
+expect gold == 0
+expect following == 2
+shot joined

@@ -1,0 +1,42 @@
+# Plan fort-church: the church is ready the next day: a night's rest, it stands in the scaffold's place, bare; the party goes in.
+map vilkakalnis
+size 960x540
+quest answer_call done
+quest dukes_errand done
+quest steward_roof done
+quest fort_way done
+quest fort_tent done
+quest broken_bell done
+quest fort_village done
+cleared village_
+quest fort_church
+food 30
+weather clear
+face 237
+at 273.5 305.2
+plot church fort_church 1
+time 22:00
+wait 2
+shot evening
+key R
+wait 1
+click 43.2 65.5
+wait 5s
+key Escape
+wait 1
+shot told
+wait 1
+expect day == 2
+shot stands
+go door fort_church
+shot door
+use
+wait 2
+expect screen == building
+shot inside
+key Escape
+wait 1
+go 290 321
+face 40
+wait 1
+shot back

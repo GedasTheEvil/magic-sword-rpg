@@ -61,8 +61,8 @@ PlotCheck orderBuilding(
 	const std::string& craftsman,
 	int day
 );
-// A built one burns down; false for anything else.
-bool burnPlot(PlotWorks& works, const std::string& plot, int day);
+// A built one burns down; false for anything else, and for one of stone (plan fort-church: a row's `burnt` never).
+bool burnPlot(const Tables& tables, PlotWorks& works, const std::string& plot, int day);
 // Who keeps the building, wherever its plot is; empty: nobody set.
 [[nodiscard]] std::string craftsmanOf(const PlotWorks& works, const std::string& building);
 
@@ -74,7 +74,8 @@ void stageRegion(RegionText& text, const Tables& tables, const PlotWorks& works,
 // The old fire pit before a plot with a camp, where the tent is put up from (plan fort-steward).
 constexpr const char* CAMP_FIRE = "camp_fire_old";
 [[nodiscard]] PlanPoint campFire(const PlacedPlot& plot);
-// A point `forward` metres from the plot's middle towards its front.
+// A point `off` the plot's middle: x to its side, z towards its front; `forward` metres to the front.
+[[nodiscard]] PlanPoint plotPoint(const PlacedPlot& plot, PlanPoint off);
 [[nodiscard]] PlanPoint plotFront(const PlacedPlot& plot, float forward);
 // The plot (x, z) lies on, or within `margin` metres of; null: none.
 [[nodiscard]] const PlacedPlot* plotAt(const RegionText& text, float x, float z, float margin = 0.f);

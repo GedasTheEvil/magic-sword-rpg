@@ -50,7 +50,7 @@ enum class TalkAccess : std::uint8_t { Open, Foreign, Barred };
 [[nodiscard]] Tongue tongueOf(TalkAccess access);
 
 // Whether a gate holds: quest:ID given (done or not), quest:ID:done rewarded, item:ID carried by a member (carries),
-// follower:ID with the party (hirelings.h).
+// follower:ID with the party (hirelings.h), away:ID with it or left somewhere (plan fort-church).
 [[nodiscard]] bool holds(const TalkNeed& need, const Party& party);
 [[nodiscard]] bool holds(const std::vector<TalkNeed>& needs, const Party& party);
 // Whether a person shows on their building's screen (plan kernave-duke: the steward lets the party in to the duke):

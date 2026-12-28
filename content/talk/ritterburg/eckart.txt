@@ -1,6 +1,11 @@
-# Eckart, a mason of Ritterburg (plan order-commander). He speaks only Germanic.
+# Eckart, a mason of Ritterburg (plan order-commander), in his cottage. He speaks only Germanic. Plan fort-church: he follows the
+# party to Vilkakalnis and lays the walls of its church.
 greeting
-Look up. No, higher. That gable is mine.
+needs away:eckart
+Good stone, this. It has burnt once already and it is none the worse. Stay on that side of the line, please.
+
+greeting
+Come in, and look up on your way out. No, higher. That gable is mine.
 
 topic brick Brick
 There is no stone here worth cutting, so we burn our own: clay from the lake, wood from the forest. The dark ones lay
@@ -9,3 +14,9 @@ too near the fire. We set them in a net, and now people think it was planned.
 topic church The church
 Nine years, two master builders, one fall. The tower leans by a finger. I will not tell you to which side, or you will
 see nothing else.
+
+topic join Hire Eckart
+follow eckart
+price 800
+A church of field stone, on a hill, among pagans, and Father Dietmar pays. I have waited twenty years for somebody to
+ask me for stone. The boy stays here and minds the house. Bring me somebody who can do a roof, and then show me the place.

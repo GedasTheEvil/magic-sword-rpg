@@ -432,7 +432,7 @@ constexpr const char* MONTH_IDS[] = {
 constexpr TsvColumn WEEKDAY_COLUMNS[] = {{"id", true}, {"lithuanian", true}, {"name", true}}; // plan weekdays
 constexpr TsvColumn FACTION_COLUMNS[] = {{"id", true}, {"name", true}}; // plan reputation
 constexpr TsvColumn PLOT_COLUMNS[] = // plan map-stages
-	{{"building", true}, {"built", true}, {"burnt"}, {"days", true}, {"door", true}};
+	{{"building", true}, {"built", true}, {"burnt"}, {"days", true}, {"door", true}, {"scaffold"}};
 constexpr TsvColumn TRAP_COLUMNS[] = // plan traps-secret-doors
 	{{"id", true}, {"name", true}, {"in_chest", true}, {"type", true}, {"damage", true}, {"hits", true}, {"condition"}};
 constexpr const char* WEEKDAY_IDS[] = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"};
@@ -1216,10 +1216,19 @@ std::vector<PlotBuildingRow> parsePlotBuildings(std::string_view text, MapErrors
 		if (!r.headerOk())
 			break;
 		r.select(row);
-		PlotBuildingRow
-			p{.building = r.id("building"), .built = r.id("built"), .burnt = r.text("burnt"), .line = row.line};
+		PlotBuildingRow p{
+			.building = r.id("building"),
+			.built = r.id("built"),
+			.burnt = r.text("burnt"),
+			.scaffold = r.id("scaffold"),
+			.line = row.line
+		};
 		if (p.burnt.empty())
 			p.burnt = PLOT_BURNT;
+		else if (p.burnt == PLOT_NEVER)
+			p.burnt.clear();
+		if (p.scaffold.empty())
+			p.scaffold = PLOT_SCAFFOLD;
 		p.days = r.integer("days", 1, 1000, 1);
 		p.door = r.number("door", 0.f, 100.f, 0.f);
 		if (r.rowOk() && std::ranges::contains(rows, p.building, &PlotBuildingRow::building))

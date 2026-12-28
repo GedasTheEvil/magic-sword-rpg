@@ -297,6 +297,9 @@ TEST_CASE("hirelings: the talk lines' faults are said, the shipped files have no
 		 {"greeting\nHello.\nhire\n",
 		  "greeting\nHello.\nhire cook\nhire cook\n",
 		  "greeting\nHello.\nfollow linas\n",
+		  "greeting\nHello.\nprice 5\n",
+		  "greeting\nHello.\ntopic a A\nprice 0\nYes.\n",
+		  "greeting\nHello.\ntopic a A\nprice much\nYes.\n",
 		  "greeting\nHello.\ntopic a A\nstays linas 3\nYes.\n"}) {
 		CAPTURE(bad);
 		parsed(bad, errors);

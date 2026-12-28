@@ -126,6 +126,11 @@ class Exploration {
 	// map staged anew, then its giver speaks.
 	[[nodiscard]] const QuestRow* campHere() const;
 	void putUpCamp();
+	// Plan fort-church: the quest whose building craftsmen can raise by the party (siteHere); its use: the work begun,
+	// the map staged anew. The buildings that stand by now: their quests met, their craftsmen home; what to say of it.
+	[[nodiscard]] const QuestRow* buildingSite() const;
+	void beginBuilding();
+	std::vector<std::string> finishBuildings();
 	// A follower with a quest for this map speaks up (followerQuest), once nothing chases the party and no screen is
 	// open; so does the one whose tent was just put up.
 	void followersSpeak();

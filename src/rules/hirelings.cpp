@@ -164,6 +164,23 @@ void checkHires(
 					if (const NpcRow* row = tables.npc(who); row == nullptr || row->model.empty())
 						fail(topic.line, "follow, stays: no person '" + who + "' with a model in npcs.tsv");
 	}
+	for (const QuestRow& q : partyTables.quests) // plan fort-church
+		for (const std::vector<QuestBuilder>& trade : q.goal.by)
+			for (const QuestBuilder& who : trade) {
+				const NpcRow* row = tables.npc(who.npc);
+				if (row == nullptr)
+					continue; // checkQuests says so
+				const auto words = talk.find(row->talk);
+				if (words != talk.end() && !std::ranges::contains(words->second.topics, who.npc, &Topic::follow))
+					errors.push_back(
+						std::format(
+							"{}: no topic with 'follow {}': quest {} needs them",
+							Paths::find(talkDir, row->talk + ".txt"),
+							who.npc,
+							q.id
+						)
+					);
+			}
 }
 
 bool follows(const Party& party, std::string_view npc) { return std::ranges::contains(party.followers, npc); }
@@ -172,12 +189,16 @@ bool withParty(const Party& party, std::string_view npc) {
 	return follows(party, npc) || std::ranges::contains(party.hirelings, npc, &Hireling::npc);
 }
 
+bool away(const Party& party, std::string_view npc) {
+	return withParty(party, npc) || party.settled.contains(std::string(npc));
+}
+
 std::vector<const NpcRow*> peopleAt(const Tables& tables, const Party& party, std::string_view id) {
 	std::vector<const NpcRow*> out;
 	for (const NpcRow& n : tables.npcs) {
 		const auto quest = party.quests.find(n.movesOnce);
 		const bool moved = !n.movesTo.empty() && quest != party.quests.end() && quest->second.done;
-		if ((moved ? n.movesTo : n.building) == id && !withParty(party, n.id) && !party.settled.contains(n.id))
+		if ((moved ? n.movesTo : n.building) == id && !away(party, n.id))
 			out.push_back(&n);
 	}
 	return out;

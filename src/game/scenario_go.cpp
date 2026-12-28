@@ -89,6 +89,8 @@ std::string takenText(const GoTaken& t) {
 		return "a plant";
 	case ReachKind::Camp:
 		return "a place for a tent";
+	case ReachKind::Site:
+		return "a building site";
 	case ReachKind::Switch: // the movers', not in the list's use
 	case ReachKind::SecretDoor:
 	case ReachKind::SpellMark:

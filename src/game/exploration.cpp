@@ -10,6 +10,7 @@
 #include "../render/precipitation.h"
 #include "../render/ui_draw.h"
 #include "../rules/bounties.h"
+#include "../rules/builders.h"
 #include "../rules/camp.h"
 #include "../rules/character_stats.h"
 #include "../rules/combat.h"
@@ -166,6 +167,7 @@ Exploration::Exploration(const Parts& parts)
 	// As the window has it, not as the loaded game wants it (plan free-look-load-pointer): the first update then sets
 	// it.
 	pointerHeld_ = SDL_GetWindowRelativeMouseMode(p_.window.window);
+	finishBuildings(); // a script's start; a saved game has said it
 	last_ = now_ = GameClock::now();
 }
 
@@ -311,6 +313,36 @@ void Exploration::putUpCamp() {
 	ui::message(raiseCamp(p_.tables, p_.partyTables, g.party, g.selected, *quest, cells).message);
 	raised_ = quest;
 	timePassed_ = true; // the tent stands from the next frame on
+}
+
+const QuestRow* Exploration::buildingSite() const {
+	const Outdoors* out = outdoors();
+	if (out == nullptr)
+		return nullptr;
+	const GameState& g = p_.game;
+	static const PlotWorks NONE;
+	const auto state = g.maps.find(mapName(g.mapDir));
+	const PlotWorks& works = state != g.maps.end() ? state->second.plots : NONE;
+	const Body& body = g.cam.body;
+	return siteHere(p_.tables, p_.partyTables, g.party, out->region.text, works, body.x, body.z, g.time.day());
+}
+
+void Exploration::beginBuilding() {
+	const QuestRow* quest = buildingSite();
+	if (quest == nullptr)
+		return;
+	GameState& g = p_.game;
+	const Body& body = g.cam.body;
+	const RegionText& text = outdoors()->region.text;
+	PlotWorks& works = g.maps[mapName(g.mapDir)].plots;
+	const SiteWork work = startBuilding(p_.tables, g.party, text, works, *quest, body.x, body.z, g.time.day());
+	ui::message(work.message);
+	timePassed_ = timePassed_ || work.begun; // the scaffold stands from the next frame on
+}
+
+std::vector<std::string> Exploration::finishBuildings() {
+	GameState& g = p_.game;
+	return buildingsDone(p_.tables, p_.partyTables, g.party, g.maps, g.time.day());
 }
 
 void Exploration::followersSpeak() {
@@ -1094,8 +1126,10 @@ bool Exploration::restage() {
 	GameState& g = p_.game;
 	timePassed_ = false;
 	const StageTime time = stageTimeOf(g.party, g.time);
-	if (!StagesStale(*p_.world, g.maps, time))
+	if (!StagesStale(*p_.world, g.maps, time)) {
+		say(finishBuildings()); // one on another map
 		return true;
+	}
 	bool quit = false;
 	StoreMap(g, *p_.world);
 	if (Restage(p_.window, quit, p_.tables, g.maps, time, g.mapDir, p_.world, p_.scene, g.cam, p_.models, p_.errors))
@@ -1103,6 +1137,7 @@ bool Exploration::restage() {
 	for (const std::string& e : p_.errors)
 		LOG_ERROR("stages", e);
 	p_.errors.clear();
+	say(finishBuildings());
 	return !quit;
 }
 
@@ -1132,7 +1167,10 @@ bool Exploration::takeTrip(const Trip& trip) {
 		enterWorld();
 		const std::string place = mapTitle(g.mapDir);
 		const std::string hate = hated(g.party, g.faction) ? ". The people here hate the party" : "";
-		ui::message((way.empty() ? place : place + ": " + way) + hate);
+		std::string message = (way.empty() ? place : place + ": " + way) + hate;
+		for (const std::string& built : finishBuildings()) // plan fort-church
+			message += ". " + built;
+		ui::message(message);
 		if (g.waking)
 			ui::message("The party wakes in " + place + ", half its gold gone");
 	} else {

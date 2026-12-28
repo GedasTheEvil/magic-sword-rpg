@@ -1,0 +1,18 @@
+# Domazhir, a carpenter in Kernavė's Slavic lane (plan fort-church): the plain one of the two who can roof the fort's church.
+greeting
+needs away:domazhir
+Mind the chips. The mason lays a course and looks at it. I cut a beam and go on to the next. By evening we have both
+done a day's work, he says.
+
+greeting
+Good day! That is your roof up there? No? Then I will say nothing about it.
+
+topic work His work
+Beams, doors, shingles, a coffin now and then. Nothing carved. For carving you go to Dailius in Medvėgalis, and you
+sell your horse first.
+
+topic join Hire Domazhir
+follow domazhir
+price 200
+A church? The faith is not mine, but a roof is a roof, and the rain does not ask. Good. I have my axe, I have my bread.
+Show me the walls, and I will put a lid on them.

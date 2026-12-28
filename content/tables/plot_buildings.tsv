@@ -1,10 +1,13 @@
 # Buildings the party has built on a plot (plan map-stages, design.md Maps, Plots): a plot takes any of them that has no
 # plot of its own (`fixed`). building: a buildings.tsv row, its keeper and picture; built, burnt: decor.tsv rows, how it stands
-# and how it lies once burnt (default plot_burnt); every ruin is plot_ruin, every scaffold plot_scaffold. days: from the order
+# and how it lies once burnt (default plot_burnt); every ruin is plot_ruin. days: from the order
 # to its door open. door: metres from the plot's middle to its front, where the door is (X 0). The boxes stay on the plot
-# (13 m a side), the way from its front to the door free.
-# These three are for the test region; plan fort-buildings puts the fort's own here.
-building	built	burnt	days	door
+# (13 m a side), the way from its front to the door free. burnt `never` (plan fort-church): of stone, it cannot burn. scaffold: a
+# decor.tsv row of its own while it goes up (default plot_scaffold).
+# These three are for the test region; plan fort-buildings puts the fort's own at the end.
+building	built	burnt	days	door	scaffold
 smith	smithy		7	2.75
 tavern	tavern		10	3.5
 herb_woman	log_house		5	2.5
+# The church of Vilkakalnis (plan fort-church): bare until the party chooses its path.
+fort_church	fort_church	never	20	5.35	fort_church_scaffold

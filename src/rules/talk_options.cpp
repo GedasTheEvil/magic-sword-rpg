@@ -2,6 +2,7 @@
 
 #include "afflictions.h"
 #include "bathhouse.h"
+#include "builders.h"
 #include "character_screen.h"
 #include "hirelings.h"
 #include "knowledge.h"
@@ -49,6 +50,8 @@ bool holds(const TalkNeed& need, const Party& party) {
 		return carries(party, need.id);
 	if (need.kind == TalkNeed::Kind::Follower) // plan hirelings
 		return follows(party, need.id);
+	if (need.kind == TalkNeed::Kind::Away) // plan fort-church
+		return away(party, need.id);
 	const auto it = party.quests.find(need.id);
 	if (it == party.quests.end())
 		return false;
@@ -149,6 +152,14 @@ void addServices(std::vector<TalkOption>& options, const BuildingRow& building, 
 			check == SteamCheck::Gold
 		));
 	}
+}
+
+// A topic's tile; one with a price as a paid tile (plan fort-church).
+TalkOption topicTile(const Party& party, const Topic& t) {
+	if (t.price == 0)
+		return {TalkOption::Kind::Topic, t.id, t.title};
+	const bool payable = party.gold >= t.price;
+	return paidTile(TalkOption::Kind::Topic, t.id, std::format("{} for {}", t.title, t.price), payable, !payable);
 }
 
 TalkOption
@@ -340,8 +351,8 @@ std::vector<TalkOption> talkOptions(
 			addQuests(options, talker, party, partyTables, true); // nothing left to do there
 			addBounty(options, talker, party, tables, true);
 			for (const Topic& t : talker.talk->topics)
-				if (holds(t.needs, party))
-					options.push_back({Kind::Topic, t.id, t.title});
+				if (holds(t.needs, party) && (t.follow.empty() || mayJoin(partyTables, party, t.follow)))
+					options.push_back(topicTile(party, t));
 		}
 	}
 	options.push_back({Kind::Leave, {}, "Leave"});
@@ -400,11 +411,19 @@ act(const TalkOption& option,
 		const Topic* topic = talker.talk != nullptr ? talker.talk->topic(option.id) : nullptr;
 		if (topic == nullptr)
 			return {};
-		if (!topic->follow.empty()) // plan hirelings
+		std::string message;
+		if (!topic->follow.empty()) { // plan hirelings
 			follow(party, topic->follow);
+			const NpcRow* who = tables.npc(topic->follow);
+			message = (who != nullptr ? who->name : topic->follow) + " joins the party";
+		}
+		if (topic->price > 0) { // plan fort-church
+			party.gold -= topic->price;
+			message += std::format("{}{} gold", message.empty() ? "" : " for ", topic->price);
+		}
 		if (!topic->stays.empty())
 			stay(party, topic->stays, talker.map, topic->stayX, topic->stayZ);
-		return {Then::Show, topic->text, {}};
+		return {Then::Show, topic->text, message};
 	}
 	case TalkOption::Kind::Quest: {
 		const QuestRow* quest = partyTables.quest(option.id);
@@ -515,7 +534,7 @@ void checkTalkNeeds(
 		const auto check = [&](const std::vector<TalkNeed>& needs) {
 			for (const TalkNeed& n : needs) {
 				const bool item = n.kind == TalkNeed::Kind::Item;
-				if (n.kind == TalkNeed::Kind::Follower) { // plan hirelings
+				if (n.kind == TalkNeed::Kind::Follower || n.kind == TalkNeed::Kind::Away) { // plan hirelings
 					if (tables.npc(n.id) == nullptr)
 						errors.push_back(
 							std::format(

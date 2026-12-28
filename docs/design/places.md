@@ -107,7 +107,7 @@ takes 5 to 30 days, a raid can burn it). Map content that follows the story, on 
 * `plot ID X Z yaw DEG [fixed BUILDING]`: a place for a building, 13 x 13 m, level (half a metre at most), nothing else on it, its front to the
   south at yaw 0. It is a `ruin` until a building is ordered, a `scaffold` until its day comes, then `built`: its door, keeper and picture are the
   building's (buildings.tsv). It can burn (`burnt`) and be built again. Which buildings, their models and days:
-  [plot_buildings.tsv](../../content/tables/plot_buildings.tsv); one of each on a map; a `fixed` plot takes its own alone. A craftsman set for the
+  [plot_buildings.tsv](../../content/tables/plot_buildings.tsv), where burnt `never` is a building of stone, which no fire takes, and `scaffold` one's own scaffold (plan fort-church); one of each on a map; a `fixed` plot takes its own alone. A craftsman set for the
   building is the only one inside; none set: whoever npcs.tsv puts there.
 * `from QUEST` and `until QUEST` at the end of a `decor`, `monster`, `walker` or `door` line: there once the quest is done, until it is done.
 * `camp MODEL screen BUILDING from QUEST` at the end of a `plot` line (plan fort-steward): an old fire pit lies before the plot; from that quest on the decor model, its door to that building's screen, stands there in the ruin's
@@ -131,7 +131,9 @@ the agent's, open to change): the party's own land, east of Pagirys, 5 days on f
   35 years ago: black beams, moss, birches inside the houses, no ash.
 * **Plots** (all empty now, the ground level and kept clear by `decor.py`): `village_west`, `village_road`, `village_north`, `village_east`, `fort_west`,
   `fort_south`, `fort_east` for any building; `dwelling` on the hilltop; `church` by the village, on the burnt holy building's place. The steward's tent stands on `dwelling` until it is built.
-  `fixed` is added to `dwelling` and `church` by the plans that bring their buildings.
+  `church` takes `fort_church` alone (plan fort-church); `dwelling` gets its `fixed` with its building.
+* **The church** (plan [fort-church](../plan/fort-church.feature.md)): field stones, a shingle roof, a plank door, bare inside and out, no sign of either
+  faith, no keeper and no services, until plan fort-temple dresses it. The arch over its gable is empty. The old fire bowl beside it stays cold.
 * **Who holds it.** The village (plan village-horde; the user, 2026-12-28: "a real infestation"): 17 nykštukai, 15 diggers, a fighter
   and a smith, in groups that do not see each other (each fair at level 9), rats, bats. The ramp, the gate, the yard and the hall (fair, a rest between two
   fights): diggers, fighters, smiths, the headman. By the mine's mouth two diggers and a fighter. Wolves in the north-east. Every enemy has a key that begins
