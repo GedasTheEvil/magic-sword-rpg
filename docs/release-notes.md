@@ -583,3 +583,19 @@ Features:
 * `proofs-giver`: The four proofs' giver moves to the temple in Kernavė
 * `region-monster-reset`: A region's monsters come back every two years
 * `vilkakalnis-mine`: The old mine under Vilkakalnis: sky-iron, black wire and the scouts' trail
+
+## 0.61.0 (2026-12-28)
+
+Features:
+
+* `bandit-camp`: The bandit camp in Pagirys: the first lair
+* `chest-screen`: A chest opens to its inside: the party picks what to take
+* `fort-church`: The fort's church: the Order's investment, the Missionary's promotion to Cleric
+* `lesson-prices`: Prices of memberships, knowledge and new skills
+* `monthly-bounties`: The month's bounty: a monster to kill, paid by the elder or the steward
+* `training-tent`: Laumkiemis's training tent in the hill fort
+* `village-horde`: Vilkakalnis village full of nykštukai; the old mine's name; the four proofs' reputation
+
+Bugs:
+
+* `gate-tower-gaps`: Sky shows under the towers of the hill fort's gate

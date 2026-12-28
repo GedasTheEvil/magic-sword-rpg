@@ -1,6 +1,6 @@
 # The month's bounty: a monster to kill, paid by the elder or the steward
 
-Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs nothing first.
+Status: solved 2026-12-28 (play-tested by the user). Was: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs nothing first.
 
 ## Idea
 
@@ -47,8 +47,8 @@ It is the game's first gold that does not run out: kills stay dead and chests op
 
 About 600 gold a bounty, five regions: at most 3000 a month, in fact less, for the roads take days. The fort's buildings take 10 to 20 days each, so
 two or three rounds fall into that time. The five lairs bring about 21 500 gold and their quests 6900 more, so some 4000 of the
-gap in plan [bandits-thieves](solved/bandits-thieves.feature.md) are left: a month or two of every bounty, more in practice.
-**Check it when the lairs are built**, before anything of plan [fort-buildings](fort-buildings.feature.draft.opus.md)' prices is changed.
+gap in plan [bandits-thieves](bandits-thieves.feature.md) are left: a month or two of every bounty, more in practice.
+**Check it when the lairs are built**, before anything of plan [fort-buildings](../fort-buildings.feature.draft.opus.md)' prices is changed.
 
 ## Built (2026-12-28; the agent's choices, open to change)
 

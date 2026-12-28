@@ -111,7 +111,7 @@ file has `trains MAX`; a level costs 50 gold times the level the character has (
 [training-hall](../plan/solved/training-hall.feature.md)). The master's tile says the next level's price, or why the
 selected character cannot train: "1855 XP needed for level 4", "Can't train above level 10". Laumkiemis's: Gedgaudas, the old warrior,
 trains up to level 10 (the user, 2026-12-20) in a tent of his own in the hill fort Ąžuolkalnis (the user, 2026-12-28; plan
-[training-tent](../plan/training-tent.feature.md)). Every place that trains levels is a training yard and teaches armsmaster and bodybuilding as new skills (the user, 2026-12-28); it raises no skill's rank from plan [rank-teachers-at-home](../plan/rank-teachers-at-home.feature.draft.opus.md) on. Kernavė's: Hartwig, the master at arms in the Germanic
+[training-tent](../plan/solved/training-tent.feature.md)). Every place that trains levels is a training yard and teaches armsmaster and bodybuilding as new skills (the user, 2026-12-28); it raises no skill's rank from plan [rank-teachers-at-home](../plan/rank-teachers-at-home.feature.draft.opus.md) on. Kernavė's: Hartwig, the master at arms in the Germanic
 district's drill hall, up to level 20 (the agent's default; the user, shown it, did not object). Health: the class base plus,
 per level, its gain and the endurance bonus (MM's). Mana: the same with the casting attribute (intellect, personality,
 both for the Herbalist, none for the Fighter).

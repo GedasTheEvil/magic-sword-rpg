@@ -1,15 +1,15 @@
 # Laumkiemis's training tent in the hill fort
 
-Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs nothing first.
+Status: solved 2026-12-28 (play-tested by the user). Was: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-28: Laumkiemis gets a separate building for training, perhaps a tent in the fort on the hill.
 
 Today Gedgaudas, the old warrior, trains levels up to 10 in the elder's house (plan
-[training-hall](solved/training-hall.feature.md)). He moves to a tent of his own inside the palisade of Ąžuolkalnis. It suits the
+[training-hall](training-hall.feature.md)). He moves to a tent of his own inside the palisade of Ąžuolkalnis. It suits the
 place: the guards are there already, with their small tent and the archery target
-([fort-guards](solved/fort-guards.feature.md)). Prices, the cap of 10 and the rules stay.
+([fort-guards](fort-guards.feature.md)). Prices, the cap of 10 and the rules stay.
 
 ## Decisions (the agent's, open to change)
 
@@ -18,7 +18,7 @@ place: the guards are there already, with their small tent and the archery targe
   gate and Skomantas' path (112,112 to 118.5,122.5), and of Vykintas' line of flight (106,109 to 95.6,108).
 * **It counts as a shop, as Hartwig's drill hall does** (the user, 2026-12-28): levels only, no rank of a skill.
   Expert dagger therefore goes to somebody else in the elder's house (plan
-  [rank-teachers-at-home](rank-teachers-at-home.feature.draft.opus.md), changed so; either plan can come first). No new skills taught here (changed by the user after play: armsmaster and bodybuilding are)
+  [rank-teachers-at-home](../rank-teachers-at-home.feature.draft.opus.md), changed so; either plan can come first). No new skills taught here (changed by the user after play: armsmaster and bodybuilding are)
   either.
 * **The way is longer**: about 200 m from the well, up the ramp road. Worth it for a reason to climb the hill; the fire proving
   grounds and the bat cave lie at its foot.

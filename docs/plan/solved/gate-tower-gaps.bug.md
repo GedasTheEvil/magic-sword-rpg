@@ -1,10 +1,10 @@
 # Sky shows under the towers of the hill fort's gate
 
-Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size S, needs nothing first.
+Status: solved 2026-12-28 (play-tested by the user). Was: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size S, needs nothing first.
 
 ## Repro
 
-`tests/scenarios/training-tent.txt`, shot `gate` (tests/out/training-tent/gate.png): Pagirys, on the ramp at 124.5 132, face 35, looking up at the gate
+`tests/scenarios/solved/training-tent.txt`, shot `gate` (tests/out/training-tent/gate.png): Pagirys, on the ramp at 124.5 132, face 35, looking up at the gate
 of Ąžuolkalnis (`palisade_gate` 120.58 125.18 yaw 34.9). Found with plan training-tent, which did not change the gate or the heights.
 
 ## Expected

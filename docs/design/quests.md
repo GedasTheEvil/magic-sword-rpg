@@ -27,7 +27,7 @@ advance)").
 
 ## The month's bounties
 
-Plan [monthly-bounties](../plan/monthly-bounties.feature.md) (the user's idea; the numbers are the agent's, open to change).
+Plan [monthly-bounties](../plan/solved/monthly-bounties.feature.md) (the user's idea; the numbers are the agent's, open to change).
 In each region one person pays for a monster that came into it: Vaidotas in Laumkiemis, Daugirdas in Kernavė, Eirimas, the
 chief's steward, in Medvėgalis, Brother Ludger in Ritterburg, Tverdislav in Belozersk.
 * One a region and calendar month. The tile names the monster and the gold before it is taken ("Bounty of 400 gold:
