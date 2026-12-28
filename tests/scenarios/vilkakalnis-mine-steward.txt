@@ -1,0 +1,48 @@
+# Plan vilkakalnis-mine: the steward in his tent on the hilltop pays for the emptied mine, asks what was carried out of it, and
+# takes the four things that tell.
+map vilkakalnis
+size 960x540
+at 350 176
+face 330
+quest answer_call done
+quest dukes_errand done
+quest steward_roof done
+quest fort_way done
+quest fort_tent done
+quest fort_village done
+quest fort_mine met
+give 1 tally_loads
+give 1 black_wire
+give 2 foreign_cloth
+give 2 black_cube
+cleared fort_
+cleared village_
+gold 0
+time 11:00
+weather clear
+wait 2
+expect quests == 1
+go door steward_tent
+use
+wait 2
+expect screen == building
+expect npc == mantrimas
+shot tent
+tile mantrimas
+wait 1
+tile fort_mine
+wait 1
+expect topic == fort_mine
+expect gold == 300
+shot paid
+tile fort_mine_trade
+wait 1
+expect topic == fort_mine_trade
+shot trade
+expect items 1 == 6
+tile fort_mine_trade
+wait 1
+expect gold == 700
+expect items 1 == 4
+expect quests == 0
+shot told
