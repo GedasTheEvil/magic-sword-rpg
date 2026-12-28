@@ -149,15 +149,13 @@ TEST_CASE("hirelings: a skill's bonus is every member's while hired, gone on the
 	CHECK_FALSE(dismiss(s.party, p, 0));
 }
 
-TEST_CASE("hirelings: the cook saves meals, the guide days, never below one") {
+TEST_CASE("hirelings: the cook saves food, the guide days, never below one") {
 	const Shipped& s = shipped();
 	Party p = partyWith(1000);
-	const int meals = restFood(p);
 	hire(s.party, p, "mingaile", profession("cook"));
-	CHECK(restFood(p) == meals - 2);
-	for (size_t i = 1; i < p.members.size(); i++)
-		p.members[i].conditions.set(static_cast<size_t>(Condition::Dead));
-	CHECK(restFood(p) == 1);
+	CHECK(restFood(p, RestPlace::Indoor) == 2);
+	CHECK(restFood(p, RestPlace::Hostile) == 1);
+	CHECK(restFood(p, RestPlace::Normal) == 1); // never below 1
 	CHECK(roadDays(p, 7) == 7);
 	hire(s.party, p, "tauras", profession("guide"));
 	CHECK(roadDays(p, 7) == 5);

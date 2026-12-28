@@ -1,9 +1,9 @@
-# coach: on foot to Kernavė: 5 days and 20 food; short of it the party arrives, its food gone, weak.
+# coach: on foot to Kernavė: 5 days and 5 food; short of it the party arrives, its food gone, weak.
 map pagirys
 at 277 8
 face 0
 time 10:00
-food 14
+food 3
 wait 2
 hold W 2s
 wait 2

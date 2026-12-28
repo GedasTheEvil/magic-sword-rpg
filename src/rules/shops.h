@@ -15,7 +15,7 @@
 
 // Shops (plan village-shops, design.md Trade): shops.tsv's rows (ShopRow, shop_row.h), what the party bought
 // (Party::bought). A shop's keeper shows a Trade tile (its wares on the shelf: a click buys one into the selected
-// character's grid; that character's grid: a click sells an item, or has it identified for a fee) and, with a meal
+// character's grid; that character's grid: a click sells an item, or has it identified for a fee) and, with a fill
 // price, a Buy food tile (the party's food filled up to so many days). Prices by the item's value, haggled by the
 // selected character's Merchant skill. GL-free; tests/unit/shops_test.cpp.
 
@@ -23,9 +23,9 @@
 constexpr int SHELF_WIDTH = 16, SHELF_HEIGHT = GRID_HEIGHT;
 
 // shops.tsv's columns: id, keeper, stock (`ITEM N [ITEM N]...`), buys (item kinds: the files of items/, `melee
-// armour`), identify (gold an item), meal (gold a meal), guild (the membership a buyer needs, plan magic-guilds),
-// repair (percent of an item's value to mend it) and mends (item kinds; empty: its buys; plan repair-skill). Its
-// own errors (a bad stock, an unknown kind, an id again) into `errors`.
+// armour`), identify (gold an item), fill_price (gold for the food's whole fill), guild (the membership a buyer needs,
+// plan magic-guilds), repair (percent of an item's value to mend it) and mends (item kinds; empty: its buys; plan
+// repair-skill). Its own errors (a bad stock, an unknown kind, an id again) into `errors`.
 std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors);
 
 // Column enchanted (plan magic-shop): how many enchanted pieces lie on the shelf beside the stock (enchantedStock).
@@ -175,20 +175,20 @@ Trade repairFor(
 	int y,
 	const PriceTerms& terms
 );
-// The meals the party's food is short of the shop's days (plan tavern-food-days): a day is a rest's meals (restFood,
-// rest.h). 0: it has as much or more.
-[[nodiscard]] int mealsMissing(const ShopRow& shop, const Party& party);
-// Fills the party's food up to the shop's days: mealsMissing, for the purse. Refused when none is missing or the gold
+// The days the party's food is short of the shop's (plan tavern-food-days; food is days, plan food-as-days). 0: it has
+// as much or more.
+[[nodiscard]] int daysMissing(const ShopRow& shop, const Party& party);
+// Fills the party's food up to the shop's days: daysMissing, for the purse. Refused when none is missing or the gold
 // is short of them all.
 Trade buyFood(const ShopRow& shop, Party& party);
-// A night in the tavern's room (plan tavern-bed), for the purse: the party rested (rest.h), no meal eaten. The caller
+// A night in the tavern's room (plan tavern-bed), for the purse: the party rested (rest.h), no food eaten. The caller
 // passes the time (bedMinutes, rest.h).
 Trade rentBed(const ShopRow& shop, Party& party);
 // The room's tile: "Rent a room for 5".
 [[nodiscard]] std::string bedTitle(const ShopRow& shop);
-// What buyFood asks: the meal price times the meals missing.
+// What buyFood asks: the days missing's share of fill_price, rounded up.
 [[nodiscard]] int foodPrice(const ShopRow& shop, const Party& party);
-// The Buy food tile's title: "Food for 5 days: 28 gold"; "You have food enough" when none is missing.
+// The Buy food tile's title: "Buy 4 days of food for 3 coins"; "You have food enough" when none is missing.
 [[nodiscard]] std::string foodTitle(const ShopRow& shop, const Party& party);
 
 #endif

@@ -214,9 +214,10 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 			);
 		else if (layout.spellbook.contains(frame.pointerX, frame.pointerY))
 			ui::info(layout.spellbook, "Spellbook (C)");
-		else if (layout.food.contains(frame.pointerX, frame.pointerY))
-			ui::info(layout.food, std::format("Food: {} meals", frame.game->party.food));
-		else if (layout.gold.contains(frame.pointerX, frame.pointerY))
+		else if (layout.food.contains(frame.pointerX, frame.pointerY)) {
+			const int days = frame.game->party.food;
+			ui::info(layout.food, std::format("Food: {} day{}", days, days == 1 ? "" : "s"));
+		} else if (layout.gold.contains(frame.pointerX, frame.pointerY))
 			ui::info(layout.gold, std::format("Gold: {}", frame.game->party.gold));
 		else if (layout.dial.contains(frame.pointerX, frame.pointerY))
 			ui::info(

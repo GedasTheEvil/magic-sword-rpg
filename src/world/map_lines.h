@@ -89,10 +89,11 @@ struct HeaderValue {
 
 // What both map kinds say about the map as a whole (plan map-common, design.md Maps): `region NAME` / `indoor NAME`,
 // `title WORDS...` (the name shown; none: its name), `faction ID` (plan reputation), `music FILE` (plan map-music),
-// `ambience ID` (plan nature-ambience), `wake MAP` (where the party wakes after it went down: that map's start). Each
+// `ambience ID` (plan nature-ambience), `wake MAP` (where the party wakes after it went down: that map's start),
+// `hostile [until QUEST]` (a region's only, plan food-as-days: a rest eats more; the value is the quest). Each
 // once. `none` as faction, music, ambience or wake: none, and not inherited.
 struct MapHeader {
-	HeaderValue name, title, faction, music, ambience, wake;
+	HeaderValue name, title, faction, music, ambience, wake, hostile;
 };
 
 // Reads `line` into `header` when it is a header line (true; its errors added), else false. `nameKeyword`: `region` or

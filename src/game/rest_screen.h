@@ -29,6 +29,7 @@ struct RestContext {
 	const std::vector<MonthRow>* months = nullptr;
 	const std::vector<WeekdayRow>* weekdays = nullptr; // plan weekdays
 	bool enemiesNear = false; // FightState::enemyNear within SAFE_DISTANCE
+	RestPlace place = RestPlace::Normal; // the loaded map's (restPlace): how much a rest eats
 };
 
 class RestScreen : public Screen {

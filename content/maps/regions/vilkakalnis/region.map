@@ -14,6 +14,7 @@
 # Kept free for later plans: the tent's place on the green's south side (226 308, 13 x 13 m, level, its front to the south; plan
 # fort-steward); the ground before the mine's mouth, which gets its `door` line from plan vilkakalnis-mine; every plot's front; the ramp.
 region vilkakalnis
+hostile # a rest eats 2 food (plan food-as-days); no quest clears it yet (plan fort-steward)
 title Vilkakalnis
 music dungeon_2 # plan map-music
 ambience nature # birds, crickets, wind by the place, the hour and the season (plan nature-ambience)

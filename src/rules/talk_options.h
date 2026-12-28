@@ -100,7 +100,7 @@ enum class TalkMenu : std::uint8_t { Main, Learn };
 // What one says in the Learn menu with no lesson left for `selected`.
 constexpr const char* NOTHING_TO_TEACH = "I have nothing more to teach you.";
 // The tiles, in one order for everyone (plan building-screen):
-// 1. the paid services: Buy food (a shop with a meal price), Rent a room (one with a bed: plan tavern-bed), Trade (a
+// 1. the paid services: Buy food (a shop with a fill price), Rent a room (one with a bed: plan tavern-bed), Trade (a
 //    shop that sells, buys or identifies), a herb woman's Cure (afflictions.h), a church's or temple's Heal and Donate
 //    (the building's prices, temple.h), a bathhouse's steam bath (bathhouse.h), a training hall master's Train tile
 //    (plan training-hall), the ranks they train (plan rank-trainers), a guild's membership (knowledge.h), Hire (plan

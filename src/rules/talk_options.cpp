@@ -203,13 +203,13 @@ void addQuests(
 
 // The shop's: Buy food, a room (plan tavern-bed), Trade.
 void addTrade(std::vector<TalkOption>& options, const ShopRow& shop, const Party& party) {
-	if (shop.meal > 0) {
-		const bool wanted = mealsMissing(shop, party) > 0; // plan tavern-food-days
+	if (shop.fillPrice > 0) {
+		const bool wanted = daysMissing(shop, party) > 0; // plan tavern-food-days
 		const bool payable = party.gold >= foodPrice(shop, party);
 		TalkOption tile =
 			paidTile(TalkOption::Kind::Food, {}, foodTitle(shop, party), wanted && payable, wanted && !payable);
 		if (wanted && !payable)
-			tile.redFrom = tile.title.rfind(": ") + 2; // "28 gold"
+			tile.redFrom = tile.title.rfind(" for ") + 5; // "3 coins"
 		options.push_back(std::move(tile));
 	}
 	if (shop.bed > 0) {

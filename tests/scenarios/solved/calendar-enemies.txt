@@ -8,6 +8,6 @@ wait 1
 expect screen == rest
 click 43.2 65.5
 wait 4s
-expect food == 12
+expect food == 5
 expect clock < 1201
 shot refused

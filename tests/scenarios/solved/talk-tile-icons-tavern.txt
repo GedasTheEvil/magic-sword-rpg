@@ -1,9 +1,10 @@
 # Plan talk-tile-icons: the tavern. Eitvilas's lessons with a coin; known; bought, then too dear; his quest's scroll;
-# Rimgailė's meal too dear.
+# Rimgailė's food too dear.
 map pagirys
 at 242.96 263.49
 face 325
-gold 505
+gold 504
+food 0
 award 2 cartography
 wait 5
 key F
@@ -24,7 +25,7 @@ key 1
 wait 2
 tile cartography
 wait 2
-expect gold == 5
+expect gold == 4
 shot learned
 tile rimgaile
 wait 2

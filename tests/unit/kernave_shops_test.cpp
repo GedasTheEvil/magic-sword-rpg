@@ -77,7 +77,7 @@ TEST_CASE("kernave-shops: the inn, the market house and the smithy each have a d
 }
 
 TEST_CASE("kernave-shops: a town's shelves, more and a step better than Laumkiemis'") {
-	CHECK(shop("aldona").meal > shop("rimgaile").meal);
+	CHECK(shop("aldona").fillPrice > shop("rimgaile").fillPrice);
 	CHECK(shop("aldona").bed > shop("rimgaile").bed); // plan tavern-bed
 	const ShopRow& town = shop("kestas");
 	const ShopRow& village = shop("tautvydas");

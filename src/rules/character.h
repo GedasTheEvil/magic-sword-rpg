@@ -88,8 +88,8 @@ struct Character {
 	[[nodiscard]] const SkillLevel& baseSkill(Skill s) const { return skills[static_cast<size_t>(s)]; }
 };
 
-// A new party's food (plan calendar): a few rests (rest.h: a meal a character each).
-constexpr int START_FOOD = 12;
+// A new party's food in days (plan calendar, plan food-as-days): a few rests (rest.h).
+constexpr int START_FOOD = 5;
 // A new party's purse (plan knowledge-per-person, the user 2026-12-17): enough for one tongue.
 constexpr int START_GOLD = 200;
 
@@ -117,7 +117,7 @@ struct SettledAt {
 	std::string map;
 	float x = 0.f, z = 0.f;
 };
-// What the hired ones save the party (applyHelp): meals a rest, days a journey on foot.
+// What the hired ones save the party (applyHelp): food a rest, days a journey on foot.
 struct HiredHelp {
 	int meals = 0, days = 0;
 };
@@ -125,7 +125,7 @@ struct HiredHelp {
 struct Party {
 	std::array<Character, PARTY_SIZE> members;
 	int gold = 0; // the purse, one for the party (a new one: START_GOLD)
-	int food = START_FOOD; // meals, one store for the party (plan calendar): a rest eats them
+	int food = START_FOOD; // days, one store for the party (plan food-as-days): a rest and a day on foot eat it
 	std::map<std::string, QuestProgress> quests; // by quests.tsv id: the ones given or with a goal met
 	// What the party bought from each shop (plan village-shops): by shops.tsv id, then item id, how many; the stock
 	// less this is what is left, until the shop's next lot (restock, shops.h).

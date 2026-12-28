@@ -28,15 +28,23 @@ const char* restButtonName(RestButton button) {
 	return "Leave";
 }
 
-int restFood(const Party& party) {
-	const auto eaters = static_cast<int>(std::ranges::count_if(party.members, eats));
-	return std::max(std::min(eaters, 1), eaters - party.help.meals);
+RestPlace restPlace(const MapHeader& header, bool indoor, const std::function<bool(const std::string&)>& questDone) {
+	if (indoor)
+		return RestPlace::Indoor;
+	const HeaderValue& hostile = header.hostile;
+	const bool cleared = !hostile.value.empty() && questDone(hostile.value);
+	return hostile.line != 0 && !cleared ? RestPlace::Hostile : RestPlace::Normal;
 }
 
-RestCheck canRest(const Party& party, bool enemiesNear) {
+int restFood(const Party& party, RestPlace place) {
+	const int food = place == RestPlace::Indoor ? 3 : place == RestPlace::Hostile ? 2 : 1;
+	return std::max(1, food - party.help.meals);
+}
+
+RestCheck canRest(const Party& party, RestPlace place, bool enemiesNear) {
 	if (enemiesNear)
 		return RestCheck::Enemies;
-	return party.food < restFood(party) ? RestCheck::Food : RestCheck::Ok;
+	return party.food < restFood(party, place) ? RestCheck::Food : RestCheck::Ok;
 }
 
 RestCheck canWait(bool enemiesNear) { return enemiesNear ? RestCheck::Enemies : RestCheck::Ok; }
@@ -53,7 +61,7 @@ std::string restRefusal(RestCheck check) {
 	return {};
 }
 
-void eatForRest(Party& party) { party.food = std::max(0, party.food - restFood(party)); }
+void eatForRest(Party& party, RestPlace place) { party.food = std::max(0, party.food - restFood(party, place)); }
 
 void rested(Party& party) {
 	for (Character& c : party.members) {
@@ -77,16 +85,16 @@ double bedMinutes(double minutes) {
 	return dawn > REST_MINUTES && dawn <= LATEST ? dawn : REST_MINUTES;
 }
 
-RestCheck RestRun::start(RestButton button, Party& party, double minutes, bool enemiesNear) {
+RestCheck RestRun::start(RestButton button, Party& party, RestPlace place, double minutes, bool enemiesNear) {
 	if (running() || button == RestButton::Leave)
 		return RestCheck::Ok;
-	const RestCheck check = button == RestButton::Rest ? canRest(party, enemiesNear) : canWait(enemiesNear);
+	const RestCheck check = button == RestButton::Rest ? canRest(party, place, enemiesNear) : canWait(enemiesNear);
 	if (check != RestCheck::Ok)
 		return check;
 	what = button;
 	switch (button) {
 	case RestButton::Rest:
-		eatForRest(party);
+		eatForRest(party, place);
 		left = REST_MINUTES;
 		break;
 	case RestButton::WaitHour:

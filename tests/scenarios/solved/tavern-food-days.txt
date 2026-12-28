@@ -1,11 +1,11 @@
-# Plan tavern-food-days: Rimgailė's tavern fills the food up to 5 days for the missing meals alone; full, the tile is
+# Plan tavern-food-days: Rimgailė's tavern fills the food up to 7 days for the missing days alone; full, the tile is
 # greyed; after a rest only the eaten day is asked for.
 map pagirys
 at 242.96 263.49
 face 325
 size 1280x720
 time 10:00
-food 6
+food 2
 gold 100
 wait 5
 key F
@@ -17,8 +17,8 @@ expect npc == rimgaile
 shot missing
 tile food
 wait 2
-expect food == 20
-expect gold == 72
+expect food == 7
+expect gold == 96
 shot full
 key Escape
 wait 2
@@ -28,7 +28,7 @@ wait 2
 expect screen == rest
 click 43.2 65.5
 wait 4s
-expect food == 16
+expect food == 6
 key Escape
 wait 2
 expect screen == game
@@ -38,6 +38,6 @@ tile rimgaile
 wait 2
 tile food
 wait 2
-expect food == 20
-expect gold == 64
+expect food == 7
+expect gold == 95
 shot again

@@ -1,4 +1,4 @@
-# Plan tavern-bed: Rimgaile's room in Laumkiemis: 5 gold, no meal eaten, 8 hours on the clock; a second night too dear.
+# Plan tavern-bed: Rimgaile's room in Laumkiemis: 5 gold, no food eaten, 8 hours on the clock; a second night too dear.
 map pagirys
 at 242.96 263.49
 face 325

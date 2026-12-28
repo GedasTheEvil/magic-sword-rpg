@@ -1,0 +1,8 @@
+# Play-test of plan food-as-days: at Medvėgalis' east edge on the road to Kernavė (7 days), 7 food, no hirelings. Walk
+# east over the edge (W): the prompt says 7 days and 7 food; travel arrives with 0, nobody weak.
+map medvegalis
+at 500 256
+face 270
+time 10:00
+weather clear
+food 7

@@ -1,0 +1,8 @@
+# Play-test of plan food-as-days: at Rimgailė's tavern in Laumkiemis, no food. F, Rimgailė: "Buy 7 days of food for 5
+# coins"; bought, Escape, R, Rest: 1 less.
+map pagirys
+at 242.96 263.49
+face 325
+time 10:00
+gold 100
+food 0

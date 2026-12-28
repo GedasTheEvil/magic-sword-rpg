@@ -11,7 +11,7 @@
 // The rows of shops.tsv and hirelings.tsv (party_tables.h).
 
 // A shop (plan village-shops, design.md Trade): shops.tsv's row. Its keeper (an npcs.tsv row) shows a Trade tile (its
-// wares, buying, identifying) and a Buy food tile (a meal price) beside their topics (src/rules/shops.h).
+// wares, buying, identifying) and a Buy food tile (with a fill_price) beside their topics (src/rules/shops.h).
 struct ShopRow {
 	std::string id;
 	std::string keeper; // an npcs.tsv row
@@ -22,8 +22,9 @@ struct ShopRow {
 	int repair = 0; // percent of an item's value to mend it (plan repair-skill); 0: it does not
 	std::array<bool, ITEM_KINDS> mends{}; // by ItemKind: the kinds it mends; none listed: the kinds it buys
 	int enchanted = 0; // enchanted pieces beside the stock, rolled on its worn items (plan magic-shop)
-	int meal = 0; // gold a meal (the tavern); 0: it sells no food
-	int days = 0; // Buy food fills the party's food up to so many days (plan tavern-food-days); above 0 with a meal
+	int fillPrice = 0; // gold for the whole fill of `days` (the tavern, plan food-as-days); 0: it sells no food
+	int days =
+		0; // Buy food fills the party's food up to so many days (plan tavern-food-days); above 0 with a fillPrice
 	int bed = 0; // gold for the party's night (plan tavern-bed); 0: no beds
 	Rank rank = Rank::Normal; // a guild's highest (plan kernave-guilds): no spell above it is sold or taught
 	std::string guild; // a guild's shop (plan magic-guilds): the membership (a guild award) a buyer needs; empty: none
@@ -39,7 +40,7 @@ struct HirelingRow {
 	std::vector<std::pair<Skill, int>> skills; // levels added to every member's
 	std::string spell; // a healing spell they cast once a day; empty: none
 	SkillLevel casts; // at this
-	int meals = 0, days = 0; // fewer a rest, fewer a journey on foot
+	int meals = 0, days = 0; // less food a rest, fewer days a journey on foot
 	std::string text; // what they do, a sentence
 	int line = 0;
 };

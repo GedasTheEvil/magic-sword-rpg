@@ -42,43 +42,43 @@ std::vector<std::string> buildingErrors(const std::string& rows) {
 
 } // namespace
 
-TEST_CASE("coach: a day on foot eats what a rest eats; the days pass on the clock") {
+TEST_CASE("coach: a day on foot eats 1 food; the days pass on the clock") {
 	Party p;
-	p.food = 25;
-	CHECK(roadFood(p, 5) == 20);
-	CHECK(travelQuestion(p, "Kernavė", 5) == "Travel to Kernavė? It takes 5 days and 20 food.");
-	CHECK(travelQuestion(p, "Test north", 1) == "Travel to Test north? It takes 1 day and 4 food.");
+	p.food = 7;
+	CHECK(travelQuestion(p, "Kernavė", 5) == "Travel to Kernavė? It takes 5 days and 5 food.");
+	CHECK(travelQuestion(p, "Test north", 1) == "Travel to Test north? It takes 1 day and 1 food.");
 	GameTime time;
 	const int day = time.day();
 	CHECK(makeJourney(p, time, onFoot(5)) == "5 days on the road");
 	CHECK(time.day() == day + 5);
-	CHECK(p.food == 5);
+	CHECK(p.food == 2);
 	CHECK(std::ranges::none_of(p.members, weak));
-
-	set(p.members[3], Condition::Dead); // the dead do not eat
-	CHECK(roadFood(p, 5) == 15);
 }
 
-TEST_CASE("coach: exactly enough food arrives fit; short of it the food is gone and those who eat are weak") {
-	Party p;
-	p.food = 20;
-	GameTime time;
-	makeJourney(p, time, onFoot(5));
-	CHECK(p.food == 0);
-	CHECK(std::ranges::none_of(p.members, weak));
+TEST_CASE("food-as-days: 7 food on a road of 7 days arrives with none, nobody weak; 6 is short, the dead or not") {
+	for (const bool dead : {false, true}) {
+		CAPTURE(dead);
+		Party p;
+		if (dead)
+			set(p.members[3], Condition::Dead);
+		GameTime time;
+		p.food = 7;
+		CHECK(makeJourney(p, time, onFoot(7)) == "7 days on the road");
+		CHECK(p.food == 0);
+		CHECK(std::ranges::none_of(p.members, weak));
 
-	p.food = 14;
-	set(p.members[3], Condition::Dead);
-	CHECK(
-		travelQuestion(p, "Kernavė", 5) ==
-		"Travel to Kernavė? It takes 5 days and 15 food. You have 14: the party will arrive weak."
-	);
-	CHECK(makeJourney(p, time, onFoot(5)) == "5 days on the road, the food ran out: the party is weak");
-	CHECK(p.food == 0);
-	CHECK(weak(p.members[0]));
-	CHECK(weak(p.members[2]));
-	CHECK_FALSE(weak(p.members[3]));
-	CHECK(p.members[0].conditionSince[static_cast<size_t>(Condition::Weak)] == doctest::Approx(time.minutes));
+		p.food = 6;
+		CHECK(
+			travelQuestion(p, "Kernavė", 7) ==
+			"Travel to Kernavė? It takes 7 days and 7 food. You have 6: the party will arrive weak."
+		);
+		CHECK(makeJourney(p, time, onFoot(7)) == "7 days on the road, the food ran out: the party is weak");
+		CHECK(p.food == 0);
+		CHECK(weak(p.members[0]));
+		CHECK(weak(p.members[2]));
+		CHECK(weak(p.members[3]) != dead);
+		CHECK(p.members[0].conditionSince[static_cast<size_t>(Condition::Weak)] == doctest::Approx(time.minutes));
+	}
 }
 
 TEST_CASE("coach: a door or a wake is no journey: nothing eaten, no time") {

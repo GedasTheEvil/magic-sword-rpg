@@ -3,12 +3,14 @@
 
 #include "character.h"
 #include "../world/calendar.h"
+#include "../world/map_lines.h"
 #include <cstdint>
+#include <functional>
 #include <string>
 #include <vector>
 
 // Rest and wait (plan calendar, design.md Time): the rest screen (key R or a click on the sundial) rests the party 8
-// hours, health and mana back, for a meal a character; with the knowledge calendar it also waits an hour or until
+// hours, health and mana back, for food by the place; with the knowledge calendar it also waits an hour or until
 // dawn, for nothing. Neither with an enemy near. GL-free; tests/unit/rest_test.cpp.
 
 constexpr int REST_MINUTES = 8 * 60;
@@ -24,19 +26,24 @@ enum class RestButton : std::uint8_t { Rest, WaitHour, WaitDawn, Leave };
 
 // Whether the character eats and sleeps: not dead or stoned.
 [[nodiscard]] bool eats(const Character& c);
-// The meals a rest eats: one for each character who eats, a hired cook's fewer (plan hirelings), at least one.
-[[nodiscard]] int restFood(const Party& party);
+// Where the party rests (plan food-as-days): a normal region, a hostile one (its `hostile` line), an indoor map.
+enum class RestPlace : std::uint8_t { Normal, Hostile, Indoor };
+// The loaded map's place. `questDone`: whether a quest is done; `hostile until QUEST` is normal from then on.
+[[nodiscard]] RestPlace
+restPlace(const MapHeader& header, bool indoor, const std::function<bool(const std::string&)>& questDone);
+// The food a rest there eats: 1, 2 or 3 days of it, whoever eats; a hired cook's less (plan hirelings), never below 1.
+[[nodiscard]] int restFood(const Party& party, RestPlace place);
 
 enum class RestCheck : std::uint8_t { Ok, Food, Enemies };
 // Whether the party can rest now: no enemy near, restFood in store.
-[[nodiscard]] RestCheck canRest(const Party& party, bool enemiesNear);
+[[nodiscard]] RestCheck canRest(const Party& party, RestPlace place, bool enemiesNear);
 // Whether it can wait: no enemy near.
 [[nodiscard]] RestCheck canWait(bool enemiesNear);
 // Why not: "Not enough food.", "There are enemies nearby."; empty for Ok.
 [[nodiscard]] std::string restRefusal(RestCheck check);
 
-// The meals of a rest leave the store (canRest said Ok); at its end, rested() heals.
-void eatForRest(Party& party);
+// The food of a rest leaves the store (canRest said Ok); at its end, rested() heals.
+void eatForRest(Party& party, RestPlace place);
 // After 8 hours' sleep (MM's): every character not dead or stoned back to full health and mana; weak and afraid go,
 // unconscious with the health back. Poisoned, diseased, cursed, insane and paralysed stay (their cures: temple.h,
 // afflictions.h); the diseased get no health, only awake (plan party-conditions).
@@ -52,9 +59,9 @@ struct RestRun {
 	double left = 0.0;
 
 	[[nodiscard]] bool running() const { return left > 0.0; }
-	// Starts `button`'s run at the clock's `minutes` if canRest (a rest: its meals eaten) or canWait allows it; what
+	// Starts `button`'s run at the clock's `minutes` if canRest (a rest: its food eaten) or canWait allows it; what
 	// they said. Leave, or a run already under way: Ok, nothing starts.
-	RestCheck start(RestButton button, Party& party, double minutes, bool enemiesNear);
+	RestCheck start(RestButton button, Party& party, RestPlace place, double minutes, bool enemiesNear);
 	// Passes at most `minutes` of the run onto `clock`; at the end of a rest the party is rested(). True when the run
 	// ended in this call.
 	bool pass(double minutes, double& clock, Party& party);

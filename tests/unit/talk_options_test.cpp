@@ -201,7 +201,7 @@ TEST_CASE("talk options: a tavern's Buy food tile; no talk file, nobody to talk 
 	CHECK(food[1].kind == Kind::Bed); // plan tavern-bed
 	CHECK(food[1].title == "Rent a room for 5");
 	CHECK_FALSE(food[1].enabled); // an empty purse
-	CHECK_FALSE(std::ranges::contains(kinds(options), Kind::Trade)); // she sells nothing but meals
+	CHECK_FALSE(std::ranges::contains(kinds(options), Kind::Trade)); // she sells nothing but food
 
 	const Talker silent{&npc("zieda"), nullptr, shopOf(partyTables(), "zieda")};
 	CHECK(talkOptions(silent, p, tables(), partyTables()) == std::vector<TalkOption>{{Kind::Leave, {}, "Leave"}});
@@ -300,12 +300,12 @@ TEST_CASE("act: a topic says its text, a quest goes a step on, Learn teaches, Tr
 	const Talker tavern = talker("rimgaile");
 	const TalkAct meal = take(tileOf(tavern, p, Kind::Food), tavern, p);
 	CHECK(meal.then == TalkAct::Then::Stay);
-	CHECK(p.food == 5 * restFood(p)); // filled up to her days (plan tavern-food-days)
+	CHECK(p.food == 7); // filled up to her days (plan tavern-food-days)
 	CHECK(meal.message.starts_with("Bought "));
 	CHECK(meal.minutes == 0.0);
 	const TalkAct full = take(tileOf(tavern, p, Kind::Food), tavern, p); // greyed: nothing
 	CHECK(full.message.empty());
-	CHECK(p.food == 5 * restFood(p));
+	CHECK(p.food == 7);
 
 	const int fed = p.food, gold = p.gold; // plan tavern-bed
 	p.members[0].health = 1;

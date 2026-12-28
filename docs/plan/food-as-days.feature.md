@@ -1,6 +1,6 @@
 # Food counts days, a rest costs by the place
 
-Status: draft 2026-12-28, size M, needs nothing first.
+Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs nothing first.
 
 ## Idea
 
@@ -30,13 +30,19 @@ Today food is meals: a rest or a day on foot eats one for each member not dead o
 
 * Too little food for the place's rest: refused, as now ("Not enough food.").
 * Taverns fill up to: Laumkiemis 7 (was 5); Kernavė, Ritterburg, Belozersk and Medvėgalis 10 (were 7).
+* The price of a tavern's full fill (the user, 2026-12-28, after the draft: food is cheap): Laumkiemis 7 days for 5
+  coins. The agent's choice, open to change: Kernavė, Ritterburg and Belozersk 10 days for 10, Medvėgalis 10 days for 7.
+  A partial fill costs its share, rounded up: ceil(price x days missing / days), at least 1 when a day is missing,
+  0 when none is.
+* The tile reads "Buy 7 days of food for 5 coins", the days and the price of what is bought (3 food in Laumkiemis: "Buy
+  4 days of food for 3 coins"; 6 food: "Buy 1 day of food for 1 coin"). "Bought 4 days of food for 3 coins", "Not enough
+  gold: 4 days of food cost 3". Nothing missing: "You have food enough". Other tiles keep "gold".
 * A tavern's room, the coach and waiting: no food, as now.
 
 The agent's choices, open to change:
 
 * The cook: a rest eats 1 less, never below 1. So it helps in hostile maps and dungeons, not in towns or on the road.
 * A new party has 5 food (12 meals were 3 days; a dungeon rest now takes 3).
-* The price is a day's: today's meal price x 4 (8 gold in Laumkiemis and Medvėgalis, 12 in the others), so a day for four costs as now.
 
 ## Plan
 
@@ -47,10 +53,10 @@ The agent's choices, open to change:
 * `src/rules/rest.*`: `restFood(party, place)` with an enum of the three places, less the cook's, never below 1; `canRest`, `eatForRest` and
   the rest run take the place. The place comes from the loaded map, asked in one function.
 * `src/rules/travel.*`: `roadFood` is the days (after the guide's `roadDays`). Prompt: "Travel to Kernavė? It takes 5 days and 5 food."
-* `src/rules/shops.*`: `mealsMissing` becomes `daysMissing` = the tavern's days - food. Messages: "Bought 4 days of food for 32 gold", "Not
-  enough gold: 4 days of food cost 32". The tile's "Food for 7 days: 32 gold" stays (the price of the missing days).
-* `shops.tsv`: `days` 7 for `rimgaile`, 10 for `aldona`, `kunigunde`, `lyubava`, `ringaile`. `meal` becomes gold a day (rename the column if cheap). `hirelings.tsv`: the cook's `meals` 2 becomes 1, its text "A rest eats
-  1 food less, never below 1."
+* `src/rules/shops.*`: `mealsMissing` becomes `daysMissing` = the tavern's days - food. Messages and tile as in Rule.
+* `shops.tsv`: `days` 7 for `rimgaile`, 10 for `aldona`, `kunigunde`, `lyubava`, `ringaile`. `meal` becomes
+  `fill_price`, the price of the full fill: 5, 10, 10, 10, 7. `hirelings.tsv`: the cook's `meals` 2 becomes 1, its text
+  "A rest eats 1 food less, never below 1."
 * `START_FOOD` 5. Bar info box: "Food: 5 days" ("1 day"). Rest screen: "Food: 5 (a rest here eats 2)".
 * Saves: nothing converted. The tag `food` stays, so an old save loads and its number is read as days. No new version.
 * Scenarios: `food N` and `expect food` are days now. Fix the numbers in the scripts that rest, walk or buy (`grep -rnE "^food|expect food"
@@ -60,12 +66,12 @@ The agent's choices, open to change:
   hostile, the other regions normal. The fill and its price. Existing ones: `rest_test`, `travel_test`, `shops_test`, `hirelings_test`,
   `talk_options_test`, `talk_tile_icons_test`.
 * Docs: design.md (Maps, Trade, Time, Hired help), glossary.md (food, road food, rest, travel prompt, counts; new: hostile map), testing.md.
-* [tavern-food-days](solved/tavern-food-days.feature.md) may still wait for its play-test: update its play script and `## Play-test` numbers.
 
 ## Play-test
 
-`tests/play/food-as-days.txt`, at Medvėgalis' edge to Kernavė (7 days), 7 food, no hirelings; a second start in the bat cave and a third
-in Vilkakalnis (`tests/play/food-as-days.<variant>.txt`), 7 food each, no enemy near.
-
-* Edge: the bar shows 7. The prompt says 7 days and 7 food, no warning. Travel: 0 food, nobody weak.
-* Bat cave: rest (R): 7 goes to 4. Vilkakalnis: 7 goes to 5. A town: 1 less.
+* `bin/game --play tests/play/food-as-days.txt` (Medvėgalis' edge to Kernavė, 7 food): the bar shows 7; the prompt says
+  7 days and 7 food, no warning; travel: 0 food, nobody weak.
+* `bin/game --play tests/play/food-as-days.cave.txt` (bat cave): R, Rest: 7 goes to 4.
+* `bin/game --play tests/play/food-as-days.vilkakalnis.txt`: R, Rest: 7 goes to 5.
+* `bin/game --play tests/play/food-as-days.tavern.txt` (Laumkiemis' tavern, no food): Rimgailė: "Buy 7 days of food
+  for 5 coins"; then R, Rest in the village: 1 less.

@@ -155,7 +155,7 @@ mark. Both speak the Olden tongue.
 the church (Father Gerold, Germanic and Latin; heals 50, donation 50, teaches what a church does), and in the square's and
 the main street's houses four traders who speak Germanic and the Olden tongue: Ambrosius the scrivener (a spell book of
 every normal spell of the elemental and self schools, two of each, and of every expert and master one, one of each, to anyone: the Order keeps no guilds; a book still
-needs the school's skill, letters and Latin), Kunigunde's inn the Crossed Keys (meal 3, bed 8, disarm traps), the
+needs the school's skill, letters and Latin), Kunigunde's inn the Crossed Keys (food 10 gold for 10 days, bed 8, disarm traps), the
 merchant Dieter (potions, clothes, jewellery, prayer books; identify item), the armourer Reinhold (crossbows, plate, the
 knight's plate, mail hauberks; repairs and buys armour and bows; teaches crossbow, heavy armour and shield, the
 only teacher of the three). None rests on the seventh day, as no shop does.
@@ -676,7 +676,7 @@ open to change). `hirelings.tsv`: a profession's fee, share and work; a person w
 
 | Profession | Fee | Share | Work |
 | --- | --- | --- | --- |
-| cook | 150 | 2% | a rest eats 2 meals less |
+| cook | 150 | 2% | a rest eats 1 food less, never below 1 |
 | guide | 250 | 3% | a journey on foot takes 2 days less |
 | craftsman | 250 | 3% | Repair +5 |
 | scholar | 300 | 4% | Identify item +5, Learning +1 |
@@ -688,7 +688,7 @@ open to change). `hirelings.tsv`: a profession's fee, share and work; a person w
 * **Pay:** the fee once, then the share of the gold found on corpses, both slots' added, rounded up, never over half.
   Quest rewards and sales pay no share. The message line names it: "7 gold from the Rat, 1 of it to the hired help".
 * **Work:** a skill's levels go to all four, also to one who does not know the skill (at normal rank). Two of a
-  profession add up. A rest never eats less than one meal, a journey never takes less than a day; a coach keeps its
+  profession add up. A rest never eats less than 1 food, a journey never takes less than a day; a coach keeps its
   time.
 * **The bar:** their portraits, smaller, left of the party's; in a 4:3 window above the bar's left end, hidden while a
   screen is open. A click: the healer heals (greyed until the next day), another says what they do. A right-click asks
@@ -1153,6 +1153,7 @@ into typed structs with line-numbered errors. No JSON, no TOML. A map is a direc
 ```
 region riverdale
 wake riverdale                            # where the party wakes after it went down
+hostile until old_fort                    # a rest here eats 2 food until the quest is done
 heights heights.png scale 0.05 base -10   # metres per grey step, height of grey 0
 surfaces surfaces.png
 surface 0 grass
@@ -1172,7 +1173,9 @@ entrance); without one, at this map's own start. An indoor map without a `factio
 takes the one of the region its first `exit` leads to; `none` as the value says none and stops that (a house with no
 birdsong). The checker wants a `wake` map that is there; the faction must be a factions.tsv id; the `music`
 track a file in `media/sounds/music/`; the ambience `nature` for a region, a file in `media/sounds/nature/` for an indoor
-map (`checkAmbience`). In the game every map has a `MapCommon` (`src/game/world_scene.h`: its name, header, decor boxes and looks),
+map (`checkAmbience`). A region's alone:
+`hostile [until QUEST]` (plan food-as-days): a rest there eats 2 food, from the quest's end 1; without `until` always.
+An unknown quest is a map error; an indoor map takes no such line (a rest there eats 3). In the game every map has a `MapCommon` (`src/game/world_scene.h`: its name, header, decor boxes and looks),
 `common(world)`.
 
 **Outdoor regions.** A heightmap (16-bit grey PNG) and a surface map (indexed PNG, one surface kind per cell, its
@@ -1328,9 +1331,9 @@ nearest place is 5 days away on foot, 1 or 2 only by coach: that is the coach's 
 coach; Kernavė - Medvėgalis 7 on foot, 2 by coach (the user, 2026-12-22; plan
 [coach-medvegalis](plan/solved/coach-medvegalis.feature.md)). Every coach from Kernavė costs 20 gold a day (the user, the same day and
 plan: Pagirys 20, Medvėgalis 40); Kernavė - Ritterburg 7 on foot, 2 by coach, 40 gold (plan order-town); Kernavė - Belozersk
-the same (plan [slavic-town](plan/solved/slavic-town.feature.md)). Walking costs food: each day eats what a rest eats (a meal
-a character not dead or stoned), the prompt says so ("Travel to Kernavė? It takes 5 days and 20 food."). Short of
-it (the agent's choice): never refused; the prompt warns, the food goes to 0 and everyone who eats arrives weak. A
+the same (plan [slavic-town](plan/solved/slavic-town.feature.md)). Walking costs food: each day eats 1 (plan food-as-days), the
+prompt says so ("Travel to Kernavė? It takes 5 days and 5 food."). Short of it (the agent's choice): never refused; the
+prompt warns, the food goes to 0 and everyone who eats arrives weak. A
 stable's coach rides from stable to stable, for gold (from Laumkiemis 30 the party, from Medvėgalis 40), with no food
 and no danger on the road (once there is any).
 
@@ -1906,7 +1909,7 @@ the Balts' (the party's own is Vilkakalnis).
 
 **What it does.** Prices: 1 % a point, at most 25 %, on buying, selling, repairs and a new skill's fee, on top of the
 haggle and the tongue's 30 %; a shop never buys for more than it asks. Everything with a fixed price stays (a rank
-trainer, healing, donations, identifying, meals, beds, a guild's fee). At Hated the faction's walkers and guards attack on
+trainer, healing, donations, identifying, food, beds, a guild's fee). At Hated the faction's walkers and guards attack on
 sight; keepers behind a door still serve. They calm on the party's next arrival once it is Hated no more, but a
 village the party attacked stays hostile (Combat, Monsters' temper).
 
@@ -1918,14 +1921,14 @@ when it moves: "Reputation with the Balts falls: Unfriendly".
 Plan [village-shops](plan/solved/village-shops.feature.md) (2026-12-17; the agent's choices, open to change).
 `content/tables/shops.tsv`: a row per shop, its keeper (an npcs.tsv person, one shop each), its stock (`ITEM N...`, whole
 again each First Day: Restocking, below), the item kinds it buys and identifies (the files of items/), its identify fee and
-its meal price. On the building screen the keeper has a **Trade** button; it opens the shop's page (plan building-screen):
+its fill price. On the building screen the keeper has a **Trade** button; it opens the shop's page (plan building-screen):
 the action bar shows Buy, Sell, Identify (with a fee), Repair, those the shop has, Back and Leave; a field over the picture
 holds a grid in the inventory's cells. Buy: the wares on the shelf (16 x 9 cells; more than fit lie on a next shelf: Buy again or the wheel, the heading says so), one picture per item with its
 count, the pointed one's price and stock in the heading; a click buys one into the selected character's grid
 (identified: the keeper says what it is), refused without the gold, the room or the stock. Sell and Identify: the
 selected character's pack (14 x 9, the doll's items stay on); what the shop does not buy (or cannot identify) is dim; a
 click sells it for its price, or identifies it for the fee. 1 to 4 or a click on a party bar portrait picks who trades.
-Escape goes back to the talk. A keeper with a meal price sells food (below). The message line says each trade or why not ("Not enough gold: the Sword costs 100", "No room in Egle's pack
+Escape goes back to the talk. A keeper with a fill price sells food (below). The message line says each trade or why not ("Not enough gold: the Sword costs 100", "No room in Egle's pack
 for the Sword", "Tautvydas does not buy the Healing potion").
 
 Prices: a shop asks the item's value and pays 30 % of it (`itemValue`; an unidentified one its base row's value alone,
@@ -1934,7 +1937,7 @@ factor, normal 1, expert 2, master 3, as Identify item's) up to 30 takes that ma
 many to the share; grandmaster the full 30 (buys at 70 %, sells at 60 %: never a profit). The first map's: the smith
 Tautvydas (weapons and armour; buys and identifies melee, ranged and armour for 20 gold), the herb woman Žieda (healing
 potions, antidotes and three herbs; buys and identifies potions and reagents for 10), the tavern keeper Rimgailė (food,
-2 gold a meal). Without a shared tongue with the keeper the prices are 30 % worse ([Party](#party), Knowledge; plan
+5 gold for 7 days). Without a shared tongue with the keeper the prices are 30 % worse ([Party](#party), Knowledge; plan
 [languages](plan/solved/languages.feature.md)); the party's [reputation](#reputation) moves them up to 25 % either way. Kernavė's (plan kernave-districts; the agent's choice): the Germanic
 merchant Wendel (swords, maces, helmets, shields, plate, jewellery, prayer books, the master's spell books; buys and identifies those kinds for 25 gold)
 and the Slavic fur trader Radko (sable furs at 80 gold, a gift for plan
@@ -1942,37 +1945,38 @@ and the Slavic fur trader Radko (sable furs at 80 gold, a gift for plan
 ranged and misc for 20). The smith and the herb woman mend broken items for 20 % of their value (a
 Repair tile; plan [repair-skill](plan/solved/repair-skill.feature.md)): the smith weapons and armour, the herb
 woman rings and amulets. Kernavė's Baltic trades (plan
-[kernave-shops](plan/solved/kernave-shops.feature.md); the agent's choice): the innkeeper Aldona (food, 3 gold a
-meal), the trader Saulius (healing and mana potions, antidotes, bottles, cloaks, boots, belts, rings, an amulet,
+[kernave-shops](plan/solved/kernave-shops.feature.md); the agent's choice): the innkeeper Aldona (food, 10 gold for 10 days), the trader Saulius (healing and mana potions, antidotes, bottles, cloaks, boots, belts, rings, an amulet,
 knives; buys and identifies all but books, runes and scrolls for 20) and the smith Kęstas (more of the
 village smith's arms and armour, a composite bow and plate; buys and identifies melee, ranged and armour, repairs at
 20 %). Medvėgalis' (plan [pagan-shops](plan/solved/pagan-shops.feature.md); the agent's choice),
-a village's: the tavern keeper Ringailė (food, 2 gold a meal; a bed, 5), the trader Rimtautas, who speaks the Olden tongue too
+a village's: the tavern keeper Ringailė (food, 7 gold for 10 days; a bed, 5), the trader Rimtautas, who speaks the Olden tongue too
 (healing potions, antidotes, bottles, herbs, cloaks, boots, belts, knives, a ring; buys and identifies all but
 books, runes and scrolls for 20), the smith Gailius (the village smith's kind of arms and leather, no plate; repairs at
 20 %) and Visvaldas of the Guild of Earth (below). Belozersk's (plan
 [slavic-shops](plan/solved/slavic-shops.feature.md); the agent's choice): the trader Zavid (sable furs 80 gold, fox furs 30,
 beeswax 12, honey 8, potions, antidotes, bottles, cloaks, boots, belts, knives; buys and identifies all but books,
 runes and scrolls for 20), the smith Kuzma (Kernavė's kind of arms, a composite bow, leather and fur armour, a mail
-hauberk, no plate or crossbow; repairs at 20 %) and the tavern keeper Lyubava (food, 3 gold a meal; a bed, 8).
+hauberk, no plate or crossbow; repairs at 20 %) and the tavern keeper Lyubava (food, 10 gold for 10 days; a bed, 8).
 
 Restocking (plan [quest-goods-sold-out](plan/solved/quest-goods-sold-out.bug.md), 2026-12-24; after MM's, confirmed by the user, 2026-12-26): on each First Day every shop has
 its whole stock again, and other enchanted pieces. The shelf changes when Trade is taken; what the party sold is not put
 on it. So nothing a quest needs from a shop runs out for longer than a week.
 
-Food (the user, 2026-12-26; plan tavern-food-days; the numbers are the agent's, approved): a tavern has a number of
-`days`. Buy food fills the party's food **up to** that many days, a day being the meals a rest eats ([Time](#time)), and
-never stacks: "Food for 5 days: 28 gold" is the price of the missing meals alone. A party with as much or more sees the tile
-greyed, "You have food enough", and keeps what it has. Too little gold for the whole fill: refused, no part is sold. A meal's price
-is fixed: no haggling, tongue or reputation moves it. Laumkiemis' tavern fills up to 5 days; the towns' inns (Kernavė,
-Ritterburg, Belozersk) and the tavern at Medvėgalis to 7. No tavern has fewer days than the longest road on foot out of
-its region takes (a unit test): that is why Medvėgalis, a village's, has 7.
+Food (the user, 2026-12-26 and 2026-12-28; plans tavern-food-days, food-as-days): a tavern has a number of `days`
+and a `fill_price`, the gold for filling the party's food from 0 up to them. Buy food fills it **up to** that many days
+and never stacks: "Buy 4 days of food for 3 coins" is the days missing and their price, their share of the fill price
+rounded up (at least 1 coin). A party with as much or more sees the tile greyed, "You have food enough", and keeps what
+it has. Too little gold for the whole fill: refused, no part is sold. The price is fixed: no haggling, tongue or
+reputation moves it. Laumkiemis' tavern fills 7 days for 5 coins (the user: food is cheap). The others are the agent's
+choice, open to change: Kernavė, Ritterburg and Belozersk 10 days for 10, Medvėgalis 10 days for 7. The tile and its
+messages say coins; the rest of the game says gold. No tavern has fewer days than the longest road on foot out of its
+region takes (a unit test).
 
 A keeper with a `bed` price has a **Rent a room for N** tile after Buy food (plan
 [tavern-bed](plan/solved/tavern-bed.feature.md); the agent's choices): the gold, then a night as a rest gives it
-(health, mana, the conditions a rest cures) with no meal eaten and no look for enemies. It takes 8 hours, or on until dawn
+(health, mana, the conditions a rest cures) with no food eaten and no look for enemies. It takes 8 hours, or on until dawn
 when that is 8 to 12 hours off: gone to bed in the evening, the party wakes at dawn. Rimgailė asks 5 gold for the
-whole party, less than its meals (8); Aldona in Kernavė 8.
+whole party; Aldona in Kernavė 8.
 
 ## Time
 
@@ -1991,8 +1995,10 @@ Wednesday). Only the calendar's exact date has them ("Third Day, 25 Of Cuckoos 1
 Implemented 2026-12-15 (plan calendar): day 1 is 25 May 1250; the real months, no leap years. The sun at 55° N: its
 highest at 12:20 at midwinter, 13:20 at midsummer (a smooth turn between, the user's clock: up 4:38 to 22:01 at
 midsummer, 8:45 to 15:54 at midwinter). Dawn and dusk: 45 minutes either side of sunrise and sunset; noon an hour
-either side of the sun's highest. A rest eats a meal for each character not dead or stoned (a new party has 12: three
-rests; a tavern fills the store up to its days: [Trade](#trade)), heals every one of them to full health and mana and clears weak, afraid and unconscious; no rest or wait with a
+either side of the sun's highest. The party's food is days (the user, 2026-12-28; plan food-as-days), whoever eats:
+a day on foot eats 1, a rest 1 in a region, 2 in a hostile one (`hostile`, [Maps](#maps): Vilkakalnis today), 3 in an
+indoor map; a hired cook makes a rest eat 1 less, never below 1. A new party has 5. A tavern fills the store up to its
+days ([Trade](#trade)). A rest heals every one of them to full health and mana and clears weak, afraid and unconscious; no rest or wait with a
 hostile monster within 30 m or any chasing the party. The rest screen runs the clock at 160 game minutes a real second
 (8 hours in 3 s). Calendar is taught by Vaidotas until monks come (plan languages).
 

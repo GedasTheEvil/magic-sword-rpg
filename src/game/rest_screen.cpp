@@ -32,7 +32,7 @@ std::vector<std::string> lines(const RestContext& c, bool running, RestButton ru
 		out.back()[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(out.back()[0])));
 	}
 	out.emplace_back(seasonName(seasonOf(date.month)));
-	out.push_back(std::format("Food: {} (a rest eats {})", c.party->food, restFood(*c.party)));
+	out.push_back(std::format("Food: {} (a rest here eats {})", c.party->food, restFood(*c.party, c.place)));
 	if (running)
 		out.emplace_back(run == RestButton::Rest ? "The party sleeps..." : "The party waits...");
 	return out;
@@ -47,7 +47,8 @@ void RestScreen::choose(RestButton button, RestContext& c) {
 		open_ = false;
 		return;
 	}
-	if (const RestCheck check = run_.start(button, *c.party, c.time->minutes, c.enemiesNear); check != RestCheck::Ok)
+	if (const RestCheck check = run_.start(button, *c.party, c.place, c.time->minutes, c.enemiesNear);
+		check != RestCheck::Ok)
 		ui::message(restRefusal(check));
 }
 

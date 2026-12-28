@@ -184,6 +184,16 @@ bool readHeaderLine(const MapLine& line, std::string_view nameKeyword, MapHeader
 			setOnce(header.name, line, r.word(1), errors);
 		return true;
 	}
+	if (keyword == "hostile") { // plan food-as-days: an indoor map is always the dearest place to rest
+		if (nameKeyword == "indoor") {
+			errors.add(line.number, "'hostile' is a region's line: an indoor map needs none");
+			return true;
+		}
+		const LineReader r(line, errors, "hostile [until QUEST]");
+		if (r.ok())
+			setOnce(header.hostile, line, r.optionWord("until", ""), errors);
+		return true;
+	}
 	const auto field = std::ranges::find_if(HEADER_FIELDS, [&](const HeaderField& f) { return keyword == f.keyword; });
 	if (field == HEADER_FIELDS.end())
 		return false;

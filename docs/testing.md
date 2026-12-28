@@ -161,11 +161,11 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 | `party-conditions` | Žieda cures the party for 30 gold (plan party-conditions) |
 | `church-temple` | Kernavė's temple heals the party (one dead) and takes a donation, 50 gold each (plan church-temple) |
 | `pagan-chief`, `-talk`, `-foreign`, `-grove`, `-rasa`, `-sanctuary` | Medvėgalis' chief in his hall, understood with Baltic only; the grove, its fire keeper and the krivis (plan pagan-chief) |
-| `slavic-shops`, `-tavern`, `-smith`, `-church` | Belozersk's stores (a fox fur sold to the party, a sale), a meal and a bed, the forge, the church heals and takes a donation (plan slavic-shops) |
+| `slavic-shops`, `-tavern`, `-smith`, `-church` | Belozersk's stores (a fox fur sold to the party, a sale), food and a bed, the forge, the church heals and takes a donation (plan slavic-shops) |
 | `slavic-kremlin`, `-corner`, `-yard`, `-walk`, `-door`, `-bank` | the kremlin on its test map: from the road, a corner, the yard; through the gate, up to the terem's door; the bank keeps the party out (plan slavic-kremlin) |
 | `reputation`, `-hated`, `-grove` | a villager attacked: Unfriendly, on the Stats page; Kernavė's people attack a party the duke hates; a sacred grove named on entering (plan reputation) |
-| `tavern-food-days` | Rimgailė fills the food up to 5 days for the missing meals; greyed when full; after a rest the eaten day alone (plan tavern-food-days) |
-| `coach-walk` | on foot to Kernavė short of food: 5 days, the food gone, the party weak (plan coach) |
+| `tavern-food-days` | Rimgailė fills the food up to 7 days for the missing days; greyed when full; after a rest the eaten day alone (plan tavern-food-days) |
+| `coach-walk` | on foot to Kernavė short of food: 5 days and 5 food, the food gone, the party weak (plan coach) |
 | `free-look-screen-turn` | free look: the mouse leaves the view alone under the inventory and the spellbook; Tab with the book open keeps the pointer (plan free-look-screen-turn) |
 | `free-look-load-pointer` | a save made in free look loaded from the fixed camera captures the mouse, and the other way lets it go (plan free-look-load-pointer) |
 | `house-text-overflow` | Anselm's long greeting stays in its field; the wheel over it scrolls, clamped, over the tiles pages them, a topic starts at the top (plan house-text-overflow) |
@@ -210,7 +210,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `path christian\|pagan` | Setup. The party has chosen its path, as by the oath: the reputations with the Order and the Balts move too (plan path-choice; a `reputation` line after it wins). |
 | `quest ID [met\|done]` | Setup. The party has quest ID (`quests.tsv`) given, its goal not met (plan village-quests; `quest bat_cave`); with `met`, a kill goal met, the reward to fetch (plan promotion-quests); with `done`, done, without its rewards (plan travel-locks). |
 | `gold N` | Setup. The party's purse holds N gold (plan knowledge; `gold 600`). |
-| `food N` | Setup. The party's food (plan calendar; `food 2`: too little for a rest). A new party has 12. |
+| `food N` | Setup. The party's food in days (plan food-as-days; `food 2`: too little for a rest indoors). A new party has 5. |
 | `health N AMOUNT` | Setup. Character N starts with that health (plan hirelings; `health 2 5`: hurt). |
 | `mana N AMOUNT` | Setup. The same for mana (plan alchemy-grey; `mana 2 0`: spent). |
 | `hire NPC` | Setup. The person (npcs.tsv, a talk file with a `hire` line) is hired from the start, for no fee (plan hirelings; `hire mingaile`). |
@@ -353,7 +353,7 @@ What `expect` reads. A member field takes the character's number first (`expect 
 | `clock` | the clock's minutes since midnight, 0 to 1440 (plan time-of-day; 17:30 is 1050) |
 | `day` | the clock's day, 1 a new game's first (plan calendar: a rest over midnight moves it on) |
 | `weekday` | the clock's weekday, 1 (First Day) to 7 (plan weekdays) |
-| `food` | the party's food (plan calendar) |
+| `food` | the party's food in days (plan food-as-days) |
 | `hired` | the hired help with the party, 0 to 2 (plan hirelings) |
 | `following` | the quest followers with the party |
 | `sunlight` | the sun's share the weather leaves, 0 to 1 (plan weather-sunlight): 1 clear, down to 0.3 under a cloud over the sun, 0.3 overcast |

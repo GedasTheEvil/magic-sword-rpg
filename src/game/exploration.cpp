@@ -188,7 +188,12 @@ PartySpot Exploration::partySpot() const {
 }
 
 RestContext Exploration::restContext() {
-	return RestContext{&p_.game.party, &p_.game.time, &p_.tables.months, &p_.tables.weekdays, enemiesNear_};
+	const RestPlace place = restPlace(
+		common(*p_.world).header,
+		std::holds_alternative<Indoors>(*p_.world),
+		[this](const std::string& quest) { return questDone(p_.game.party, quest); }
+	);
+	return RestContext{&p_.game.party, &p_.game.time, &p_.tables.months, &p_.tables.weekdays, enemiesNear_, place};
 }
 
 Scenario::View Exploration::scenarioView() const {

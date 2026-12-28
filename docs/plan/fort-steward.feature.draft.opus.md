@@ -28,7 +28,7 @@ Once the place is cleared the tent is put up, and the steward gives the next que
 * His other quests, after the fort: hire the engineers (Kernavė, gold alone; the fort cleared first); hire guards; then the dwelling and the
   tavern (plan [fort-buildings](fort-buildings.feature.draft.opus.md)).
 * The deed's talk with the duke says so; the texts of `vytenis.txt` are changed with it.
-* A rest in Vilkakalnis eats 2 food until the place is cleared, then 1 (the user, 2026-12-28; plan [food-as-days](food-as-days.feature.draft.sonet.md)): once that plan is
+* A rest in Vilkakalnis eats 2 food until the place is cleared, then 1 (the user, 2026-12-28; plan [food-as-days](food-as-days.feature.md)): once that plan is
   built, give the map's `hostile` line `until` the quest "The fort".
 * Tests: no road without the steward, none without the tent, open once it stands; follow, stay, the old save, no tent before the village is clear. Docs: design.md (Quests, Hired help), game-lore.md.
 

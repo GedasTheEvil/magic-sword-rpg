@@ -77,7 +77,7 @@ std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors) {
 		{"stock"},
 		{"buys"},
 		{"identify"},
-		{"meal"},
+		{"fill_price"},
 		{"days"},
 		{"guild"},
 		{"repair"},
@@ -120,10 +120,10 @@ std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors) {
 		s.enchanted = r.integer("enchanted", 0, 24, 0); // plan magic-shop
 		s.identify = r.integer("identify", 0, 100'000, 0);
 		s.bed = r.integer("bed", 0, 1'000, 0); // plan tavern-bed
-		s.meal = r.integer("meal", 0, 1'000, 0);
+		s.fillPrice = r.integer("fill_price", 0, 1'000, 0);
 		s.days = r.integer("days", 1, 100, 0); // plan tavern-food-days
-		if (r.has("days") != (s.meal > 0))
-			r.error("days", "a shop has both a meal price and the days its food fills up to, or neither");
+		if (r.has("days") != (s.fillPrice > 0))
+			r.error("days", "a shop has both a fill price and the days its food fills up to, or neither");
 		s.guild = r.id("guild");
 		s.rank = static_cast<Rank>(r.choice("rank", RANK_NAMES, 0)); // plan kernave-guilds
 		if (r.has("rank") && s.guild.empty())
@@ -440,22 +440,22 @@ Trade repairFor(
 	return {true, std::format("{} mends the {} for {} gold", who, name, fee)};
 }
 
-int mealsMissing(const ShopRow& shop, const Party& party) {
-	return std::max(shop.days * restFood(party) - party.food, 0);
-}
+namespace {
+std::string daysOfFood(int days) { return std::format("{} day{} of food", days, days == 1 ? "" : "s"); }
+std::string coins(int n) { return std::format("{} coin{}", n, n == 1 ? "" : "s"); }
+} // namespace
+
+int daysMissing(const ShopRow& shop, const Party& party) { return std::max(shop.days - party.food, 0); }
 
 Trade buyFood(const ShopRow& shop, Party& party) {
-	const int n = mealsMissing(shop, party), price = foodPrice(shop, party);
+	const int n = daysMissing(shop, party), price = foodPrice(shop, party);
 	if (n == 0)
 		return {false, foodTitle(shop, party)};
 	if (party.gold < price)
-		return {
-			false,
-			std::format("Not enough gold: {} meal{} cost{} {}", n, n == 1 ? "" : "s", n == 1 ? "s" : "", price)
-		};
+		return {false, std::format("Not enough gold: {} cost{} {}", daysOfFood(n), n == 1 ? "s" : "", price)};
 	party.gold -= price;
 	party.food += n;
-	return {true, std::format("Bought {} meal{} for {} gold", n, n == 1 ? "" : "s", price)};
+	return {true, std::format("Bought {} for {}", daysOfFood(n), coins(price))};
 }
 
 Trade rentBed(const ShopRow& shop, Party& party) {
@@ -470,10 +470,14 @@ Trade rentBed(const ShopRow& shop, Party& party) {
 
 std::string bedTitle(const ShopRow& shop) { return std::format("Rent a room for {}", shop.bed); }
 
-int foodPrice(const ShopRow& shop, const Party& party) { return mealsMissing(shop, party) * shop.meal; }
+int foodPrice(const ShopRow& shop, const Party& party) {
+	const int n = daysMissing(shop, party);
+	return n == 0 ? 0 : (shop.fillPrice * n + shop.days - 1) / shop.days; // the share of the fill, rounded up
+}
 
 std::string foodTitle(const ShopRow& shop, const Party& party) {
-	if (mealsMissing(shop, party) == 0)
+	const int n = daysMissing(shop, party);
+	if (n == 0)
 		return "You have food enough";
-	return std::format("Food for {} day{}: {} gold", shop.days, shop.days == 1 ? "" : "s", foodPrice(shop, party));
+	return std::format("Buy {} for {}", daysOfFood(n), coins(foodPrice(shop, party)));
 }

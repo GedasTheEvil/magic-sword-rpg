@@ -485,6 +485,9 @@ void checkEdgeQuests(
 	for (const RegionEdge& edge : region.text.edges)
 		if (!edge.needs.empty() && partyTables.quest(edge.needs) == nullptr)
 			e.add(edge.line, "edge: needs: no quest '" + edge.needs + "' in quests.tsv");
+	const HeaderValue& hostile = region.text.header.hostile; // plan food-as-days
+	if (!hostile.value.empty() && partyTables.quest(hostile.value) == nullptr)
+		e.add(hostile.line, "hostile: until: no quest '" + hostile.value + "' in quests.tsv");
 	for (const auto& [line, gate] : region.text.gates) // plan map-stages
 		for (const std::string& quest : {gate.from, gate.until})
 			if (!quest.empty() && partyTables.quest(quest) == nullptr)

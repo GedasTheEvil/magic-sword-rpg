@@ -17,5 +17,6 @@ shot inside
 tile food
 wait 2
 expect gold < 1500
-expect food == 28
+# 10 days for a new party's 5: half of the fill's 10 (plan food-as-days).
+expect food == 10
 shot fed

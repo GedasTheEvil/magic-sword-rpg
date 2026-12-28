@@ -1,0 +1,9 @@
+# Play-test of plan food-as-days: inside the bat cave's mouth, the near bats dead, 7 food. R, Rest: 7 goes to 4.
+map bat-cave
+food 7
+kill
+kill
+kill
+kill
+kill
+kill

@@ -13,13 +13,10 @@ std::string daysText(int days) { return std::format("{} day{}", days, days == 1 
 
 int roadDays(const Party& party, int days) { return std::max(std::min(days, 1), days - party.help.days); }
 
-int roadFood(const Party& party, int days) { return days * restFood(party); }
-
 std::string travelQuestion(const Party& party, const std::string& place, int days) {
 	days = roadDays(party, days);
-	const int food = roadFood(party, days);
-	std::string text = std::format("Travel to {}? It takes {} and {} food.", place, daysText(days), food);
-	if (party.food < food)
+	std::string text = std::format("Travel to {}? It takes {} and {} food.", place, daysText(days), days);
+	if (party.food < days)
 		text += std::format(" You have {}: the party will arrive weak.", party.food);
 	return text;
 }
@@ -58,9 +55,8 @@ std::string makeJourney(Party& party, GameTime& time, const Trip& trip) {
 		party.gold = std::max(0, party.gold - trip.fare);
 		return daysText(trip.days) + " by coach";
 	}
-	const int food = roadFood(party, days);
-	const bool hungry = party.food < food;
-	party.food = std::max(0, party.food - food);
+	const bool hungry = party.food < days;
+	party.food = std::max(0, party.food - days);
 	if (!hungry)
 		return daysText(days) + " on the road";
 	for (Character& c : party.members)

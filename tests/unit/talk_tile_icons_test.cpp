@@ -196,11 +196,15 @@ TEST_CASE("talk-tile-icons: a skill teacher's tile (plan skill-teachers) as a kn
 
 TEST_CASE("talk-tile-icons: Buy food says its price, in red when the purse is short; enough: greyed, no coin") {
 	Party p = party(28);
-	p.food = 6;
-	checkPayable(tile("rimgaile", p, 0, Kind::Food), "Food for 5 days: 28 gold");
-	p.gold = 27;
-	checkGoldShort(tile("rimgaile", p, 0, Kind::Food), "Food for 5 days: 28 gold", "28 gold");
-	p.food = 20; // plan tavern-food-days
+	p.food = 0;
+	p.gold = 5;
+	checkPayable(tile("rimgaile", p, 0, Kind::Food), "Buy 7 days of food for 5 coins");
+	p.gold = 4;
+	checkGoldShort(tile("rimgaile", p, 0, Kind::Food), "Buy 7 days of food for 5 coins", "5 coins");
+	p.food = 6; // plan food-as-days: one coin, singular
+	p.gold = 0;
+	checkGoldShort(tile("rimgaile", p, 0, Kind::Food), "Buy 1 day of food for 1 coin", "1 coin");
+	p.food = 7; // plan tavern-food-days
 	checkRefused(tile("rimgaile", p, 0, Kind::Food), "You have food enough");
 	p.gold = 0; // the purse does not matter then
 	checkRefused(tile("rimgaile", p, 0, Kind::Food), "You have food enough");

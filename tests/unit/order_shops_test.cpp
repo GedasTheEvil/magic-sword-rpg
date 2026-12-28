@@ -137,7 +137,7 @@ TEST_CASE("order-shops: the best armour on any shelf, and crossbows sold and tau
 }
 
 TEST_CASE("order-shops: food and a bed at the inn, trade at the other three") {
-	CHECK(shop("kunigunde").meal > 0);
+	CHECK(shop("kunigunde").fillPrice > 0);
 	CHECK(shop("kunigunde").bed > 0);
 	for (const char* id : {"ambrosius", "dieter", "reinhold"}) {
 		CAPTURE(id);

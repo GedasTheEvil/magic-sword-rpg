@@ -307,6 +307,19 @@ TEST_CASE("travel-locks: an edge or a coach opened by a quest the table does not
 	CHECK(errors[0] == "tables/buildings.tsv:9: coach: needs: no quest 'gone' in quests.tsv");
 }
 
+TEST_CASE("food-as-days: a region hostile until a quest the table does not have is an error") {
+	MapErrors parse("m");
+	Region region;
+	region.text = parseRegionText(
+		"region r\nheights h.png scale 1 base 0\nsurfaces s.png\nhostile until nothing\n",
+		parse
+	);
+	std::vector<std::string> errors;
+	checkEdgeQuests(partyTables(), region, "m", errors);
+	REQUIRE(errors.size() == 1);
+	CHECK(errors[0] == "m/region.map:4: hostile: until: no quest 'nothing' in quests.tsv");
+}
+
 TEST_CASE("quests of a person, the quest log on the Awards page") {
 	Party party = emptyParty();
 	CHECK(questsOf(partyTables(), party, "zieda").size() == 1);

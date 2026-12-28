@@ -14,7 +14,7 @@ click 43.2 65.5
 wait 2s
 expect clock >= 1259.9
 expect clock <= 1260.1
-expect food == 12
+expect food == 5
 click 56.8 65.5
 wait 4s
 expect clock > 300

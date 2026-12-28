@@ -69,11 +69,12 @@ std::string askHireling(
 	Rng& rng
 );
 
-// The talk's lines: "Cook for hire: 150 gold, then 2% of the gold you find. A rest eats 2 meals less."; the tile's
-// title: "Hire for 150", "Two are hired already".
+// The talk's lines: "Cook for hire: 150 gold, then 2% of the gold you find. A rest eats 1 food less, never below 1.";
+// the tile's title: "Hire for 150", "Two are hired already".
 [[nodiscard]] std::string hireOffer(const HirelingRow& row);
 [[nodiscard]] std::string hireTitle(const HirelingRow& row, HireCheck check);
-// The dismissal's question: "Mingailė, cook, 2% of the gold found. A rest eats 2 meals less. Send them home?".
+// The dismissal's question: "Mingailė, cook, 2% of the gold found. A rest eats 1 food less, never below 1. Send them
+// home?".
 [[nodiscard]] std::string dismissQuestion(const Tables& tables, const PartyTables& partyTables, const Hireling& h);
 // "Following: Eckart, Tilman"; empty: nobody follows.
 [[nodiscard]] std::string followersText(const Tables& tables, const Party& party);

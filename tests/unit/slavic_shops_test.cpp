@@ -93,7 +93,7 @@ TEST_CASE("slavic-shops: the stores sell furs, wax and honey, the smith arms, th
 	CHECK_FALSE(sells(shop("kuzma"), "crossbow"));
 	CHECK(shop("kuzma").repair > 0);
 	CHECK(hasTile(tilesOf("lyubava", &shop("lyubava")), TalkOption::Kind::Food));
-	CHECK(shop("lyubava").meal > 0);
+	CHECK(shop("lyubava").fillPrice > 0);
 	CHECK(shop("lyubava").bed > 0);
 }
 
