@@ -43,7 +43,8 @@ What each is, its box in decor.tsv (game frame: X across, Z out of the front, me
   0.35 m above the origin, the posts reaching 2 m below it into the lake. Box: the deck, a step high.
 * palisade: a straight stretch 6 m long (along x) of pointed stakes 3 m high, two rails behind (+Y, inside).
 * palisade_gate: the gate: two log towers (2.4 m square, 4 m to the eaves, shingled) 3.6 m apart, a beam over the way,
-  the plank gate leaves standing open inwards. 8.8 m wide (the log ends): a palisade's end meets each side. Boxes: the towers, the
+  the plank gate leaves standing open inwards. The towers' logs go on 1.1 m below the base, for uneven ground (plan
+  gate-tower-gaps). 8.8 m wide (the log ends): a palisade's end meets each side. Boxes: the towers, the
   leaves.
 * haystack: a stack of hay round a pole, ~2.8 m across, 3.2 m high. Box: the one round its model.
 
@@ -1224,6 +1225,10 @@ def build_palisade(b, M):
         b.add(log((-L / 2, 0.2, z), (L / 2, 0.2, z), 0.08), M["wood_x"], "root", "rail")
 
 
+GATE_Z0 = 0.1  # the lowest course over the base
+GATE_ROOTS = 5  # courses below it: 1.17 m
+
+
 def build_palisade_gate(b, M):
     gap, tw, th = 3.6, 2.4, 4.0
     for k, side in enumerate((-1, 1)):
@@ -1231,7 +1236,10 @@ def build_palisade_gate(b, M):
 
         before = len(b.verts)
         holes = {"front": [(-0.12, 0.12, 2.6, 3.1)]}
-        top = log_walls(b, M, tw, tw, th, z0=0.1, holes=holes, seed=13 + k, ext=0.2)
+        top = log_walls(b, M, tw, tw, th, z0=GATE_Z0, holes=holes, seed=13 + k, ext=0.2)
+        # The same courses go on under the base: a gate stands on a rampart's edge, its outer corners over lower ground.
+        # Apart from the walls above, whose logs stay as they were.
+        log_walls(b, M, tw, tw, GATE_Z0 + 0.2, z0=GATE_Z0 - GATE_ROOTS * 2 * LOG_R * 0.9, seed=113 + k, ext=0.2)
         frame(b, M, "front", tw, tw, -0.12, 0.12, 2.6, 3.1, LOG_R, M["wood_z"])
         b.verts[before:] = [p + V((cx, 0, 0)) for p in b.verts[before:]]
         # A short gable roof, its ridge along y (front to back), the horse heads over the front and the back.

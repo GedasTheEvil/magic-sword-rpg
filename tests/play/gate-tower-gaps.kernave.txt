@@ -1,0 +1,6 @@
+# Plan gate-tower-gaps: before Kernavė's south gate, on the side where the ground falls away.
+map kernave
+at 300.5 393.6
+face 38
+time 10:00
+weather clear

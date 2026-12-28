@@ -1,0 +1,6 @@
+# Plan gate-tower-gaps: at the foot of the ramp to Ąžuolkalnis' gate.
+map pagirys
+at 129.2 137.5
+face 35
+time 10:00
+weather clear

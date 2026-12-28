@@ -1,6 +1,6 @@
 # Sky shows under the towers of the hill fort's gate
 
-Status: draft 2026-12-28, size S, needs nothing first.
+Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size S, needs nothing first.
 
 ## Repro
 
@@ -32,6 +32,18 @@ Measured 2026-12-28 from heights.png and the model:
   is the same small change.
 * A check so it does not come back: a unit test or a `bin/mapcheck` note for a gate whose lowest point lies above the ground at a corner of its boxes.
 
+## Done (2026-12-28)
+
+* Cause as measured: the gate's logs ended 5 to 10 cm above its base and the ground falls away under the towers. The low corners are
+  the outer front ones (both towers) at Ąžuolkalnis, front right at Kernavė's south gate, the back left at its north one. Before the fix the
+  sky showed only at Ąžuolkalnis; at Kernavė a dark gap with the shadow apart from the tower, at Medvėgalis 213.7 235 hardly anything.
+* `build_palisade_gate`: five more log courses under each tower, down to 1.06 m below the base; the leaves, the beam, the walls above and the
+  collision boxes as they were. No height changed on any map.
+* The other gates (`castle_gate`, `kremlin_gate`, `order_gate`) all stand on level ground: nothing to fix.
+* The `palisade` pieces reach 0.3 m down. Four go further over falling ground (Kernavė 244.59 267.50 by 4 cm, 256.30 240.30; Medvėgalis
+  215.65 229.97, 231 216.75: each climbs a slope, its low end behind the next piece or the gate's tower): no gap seen.
+* The check: `tests/unit/gate_ground_test.cpp`, every gate of the five shipped regions, each corner of its towers.
+
 ## Fixed when
 
 * No sky under the towers in shots from the ramp's foot, half way up and from inside, at Ąžuolkalnis and at the three other places above.
@@ -39,5 +51,6 @@ Measured 2026-12-28 from heights.png and the model:
 
 ## Play-test
 
-* `tests/play/gate-tower-gaps.txt`: at the foot of the ramp to Ąžuolkalnis. Walk up and look under the towers, then turn round inside the fort: no sky, no gap.
-* Kernavė's gate at 293 386: the same.
+* `tests/play/gate-tower-gaps.txt`: on the ramp to Ąžuolkalnis. Walk up and look under the towers, go through, turn round inside the
+  fort: the towers' logs go into the ground, no sky, no gap.
+* `tests/play/gate-tower-gaps.kernave.txt`: before Kernavė's south gate, on the low side: the right tower stands in the ground too.
