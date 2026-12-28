@@ -69,7 +69,7 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
 * **State**: `MapState` gets the trees by key: the year, how many were picked in it, the day of the last pick. The rule is a pure function of that and
   the clock's day (`dateOf`, `src/world/calendar.h`). Saved under a new tag; an old save has none, so every tree is full.
 * `bin/mapcheck`: every fruit tree and horseshoe can be reached; ids once per map.
-* **Tests** (unit): each fish +1 day; the price table above, on the shelf and at the purchase alike, and the foreign tongue's cap; a fish sold on brings no more than its value; a reset brings a taken horseshoe back, not a quest's lying item nor a plant; the season's first and last day; one a day; the sixth and the seventh; the next year; two trees apart; no room; food above a tavern's
+* **Tests** (unit): each fish +1 day; the price table above, on the shelf and at the purchase alike, and the foreign tongue's cap; a fish sold on brings no more than its value; a reset brings a taken horseshoe back, not a quest's lying item; the season's first and last day; one a day; the sixth and the seventh; the next year; two trees apart; no room; food above a tavern's
   fill; the skill points go to the user of it alone; save, load and an old save. A scenario with a shot of a tree in and out of season.
 * Docs: design.md (Items, Time: the open question on food beyond the tavern, Maps), glossary.md, where-is-x.md, development.md (the line).
 

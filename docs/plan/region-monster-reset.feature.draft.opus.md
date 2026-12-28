@@ -15,8 +15,11 @@ Today a kill stays for the game (`MapState::kills`); design.md left "regions ref
 * **Never under the party's eyes**: standing in the region when the period ends changes nothing; the next arrival does.
 * **What comes back**: every monster and animal of the region's `monster` lines, at its place and at full health. Old corpses go, with what was still on
   them. Drains on monsters end.
+* **Plants** come back too, just like wildlife (the user, 2026-12-28): every `forage` spot of the region picked before can be picked again.
 * **Lucky horseshoes** come back with the reset (the user, 2026-12-28); plan [map-items](map-items.feature.draft.opus.md) builds that part.
-* **What stays**: chests, plants, other lying items, doors, traps, the explored map, buildings, and the villagers (the dead ones and whether they were provoked).
+* **What stays** (the user, 2026-12-28: only villagers, guards and chests do not come back): chests; the villagers and the guards among them (the dead ones and
+  whether they were provoked). The agent's reading: lying quest items (`item` lines: the broken bell, the foreign buckle), doors, traps, the explored map and
+  buildings are no part of a refill and stay as well.
 * **Story monsters stay dead** (the user, 2026-12-28: yes, Vilkakalnis is a special map): a `monster` line may end in `once`. Marked: the nykštukai and vermin of Vilkakalnis (`village_*`, `fort_*`, `mine_*`), or a fort
   the party has rebuilt would be overrun, and the old bear of Belozersk.
 * **Quests**: a kill goal once met stays met (`src/rules/quests.h`). One not met yet starts over with the monsters.
@@ -28,17 +31,17 @@ Today a kill stays for the game (`MapState::kills`); design.md left "regions ref
 * `MapState` gets two days: the first visit and the last arrival. Both set on arriving; saved under a new tag.
 * **Old saves** have neither: a region's first visit is then the first arrival after the load, so nothing comes back at once.
 * A pure rule in `src/world/map_state.*`, `resetDue(first, last, today)`, and one that drops from `kills` and `wasting` the keys of the region's `monster`
-  lines without `once`. Villagers' kills have a key prefix of their own (`FightState::VILLAGER_KEY`): kept. Called on entering a region, before `FightState` reads the state;
+  lines without `once`, and from `picked` the keys of its `forage` spots, not those of its `item` lines (`lyingSpots`). Villagers' kills have a key prefix of their own (`FightState::VILLAGER_KEY`): kept. Called on entering a region, before `FightState` reads the state;
   not on a load, which is no arrival.
 * `once` read in `src/world/map_lines.*`; on an indoor map it is an error (it says nothing there).
 * Plan [monthly-bounties](monthly-bounties.feature.draft.opus.md): its monster is on no `monster` line, so the reset leaves it alone. Plan
   [fort-steward](fort-steward.feature.draft.opus.md) counts the kills of Vilkakalnis by key: `once` keeps them.
 * **Tests** (unit): day 729 and 730 after the first visit; two periods missed, one reset; a visit in between does not move the periods; an indoor map; `once`;
-  villagers, chests and picks kept; a met goal; a load on the day; an old save.
+  plants back, a lying quest item not; villagers, guards and chests kept; a met goal; a load on the day; an old save.
 * Docs: design.md (Death: "stay dead for the game"; Maps: `once`; Time), glossary.md, where-is-x.md.
 
 ## Play-test
 
 * `tests/play/region-monster-reset.txt`: Pagirys, its monsters by the road killed, the clock just short of 2 years after the first visit. Leave for Kernavė and
-  come back: they are there again, the corpses gone.
+  come back: they are there again, the corpses gone; a plant picked before grows again.
 * The bat cave, cleared before: still empty.
