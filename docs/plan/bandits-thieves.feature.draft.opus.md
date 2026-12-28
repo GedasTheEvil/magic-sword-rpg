@@ -32,13 +32,12 @@ The lairs (levels and gold the agent's, shown to the user):
   | `bandit` | Bandit | 4 | 40 | club or axe, comes near |
   | `bandit_archer` | Bandit archer | 6 | 45 | a bow, keeps away |
   | `bandit_captain` | Bandit captain | 9 | 130 | sword and shield, never flees; one a lair |
-  | `thief` | Thief | 5 | 32 | a knife, quick; **steals gold** |
-  | `thief_cutthroat` | Cutthroat | 7 | 55 | a poisoned knife; steals gold |
+  | `thief` | Thief | 5 | 32 | a knife, quick |
+  | `thief_cutthroat` | Cutthroat | 7 | 55 | a poisoned knife |
   | `thief_master` | Master thief | 9 | 95 | throws knives; one a lair |
 
 * **Gold**: bandits 4d10 to 15d10, thieves 3d10 to 12d10, and `treasure` of levels 1 to 3, as the nykštukai and the guards. They carry what they wear.
-* **Stealing**: a thief's hit takes, by a chance, some gold from the purse (at most 5 % of it, at most 100), told in the message line. The thief
-  has it: its corpse gives it back. A thief who has stolen runs; it stays on the map, so nothing is lost for good.
+* **No stealing**: thieves do not take gold away from the party (the user, 2026-12-28).
 * They speak: a shout when they see the party. No talk screen.
 
 ## Plan
@@ -47,9 +46,9 @@ The lairs (levels and gold the agent's, shown to the user):
   peoples mixed: deserters and men without a lord. Not the devil worshippers' looks; build the archer and the thrower so that plan
   [saturn-signs](saturn-signs.feature.draft.opus.md) can use the same clips.
 * An archer who keeps his distance: check what `shy` and `shot` do already.
-* Tests: the theft (chance, cap, never below 0, back from the corpse, saved with the monster), the archer, no reputation moved. `tools/balance.py` for the levels above.
+* Tests: the archer, the poisoned knife, the gold they carry, a hit that leaves the party's gold alone, no reputation moved. `tools/balance.py` for the levels above.
 * Docs: design.md (Monsters, Combat), game-lore.md (Creatures), glossary.md.
 
 ## Play-test
 
-* A test map with three of each: can you tell them apart at 15 m? A thief takes gold and runs: catch it, the gold is back.
+* A test map with three of each: can you tell them apart at 15 m? Do the thieves feel quicker than the bandits, and does the archer keep away?

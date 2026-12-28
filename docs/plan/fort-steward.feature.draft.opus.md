@@ -6,7 +6,13 @@ Status: draft 2026-12-26, size M, needs [vilkakalnis-region](solved/vilkakalnis-
 
 The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](../game-lore.md#vilkakalnis)): with the deed the duke gives the party a
 steward, a hireling. **The tent is the steward's first quest**: without one they refuse to go to the fort. "I need one to sleep. I'm not a wildling."
-Once the place is cleared the tent is put up, and the steward gives the next quests from it: hire guards, hire engineers.
+Once it stands, the steward gives the next quests from it: hire guards, hire engineers.
+
+The user, 2026-12-28, the order on the map (it replaces the tent on the village green, after the village):
+
+1. The tent goes on the top of the fort, where the castle will stand once it is all complete.
+2. Once the party is on the map, the steward gives the first quest there: clear a safe way for the tent.
+3. The tent is put up. Then the second quest: remove all the nykštukai from the village area.
 
 ## Plan
 
@@ -17,21 +23,26 @@ Once the place is cleared the tent is put up, and the steward gives the next que
 * **The road is forbidden without the steward and without the tent** (the user, 2026-12-26). The edge from Pagirys `needs` quest one (Locked ways, [design.md](../design.md#maps)): until it is done
   there is no prompt and no name on the map. After it, until the tent stands, the steward must follow and the tent be in the packs, else the steward's line says
   what is missing. The tent cannot be sold or thrown away. Once it stands the road is open for good.
-* `folded_tent`: an item of its own picture, several cells large. Used on the tent's plot once the **village** is cleared (the agent's reading of "once cleaned"), no days: the
-  steward stays there. Rest at the tent without a look for enemies.
+* `folded_tent`: an item of its own picture, several cells large. Used on the hilltop, on the plot `dwelling` (356 163), once the first quest on the map is done, no days: the
+  steward stays there. Rest at the tent without a look for enemies. The plot stays free for the dwelling.
 * An old save whose errand is done already: the steward stands in the hall and asks for the tent.
-* **Both quests of the clearing are this plan's** (plan vilkakalnis-region built the map without a steward): "The village" (every
-  enemy keyed `village_*` dead) and "The fort" (every `fort_*`, the headman `fort_headman` among them), each with its experience, gold and line in the log. The same kinds live in both
-  and by the mine (`mine_*`), so a goal by monster id cannot tell them apart: count the keys of the map. A party that cleared them before asking is paid at once.
-* What the map has ready: the tent's place 226 308, front south, level and kept clear (a comment in `region.map`; no plot line yet); the edge of Pagirys
+* **Both quests of the clearing are this plan's** (plan vilkakalnis-region built the map without a steward), each with its experience, gold and line in the log:
+  * "The way up" (the title is the agent's), given by the steward on arrival: every enemy keyed `fort_*` dead, from the ramp's sentries to the headman (`fort_headman`) in the
+    old hall 30 m from the tent (the agent's reading of "a safe way").
+  * "The village", given once the tent stands: every **nykštukas** keyed `village_*` dead (three today: `village_road`, `village_ramp`). The rats and bats do not count.
+  * The same kinds live in both and by the mine (`mine_*`), so a goal by monster id cannot tell them apart: count the keys of the map. A party that cleared
+    a place before it was asked is paid at once.
+* What the map has ready: the plot `dwelling` on the hilltop, level and kept clear. The old place on the green (226 308; a comment in `region.map`, a line in design.md) is given up: drop both; the edge of Pagirys
   `needs dukes_errand`, to be changed here to quest one; the talk topics `old_road` (Rimvydas) and `vilkakalnis` (Butrimas); the clues `foreign_buckle`, `foreign_scroll`.
-* His other quests, after the fort: hire the engineers (Kernavė, gold alone; the fort cleared first); hire guards; then the dwelling and the
-  tavern (plan [fort-buildings](fort-buildings.feature.draft.opus.md)).
+* His other quests, after these two: hire the engineers (Kernavė, gold alone); hire guards; then the dwelling, which takes the tent's
+  place, and the tavern (plan [fort-buildings](fort-buildings.feature.draft.opus.md)).
 * The deed's talk with the duke says so; the texts of `vytenis.txt` are changed with it.
 * A rest in Vilkakalnis eats 2 food until the place is cleared, then 1 (the user, 2026-12-28; plan [food-as-days](food-as-days.feature.md)): once that plan is
-  built, give the map's `hostile` line `until` the quest "The fort".
-* Tests: no road without the steward, none without the tent, open once it stands; follow, stay, the old save, no tent before the village is clear. Docs: design.md (Quests, Hired help), game-lore.md.
+  built, give the map's `hostile` line `until` the quest "The village", the last of the two (that plan is built now).
+* Tests: no road without the steward, none without the tent, open once it stands; follow, stay, the old save; no tent before the way is clear; the village's quest not offered before the tent
+  stands, done with the rats and bats alive, paid at once when the nykštukai died before. Docs: design.md (Quests, Hired help), game-lore.md ("The order of things": the fort's way, the tent, then the village).
 
 ## Play-test
 
-* The duke's hall with the three answers: the deed and the steward, who will not go without a tent. Buy one at Saulius', come back: the steward joins. Then a second script at the cleared village: put the tent up, take his quests.
+* The duke's hall with the three answers: the deed and the steward, who will not go without a tent. Buy one at Saulius', come back: the steward joins. 
+* A second script on the ramp with the steward and the tent, the way all but clear: finish it, put the tent up on the hilltop, take the village's quest.
