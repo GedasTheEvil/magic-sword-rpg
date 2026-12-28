@@ -18,7 +18,7 @@ place: the guards are there already, with their small tent and the archery targe
   gate and Skomantas' path (112,112 to 118.5,122.5), and of Vykintas' line of flight (106,109 to 95.6,108).
 * **It counts as a shop, as Hartwig's drill hall does** (the user, 2026-12-28): levels only, no rank of a skill.
   Expert dagger therefore goes to somebody else in the elder's house (plan
-  [rank-teachers-at-home](rank-teachers-at-home.feature.draft.opus.md), changed so; either plan can come first). No new skills taught here
+  [rank-teachers-at-home](rank-teachers-at-home.feature.draft.opus.md), changed so; either plan can come first). No new skills taught here (changed by the user after play: armsmaster and bodybuilding are)
   either.
 * **The way is longer**: about 200 m from the well, up the ramp road. Worth it for a reason to climb the hill; the fire proving
   grounds and the bat cave lie at its foot.
@@ -62,5 +62,12 @@ place: the guards are there already, with their small tent and the archery targe
 
 * `bin/game --play tests/play/training-tent.txt`: before the fort's gate, Darius with experience for two levels, 1000 gold. The tent with the
   red pennon stands left of the gate's way in; its open flap leads to Gedgaudas; train to level 3 for 150 gold in all.
+* Learn skills: Darius sees Armsmaster for 500 gold. Bodybuilding is not offered: he, the only Fighter, knows it from the start.
 * The elder's house in the village: Gedgaudas is not there, the elder says where he is.
 * Does the tent look right beside the guards' small one, and is the walk up not too long?
+
+## Play-test feedback
+
+### Round 1 (2026-12-28)
+
+- [x] missing button to learn skills (bodybuilding, armsmaster): Gedgaudas teaches both as new skills, as Hartwig in Kernavė does; no ranks

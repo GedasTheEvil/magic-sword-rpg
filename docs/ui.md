@@ -72,7 +72,7 @@ large on the doll as in the grid. The Stats button swaps the grid for the Stats 
 tests and drops live in the rules library (`src/rules/character_screen.h`, tested by
 `tests/unit/character_screen_test.cpp`), not in `ui_layout.h`.
 
-An open chest (plan [chest-screen](plan/chest-screen.feature.md); `src/game/chest_view.*`, layout and what a click, a drag and Space do
+An open chest (plan [chest-screen](plan/solved/chest-screen.feature.md); `src/game/chest_view.*`, layout and what a click, a drag and Space do
 `src/rules/chest_screen.h`, tests `tests/unit/chest_screen_test.cpp`): a 160 x 100 one on the full screen's ground: the
 skin's `chest.png` (`ui::chestPicture`, 1040 x 736, 64 px a cell: the box from above, its lid open behind, the grid on its
 floor), right of it Exit under a label with what Space does. The items, the cells one on the pointer would take and the one on the pointer are drawn by

@@ -19,12 +19,12 @@ plan [skill-teachers](../plan/solved/skill-teachers.feature.md)): a person whose
 without such lines teaches the weapon and armour skills of what it sells and no more. The price: [Lesson prices](#lesson-prices),
 the same for every skill but Light and Dark magic. In a guild, learning too needs the membership, the learner's own. A skill known already or too dear is
 refused on its tile ([paid tiles](people.md)). By trade: a magic guild its school and meditation; a smith and an armour merchant the
-skills of their stock; a magic shop identify item and repair; a drill yard armsmaster and bodybuilding; a herb woman
+skills of their stock; a magic shop identify item and repair; a training yard (every place that trains levels; the user, 2026-12-28) armsmaster and bodybuilding; a herb woman
 alchemy; a trader identify item, never merchant; a church, a temple or a monastery merchant (the user, 2026-12-22),
 meditation, learning and identify item; a žynys learning and perception; a hunter perception and identify monster; a
 tavern disarm traps. Laumkiemis: Ugnė fire and meditation, Audrius air and meditation, Tautvydas the smith mace and
 dagger only (the user, 2026-12-21), Eitvilas the hunter perception and identify monster, Žieda alchemy, Rimgailė the
-tavern keeper disarm traps. Kernavė's Baltic trades (plan kernave-shops): the smith Kęstas sword and axe (two, so
+tavern keeper disarm traps, Gedgaudas in his training tent armsmaster and bodybuilding (the user, 2026-12-28). Kernavė's Baltic trades (plan kernave-shops): the smith Kęstas sword and axe (two, so
 that Trade stays on the first page), the trader Saulius identify item, the innkeeper Aldona disarm traps. Kernavė's districts (plan kernave-districts; the agent's choice, by the trades above):
 Hartwig armsmaster and bodybuilding, the merchant Wendel and the fur trader Radko identify item, the church and the
 temple of the old gods merchant, meditation, learning and identify item (plan church-temple). A skill the character's class cannot learn is not

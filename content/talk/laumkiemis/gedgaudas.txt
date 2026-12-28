@@ -11,6 +11,10 @@ before my tent, until the arm knows it without you. My brother's yard was too sm
 Up here only Vykintas does. Past the tenth level I have nothing left to teach: for that, the halls of
 Kernavė.
 
+# design/skills.md: a training yard teaches armsmaster and bodybuilding (the user, 2026-12-28).
+learn armsmaster
+learn bodybuilding
+
 topic raiders The raiders
 When I was young, the Order's riders came along the river every few summers. We met them at the ford. They come
 no more; the duke's peace holds them back. I am not sure it will hold for ever.

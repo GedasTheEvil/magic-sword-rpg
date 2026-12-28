@@ -29,7 +29,7 @@ What each gives over the common one, and the favours: proposed by the agent, con
 | Workshop | a master builder in Ritterburg's or Belozersk's street | buildings in half the days, burnt ones for half | the measuring cord and drawings lost in the old mine (plan [vilkakalnis-mine](solved/vilkakalnis-mine.feature.md)) |
 | Store | a travelled merchant, stuck in a town by a debt | goods of the towns' best, enchanted pieces | a cart of wares lost on the road, to be brought back |
 
-* The training hall trains **levels only, no skill's rank** (plan [rank-teachers-at-home](rank-teachers-at-home.feature.draft.opus.md)). After the
+* The training hall trains **levels, no skill's rank**, and teaches armsmaster and bodybuilding as new skills, as every training yard (the user, 2026-12-28) (plan [rank-teachers-at-home](rank-teachers-at-home.feature.draft.opus.md)). After the
   oath a Leitis or a knight stands in it as well: a look and a voice, no more.
 * The engineers live in the workshop; their master builder leads them, and none of them goes home.
 

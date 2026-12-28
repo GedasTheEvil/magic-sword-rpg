@@ -85,7 +85,7 @@ and rank, the next rank and its level, the class's highest rank, the next level'
 
 ## An open chest
 
-(Plan [chest-screen](../plan/chest-screen.feature.md); the user, 2026-12-28: as in Might and Magic 6 to 8, the party chooses what to take and what
+(Plan [chest-screen](../plan/solved/chest-screen.feature.md); the user, 2026-12-28: as in Might and Magic 6 to 8, the party chooses what to take and what
 to leave.) The chest's wooden inside takes the whole view, the bar stays; the world stands still. Its things lie in a grid of a pack's
 14 x 9 cells, the gold a heap of coins with its amount on it (three sizes: below 100, below 800, more).
 * A click takes an item into the selected one's pack, else the next one's with room; the message line says who took it. Dragged onto a portrait: into that one's

@@ -1,13 +1,13 @@
 # A chest opens to its inside: the party picks what to take
 
-Status: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs nothing first.
+Status: solved 2026-12-28 (play-tested by the user). Was: implemented 2026-12-28, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-28, after the play-test of the bandit camp: a chest should open to something like the inventory, as in Might and Magic 6
 to 8. In place of the granite setts and a character's things one sees the inside of the chest, wood, with the items in it, and chooses what to
 take and what to leave. The gold is an item too: click it and it is taken, or drag it to the party, whichever is easier to build.
-Today (plan [dungeon-chests](solved/dungeon-chests.feature.md)) everything goes into the packs at once and a message says what.
+Today (plan [dungeon-chests](dungeon-chests.feature.md)) everything goes into the packs at once and a message says what.
 
 ## Rule (the agent's proposal; the user agreed, 2026-12-28)
 
@@ -23,7 +23,7 @@ Today (plan [dungeon-chests](solved/dungeon-chests.feature.md)) everything goes 
   hired help takes its share then, not at the opening.
 * **Space takes everything** that finds room (the old way in one key), and closes the screen when nothing is left.
 * **What is left stays**, gold too, and can be fetched later. Nothing can be put into a chest: they are for finds. The storage chest at home (plan
-  [fort-buildings](fort-buildings.feature.draft.opus.md)) is to use this same screen, with putting in allowed: keep that a switch, do not build it here.
+  [fort-buildings](../fort-buildings.feature.draft.opus.md)) is to use this same screen, with putting in allowed: keep that a switch, do not build it here.
 * Corpses stay as they are: gold and one item at once.
 
 ## Plan

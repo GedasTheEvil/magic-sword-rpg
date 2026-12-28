@@ -117,6 +117,8 @@ TEST_CASE("skill teachers: Laumkiemis's, a tile per skill the selected one's cla
 	CHECK(tiles("eitvilas", p, 0) == Strings{"perception", "identify_monster", "bow"});
 	CHECK(tiles("rimgaile", p, 0) == Strings{"disarm_traps"});
 	CHECK(tiles("rimgaile", p, 1).empty());
+	CHECK(tiles("gedgaudas", p, 0) == Strings{"armsmaster", "bodybuilding"}); // a training yard's (plan training-tent)
+	CHECK(tiles("gedgaudas", p, 3).empty());
 
 	// A guild: members only, the whole talk; then its school and Meditation, by class.
 	CHECK(talkOptions(talker("ugne"), p, shipped().tables, shipped().party, 3).size() == 1);
@@ -183,4 +185,19 @@ TEST_CASE("skill teachers: the learner's own Merchant skill haggles the price, o
 	CHECK(learnSkillTitle(shipped().party, p.members[2], Skill::Mace, SkillLearnCheck::Ok) == "Learn Mace for 500");
 	CHECK(learnAt(p, 0, Skill::Mace).check == SkillLearnCheck::Ok);
 	CHECK(p.gold == 0);
+}
+
+TEST_CASE(
+	"every place that trains levels is a training yard: it teaches armsmaster and bodybuilding (the user, 2026-12-28)"
+) {
+	int yards = 0;
+	for (const auto& [id, talk] : shipped().talk) {
+		if (talk.trains == 0)
+			continue;
+		CAPTURE(id);
+		++yards;
+		for (const Skill skill : {Skill::Armsmaster, Skill::Bodybuilding})
+			CHECK(std::ranges::any_of(talk.skills, [&](const auto& taught) { return taught.skill == skill; }));
+	}
+	CHECK(yards >= 2); // Gedgaudas, Hartwig
 }

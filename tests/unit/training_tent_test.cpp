@@ -1,5 +1,6 @@
 // Gedgaudas' tent in the hill fort Ąžuolkalnis on the shipped map (plan training-tent): he is there and no longer in
-// the elder's house, the way in is free, the tent and what stands before it are clear of the guards' ways; levels only.
+// the elder's house, the way in is free, the tent and what stands before it are clear of the guards' ways; levels and
+// two new skills, no rank.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/world/decor_row.h"
@@ -56,8 +57,11 @@ TEST_CASE("training-tent: Gedgaudas alone in his tent, Vaidotas alone in the eld
 	CHECK(elder.greeting.find("hill fort") != std::string::npos);
 	const Talk& master = shipped().talks.at("gedgaudas");
 	CHECK(master.trains == 10);
-	CHECK(master.teaches.empty()); // a shop's rule: levels only
-	CHECK(master.skills.empty());
+	// A training yard's two new skills (the user, 2026-12-28); no knowledge, and no rank under the same roof.
+	CHECK(master.teaches.empty());
+	REQUIRE(master.skills.size() == 2);
+	CHECK(master.skills[0].skill == Skill::Armsmaster);
+	CHECK(master.skills[1].skill == Skill::Bodybuilding);
 	CHECK(master.ranks.empty());
 }
 

@@ -21,7 +21,7 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
   | Stable | 10000 | 10 | a coach to the towns | gold |
   | Workshop | 12000 | 10 | the next buildings sooner, cheaper repairs | none to find: the engineers move in |
   | Smithy | 15000 | 15 | arms, armour, repair | gold |
-  | Training hall | 25000 | 20 | levels up to 20, no skill ranks | a gift |
+  | Training hall | 25000 | 20 | levels up to 20, armsmaster and bodybuilding as new skills (every training yard's; the user, 2026-12-28), no skill ranks | a gift |
   | Magic shop, after the oath only | 40000 | 20 | scrolls or rune sticks, magic items, by the path | none to find: the ally sends the keeper |
 
   The church is plan [fort-church](solved/fort-church.feature.md)'s. The masters, a price and a favour more: plan
