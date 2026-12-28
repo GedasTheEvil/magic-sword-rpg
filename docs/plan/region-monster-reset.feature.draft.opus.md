@@ -15,8 +15,9 @@ Today a kill stays for the game (`MapState::kills`); design.md left "regions ref
 * **Never under the party's eyes**: standing in the region when the period ends changes nothing; the next arrival does.
 * **What comes back**: every monster and animal of the region's `monster` lines, at its place and at full health. Old corpses go, with what was still on
   them. Drains on monsters end.
-* **What stays**: chests, plants, lying items, doors, traps, the explored map, buildings, and the villagers (the dead ones and whether they were provoked).
-* **Story monsters stay dead**: a `monster` line may end in `once`. Marked: the nykštukai and vermin of Vilkakalnis (`village_*`, `fort_*`, `mine_*`), or a fort
+* **Lucky horseshoes** come back with the reset (the user, 2026-12-28); plan [map-items](map-items.feature.draft.opus.md) builds that part.
+* **What stays**: chests, plants, other lying items, doors, traps, the explored map, buildings, and the villagers (the dead ones and whether they were provoked).
+* **Story monsters stay dead** (the user, 2026-12-28: yes, Vilkakalnis is a special map): a `monster` line may end in `once`. Marked: the nykštukai and vermin of Vilkakalnis (`village_*`, `fort_*`, `mine_*`), or a fort
   the party has rebuilt would be overrun, and the old bear of Belozersk.
 * **Quests**: a kill goal once met stays met (`src/rules/quests.h`). One not met yet starts over with the monsters.
 * **Dungeons** (every indoor map): never.
