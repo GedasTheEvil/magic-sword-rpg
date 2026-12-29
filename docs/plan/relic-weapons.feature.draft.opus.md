@@ -22,6 +22,7 @@ Thunder axe and the Trident of the waves, first drafted as the tops of their ran
   * a relic that raises two or more schools of magic takes 10 off endurance; from three schools on also 10 off the attribute its magic
     runs on (personality or intellect). Never might: a caster would not feel it;
   * no hidden curse: the info box shows the drawback in red once the relic is identified, and it works only while worn.
+* These four are the old gods'; Christian ones come later (plan [relic-christian](relic-christian.feature.draft.opus.md)).
 * A fourth relic, a staff of fire and air magic.
 * The price is 30,000 to 50,000 gold, by the type.
 
@@ -75,8 +76,7 @@ The agent's within these limits, open to change: which bonus, price, enchantment
 
 ## Open questions (to refine with the user)
 
-* All four belong to the old gods and either path can find them. Later, relics of the Christian side too (a saint's mace, say)?
-* More kinds later: a bow, a crossbow, a dagger, a sword, armour?
+* More kinds later: a bow, a dagger, a sword? The Christian relics (a mace, a crossbow, a heavy armour) are plan [relic-christian](relic-christian.feature.draft.opus.md).
 
 ## Play-test
 
