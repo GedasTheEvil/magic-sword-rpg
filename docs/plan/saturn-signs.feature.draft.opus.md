@@ -7,6 +7,9 @@ Status: draft 2026-12-26, size M, needs [fort-buildings](fort-buildings.feature.
 The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](../game-lore.md#vilkakalnis)): the devil worshippers have gathered what they need, in stealth. Their link to Saturn opens about when the party finishes the basic fort; then they
 grow bold. The signs (the agent's reading of the user's "b + c"): travellers missing and the first bands, then a black cube at the fort.
 
+The missing travellers are sacrifices (the agent's reading of the user, 2026-12-29: sacrifices strengthen the devils who are here and fuel the link that
+brings the next advance party; [game-lore.md](../game-lore.md#the-devil-worshippers)).
+
 ## Plan
 
 * The basic fort done sets the turn: no message, no scene.

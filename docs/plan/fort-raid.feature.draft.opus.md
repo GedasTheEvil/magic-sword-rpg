@@ -16,7 +16,7 @@ that is the push to find an ally (plan [path-envoys](path-envoys.feature.draft.o
 * No loss ends the story: the party down wakes at the dwelling, the raiders gone, more burnt.
 * The guards of the guardhouse fight along.
 * After it the **taxes are 0** until there is an ally. The shops stay open.
-* The clue: they went for the mine, not for the steward's chest.
+* The clue: they went for the mine, not for the steward's chest. The mine is empty of sky-iron; they want the crater in it, which their link to Saturn needs (the user, 2026-12-29).
 
 ## Plan
 

@@ -198,7 +198,8 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
      one a year or two ago; a small black cube was left on the husk. The nykštukai's city has its gate at the bottom, shut.
   3. Engineers, the dwelling, the tavern: the basic fort. About then the link to Saturn opens, and the devil worshippers grow bold.
   4. More buildings, each with a craftsman to win; travellers go missing, bands show themselves, a black cube lies at the fort.
-  5. The raid. What the party saves stays, what falls burns.
+  5. The raid. What the party saves stays, what falls burns. Why they come (the user, 2026-12-29): the link needs the crater where the black stone fell, and
+     the party has built its fort on top of it. The sky-iron is long gone from there; it is the place they want.
   6. Envoys of the Order and of the Balts come to the tavern (not from a side whose reputation is below -8). The party visits the lord who
      invited it; the oath before him is the path choice. The Slavs stay neutral: theirs is the weakest army.
   7. The oath brings a few soldiers, the taxes, and the path's own building quests.
@@ -268,8 +269,12 @@ The user, 2026-12-17 (confirmed, not a proposal).
   dark red (blood red) to black, whichever shows on its background, never light. A white or light moon is just the ordinary moon: the Baltic moon signs are that, and stay.
 * **What the devils want** (the user, 2026-12-29): the whole planet. Saturn is a poor place to live, even for devils.
 * **The great one** (the user, 2026-12-29) is no high-ranked being on Saturn, only the leader of the advance party to earth. The Saturnians are short of
-  resources and energy, so they cannot send legions: those who come are few.
-* **The worshippers** (the user, 2026-12-29) are brainwashed fanatics, ready to sacrifice themselves to bring the devils in.
+  resources and energy, so they cannot send legions: those who come are few. He is **on earth already**, still recovering his power after the travel;
+  even so he is super powerful as he is.
+* **The worshippers** (the user, 2026-12-29) are brainwashed fanatics, ready to sacrifice themselves to bring the devils in. They do not
+  know how low the great one ranks: they think he is a god.
+* **The sacrifices** (the user, 2026-12-29) do two things: they make the devils who are here now stronger, and they are the fuel of the link to Saturn that
+  brings the next advance party.
 * **Why here** (the user, 2026-12-29): a coincidence. Their plan is not aimed at the Baltic lands or the party; the fort's new owners, and through them the
   region, just happened to notice them.
 * **Their tongue:** their own, which the party can never learn (no teacher, no tongue skill). A message or scroll of
