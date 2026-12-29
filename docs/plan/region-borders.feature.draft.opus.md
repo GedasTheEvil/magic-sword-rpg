@@ -46,8 +46,8 @@ Two parts; the first removes the cliff, the second keeps the party off the seam.
   found only decor and river sounds within 16 m of an edge (walkers' paths not looked at).
 * Old saves: a party or monster saved past the limit is moved in to it at load, with no travel prompt on the first frame.
 * An edge with no neighbour, or a locked one (`needs`): the land now goes on, so a silent stop feels like a bug. A message
-  line when the party reaches it, once per approach as the prompt: "The road doesn't lead further this way." (proposed
-  text).
+  line when the party reaches it, once per approach as the prompt: "We don't want to go there." The same text for both, no
+  hint at a locked edge's reason (the user, 2026-12-29).
 * The minimap and the map page keep showing the region as it is, nothing of the borderland. Check that the outer strip can
   still be explored (`seenAt`), the map page's exits read its outermost cells.
 * docs/design/travel.md: the 0.6 m, 3 m and 2 m there are from the limit; glossary: borderland, walk limit.
@@ -59,11 +59,10 @@ Scenario shots at an edge of each region, one at a river (Kernavė south), one f
 
 * The mirror shows if something striking stands near an edge (a lone hill, a bend of the river). Look at the shots; if it
   does, blend the mirrored heights towards the edge's mean with distance.
-* The message at a closed edge: its text, and whether a locked edge should hint at the reason.
 
 ## Play-test
 
 * Kernavė, walk south along the river: land, river and trees go on into the haze; no cliff, no bare sky below the horizon.
 * The travel prompt comes about ten steps before the old edge; say no, turn round, come back: it asks again.
 * Say yes: you arrive in Pagirys facing away from the edge; turn round, land goes on there too.
-* An edge with no neighbour (Pagirys south): you stop, and a line says why.
+* An edge with no neighbour (Pagirys south): you stop, and a line says "We don't want to go there."
