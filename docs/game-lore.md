@@ -256,8 +256,8 @@ The user, 2026-12-17 (confirmed, not a proposal).
   alike. The two sides do not unite against them: each fights them alone, and they keep fighting each other.
 * **What they serve:** the devils of Saturn. Saturn is the devils' world. Their leader has no name: he is called
   "the great one". Their main symbols (the user, 2026-12-29): the **black cube**, a **dark crescent moon** and the **shape of Saturn** (the
-  planet in its ring). The **dark** moon is theirs and is
-  never drawn light. A white or light moon is just the ordinary moon: the Baltic moon signs are that, and stay.
+  planet in its ring). The **dark** moon is theirs: from
+  dark red (blood red) to black, whichever shows on its background, never light. A white or light moon is just the ordinary moon: the Baltic moon signs are that, and stay.
 * **Their tongue:** their own, which the party can never learn (no teacher, no tongue skill). A message or scroll of
   theirs is only marked "in the language of the devil worshippers".
 * **In the story:** nothing of them at the beginning (the first region does not mention them, the user 2026-12-17);
