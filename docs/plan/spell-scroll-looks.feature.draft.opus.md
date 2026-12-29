@@ -31,23 +31,25 @@ The points below are the agent's proposals.
   | normal | plain rough parchment, a thin ribbon, the wax seal |
   | expert | finer parchment, a broad ribbon, wooden rods in the roll |
   | master | vellum, gilt rods with knobs, a gilt rim round the seal |
+  | grandmaster | gold rods with set stones, a brocade ribbon, a gold seal case |
 
 * **A touch per school**, from the descriptions in `scrolls.tsv`, where it shows at this size: singed edge (fire), herbs between the
   turns (body), sand (earth), damp stains (water), gilt letters at the loose edge (spirit). It must not cost the seal its room.
 * **An expert look of its own** (new): `scroll_<school>_expert`, seven schools; the `picture` of the expert rows in `scrolls.tsv`
-  changes. 21 pictures in all.
+  changes.
+* **Grandmaster** scrolls for spirit, mind and body (the user, 2026-12-29): only the pictures here, the items come with
+  [magic-grandmaster](magic-grandmaster.feature.draft.opus.md). 24 pictures in all.
 * **Readable in the grid**: check at the size the inventory draws. Spirit is pale yellow on pale parchment: darker wax there.
 * Remove `scroll()` from `spells.py`, so `--only items` cannot paint over the renders.
 * Sheet: `tests/out/spell_scrolls.png`, schools by ranks, at 128 pixels and at the grid's size. Show it to the user before the
   pictures are final.
 * Tests: the cases in `magic_test.cpp` and `scrolls_test.cpp` that check a scroll's picture.
 * Docs: design/magic.md (Spell scrolls: "one look per school"), modeling.md, development.md, where-is-x.
-* Not in it: letters and notes (`tools/textures/letters.py`), the sealed scroll of the talk tiles (`ui_icons.py`), grandmaster
-  scrolls (whether there are any belongs to [magic-grandmaster](magic-grandmaster.feature.draft.opus.md)).
+* Not in it: letters and notes (`tools/textures/letters.py`), the sealed scroll of the talk tiles (`ui_icons.py`).
 
 ## Play-test
 
 * `tests/play/spell-scroll-looks.txt`: a pack with a normal, an expert and a master scroll of several schools, spell books beside. The
   scrolls look round and solid; school and rank are told apart at a glance.
 * Right-click a scroll: the picture in the info box is sharp, the description fits it.
-* `tests/out/spell_scrolls.png`: all 21.
+* `tests/out/spell_scrolls.png`: all 24, the grandmaster ones the richest.

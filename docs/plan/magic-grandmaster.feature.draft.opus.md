@@ -1,6 +1,6 @@
 # Magic: the grandmaster-rank spells
 
-Status: draft 2026-12-15, size M, prio low, needs [magic-master-teachers](solved/magic-master-teachers.feature.md), [monsters-fight-monsters](solved/monsters-fight-monsters.feature.md), [rune-stone-looks](rune-stone-looks.feature.draft.opus.md), [spell-book-looks](spell-book-looks.feature.draft.opus.md) first. On hold: grandmaster is a third tier class's and hangs on the path, the user's choice event; the spells below are a proposal.
+Status: draft 2026-12-15, size M, prio low, needs [magic-master-teachers](solved/magic-master-teachers.feature.md), [monsters-fight-monsters](solved/monsters-fight-monsters.feature.md), [rune-stone-looks](rune-stone-looks.feature.draft.opus.md), [spell-book-looks](spell-book-looks.feature.draft.opus.md), [rune-stick-looks](rune-stick-looks.feature.draft.opus.md), [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md) first. On hold: grandmaster is a third tier class's and hangs on the path, the user's choice event; the spells below are a proposal.
 
 ## Idea
 
@@ -28,6 +28,13 @@ skill audit; not to be implemented before the path exists: nobody could cast the
 * Sold (a proposal): the four stones by Skaistė (K), Weight of the World by Visvaldas (M) too; the three books by Ambrosius (R) and
   Wendel (K). Pictures: `rune_<school>_grandmaster` from [rune-stone-looks](rune-stone-looks.feature.draft.opus.md),
   `book_<school>_grandmaster` from [spell-book-looks](spell-book-looks.feature.draft.opus.md).
+* **Sticks and scrolls** (the user, 2026-12-29: grandmaster spells get them, value about 500 each): a value of 500 for every one, no
+  price by mana. As the stones and books (the agent's reading): the four elemental spells a rune stick only, the three self
+  spells a scroll only. Cast at grandmaster rank, level 10 (a proposal; master's are level 7). Pictures:
+  `rune_stick_<school>_grandmaster` from [rune-stick-looks](rune-stick-looks.feature.draft.opus.md), `scroll_<school>_grandmaster` from
+  [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md).
+* Anyone who reads them can cast them, on either path and before the choice: so they are rare, found or one a week (a proposal).
+* Two Shores marks a place and later returns to it: say what one stick does (a proposal: it marks; the return is free, once).
 
 ## Play-test
 

@@ -37,11 +37,14 @@ The points below are the agent's proposals.
   | body | lime, honey-coloured |
 
 * **Symbol and signs**: the school's symbol in its colour on a flat peeled face in the middle, so it shows on dark wood too. The signs cut above
-  and below are those of the stone of the same school and rank (its table): normal none, expert one, master two.
+  and below are those of the stone of the same school and rank (its table): normal none, expert one, master two, grandmaster three.
 * **Rank**: normal a raw branch, bark at the ends; expert peeled and smoothed, cord round the ends; master oiled old wood, metal
-  rings at both ends (silver, as the master stone's cuts).
+  rings at both ends (silver, as the master stone's cuts); grandmaster near-black polished wood, gold rings, an amber knob, as
+  the grandmaster stone.
 * **An expert look of its own** (new): `rune_stick_<school>_expert` for the schools with expert sticks (fire, air, water, earth, body);
-  their rows' `picture` in `scrolls.tsv` changes. 16 pictures in all.
+  their rows' `picture` in `scrolls.tsv` changes.
+* **Grandmaster** sticks for fire, air, water, earth (the user, 2026-12-29): only the pictures here, the items come with
+  [magic-grandmaster](magic-grandmaster.feature.draft.opus.md). 20 pictures in all.
 * **Readable in the grid**: check at the size the inventory draws. The symbol comes first; drop a sign's detail before the
   symbol's size.
 * Remove `rune_stick()` from `spells.py`, so `--only items` cannot paint over the renders.
@@ -49,12 +52,10 @@ The points below are the agent's proposals.
   pictures are final.
 * Tests: the cases in `magic_test.cpp` and `scrolls_test.cpp` that check a stick's picture.
 * Docs: design/magic.md (Spell scrolls: "one look per school"), modeling.md, development.md, where-is-x.
-* Not in it: grandmaster sticks. Whether a grandmaster spell gets a stick at all belongs to
-  [magic-grandmaster](magic-grandmaster.feature.draft.opus.md).
 
 ## Play-test
 
 * `tests/play/rune-stick-looks.txt`: a pack with a normal and an expert stick of several schools, the master ones, rune stones beside.
   Each school's wood is its own; school and rank are told apart at a glance.
 * Right-click a stick: the picture in the info box is sharp and fits the description (the charred end, the root).
-* `tests/out/rune_sticks.png`: all 16.
+* `tests/out/rune_sticks.png`: all 20, the grandmaster ones the richest.
