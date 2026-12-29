@@ -12,6 +12,7 @@
 # fights (plan village-guards): the monsters.tsv row a walker fights as once attacked (default villager; a guard's is
 # baltic_guard, with a bow).
 # moves (plan fort-steward): BUILDING QUEST: once the quest is done they live in that building instead.
+# Those who are nowhere (no building, no walker line) come to keep a building of the party's fort (fort.tsv, a talk's `keeps`).
 # One in a building with a model too (plan fort-church) can follow the party and stay where it leaves him.
 id	name	role	info	portrait	building	talk	model	texture	size	facing	speed	speaks	fights	moves
 vaidotas	Vaidotas	the elder	Vaidotas, the elder of Laumkiemis. He has seen seventy winters and settles the village's quarrels.		elder								
@@ -140,7 +141,7 @@ anno	Brother Anno	a monk	Brother Anno, a monk of the Order. He held one end of t
 kuno	Kuno	a novice	Kuno, a novice of the Order in his first year. He sweeps before the church and looks up at every bird.				monk_2		1.72		0.6	germanic olden	
 iona	Father Iona	the Orthodox priest	Father Iona goes from house to house in Belozersk, to those who do not come to church. His boots are the oldest thing about him.				slav_priest_1		1.78		0.58	slavic olden	
 mintautas	Mintautas	a vaidila	Mintautas, a vaidila of Medvėgalis' grove. He carries the offering to the fire, and most of it arrives.				vaidila_1		1.77		0.85	baltic olden	
-sirvydas	Sirvydas	a warrior	Sirvydas, a warrior of Medvėgalis at the fort's gate. He stood here in all three sieges, and he still leans on the same post.			fort_guards	baltic_guard_1		1.86		0.8		baltic_guard
+sirvydas	Sirvydas	a warrior	Sirvydas, a warrior of Medvėgalis at the fort's gate. He stood here in all three sieges, and he still leans on the same post.				baltic_guard_1		1.86		0.8		baltic_guard
 bugaila	Bugaila	a warrior	Bugaila, the youngest of the chief's warriors. He watches the ledge road as if somebody were on it.			fort_guards	baltic_guard_2		1.8		1		baltic_guard
 norvilas	Norvilas	a warrior	Norvilas walks along the wall of the fort. From up there he knows who is on the road before the dogs do.			fort_guards	baltic_guard_3		1.82		0.9		baltic_guard
 eidmantas	Eidmantas	a warrior	Eidmantas stands before the chief's hall, broad as its door. People tend to remember their manners when they see him.			fort_guards	baltic_guard_1		1.88		0.8		baltic_guard
@@ -158,3 +159,19 @@ khoten	Khoten	a carter	Khoten, a carter of the south street. He shares the loads
 tretyak	Tretyak	a boy	Tretyak, a boy of the west street: the third son, as his name says. He is supposed to be minding the hens.				boy_1		1.36		1.1	slavic	
 # Plan proofs-giver: the giver of the four proofs, beside Skirgaudas (first in the table: the healing and the donations are his).
 girstautas	Girstautas	an old sorcerer	Girstautas, an old sorcerer. Sixty years ago he walked into the proving grounds of all four elements, and out of them again. Now he lives at the temple by the oak, and Skirgaudas lets him sit nearest to the fire.		town_temple							baltic olden	
+# Vilkakalnis (plan fort-buildings). An engineer in Kernavė to win; then those who keep the fort's buildings, a row of their own for
+# each: the one won (a topic `keeps`) leaves their old place, and the new row is in the building. No walker line, no `building`.
+burkhard	Burkhard	an engineer	Burkhard, an engineer. He built towers against walls for eleven years, and then walls against towers. Six men work for him, and they only listen to him.				german_man_2		1.82		1.0	germanic olden
+fort_engineer	Burkhard	the engineer	Burkhard, the engineer of the fort. His men sleep in the loft, and the drawings have the only dry corner.	burkhard			german_man_2		1.82		1.0	germanic olden
+fort_cook	Mingailė	the tavern keeper	Mingailė, who keeps the tavern of Vilkakalnis. She came from Laumkiemis with one basket and one pot.	mingaile			woman_basket_1		1.65		1.0
+fort_captain	Skomantas	the captain of the guard	Skomantas, captain of the guard of Vilkakalnis. He walks his round here too, and this time the boots are good.	skomantas			baltic_guard_2		1.79		1.0
+fort_herbalist	Nomeda	the herb woman	Nomeda, the herb woman of Vilkakalnis. She says the wood round the wolf's hill has not been picked for thirty-five years.	nomeda			woman_basket_1		1.65		1.0
+fort_trader	Gleb	the trader	Gleb, who keeps the store of Vilkakalnis. For the first time in his life his wares stay where they are and the customers move.	gleb			slav_man_2		1.8		1.0	slavic olden
+fort_groom	Frowin	the coachman	Frowin, who keeps the stable of Vilkakalnis and drives its coach. He calls it carting people.	frowin			german_man_2		1.8		1.0	germanic olden
+fort_smith	Lutz	the smith	Lutz, the smith of Vilkakalnis. He was an apprentice for nine years, and he still looks up when somebody shouts.	lutz			german_man_3		1.76		1.0	germanic olden
+fort_master	Sirvydas	the master at arms	Sirvydas, the master at arms of Vilkakalnis. He stood in three sieges, and he has a fur over his knees now.	sirvydas			baltic_guard_1		1.86		1.0
+fort_charms_order	Brother Tilo	the charm keeper	Brother Tilo, a monk of the Order. The brothers sent him with a chest of scrolls and a list of what is in it.				monk_1		0.58		0.9	germanic olden latin
+fort_charms_grove	Audronė	the charm keeper	Audronė, from the grove of Medvėgalis. She cut half of the sticks on her shelf herself.				vaidilute_1		1.68		0.9	baltic olden
+gedmantas	Gedmantas	a guide	Gedmantas, a guide without a caravan. He knows every ford between Pagirys and the lakes, and which of them know him.		fort_tavern							baltic olden
+adelheid	Adelheid	a healer	Adelheid, a travelling healer. She goes where people get hurt, so a fort that is being built suits her.		fort_tavern							germanic olden
+fort_guard	A guard	a guard of the fort	One of the captain's men.			fort_watch	baltic_guard_3		1.8		0.9		baltic_guard

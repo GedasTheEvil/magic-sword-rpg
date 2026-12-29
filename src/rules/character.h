@@ -123,6 +123,19 @@ struct HiredHelp {
 	int meals = 0, days = 0;
 };
 
+// The party's fort (plan fort-buildings, fort.h). Who keeps a building of it: an npcs.tsv row of their own there, and
+// the row they were before, gone from its place.
+struct FortKeeper {
+	std::string npc, from;
+	[[nodiscard]] bool operator==(const FortKeeper&) const = default;
+};
+struct FortBook {
+	std::map<std::string, FortKeeper> keepers; // by plot_buildings.tsv id, won for good: the building may not stand yet
+	int chest = 0; // the taxes in the steward's chest, gold
+	int week = 0; // the last First Day they came in (restockWeek, shops.h)
+	InventoryGrid storage; // the dwelling's chest (storage.h)
+};
+
 struct Party {
 	std::array<Character, PARTY_SIZE> members;
 	int gold = 0; // the purse, one for the party (a new one: START_GOLD)
@@ -141,6 +154,7 @@ struct Party {
 	std::map<std::string, SettledAt> settled; // by npcs.tsv id: followers who stayed somewhere, not at their old place
 	HiredHelp help; // set by applyHelp, not saved
 	std::vector<Buff> buffs; // the whole party's (plan magic-normal-spells): light, far sight, feather fall, see life
+	FortBook fort; // plan fort-buildings
 	BountyBook bounties; // plan monthly-bounties: each region's bounty now, what they brought
 };
 

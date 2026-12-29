@@ -134,6 +134,7 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 | `vilkakalnis-mine`, `-gate`, `-steward` | the plank door in the hill's foot, in and out; the emptied mine from its mouth by the clues, the hoard and the crater to the shut gate; the steward in his tent pays for the mine and takes the four clues (plan vilkakalnis-mine) |
 | `bandit-camp`, `-cave`, `-brooch` | the camp's watchman and the plank door, in and out; the emptied cave: the stores' chest, the leader's trapped one, the brooch; Butvilė asks for it and pays (plan bandit-camp) |
 | `fort-church`, `-mason`, `-master`, `-site`, `-stands`, `-cleric` | Dietmar's 1000 gold, the plain carpenter joins in Kernavė; Eckart hired in his cottage, empty then; the master for the party's own 1000; on the knoll the work begun, the scaffold; the church after the last night, its inside; Bruno made a Cleric (plan fort-church) |
+| `fort-buildings`, `-cook`, `-dwelling`, `-village`, `-pull` | the steward's page: the tavern and the dwelling ordered, the tent beside its plot; Mingailė won for 500 gold; the dwelling: taxes, the storage chest, a night; a whole fort with its keepers and guards; a smithy pulled down (plan fort-buildings) |
 | `forest-wildlife` | the herd at Pagirys' forest edge: the stag shot at comes with its antlers, the hinds run (plan forest-wildlife) |
 | `wolves-hunt-deer` | Pagirys' north-eastern pack runs at the deer while the party looks on, the hunt ends, the party is left alone (plan wolves-hunt-deer) |
 | `monsters-fight-monsters` | wolves and rats on test-foes fight each other, the party is left alone (plan monsters-fight-monsters) |
@@ -226,6 +227,7 @@ key is SDL's name of it (`W`, `Escape`, `Return`, `Tab`, `1`, `Left`, `F`): an u
 | `hire NPC` | Setup. The person (npcs.tsv, a talk file with a `hire` line) is hired from the start, for no fee (plan hirelings; `hire mingaile`). |
 | `follow NPC` | Setup. The person follows the party (a quest follower; plan hirelings). |
 | `visited MAP [DAYS]` | Setup. The party has been to the region (its folder's name; plan magic-master): Way Home offers its town. Nothing of it is seen on the map. DAYS: first that many days ago, 0 without (plan region-monster-reset; `day 730` and `visited pagirys 729`: its monsters are back at the next arrival from tomorrow on). |
+| `keeper NPC` | Setup. The person (npcs.tsv, a talk topic with `keeps`) is won for their building of the fort, for nothing (plan fort-buildings; `keeper mingaile`). |
 | `plot ID BUILDING built\|burnt\|DAYS` | Setup. The building (plot_buildings.tsv) stands on the start map's plot, lies burnt there, or is ready in DAYS days (plan map-stages). |
 | `cleared KEY` | Setup. The start map's monsters whose key begins with KEY (`id` in region.map or indoor.map) are dead and looted, without experience (plan fort-steward; `cleared fort_gate`). |
 | `bounty MONSTER X Z [killed]` | Setup. The start map's bounty of this month (plan monthly-bounties) is taken today, its monster standing at the point; `killed`: dead, its gold to be fetched (`bounty wolf 230 290`). |
@@ -303,6 +305,8 @@ Pick a tile by `tile`, never by its place: the next quest, lesson or person move
 * a topic's, a quest's, a knowledge's, a skill's or a rank lesson's id: `tile herb_woman`, `tile medium_armour`;
 * a service: `trade`, `food`, `bed`, `cure`, `heal`, `donate`, `steam`, `train`, `hire`, `coach`; `learn` (Learn skills: the lessons are in it), `back`,
   `leave`, `more`;
+* the steward's: `buildings`, `plot:village_west`, `order:fort_tavern`, `pull`, then `yes`, `taxes`, `storage`, `rest`; the storage chest's: `chest:ITEM`,
+  `pack:ITEM`, `exit` (plan fort-buildings);
 * a person: their npcs.tsv id: `tile konrad`; the travel prompt: `yes`, `no`.
 
 A tile on another page is reached with the wheel first, a frame a page. No such tile: the line fails and lists the

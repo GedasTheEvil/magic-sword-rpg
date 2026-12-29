@@ -10,3 +10,11 @@ topic village The village
 Laumkiemis has no wall, so we are the wall. Three stand below, one above, and I am the rope between them. Old Gedgaudas in his tent counts for
 two, he says, so count him. If you hear
 a horn from the hill, bring your people up through the gate and ask nothing.
+
+# Plan fort-buildings: the captain of the fort's guard, for gold.
+topic captain A guard of his own
+needs quest:fort_guardhouse
+price 1200
+keeps fort_guardhouse fort_captain
+Twelve hundred, for me and five men, and boots for all. I know what you want to ask: who walks here then? Dargis. He is young
+and he needs the exercise. I will show him the round tonight, and tomorrow I walk to you.

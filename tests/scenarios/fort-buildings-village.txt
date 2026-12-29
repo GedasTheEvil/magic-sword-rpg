@@ -1,0 +1,63 @@
+# Plan fort-buildings: a whole fort: the keepers in their houses, the tavern's guests, the store's shelf, the guards out; the
+# store pulled down, its plot a ruin again.
+map vilkakalnis
+size 960x540
+at 224 268
+face 40
+quest answer_call done
+quest dukes_errand done
+quest steward_roof done
+quest fort_way done
+quest fort_tent done
+quest fort_village done
+quest fort_engineers done
+quest fort_guardhouse done
+cleared fort_
+cleared village_
+keeper burkhard
+keeper mingaile
+keeper skomantas
+keeper gleb
+keeper sirvydas
+path pagan
+plot dwelling fort_dwelling built
+plot village_west fort_tavern built
+plot village_road fort_store built
+plot village_north fort_magic_shop built
+plot village_east fort_guardhouse built
+plot fort_west fort_training built
+plot fort_south fort_workshop built
+plot fort_east fort_smithy built
+gold 5000
+time 11:00
+weather clear
+wait 2
+shot village
+go door fort_tavern
+use
+wait 2
+expect screen == building
+shot tavern
+key Escape
+wait 1
+go door fort_store
+use
+wait 2
+tile service:trade
+wait 1
+shot store
+tile leave
+wait 2
+expect screen == game
+go door fort_magic_shop
+use
+wait 2
+shot charms
+tile leave
+wait 2
+expect screen == game
+go npc fort_guard
+shot guards
+use
+wait 2
+expect npc == fort_guard

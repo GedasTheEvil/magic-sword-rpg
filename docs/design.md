@@ -21,6 +21,7 @@ One subject a file; read only the one you need.
 | [movement.md](design/movement.md) | walking, looking, jumping, swimming, what blocks |
 | [screens.md](design/screens.md) | the game's screens and keys (their look and parts: [ui.md](ui.md)) |
 | [maps.md](design/maps.md) | the map files, regions, indoor maps, movers, chests, traps, spell marks, the checker, the tools |
+| [fort.md](design/fort.md) | the party's fort: its buildings, prices, keepers, prosperity, taxes, the storage chest |
 | [travel.md](design/travel.md) | doors and links, church and temple, bathhouse, walking and the coach, locked ways |
 | [items.md](design/items.md) | the item tables, pictures and the paper doll, enchantments, broken and unidentified items |
 | [trade.md](design/trade.md) | shops, prices, haggling |

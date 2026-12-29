@@ -20,6 +20,7 @@
 #include "spell_marks.h"
 #include "walk_grid.h"
 #include "people_row.h"
+#include "plot_row.h"
 #include "walkers.h"
 #include "map_lines.h"
 #include "tables.h"
@@ -1036,6 +1037,15 @@ MapReport checkMap(const CheckedMap& map, const FindMap& find) {
 	return report;
 }
 
+namespace {
+
+// Whether the party can have the building built on a plot of the region (plan fort-buildings).
+bool onPlots(const Region& region, const Tables& tables, const std::string& building) {
+	return !region.text.plots.empty() && tables.plotBuilding(building) != nullptr;
+}
+
+} // namespace
+
 void checkCoaches(const CheckedMap& map, const Tables& tables, const FindMap& find, std::vector<std::string>& errors) {
 	const Region* region = regionIn(&map);
 	if (region == nullptr)
@@ -1046,10 +1056,23 @@ void checkCoaches(const CheckedMap& map, const Tables& tables, const FindMap& fi
 	const std::string& faction = region->text.header.faction.value;
 	const bool coachesRest = faction == "slavic" || faction == "germanic";
 	MapErrors found(map.dir + "/region.map");
-	const auto doorTo = [](const Region& r, const std::string& building) {
-		return std::ranges::contains(r.text.doors, building, &RegionDoor::screen);
+	const auto doorTo = [&tables](const Region& r, const std::string& building) {
+		return std::ranges::contains(r.text.doors, building, &RegionDoor::screen) || onPlots(r, tables, building);
 	};
-	for (const RegionDoor& d : region->text.doors) {
+	std::vector<RegionDoor> doors = region->text.doors;
+	const auto comesHere = [&](const std::string& stable) {
+		return std::ranges::any_of(tables.buildings, [&](const BuildingRow& b) {
+			return std::ranges::any_of(b.coaches, [&](const CoachRoute& c) {
+				return c.region == name && c.stable == stable;
+			});
+		});
+	};
+	for (const PlotBuildingRow& row : tables.plotBuildings) // plan fort-buildings: a stable to be built here
+		if (onPlots(*region, tables, row.building) && comesHere(row.building)) {
+			doors.emplace_back().screen = row.building;
+			doors.back().line = region->text.plots.front().line;
+		}
+	for (const RegionDoor& d : doors) {
 		const BuildingRow* here = d.screen.empty() ? nullptr : tables.building(d.screen);
 		if (here == nullptr)
 			continue;

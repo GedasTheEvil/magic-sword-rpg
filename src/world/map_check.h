@@ -67,8 +67,9 @@ struct MapReport {
 
 MapReport checkMap(const CheckedMap& map, const FindMap& find);
 
-// The coaches sold behind the region's doors (plan coach): each leads to a region with a door to its stable, which
-// sells a ride back to a stable here; none leaves a `slavic` or `germanic` region on the seventh day.
+// The coaches sold behind the region's doors, and by a stable its plots may take (plan fort-buildings) (plan coach):
+// each leads to a region with a door to its stable, which sells a ride back to a stable here; none leaves a `slavic` or
+// `germanic` region on the seventh day.
 void checkCoaches(const CheckedMap& map, const Tables& tables, const FindMap& find, std::vector<std::string>& errors);
 
 // The map's `music` track (its own or its exit region's; plan map-music) has a file in `musicDir`; `none` or no line:

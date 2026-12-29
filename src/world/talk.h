@@ -71,6 +71,9 @@ struct Topic {
 	std::string follow, stays; // plan hirelings: who joins the party, who leaves it, taken; empty: nobody
 	float stayX = 0.f, stayZ = 0.f; // where
 	int price = 0; // plan fort-church: gold, paid as it is taken; 0: free
+	// Plan fort-buildings: the speaker leaves their place to keep `keeps`, a building of the party's fort, as `keeper`,
+	// an npcs.tsv row of their own there; `takes`: an items/ id the party gives for it. Empty: neither.
+	std::string keeps, keeper, takes;
 };
 
 // A greeting with gates: said instead of the plain one while they hold.
@@ -114,6 +117,7 @@ struct Talk {
 	std::string hire; // plan hirelings: the profession they can be hired as; empty: not for hire
 	int hireLine = 0;
 	BountyWords bounty;
+	bool steward = false; // plan fort-buildings: the party's fort is run with them (fort_page.h)
 	int trains = 0; // plan training-hall: the highest level they train, 0 none
 	std::vector<std::vector<TalkNeed>> admits; // plan kernave-duke: the ways in, any one enough; none: always in
 
@@ -125,7 +129,8 @@ struct Talk {
 // One file's text; its errors (a block without text, a topic again or without a title, text before any keyword, no
 // greeting and no line, a `teaches` without an id or again, a `learn` without a skill or again, a `trains` without a
 // level or a skill and its rank, or again, a `needs` not right under a greeting or a topic or with a bad gate, an
-// `admit` without a gate or with a bad one, a `bounty` without its three texts) into `errors`.
+// `admit` without a gate or with a bad one, a `keeps` without its two ids, a `bounty` without its three texts) into
+// `errors`.
 Talk parseTalk(std::string_view text, MapErrors& errors);
 
 // The talk of every person in the tables, by talk id, from `dir` (TALK_DIR): a missing file is an error on the

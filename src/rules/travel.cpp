@@ -25,12 +25,14 @@ std::string coachTitle(const CoachRoute& route, const std::string& place) {
 	return std::format("Coach to {}: {}, {} gold", place, daysText(route.days), route.gold);
 }
 
-std::vector<HomeTown> homeTowns(const Tables& tables, const MapStates& maps, const std::string& here) {
+std::vector<HomeTown>
+homeTowns(const Tables& tables, const MapStates& maps, const std::string& here, const QuestDone& done) {
 	std::vector<HomeTown> out;
 	for (const BuildingRow& b : tables.buildings)
 		for (const CoachRoute& route : b.coaches) { // each stable is the end of another one's ride
 			const auto known = [&](const HomeTown& t) { return t.trip.map == route.region; };
-			if (exploredGrid(maps, route.region) == nullptr || std::ranges::any_of(out, known))
+			if (exploredGrid(maps, route.region) == nullptr || !wayOpen(route.needs, done) ||
+				std::ranges::any_of(out, known))
 				continue;
 			Trip trip;
 			trip.map = route.region;

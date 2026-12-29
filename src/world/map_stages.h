@@ -61,6 +61,9 @@ PlotCheck orderBuilding(
 	const std::string& craftsman,
 	int day
 );
+// Pulls down what stands on the plot, burnt or not (plan fort-buildings): a ruin again. False for a ruin, for what is
+// going up, and on a plot with a building of its own (`fixed`).
+bool pullDown(const RegionText& text, PlotWorks& works, const std::string& plot, int day);
 // A built one burns down; false for anything else, and for one of stone (plan fort-church: a row's `burnt` never).
 bool burnPlot(const Tables& tables, PlotWorks& works, const std::string& plot, int day);
 // Who keeps the building, wherever its plot is; empty: nobody set.
@@ -71,6 +74,9 @@ bool burnPlot(const Tables& tables, PlotWorks& works, const std::string& plot, i
 void stageRegion(RegionText& text, const Tables& tables, const PlotWorks& works, const StageTime& time);
 // Whether the plot's camp stands (plan fort-steward): its quest done, nothing built or being built there, nor burnt.
 [[nodiscard]] bool campStands(const PlacedPlot& plot, const PlotWorks& works, const StageTime& time);
+// Whether it stands aside meanwhile (plan fort-buildings; PlacedPlot::aside): the plot's building goes up or lies
+// burnt.
+[[nodiscard]] bool campAside(const PlacedPlot& plot, const PlotWorks& works, const StageTime& time);
 // The old fire pit before a plot with a camp, where the tent is put up from (plan fort-steward).
 constexpr const char* CAMP_FIRE = "camp_fire_old";
 [[nodiscard]] PlanPoint campFire(const PlacedPlot& plot);

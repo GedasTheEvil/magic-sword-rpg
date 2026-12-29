@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cmath>
 #include <format>
+#include <tuple>
 
 namespace {
 
@@ -31,6 +32,15 @@ RegionDoor doorOn(const PlacedPlot& p, float forward, const std::string& buildin
 	door.yawDeg = p.yawDeg + 180.f; // a model at yaw 0 faces south, the party's yaw 0 is north
 	door.line = p.line;
 	return door;
+}
+
+// How far a model's boxes come to its front: where its door is.
+float frontOf(const Tables& tables, const std::string& decor) {
+	float front = 0.f;
+	if (const DecorRow* row = tables.decorRow(decor))
+		for (const CollisionBox& b : row->box.boxes)
+			front = std::max(front, b.offZ + b.halfZ);
+	return front;
 }
 
 const PlotWork& workOn(const PlotWorks& works, const std::string& plot) {
@@ -129,6 +139,17 @@ bool burnPlot(const Tables& tables, PlotWorks& works, const std::string& plot, i
 	return true;
 }
 
+bool pullDown(const RegionText& text, PlotWorks& works, const std::string& plot, int day) {
+	const auto placed = std::ranges::find(text.plots, plot, &PlacedPlot::id);
+	const auto it = works.find(plot);
+	if (placed == text.plots.end() || !placed->fixed.empty() || it == works.end())
+		return false;
+	if (const PlotState state = plotState(it->second, day); state != PlotState::Built && state != PlotState::Burnt)
+		return false;
+	works.erase(it);
+	return true;
+}
+
 std::string craftsmanOf(const PlotWorks& works, const std::string& building) {
 	for (const auto& [id, work] : works)
 		if (work.building == building)
@@ -138,6 +159,12 @@ std::string craftsmanOf(const PlotWorks& works, const std::string& building) {
 
 bool campStands(const PlacedPlot& plot, const PlotWorks& works, const StageTime& time) {
 	return !plot.camp.empty() && workOn(works, plot.id).building.empty() && time.done && time.done(plot.campFrom);
+}
+
+bool campAside(const PlacedPlot& plot, const PlotWorks& works, const StageTime& time) {
+	const PlotWork& work = workOn(works, plot.id);
+	return plot.aside && !work.building.empty() && plotState(work, time.day) != PlotState::Built && time.done &&
+		   time.done(plot.campFrom);
 }
 
 PlanPoint plotPoint(const PlacedPlot& plot, PlanPoint off) { return blockOf(plot, 0.f).world(off); }
@@ -182,12 +209,14 @@ void stageRegion(RegionText& text, const Tables& tables, const PlotWorks& works,
 		if (!p.camp.empty() && work.building.empty()) { // plan fort-steward
 			const PlanPoint fire = campFire(p);
 			text.decor.push_back({CAMP_FIRE, fire.x, fire.z, p.yawDeg, p.line});
-			if (const DecorRow* tent = tables.decorRow(p.camp); tent != nullptr && campStands(p, works, time)) {
-				float front = 0.f;
-				for (const CollisionBox& b : tent->box.boxes)
-					front = std::max(front, b.offZ + b.halfZ);
-				text.doors.push_back(doorOn(p, front, p.campScreen));
-			}
+			if (campStands(p, works, time))
+				text.doors.push_back(doorOn(p, frontOf(tables, p.camp), p.campScreen));
+		}
+		if (p.aside && campAside(p, works, time)) { // plan fort-buildings
+			PlacedPlot beside = p;
+			std::tie(beside.x, beside.z) = *p.aside;
+			text.decor.push_back({p.camp, beside.x, beside.z, p.yawDeg, p.line});
+			text.doors.push_back(doorOn(beside, frontOf(tables, p.camp), p.campScreen));
 		}
 		if (state == PlotState::Built)
 			text.doors.push_back(doorOn(p, row->door, row->building));

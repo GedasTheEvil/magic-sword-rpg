@@ -8,3 +8,11 @@ they look.
 
 topic grove The grove
 The fire on the knoll has not gone out since my grandmother was a child. Walk softly by the oaks.
+
+# Plan fort-buildings: the herb woman of the fort, for gold.
+topic shelves A house of her own
+needs quest:fort_herbalist
+price 800
+keeps fort_herbalist fort_herbalist
+I sell what I pick to Milda, and Milda sells what she makes of it. I have watched her hands for twenty years. A forest that nobody
+has walked in since before I was born? Eight hundred for the glass and the scales. I come.

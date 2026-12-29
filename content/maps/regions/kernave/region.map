@@ -984,6 +984,9 @@ walker jaugaila 221.5 225.5 path 211.5,227.5
 # The guard of the south gate (plan kernave-duke): Budvydas, just inside it, by the river road.
 walker budvydas 298 379 radius 2
 
+# An engineer looking at other people's houses (plan fort-buildings), in the south of the Baltic district.
+walker burkhard 297 338 radius 4
+
 # ---- placed (plan kernave-districts)
 # The church on the square's east side, its tower door facing the sacred oak across it (freedom of faith, seen).
 decor wooden_church 336.5 299 yaw 270

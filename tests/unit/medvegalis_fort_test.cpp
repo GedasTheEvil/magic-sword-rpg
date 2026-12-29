@@ -114,7 +114,7 @@ TEST_CASE("medvegalis-fort-life: seven warriors, one at least by every gate and 
 		warriors++;
 		CAPTURE(w.id);
 		CHECK(row->fights == "baltic_guard");
-		CHECK(row->talk == "fort_guards");
+		CHECK(row->talk == (w.id == "sirvydas" ? "sirvydas" : "fort_guards")); // his own: plan fort-buildings
 	}
 	CHECK(warriors == 7);
 	const auto guarded = [&town](float x, float z, float reach) {

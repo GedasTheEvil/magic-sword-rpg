@@ -572,6 +572,7 @@ constexpr std::array COMMANDS = {
 	},
 	CommandDef{Cmd::Hire, "hire", "NPC", true, false, parseWord},
 	CommandDef{Cmd::Follow, "follow", "NPC", true, false, parseWord},
+	CommandDef{Cmd::Keeper, "keeper", "NPC", true, false, parseWord},
 	CommandDef{Cmd::Visited, "visited", "MAP [DAYS]", true, false, parseVisited},
 	CommandDef{Cmd::Plot, "plot", "ID BUILDING built|burnt|DAYS", true, false, parsePlot},
 	CommandDef{Cmd::Cleared, "cleared", "KEY", true, false, parseWord},

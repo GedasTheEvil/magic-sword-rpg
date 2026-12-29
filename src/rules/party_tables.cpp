@@ -4,6 +4,7 @@
 
 #include "bounties.h"
 #include "character.h"
+#include "fort.h"
 #include "hirelings.h"
 #include "quests.h"
 #include "shops.h"
@@ -49,6 +50,11 @@ const KnowledgeRow* PartyTables::knowledgeRow(std::string_view id) const {
 const QuestRow* PartyTables::quest(std::string_view id) const {
 	const auto it = std::ranges::find(quests, id, &QuestRow::id);
 	return it == quests.end() ? nullptr : &*it;
+}
+
+const FortRow* PartyTables::fortRow(std::string_view building) const {
+	const auto it = std::ranges::find(fort, building, &FortRow::building);
+	return it == fort.end() ? nullptr : &*it;
 }
 
 const HirelingRow* PartyTables::hireling(std::string_view id) const {
@@ -798,6 +804,7 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 	load("quests.tsv", [&](std::string_view t, MapErrors& e) { tables.quests = parseQuests(t, e); }); // village-quests
 	load("shops.tsv", [&](std::string_view t, MapErrors& e) { tables.shops = parseShops(t, e); }); // village-shops
 	load("hirelings.tsv", [&](std::string_view t, MapErrors& e) { tables.hirelings = parseHirelings(t, e); });
+	load("fort.tsv", [&](std::string_view t, MapErrors& e) { tables.fort = parseFort(t, e); }); // plan fort-buildings
 	load("bounties.tsv", [&](std::string_view t, MapErrors& e) { tables.bounties = parseBounties(t, e); });
 	if (errors.size() != before)
 		return std::nullopt;

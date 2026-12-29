@@ -41,7 +41,7 @@ sound river 196 0 radius 5 path 172,52;150,116;176,170;166,222;172,280;186,330;2
 edge west pagirys 5
 
 # ---- the plots (plan map-stages; ruins until the steward's plans build on them). Seven take any building: four in the village, three in the
-# fort. Two are for one alone, `fixed` once plot_buildings.tsv has it: `dwelling`, the lord's house in the fort (plan
+# fort. Two are for one alone (`fixed`): `dwelling`, the lord's house in the fort (plan
 # fort-buildings), and `church`, the village's burnt holy place on its knoll (plan fort-church). Saves name a plot by its id: keep them.
 plot village_west 202 292 yaw 117
 plot village_road 207 243 yaw 35
@@ -49,8 +49,8 @@ plot village_north 233 242 yaw 357
 plot village_east 256 288 yaw 246
 plot church 284 312 yaw 237 fixed fort_church
 # The hilltop's: an old fire pit before it, where the steward's tent is put up; it stands from the quest "The tent" until something is
-# built there, the steward inside (npcs.tsv `moves`; plan fort-steward).
-plot dwelling 356 163 yaw 355 camp steward_tent screen steward_tent from fort_tent
+# built there, the steward inside (npcs.tsv `moves`; plan fort-steward), then `aside` until the dwelling stands (plan fort-buildings).
+plot dwelling 356 163 yaw 355 fixed fort_dwelling camp steward_tent screen steward_tent from fort_tent aside 365.8,164.5
 plot fort_west 326 186 yaw 94
 plot fort_south 350 202 yaw 167
 plot fort_east 379 168 yaw 303
@@ -228,6 +228,11 @@ monster deer 426 412 count 2 radius 4
 monster fox 70 424
 monster wolf 474 52 count 3 radius 4 wander 8
 monster wolf_grey 470 58 wander 8
+
+# ---- the guard, once the captain has his guardhouse (plan fort-buildings): two at the gate, one in the village
+walker fort_guard 389.5 186 yaw 300 from fort_guardhouse
+walker fort_guard 387 191.5 yaw 300 from fort_guardhouse
+walker fort_guard 226 268 radius 5 from fort_guardhouse
 
 # ---- forage (plan foraging)
 forage wormwood 214 250 count 3 radius 3

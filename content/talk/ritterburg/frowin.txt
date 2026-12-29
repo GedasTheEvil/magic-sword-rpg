@@ -9,3 +9,11 @@ outside watch me go both ways.
 topic road The south road
 Good as far as the woods. After that you get what the rain has left you. The coach takes it in two days, and the
 horses hate the driver for it.
+
+# Plan fort-buildings: the coachman of the fort's stable, for gold.
+topic coach A load for both ways
+needs quest:fort_stable
+price 800
+keeps fort_stable fort_groom
+People? People load themselves, and they get off by themselves. And they pay there and back. Eight hundred, for the tithe barn
+to find another fool, and you have a coachman. I have a little of the Olden tongue too, enough for horses and for you.

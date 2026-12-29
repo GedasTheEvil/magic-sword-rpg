@@ -77,11 +77,12 @@ struct PlacedForage {
 };
 
 // A building plot (plan map-stages, map_stages.h): `plot ID X Z yaw DEG [fixed BUILDING] [camp MODEL screen BUILDING
-// from QUEST]`,
+// from QUEST [aside X,Z]]`,
 // PLOT_METRES a side round its middle, its front (where the door is) to the south at yaw 0, as a house's. `fixed`: only
 // that building (plot_buildings.tsv) goes there, and nowhere else on the map. `camp` (plan fort-steward): the decor
 // that stands there in the ruin's place once the quest is done, until something is built, its door to that building's
-// screen; an old fire pit marks the place before and after (campFire, map_stages.h).
+// screen; an old fire pit marks the place before and after (campFire, map_stages.h). `aside` (plan fort-buildings):
+// where it stands meanwhile, while the plot's building goes up or lies burnt.
 constexpr float PLOT_METRES = 13.f; // the tavern is 12.5 m wide
 struct PlacedPlot {
 	std::string id; // what a save names it by
@@ -89,6 +90,7 @@ struct PlacedPlot {
 	std::string fixed;
 	int line = 0;
 	std::string camp, campScreen, campFrom;
+	std::optional<std::pair<float, float>> aside;
 };
 
 // `from QUEST` and `until QUEST` on a decor, monster, walker or door line (plan map-stages): it is there once the quest

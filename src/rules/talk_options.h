@@ -6,6 +6,8 @@
 #include "inventory.h"
 #include "party_names.h"
 #include "shops.h"
+#include "../world/map_stages.h"
+#include "../world/region.h"
 #include "../world/tables_fwd.h"
 #include "../world/talk.h"
 #include <cstddef>
@@ -21,6 +23,15 @@
 // passes the picked option on. The gates: the tongue (plan languages), a guild's door (plan magic-guilds) and the talk
 // files' `needs` lines (talk.h). GL-free; tests/unit/talk_options_test.cpp.
 
+// The steward's desk (plan fort-buildings, fort_page.h): the fort's plots, what is on them, the clock's day, the plot
+// his menu is at. Its `text` null: not on the fort's land.
+struct FortDesk {
+	const RegionText* text = nullptr;
+	PlotWorks* works = nullptr;
+	int day = 1;
+	std::string plot;
+};
+
 // Who is talked to: their row, their talk (null: no file), their shop (null: none, or met in the street) and the
 // building whose services they give.
 struct Talker {
@@ -35,6 +46,8 @@ struct Talker {
 	std::string map = {}; // its folder's name: where a follower stays (plan hirelings)
 	int tax = 0; // the land's, percent on every lesson's price (plan lesson-prices)
 	FindBountyPlace bountyPlace = {}; // where the month's bounty comes to stand (plan monthly-bounties)
+	std::string house = {}; // the building whose screen shows them; empty: met in the street
+	FortDesk fort = {}; // plan fort-buildings
 };
 
 // `building` when `person`, on its screen, gives its services (Heal, Donate, Cure, Steam); null for everyone after its
@@ -91,6 +104,15 @@ struct TalkOption {
 		Food,
 		Bed,
 		Coach,
+		Fort, // the steward's (plan fort-buildings, fort_page.h): his page, a plot's, an order, pulling down asked and
+			  // done,
+		Plot, // the taxes taken, the storage chest, a night in the dwelling
+		Order,
+		AskPullDown,
+		PullDown,
+		Taxes,
+		Storage,
+		Rest,
 		LearnMenu, // "Learn skills": opens the submenu (TalkMenu::Learn)
 		Back, // closes it
 		Leave
@@ -104,8 +126,9 @@ struct TalkOption {
 	std::size_t redFrom = std::string::npos;
 	bool operator==(const TalkOption&) const = default;
 };
-// Which of a person's lists shows: all but the lessons, or the lessons ("Learn skills").
-enum class TalkMenu : std::uint8_t { Main, Learn };
+// Which of a person's lists shows: all but the lessons, the lessons ("Learn skills"), or one of the steward's
+// (fort_page.h).
+enum class TalkMenu : std::uint8_t { Main, Learn, Fort, Plot, PullDown };
 // What one says in the Learn menu with no lesson left for `selected`.
 constexpr const char* NOTHING_TO_TEACH = "I have nothing more to teach you.";
 // The tiles, in one order for everyone (plan building-screen):
@@ -113,7 +136,7 @@ constexpr const char* NOTHING_TO_TEACH = "I have nothing more to teach you.";
 //    shop that sells, buys or identifies), a herb woman's Cure (afflictions.h), a church's or temple's Heal and Donate
 //    (the building's prices, temple.h), a bathhouse's steam bath (bathhouse.h), a training hall master's Train tile
 //    (plan training-hall), the ranks they train (plan rank-trainers), a guild's membership (knowledge.h), Hire (plan
-//    hirelings); a stable's coach after them (addCoach);
+//    hirelings); the steward's (plan fort-buildings, addSteward); a stable's coach after them (addCoach);
 // 2. "Learn skills", never greyed, where they teach a skill or a knowledge;
 // 3. the quests they give, the finished ones last; the month's bounty (plan monthly-bounties, drawn by offerBounty)
 //    before the finished ones, paid after them;
@@ -145,12 +168,17 @@ void addCoach(std::vector<TalkOption>& options, TalkOption coach);
 // What taking a tile did, for the view: Show (a topic, a quest's step) shows `said` with the tile picked; Trade opens
 // the shop's page; Leave closes; Stay keeps what is shown. `message` for the message line (empty: none).
 struct TalkAct {
-	enum class Then : std::uint8_t { Stay, Show, Trade, Learn, Back, Leave }; // Learn, Back: the submenu opened, closed
+	// Learn, Back: the submenu opened, closed; Menu: one of the steward's (`menu`, `plot`), with `said` as its text if
+	// there is any; Storage: the fort's storage chest opens (plan fort-buildings).
+	enum class Then : std::uint8_t { Stay, Show, Trade, Learn, Back, Leave, Menu, Storage };
 	Then then = Then::Stay;
 	std::string said;
 	std::string message;
 	double minutes = 0.0; // what it took: a rented room's night (bedMinutes, rest.h), a steam bath; the caller passes
 						  // it on the clock
+	TalkMenu menu = TalkMenu::Main;
+	std::string plot;
+	std::string built; // the plot that changed: the map is to be staged anew
 };
 // Takes it: a topic says its text, a quest goes a step on (talkQuest, quests.h; a bounty: talkBounty, bounties.h;
 // `cells` the reward item's cells, `selected` gets it first), a Learn tile has `selected` learn it (learn, knowledge.h;

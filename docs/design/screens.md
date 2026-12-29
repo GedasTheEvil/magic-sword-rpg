@@ -93,5 +93,5 @@ to leave.) The chest's wooden inside takes the whole view, the bar stays; the wo
 * The gold, clicked or dropped on any portrait, goes into the purse whole, less the hired help's share.
 * Space takes everything that finds room, and closes the screen when nothing is left. Exit or Escape closes it; a thing on the pointer stays in the chest.
 * The right button: the info box as in the inventory, an unidentified item identified by the selected one if they can.
-* Nothing can be put in. The storage chest at home (plan [fort-buildings](../plan/fort-buildings.feature.draft.opus.md)) is to use this screen with putting in allowed.
+* Nothing can be put in. The storage chest at home (plan [fort-buildings](../plan/fort-buildings.feature.md)) is to use this screen with putting in allowed.
 * Corpses keep the old way: gold and one item at once.

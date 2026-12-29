@@ -1,0 +1,17 @@
+# The buildings of the party's fort at Vilkakalnis (plan fort-buildings, docs/design/fort.md; src/rules/fort.h): ordered on the
+# steward's page for a plot of the region. building: a plot_buildings.tsv row (how it stands, its days). gold: its price. tax:
+# percent of the price it brings each First Day while it stands (default 1). path `chosen`: only once the party has chosen its path.
+# quest: opened by the order, its goal `keeper BUILDING ...`: somebody has to be won for it (a topic with `keeps` in their talk);
+# empty: nobody. keeper: an npcs.tsv person who comes by themselves once it stands; two: the Christian path's, the Pagan's.
+# gives: what it is good for, on the steward's page. wants: who is to be found for it, said there while nobody is won; with `quest`.
+building	gold	tax	path	quest	keeper	gives	wants
+fort_dwelling	10000				mantrimas	a roof, beds, a storage chest, and a hall for the steward.
+fort_tavern	6000			fort_tavern		food for ten days, a room, and people for hire.	a cook
+fort_guardhouse	8000			fort_guardhouse		guards at the gate and in the village.	a captain
+fort_herbalist	8000			fort_herbalist		herbs, bottles and potions, now and then a master's.	a herb woman
+fort_store	10000	2		fort_store		goods, and twice the taxes of the others.	a trader
+fort_stable	10000			fort_stable		a coach to Laumkiemis and back.	a carter
+fort_workshop	12000					the engineers move in: they build a fourth sooner, and mend for half of what a smith takes.
+fort_smithy	15000			fort_smithy		arms, armour, repair.	a smith
+fort_training	25000			fort_training		training up to level 20, armsmaster and bodybuilding.	a master
+fort_magic_shop	40000		chosen		fort_charms_order fort_charms_grove	spells to break or to read, and things with something in them.

@@ -1,0 +1,18 @@
+# Lutz in the smithy of the fort (plan fort-buildings).
+greeting
+Can I help you? I mean: what do you want? No. Welcome to my smithy. I practise that.
+
+topic smithy His smithy
+I sweep it myself. I could have somebody sweep it. I have thought about that, and I sweep it myself.
+
+topic master His master
+He wrote to me. He asks how I temper the edge so that it does not chip. I showed him that for nine years, and he sent me for
+nails.
+
+topic wire Black wire
+Your steward showed me a piece. I put it in the fire until the tongs were white. It did not even get warm. Whoever draws
+that has no need of smiths, and I hope he does not come here.
+
+# design.md Party, Skills: a smith teaches by his trade.
+learn mace
+learn heavy_armour

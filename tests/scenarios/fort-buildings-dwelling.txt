@@ -1,0 +1,59 @@
+# Plan fort-buildings: the dwelling stands: the steward in it, a week's taxes taken, a bow into the storage chest and out,
+# saved and loaded with it, a night under the roof.
+map vilkakalnis
+size 960x540
+at 352 172
+face 350
+quest answer_call done
+quest dukes_errand done
+quest steward_roof done
+quest fort_way done
+quest fort_tent done
+quest fort_village done
+quest fort_engineers done
+quest fort_dwelling met
+keeper burkhard
+cleared fort_
+cleared village_
+plot dwelling fort_dwelling built
+plot village_west fort_tavern built
+gold 0
+give 1 bow
+day 6
+time 20:00
+weather clear
+wait 2
+shot house
+go door fort_dwelling
+use
+wait 2
+expect screen == building
+tile mantrimas
+wait 1
+shot steward
+tile taxes
+wait 1
+expect gold == 160
+tile storage
+wait 2
+expect screen == storage
+shot empty
+tile pack:bow
+wait 1
+tile chest:bow
+wait 1
+tile pack:bow
+wait 1
+shot stored
+tile exit
+wait 2
+expect screen == game
+go door fort_dwelling
+use
+wait 2
+tile mantrimas
+wait 1
+tile rest
+wait 1
+expect day == 7
+shot rested

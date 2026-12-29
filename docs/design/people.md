@@ -151,6 +151,7 @@ open to change). `hirelings.tsv`: a profession's fee, share and work; a person w
   enemies near; they cannot be sent home. A right-click on a hired one asks whether to send them home; then they stand at their old place again. The fee is not paid back.
 * **Quest followers:** in a talk file, right under a topic: `follow ID` makes a person join, `stays ID X Z` leaves them
   at that place of the map for good, `needs follower:ID` gates on them. "Following: ..." stands in the quest log
-  (Awards page). `price GOLD` beside `follow` is what it costs ("Hire Eckart for 800"); `needs away:ID` gates on a person who follows, is
+  (Awards page). `price GOLD` beside `follow` is what it costs ("Hire Eckart for 800"); `keeps BUILDING NPC` (plan fort-buildings) sends the speaker to keep that building of the
+  fort as that `npcs.tsv` row, `takes ITEM` is a gift the party gives for it; `needs away:ID` gates on a person who follows, is
   hired or stays somewhere else. A quest's `joins NPC` does the same from its reward on. First use: the steward Mantrimas
   ([Quests](quests.md), The steward).

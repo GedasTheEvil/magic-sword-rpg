@@ -1,0 +1,22 @@
+# Burkhard, an engineer in Kernavė (plan fort-buildings): won for gold, he and his six men build the party's fort.
+greeting
+needs quest:fort_engineers
+Two carts, six men, and nothing to build. Look at that corner. Look at it! No, do not look, it only makes you angry.
+
+greeting
+You see that house? The post stands on the ground. On the ground! In ten years it stands in the ground.
+
+topic walls Walls
+I brought down five and put up seven. Putting up is slower, and people thank you. The fifth one still had somebody's washing
+on it.
+
+topic men His men
+Six. Two for stone, three for wood, and one who cooks. They do not talk to strangers, and after a week they do not talk to
+me either. Good men.
+
+topic fort Hire the engineers
+needs quest:fort_engineers
+price 2000
+keeps fort_workshop fort_engineer
+A burnt fort on a hill, with one road up to it, and nobody in it who knows better? Say that again, slowly. Two thousand, and we
+are on the way tonight. Your steward may keep his advice. We have our own cook.

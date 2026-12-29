@@ -1,6 +1,7 @@
 #include "party_script.h"
 #include "awards.h"
 #include "character_screen.h"
+#include "fort.h"
 #include "hirelings.h"
 #include "inventory.h"
 #include "item.h"
@@ -121,6 +122,15 @@ void PartyScript::grantAwards(
 				follow(party, c.word);
 			else if (party.hirelings.size() < HIRELING_SLOTS)
 				party.hirelings.push_back({c.word, row->id});
+		}
+		if (c.cmd == Cmd::Keeper) { // plan fort-buildings: won for the fort, no price
+			const NpcRow* who = data.npc(c.word);
+			const auto words = who != nullptr ? talk.find(who->talk) : talk.end();
+			const auto keeps = [](const Topic& t) { return !t.keeps.empty(); };
+			if (words == talk.end() || std::ranges::none_of(words->second.topics, keeps))
+				refuse(c, "nobody who would keep a building of the fort");
+			else
+				winKeeper(tables, party, *std::ranges::find_if(words->second.topics, keeps), c.word);
 		}
 		if (c.cmd == Cmd::Know) {
 			if (tables.knowledgeRow(c.word) == nullptr)

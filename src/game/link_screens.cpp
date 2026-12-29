@@ -1,3 +1,4 @@
+#include "../rules/fort_page.h"
 #include "../rules/reputation.h"
 #include "../rules/quests.h"
 #include "link_screens.h"
@@ -39,6 +40,8 @@ bool LinkScreens::ready() const { return party_ != nullptr && partyTables_ != nu
 
 Talker LinkScreens::talker() const {
 	const NpcRow* who = people_[static_cast<size_t>(picked_)];
+	FortDesk fort = fortDesk_ ? fortDesk_() : FortDesk{};
+	fort.plot = plot_;
 	return {
 		who,
 		talkOf(*who),
@@ -48,7 +51,9 @@ Talker LinkScreens::talker() const {
 		time_ != nullptr ? time_->minutes : 0.0,
 		mapDir_ != nullptr ? mapName(*mapDir_) : std::string{},
 		tax_ != nullptr ? *tax_ : 0,
-		bountyPlace_
+		bountyPlace_,
+		building_ != nullptr ? building_->id : std::string{},
+		fort
 	};
 }
 
@@ -178,6 +183,7 @@ void LinkScreens::setOptions() {
 		if (who.talk != nullptr && !who.talk->bounty.region.empty() && time_ != nullptr) // plan monthly-bounties
 			offerBounty(*partyTables_, *party_, who.talk->bounty.region, time_->day());
 		choices_ = talkOptions(who, *party_, *tables_, *partyTables_, member(), menu_);
+		menuText_ = isFortMenu(menu_) ? fortText(who, *party_, *tables_, *partyTables_, menu_) : std::string{};
 	} else // nobody picked yet: Leave alone
 		choices_.assign(1, TalkOption{TalkOption::Kind::Leave, {}, "Leave"});
 	if (menu_ == TalkMenu::Main)
@@ -311,6 +317,22 @@ std::vector<std::string> tileNames(const TalkOption& option) {
 		return service("bed");
 	case Kind::Coach:
 		return service("coach");
+	case Kind::Fort: // plan fort-buildings
+		return service("buildings");
+	case Kind::Plot:
+		return known("plot");
+	case Kind::Order:
+		return known("order");
+	case Kind::AskPullDown:
+		return service("pull");
+	case Kind::PullDown:
+		return {"yes"};
+	case Kind::Taxes:
+		return service("taxes");
+	case Kind::Storage:
+		return service("storage");
+	case Kind::Rest:
+		return service("rest");
 	case Kind::LearnMenu:
 		return {"learn"};
 	case Kind::Back:
@@ -412,6 +434,20 @@ std::optional<Trip> LinkScreens::chooseTalk(int option) {
 		ui::message(done.message);
 	if (done.minutes > 0.0 && passTime_)
 		passTime_(done.minutes);
+	if (!done.built.empty() && built_)
+		built_(done.built);
+	return tookTile(picked, done);
+}
+
+void LinkScreens::toMenu(TalkMenu menu) {
+	menu_ = menu;
+	shown_.reset();
+	greeted_ = false;
+	page_ = 0;
+	scroll_ = 0;
+}
+
+std::optional<Trip> LinkScreens::tookTile(const TalkOption& picked, const TalkAct& done) {
 	switch (done.then) {
 	case TalkAct::Then::Show:
 		shown_ = picked;
@@ -422,13 +458,24 @@ std::optional<Trip> LinkScreens::chooseTalk(int option) {
 		shop_.openFirst();
 		break;
 	case TalkAct::Then::Learn:
-	case TalkAct::Then::Back:
-		menu_ = done.then == TalkAct::Then::Learn ? TalkMenu::Learn : TalkMenu::Main;
-		shown_.reset();
-		greeted_ = false;
-		page_ = 0;
-		scroll_ = 0;
+		toMenu(TalkMenu::Learn);
 		break;
+	case TalkAct::Then::Back:
+		toMenu(menuBefore(menu_));
+		break;
+	case TalkAct::Then::Menu: // plan fort-buildings
+		plot_ = done.plot;
+		toMenu(done.menu);
+		if (!done.said.empty()) { // what the steward says of the order
+			shown_ = picked;
+			said_ = done.said;
+		}
+		break;
+	case TalkAct::Then::Storage:
+		kind_ = Kind::None;
+		if (storage_)
+			storage_();
+		return std::nullopt;
 	case TalkAct::Then::Leave:
 		kind_ = Kind::None;
 		return std::nullopt;
@@ -439,7 +486,7 @@ std::optional<Trip> LinkScreens::chooseTalk(int option) {
 	return std::nullopt;
 }
 
-bool LinkScreens::inSubmenu() const { return shop_.isOpen() || menu_ == TalkMenu::Learn; }
+bool LinkScreens::inSubmenu() const { return shop_.isOpen() || menu_ != TalkMenu::Main; }
 
 int LinkScreens::member() const { return selected_ != nullptr ? std::max(*selected_, 0) : 0; }
 
@@ -552,6 +599,8 @@ const std::string& LinkScreens::shownText() const {
 		return text_;
 	if (shown_)
 		return said_;
+	if (isFortMenu(menu_)) // plan fort-buildings
+		return menuText_;
 	if (menu_ == TalkMenu::Learn) // Back and Leave alone: every lesson learned, or not for their class
 		return choices_.size() <= 2 ? NOTHING_LEFT : NO_TEXT;
 	return greeted_ ? greeting_ : NO_TEXT;

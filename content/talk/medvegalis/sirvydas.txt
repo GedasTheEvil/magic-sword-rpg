@@ -1,0 +1,23 @@
+# Sirvydas, an old warrior at the gate of Medvėgalis' fort (plans medvegalis-fort-life, fort-buildings). Won for the fort's
+# training hall by a gift: something warm for his knees, which nobody but he knows he wants.
+greeting
+Three sieges, and this gate has not been opened from outside. I was younger for the first two.
+
+topic gifts What people bring him
+Axes. Eleven of them. Somebody hears of an old warrior, and he brings him an axe. One brought a sword, and he was very proud of
+himself. I have one pair of hands, and both of them are cold.
+
+topic winter The winter
+The wind comes up the ramp and stops at this post, and at the post stand I. From my knees down I have not been warm since the second siege.
+In Belozersk they have fox furs, I hear. The old men there sit with one over their legs and look like princes.
+
+topic gold Gold
+needs quest:fort_training
+Keep it. The chief feeds me, and what would I buy? Another axe?
+
+topic fur The fox fur
+needs quest:fort_training item:fox_fur
+takes fox_fur
+keeps fort_training fort_master
+For the knees? You listened. Thirty years I say it to everyone who goes through this gate, and you listened. So. The chief has six more
+who can lean on a post. Where is this hall of yours, and is there a stove in it?

@@ -1,0 +1,15 @@
+# Audronė in the charm house of the fort (plan fort-buildings), on the Pagan path.
+greeting
+Do not blow on the sticks. Most of them do nothing. One of them does.
+
+topic sticks The sticks
+Ash for fire, alder for water, linden for the body. I cut them when the tree allows it. You break one, and it does what it was cut
+for. The tree remembers it, so do it for a reason.
+
+topic grove Why the grove sent her
+Almantas said: they have a hill, and no fire on it that anyone looks after. I said, they have a tavern. He looked at me as only he can,
+and I packed.
+
+# design.md Party, Skills: a magic shop teaches identify item and repair.
+learn identify_item
+learn repair

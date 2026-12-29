@@ -1,0 +1,55 @@
+# Plan fort-buildings: the steward in his tent: the tavern ordered for a plot of the village, its cook to be found, then the
+# dwelling: its plot is taken from under the tent, the party stands before the tent beside it.
+map vilkakalnis
+size 960x540
+at 350 176
+face 330
+quest answer_call done
+quest dukes_errand done
+quest steward_roof done
+quest fort_way done
+quest fort_tent done
+quest fort_village done
+quest fort_engineers done
+keeper burkhard
+cleared fort_
+cleared village_
+gold 40000
+time 11:00
+weather clear
+wait 2
+go door steward_tent
+use
+wait 2
+expect screen == building
+tile mantrimas
+wait 1
+shot steward
+tile buildings
+wait 1
+shot plots
+tile plot:village_west
+wait 1
+shot choices
+tile order:fort_tavern
+wait 1
+expect gold == 34000
+expect quests == 1
+shot ordered
+tile plot:dwelling
+wait 1
+tile order:fort_dwelling
+wait 5
+expect gold == 24000
+expect quests == 1
+expect screen == game
+shot outside
+go 344 176
+face 300
+wait 1
+shot aside
+go door steward_tent
+use
+wait 2
+expect screen == building
+expect npc == mantrimas

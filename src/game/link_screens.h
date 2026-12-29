@@ -74,6 +74,17 @@ class LinkScreens : public Screen {
 	void setCraftsman(std::function<std::string(const std::string&)> of) { craftsman_ = std::move(of); }
 	// Where the month's bounty comes to stand (plan monthly-bounties).
 	void setBountyPlace(FindBountyPlace find) { bountyPlace_ = std::move(find); }
+	// The steward's desk (plan fort-buildings): the fort's plots where the party is; `built`: one of them changed;
+	// `storage`: his storage chest opens.
+	void setFort(
+		std::function<FortDesk()> desk,
+		std::function<void(const std::string&)> built,
+		std::function<void()> storage
+	) {
+		fortDesk_ = std::move(desk);
+		built_ = std::move(built);
+		storage_ = std::move(storage);
+	}
 	void setPassTime(std::function<void(double)> passTime) { passTime_ = std::move(passTime); }
 	// Which of the options, over the view, `none` the last tile (plan magic-master: where to?): `pick` gets its number.
 	void askWhich(
@@ -145,12 +156,17 @@ class LinkScreens : public Screen {
 	std::function<std::string(const std::string&)> craftsman_;
 	const std::string* mapDir_ = nullptr;
 	FindBountyPlace bountyPlace_;
+	std::function<FortDesk()> fortDesk_;
+	std::function<void(const std::string&)> built_;
+	std::function<void()> storage_;
 	std::function<void(int)> answer_; // the prompt's options but the last, when it is no journey (ask, askWhich)
 	std::string title_, text_;
 	const BuildingRow* building_ = nullptr; // the screen's, for its coaches (plan coach); null: none
 	std::vector<const NpcRow*> people_;
 	int picked_ = -1; // in people_
-	TalkMenu menu_ = TalkMenu::Main; // or behind "Learn skills"
+	TalkMenu menu_ = TalkMenu::Main; // or behind "Learn skills", or one of the steward's
+	std::string plot_; // the one his menu is at (plan fort-buildings)
+	std::string menuText_; // his menu's
 	std::string greeting_; // written anew with the tiles (setOptions): the offers' prices are the selected one's
 	unsigned greetingPick_ = 0; // the line of a pool drawn as they were picked
 	bool greeted_ = false; // it shows: a walker's always, in a building after a click on them (or greetsFirst)
@@ -193,6 +209,8 @@ class LinkScreens : public Screen {
 	void scrollText(const ui::TalkLayout& l, float wheel);
 	void drawText(const ui::TalkLayout& l);
 	std::optional<Trip> chooseTalk(int option);
+	void toMenu(TalkMenu menu);
+	std::optional<Trip> tookTile(const TalkOption& picked, const TalkAct& done);
 	std::optional<Trip> take(const SDL_Event& event, const ScreenContext& c);
 	[[nodiscard]] int member() const;
 	[[nodiscard]] int shownOption() const; // in choices_, or -1
@@ -202,7 +220,7 @@ class LinkScreens : public Screen {
 	// The talk's or the shop page's layout; the talk's page kept in range (a page gone: the last).
 	[[nodiscard]] ui::TalkLayout talkLayout(int resX, int resY);
 	[[nodiscard]] ui::TalkLayout buildingLayout(const ui::Rect& area);
-	[[nodiscard]] bool inSubmenu() const; // a shop's page or the lessons: Back stands before Leave
+	[[nodiscard]] bool inSubmenu() const; // a shop's page, the lessons or a steward's menu: Back stands before Leave
 	[[nodiscard]] const NpcRow& cardPerson(size_t card) const; // whose portrait card `card` shows
 	[[nodiscard]] std::string tileTitle(const ui::TalkLayout& l, size_t tile) const;
 	// The talk's option a tile takes; null: More, a shop page's.

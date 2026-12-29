@@ -1,0 +1,9 @@
+# Adelheid, a healer in the tavern of the fort (plan fort-buildings).
+greeting
+Sit. No, not for soup. Show me the arm. You all hold one arm as if it belonged to somebody else.
+
+# For hire (plan hirelings).
+hire healer
+
+topic builders The builders
+Thumbs, mostly. A fort is built out of stone, wood and thumbs. When they are done here I shall have to go where people fight.

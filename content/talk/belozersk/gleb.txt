@@ -12,3 +12,11 @@ or the heroes?
 topic scales The prince's scales
 Honest scales are worth more to a town than a wall. I weigh my salt there first, and the whole square sees what I sell.
 After that nobody haggles. Well: nobody haggles for long.
+
+# Plan fort-buildings: the trader of the fort's store, for gold.
+topic store A store on a hill
+needs quest:fort_store
+price 1000
+keeps fort_store fort_trader
+You want me to sit still and let the wares come to me? My father would laugh. My father also drowned. A thousand, for the boat I leave
+behind, and I bring the salt with me.

@@ -62,8 +62,8 @@ void Villagers::arrange(const Party& party, std::string_view map, const Tables& 
 	for (const auto& [npc, at] : party.settled)
 		if (const NpcRow* row = tables.npc(npc); row != nullptr && at.map == map)
 			settled.push_back({row, at.x, at.z});
-	const auto away = [&](const std::string& npc) { return withParty(party, npc) || party.settled.contains(npc); };
-	if (!walkers_.arrange(*region_, away, settled))
+	const auto gone = [&](const std::string& npc) { return away(party, npc); };
+	if (!walkers_.arrange(*region_, gone, settled))
 		return;
 	std::vector<std::string> errors;
 	dress(errors);

@@ -332,7 +332,7 @@ a regroup is a `git mv` and nothing else. The rules (`tools/media_check.py`, run
 | `textures/decor`, `models/decor` | what it is | `buildings`, `village` (fences, pier, well, altar, lights), `trees` (trees, bushes, stumps), `plants` (forage plants, ferns, reeds), `rocks`, `dungeons` (what stands only indoors: the proving grounds' roots, bowls, posts) |
 | `textures/villagers`, `models/villagers` | the people's culture | `baltic`, `germanic`, `slavic` |
 | `sounds/characters` | whose | `party` (its jump and landings) |
-| `textures/npcs`, `content/talk` | the person's village | `laumkiemis`, `kernave`, `medvegalis`, `belozersk` |
+| `textures/npcs`, `content/talk` | the person's village | `laumkiemis`, `kernave`, `medvegalis`, `belozersk`, `ritterburg`, `vilkakalnis` |
 | `textures/spells` | the spell's school | `fire`, `air`, `water`, `earth`, `spirit`, `mind`, `body`; `book` (the page, the school pictures) |
 | `content/maps` | the map's kind | `regions`, `dungeons`, `test` (the maps the tests play) |
 

@@ -1,6 +1,6 @@
 # The link to Saturn opens: signs before the raid
 
-Status: draft 2026-12-26, size M, needs [fort-buildings](fort-buildings.feature.draft.opus.md) first.
+Status: draft 2026-12-26, size M, needs [fort-buildings](fort-buildings.feature.md) first.
 
 ## Idea
 

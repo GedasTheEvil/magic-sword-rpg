@@ -8,3 +8,11 @@ for boys like me.
 
 topic castle The castle
 I was in the yard once, with a basket of nails. The commander crossed it, and everyone stood up straight. Even the horse.
+
+# Plan fort-buildings: the smith of the fort, bought out of his apprenticeship.
+topic papers His papers
+needs quest:fort_smithy
+price 1500
+keeps fort_smithy fort_smith
+A smithy? Mine? You do not mean that I carry something to it? Fifteen hundred is what my master wants for the papers. He says it to
+everyone, because nobody has that. I will get my hammer. I have a hammer. I have never been allowed to use it on a weekday.

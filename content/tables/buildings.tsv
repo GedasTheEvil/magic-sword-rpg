@@ -35,7 +35,7 @@ germanic_merchant	Wendel's trading house	store_germanic
 drill_hall	The drill hall	drill_hall
 fur_trader	Radko's fur store	store_slavic
 interpreter_house	Milena's house	home_slavic
-laumkiemis_stable	The stable	stable_baltic		kernave kernave_stable 1 30 1357
+laumkiemis_stable	The stable	stable_baltic		kernave kernave_stable 1 30 1357; vilkakalnis fort_stable 3 60 246 needs fort_stable
 kernave_stable	The stable	stable_baltic		pagirys laumkiemis_stable 1 20 15; medvegalis medvegalis_stable 2 40 24; ritterburg ritterburg_stable 2 40 36; belozersk belozersk_stable 2 40 7
 medvegalis_stable	The stable	stable_baltic		kernave kernave_stable 2 40 2467
 ritterburg_stable	The stable	stable_germanic		kernave kernave_stable 2 40 246
@@ -115,3 +115,14 @@ widow_house	An old widow's house	home_germanic
 steward_tent	The steward's tent	steward_tent
 # Plan fort-church: bare, no keeper and no services.
 fort_church	The church	church_bare	Nobody is here. Four walls of stone, and a roof that still smells of resin.
+# The fort's buildings (plan fort-buildings): their people come once they are won (a talk's `keeps`), or by themselves (fort.tsv).
+fort_dwelling	The dwelling	hall_chief
+fort_tavern	The tavern	tavern_baltic
+fort_guardhouse	The guardhouse	home_baltic	Benches, a rack without a spear in it, and nobody.
+fort_herbalist	The herbalist's house	herb_house	Clean shelves, and nothing on them. Nobody is here.
+fort_store	The store	store_baltic	Empty shelves and a pair of scales. Nobody is here.
+fort_stable	The stable	stable_baltic	Fresh straw, and no horse to stand on it. Nobody is here.	pagirys laumkiemis_stable 3 60 246 needs fort_stable
+fort_workshop	The workshop	smithy_baltic
+fort_smithy	The smithy	smithy_baltic	A cold forge. Nobody is here.
+fort_training	The training hall	drill_hall	Sand on the floor without a footprint in it. Nobody is here.
+fort_magic_shop	The charm house	charm_house	Nobody is here.

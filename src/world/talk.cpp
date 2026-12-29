@@ -119,7 +119,13 @@ class Reader {
 			hire(number, trimmed(s.substr(word.size())));
 			return;
 		}
-		if (word == "follow" || word == "stays" || word == "price") {
+		if (word == "steward") { // plan fort-buildings: a line of its own, as `teaches`
+			close();
+			block = {};
+			talk.steward = true;
+			return;
+		}
+		if (word == "follow" || word == "stays" || word == "price" || word == "keeps" || word == "takes") {
 			moves(number, word, trimmed(s.substr(word.size())));
 			return;
 		}
@@ -176,6 +182,25 @@ class Reader {
 			const auto [end, ec] = std::from_chars(rest.data(), rest.data() + rest.size(), topic.price);
 			if (ec != std::errc{} || end != rest.data() + rest.size() || topic.price < 1)
 				errors.add(number, "'price GOLD': 1 or more");
+			return;
+		}
+		if (word == "keeps") { // plan fort-buildings
+			const size_t space = rest.find_first_of(" \t");
+			const std::string_view who = space == std::string_view::npos ? std::string_view{}
+																		 : trimmed(rest.substr(space));
+			if (!isId(rest.substr(0, space)) || !isId(who)) {
+				errors.add(number, "'keeps BUILDING NPC': the fort's building and who they are there");
+				return;
+			}
+			topic.keeps = rest.substr(0, space);
+			topic.keeper = who;
+			return;
+		}
+		if (word == "takes") {
+			if (isId(rest))
+				topic.takes = rest;
+			else
+				errors.add(number, "'takes ITEM': one item's id");
 			return;
 		}
 		if (word == "follow") {

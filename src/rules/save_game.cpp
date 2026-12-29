@@ -12,6 +12,7 @@
 #include <charconv>
 #include <format>
 #include <optional>
+#include <sstream>
 #include <utility>
 
 namespace {
@@ -443,6 +444,34 @@ class Reader {
 		return true;
 	}
 
+	// The party's fort (plan fort-buildings): the taxes, a building's keeper, a thing in the storage chest.
+	bool fort(std::string_view tag) {
+		FortBook& book = g_.party.fort;
+		if (tag == "fort")
+			return (num(1, book.chest) && num(2, book.week)) || bad();
+		if (tag == "fort-keeper") {
+			if (!has(3))
+				return bad();
+			if (t_.partyTables.fortRow(at(1)) == nullptr || t_.tables.npc(at(2)) == nullptr)
+				warn(std::format("keeper '{}' of '{}' dropped", at(2), at(1)));
+			else
+				book.keepers[std::string(at(1))] = {std::string(at(2)), std::string(at(3))};
+			return true;
+		}
+		if (tag != "fort-item")
+			return true; // a later version's
+		std::istringstream place{std::string(at(1))};
+		int x = 0, y = 0;
+		std::optional<Item> it;
+		if (!(place >> x >> y))
+			return bad();
+		if (!item(2, it))
+			return false;
+		if (it)
+			placeItem(book.storage, std::move(*it), x, y);
+		return true;
+	}
+
 	bool mapState() {
 		if (!has(1) || at(1).empty())
 			return bad();
@@ -586,6 +615,8 @@ class Reader {
 		}
 		if (tag == "hireling" || tag == "follower" || tag == "settled")
 			return helper(tag);
+		if (tag.starts_with("fort")) // plan fort-buildings: missing in an older save, nothing of it yet
+			return fort(tag);
 		if (tag == "party-buff")
 			return buff(party.buffs);
 		if (tag == "shore") { // plan water-walk: missing in an older save, nowhere yet
@@ -697,7 +728,7 @@ class Reader {
 			if (!num(1, x) || !num(2, y) || !item(3, it))
 				return false;
 			if (it)
-				placeItem(c, std::move(*it), x, y);
+				placeItem(c.inventory, std::move(*it), x, y);
 			return true;
 		}
 		if (tag == "award") {
@@ -729,13 +760,13 @@ class Reader {
 	}
 
 	// At its cell, else the first free one (its picture grew since), else dropped.
-	void placeItem(Character& c, Item it, int x, int y) {
+	void placeItem(InventoryGrid& grid, Item it, int x, int y) {
 		const ItemCells cells = itemCellsOf(*t_.tables.item(it.id), t_.mediaDir);
-		if (c.inventory.place(it, x, y, cells))
+		if (grid.place(it, x, y, cells))
 			return;
-		if (const auto free = c.inventory.freeCell(cells)) {
+		if (const auto free = grid.freeCell(cells)) {
 			warn(std::format("item '{}' moved: no room at {} {}", it.id, x, y));
-			c.inventory.place(it, free->first, free->second, cells);
+			grid.place(it, free->first, free->second, cells);
 			return;
 		}
 		warn(std::format("item '{}' dropped: no room", it.id));
@@ -943,6 +974,11 @@ std::string writeSave(const GameState& g, const SaveHead& head) {
 		out.put("follower", npc);
 	for (const auto& [npc, at] : g.party.settled)
 		out.put("settled", npc, at.map, at.x, at.z);
+	out.put("fort", g.party.fort.chest, g.party.fort.week); // plan fort-buildings
+	for (const auto& [building, keeper] : g.party.fort.keepers)
+		out.put("fort-keeper", building, keeper.npc, keeper.from);
+	for (const PlacedItem& placed : g.party.fort.storage.items())
+		putItem(out, "fort-item", std::format("{} {}", placed.x, placed.y), placed.item);
 	for (const Buff& b : g.party.buffs)
 		putBuff(out, "party-buff", b);
 	if (g.shore)

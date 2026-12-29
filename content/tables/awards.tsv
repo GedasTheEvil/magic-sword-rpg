@@ -53,4 +53,13 @@ quest_fort_tent	quest	Put a tent up at Vilkakalnis	Put the steward's tent up on 
 quest_fort_village	quest	Cleared the village of Vilkakalnis	Drove the nykštukai out of the burnt village below the fort.	
 quest_fort_mine	quest	Cleared the old mine	Drove the nykštukai and their mine-master out of the old mine under Vilkakalnis. The gate at its bottom stayed shut.	
 quest_fort_mine_trade	quest	Found the trail of a trade	Found that the metal of the old mine was sold: fourteen loads, drawn into black wire, all paid for and gone. Nobody knows to whom.	
+quest_fort_engineers	quest	Brought engineers to Vilkakalnis	Hired the engineer Burkhard and his six men to build the fort of Vilkakalnis.	
+quest_fort_dwelling	quest	Built a dwelling at Vilkakalnis	Built a house on the old foundations at the top of the fort of Vilkakalnis, with beds, a chest and a room for the steward.	
+quest_fort_tavern	quest	Opened a tavern at Vilkakalnis	Built the tavern of Vilkakalnis and brought Mingailė of Laumkiemis to cook in it.	
+quest_fort_guardhouse	quest	Set a guard at Vilkakalnis	Built the guardhouse of Vilkakalnis and won Skomantas of Laumkiemis as its captain.	
+quest_fort_herbalist	quest	Brought a herb woman to Vilkakalnis	Built a house for herbs at Vilkakalnis and brought Nomeda of Medvėgalis to it.	
+quest_fort_store	quest	Opened a store at Vilkakalnis	Built the store of Vilkakalnis and won Gleb, a salt trader from the south, to keep it.	
+quest_fort_stable	quest	Opened a coach road to Vilkakalnis	Built the stable of Vilkakalnis and won Frowin of Ritterburg to drive its coach.	
+quest_fort_smithy	quest	Lit a forge at Vilkakalnis	Built the smithy of Vilkakalnis and bought Lutz of Ritterburg out of his apprenticeship.	
+quest_fort_training	quest	Opened a training hall at Vilkakalnis	Built the training hall of Vilkakalnis and won Sirvydas of Medvėgalis, who stood in three sieges, with a fox fur for his knees.	
 quest_wedding_brooch	quest	Brought back the wedding brooch	Took Butvilė's silver brooch back from the bandits in the forest over the river from Laumkiemis.	

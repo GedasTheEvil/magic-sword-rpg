@@ -30,8 +30,8 @@
 // path-choice), joins (who follows the party once it is done, plan fort-steward). The goal is `bring ITEM N [ITEM
 // N]...`, `show ITEM N...` (kept), `kill MAP [MONSTER]...`, `clear MAP KEY* [MONSTER]...` (those of the map's keys),
 // `raise ITEM MAP PLOT` (camp.h), `build BUILDING MAP PLOT [by WHO...]` (builders.h; WHO one person or a choice,
-// `eckart` or `domazhir|dailius:2`, `:N` N times as fast) or `pieces NAME WHAT | NAME WHAT...` (QuestPiece). Its own
-// errors (a bad goal, an id again) into `errors`.
+// `eckart` or `domazhir|dailius:2`, `:N` N times as fast), `keeper BUILDING [MAP]` (fort.h) or `pieces NAME WHAT | NAME
+// WHAT...` (QuestPiece). Its own errors (a bad goal, an id again) into `errors`.
 std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors);
 
 // The quests against the other tables: a giver in npcs.tsv, `needs` naming other quests with no circle, a goal's items
@@ -77,6 +77,9 @@ enum class QuestStep : std::uint8_t { Offer, Waiting, Ready, Done };
 
 // How many of the item (its id) the party's grids hold (the dolls left out).
 [[nodiscard]] int countInGrids(const Party& party, std::string_view item);
+
+// Takes `n` of the item out of the grids, the first member's first.
+void takeFromGrids(Party& party, std::string_view item, int n);
 
 // Who shows the quest's tile now: its giver until it is given, then its `to` person (plan kernave-duke; none: the
 // giver still). Empty: nobody (a quest without a giver or a `to`).

@@ -1,0 +1,17 @@
+# Mingailė in the tavern of the fort (plan fort-buildings).
+greeting
+Sit down, it is hot. If you do not know what is in it, it is good for you.
+
+topic guests The guests
+First the carters came, then those who want to see whether it is true. A tavern on the wolf's hill! They eat, they look up at
+the fort, and they stay one night longer than they said.
+
+topic forest The forest here
+Nobody has picked in it for thirty-five years. The boletes stand there like stools. I went in with one basket and came out with
+my apron full.
+
+topic steward The steward
+He comes to check that everything is in order. Every evening, at supper time.
+
+# design.md Party, Skills: a tavern teaches disarm traps.
+learn disarm_traps

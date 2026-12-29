@@ -1,6 +1,6 @@
 # The fort's buildings: plots, common craftsmen, prosperity and taxes
 
-Status: draft 2026-12-26, size L, needs [map-stages](solved/map-stages.feature.md), [fort-steward](solved/fort-steward.feature.md), [tavern-food-days](solved/tavern-food-days.feature.md) first.
+Status: implemented 2026-12-29, waiting for the user's play-test. Was: draft 2026-12-26, size L, needs [map-stages](solved/map-stages.feature.md), [fort-steward](solved/fort-steward.feature.md), [tavern-food-days](solved/tavern-food-days.feature.md) first.
 
 ## Idea
 
@@ -45,6 +45,22 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
   `dwelling` on the hilltop gets its `fixed` here, with the row in `plot_buildings.tsv`. The steward's tent and its door go once the dwelling is ordered: he must move
   to a place the party can reach from the scaffold's first day on (npcs.tsv `moves` knows one move; plan [fort-steward](solved/fort-steward.feature.md)).
 
+## As built
+
+The whole of it, not split; how it works: [design/fort.md](../design/fort.md). The agent's choices, open to change:
+
+* The keepers are townspeople the party has met: Burkhard (new, Kernavė), Mingailė, Skomantas, Nomeda, Gleb, Frowin, Lutz, Sirvydas (a fox fur, which his talk hints at).
+  Mingailė can no longer be hired as a cook once she keeps the tavern.
+* Taxes: the store 2 %, all others 1 %. Repairs in the workshop at half a smith's price; the next buildings in three fourths of their days.
+* The coach goes to Laumkiemis, 3 days, 60 gold: Kernavė's stable has no weekday free.
+* The steward's tent stands beside the dwelling's plot (`aside`) while it is built.
+* The guards come once the captain's quest is done, and stay if the guardhouse goes; they walk the fort; that they help in the raid is plan [fort-raid](fort-raid.feature.draft.opus.md)'s.
+
 ## Play-test
 
-* A cleared fort, the engineers hired, 40000 gold: order the dwelling and the tavern, find a cook, rest until they stand, take the taxes after two weeks.
+Before the steward's tent, the hilltop cleared, the engineers won, 40000 gold: `bin/game --play tests/play/fort-buildings.txt`
+
+* Go in to the steward, "The buildings": order the tavern on a village plot, then the dwelling: you stand outside, the tent beside its plot.
+* The tavern's cook: Mingailė in Laumkiemis (the way there is 5 days), 500 gold. Back at the fort she is in the tavern once it stands.
+* Rest until both stand (20 days): the steward is in the house; take the taxes, put things into the storage chest, sleep there.
+* Order one more building and pull it down once it stands: the plot is a ruin again.

@@ -1,0 +1,9 @@
+# Gedmantas, a guide in the tavern of the fort (plan fort-buildings).
+greeting
+The last caravan left without me. We disagreed about a river. The river agreed with me.
+
+# For hire (plan hirelings).
+hire guide
+
+topic ways The ways
+People think a road is the shortest way. A road is where the carts stopped complaining. I know the others.

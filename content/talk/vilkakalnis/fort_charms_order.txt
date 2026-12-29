@@ -1,0 +1,14 @@
+# Brother Tilo in the charm house of the fort (plan fort-buildings), on the Christian path.
+greeting
+God's greeting. The scrolls are in order, and I should like them to stay in order.
+
+topic scrolls The scrolls
+Copied in Ritterburg, read through twice, sealed once. You read one aloud, and it is gone, and only the ash is left. The brothers
+have asked me to send the ash back. I do not know what for.
+
+topic order Why the Order sent him
+Because you swore, and we keep to it. And because I asked too often why we do not simply write down what the rune people know.
+
+# design.md Party, Skills: a magic shop teaches identify item and repair.
+learn identify_item
+learn repair

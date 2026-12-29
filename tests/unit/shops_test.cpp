@@ -13,6 +13,7 @@
 #include "../../src/world/map_lines.h"
 #include "../../src/world/people_row.h"
 #include "../../src/world/region.h"
+#include "../../src/rules/fort.h"
 #include "../../src/world/tables.h"
 #include <algorithm>
 #include <filesystem>
@@ -318,7 +319,11 @@ TEST_CASE("tavern-food-days: every tavern fills up to the longest road on foot o
 		const int longest = std::ranges::max(region->text.edges, {}, &RegionEdge::days).days;
 		for (const ShopRow& s : partyTables().shops) {
 			const std::string& building = tables().npc(s.keeper)->building;
-			if (s.fillPrice == 0 || !std::ranges::contains(region->text.doors, building, &RegionDoor::screen))
+			// A door on the map; the fort's keepers have no `building`, they are won (plan fort-buildings).
+			const bool here = building.empty()
+								  ? entry.path().filename() == FORT_MAP
+								  : std::ranges::contains(region->text.doors, building, &RegionDoor::screen);
+			if (s.fillPrice == 0 || !here)
 				continue;
 			CAPTURE(s.id);
 			CHECK(s.days >= longest);

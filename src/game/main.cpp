@@ -102,6 +102,7 @@
 #include "../rules/character.h"
 #include "../rules/character_screen.h"
 #include "../rules/combat.h"
+#include "../rules/fort.h"
 #include "../rules/hirelings.h"
 #include "../rules/knowledge.h"
 #include "../rules/quests.h"
@@ -509,6 +510,7 @@ int main(int argc, char* argv[]) {
 		checkTeachers(*partyTables, talk, TALK_DIR, errors); // plan knowledge
 		checkTalkNeeds(*partyTables, tables, talk, TALK_DIR, errors); // plan talk-options
 		checkHires(*partyTables, tables, talk, TALK_DIR, errors); // plan hirelings
+		checkFort(*partyTables, tables, talk, TABLES_DIR, TALK_DIR, errors); // plan fort-buildings
 		checkBounties(*partyTables, tables, talk, TABLES_DIR, TALK_DIR, CONTENT_DIR "maps", errors); // monthly-bounties
 		checkQuests(*partyTables, tables, TABLES_DIR, CONTENT_DIR "maps", errors); // plan village-quests
 		checkCoachQuests(*partyTables, tables, TABLES_DIR, errors); // plan travel-locks

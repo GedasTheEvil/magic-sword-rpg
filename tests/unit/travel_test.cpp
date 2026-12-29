@@ -192,7 +192,11 @@ TEST_CASE("coach-schedules: a stable's one ride of each weekday, Medvėgalis' no
 		rides("kernave_stable") ==
 		Week{"pagirys", "medvegalis", "ritterburg", "medvegalis", "pagirys", "ritterburg", "belozersk"}
 	);
-	CHECK(rides("laumkiemis_stable") == Week{"kernave", "-", "kernave", "-", "kernave", "-", "kernave"});
+	CHECK(
+		rides("laumkiemis_stable") ==
+		Week{"kernave", "vilkakalnis", "kernave", "vilkakalnis", "kernave", "vilkakalnis", "kernave"}
+	); // plan fort-buildings
+	CHECK(rides("fort_stable") == Week{"-", "pagirys", "-", "pagirys", "-", "pagirys", "-"});
 	CHECK(rides("ritterburg_stable") == Week{"-", "kernave", "-", "kernave", "-", "kernave", "-"}); // plan order-town
 	CHECK(rides("medvegalis_stable") == Week{"-", "kernave", "-", "kernave", "-", "kernave", "kernave"});
 	CHECK(rides("belozersk_stable") == Week{"-", "kernave", "-", "kernave", "-", "kernave", "-"}); // Sunday off
@@ -213,14 +217,15 @@ TEST_CASE(
 		return map;
 	};
 	const CheckedMap pagirys = load("pagirys"), kernave = load("kernave"), medvegalis = load("medvegalis"),
-					 ritterburg = load("ritterburg"), belozersk = load("belozersk");
+					 ritterburg = load("ritterburg"), belozersk = load("belozersk"), vilkakalnis = load("vilkakalnis");
 	const FindMap find = [&](const std::string& name) {
-		return name == "pagirys"	  ? &pagirys
-			   : name == "kernave"	  ? &kernave
-			   : name == "medvegalis" ? &medvegalis
-			   : name == "ritterburg" ? &ritterburg
-			   : name == "belozersk"  ? &belozersk
-									  : nullptr;
+		return name == "pagirys"	   ? &pagirys
+			   : name == "kernave"	   ? &kernave
+			   : name == "medvegalis"  ? &medvegalis
+			   : name == "ritterburg"  ? &ritterburg
+			   : name == "belozersk"   ? &belozersk
+			   : name == "vilkakalnis" ? &vilkakalnis
+									   : nullptr;
 	};
 
 	const auto ride = [&](const char* from, size_t route, size_t routes, const CheckedMap& to, int days, int fare) {
@@ -244,7 +249,7 @@ TEST_CASE(
 		REQUIRE(door >= 0);
 		CHECK(to.region->text.doors[static_cast<size_t>(door)].screen == trip.stable);
 	};
-	ride("laumkiemis_stable", 0, 1, kernave, 1, 30);
+	ride("laumkiemis_stable", 0, 2, kernave, 1, 30);
 	ride("kernave_stable", 0, 4, pagirys, 1, 20);
 	ride("kernave_stable", 1, 4, medvegalis, 2, 40);
 	ride("kernave_stable", 2, 4, ritterburg, 2, 40);
@@ -253,6 +258,25 @@ TEST_CASE(
 	ride("belozersk_stable", 0, 1, kernave, 2, 40);
 	ride("medvegalis_stable", 0, 1, kernave, 2, 40);
 
+	// The fort's stable (plan fort-buildings): to its door while it stands, to the region's start when it does not.
+	CheckedMap built = load("vilkakalnis");
+	const PlotWorks works{
+		{"village_east", {.building = "fort_stable", .craftsman = {}, .readyDay = 1, .burnt = false}}
+	};
+	stageRegion(built.region->text, *tables, works, {.day = 2, .done = {}});
+	ride("laumkiemis_stable", 1, 2, built, 3, 60);
+	ride("fort_stable", 0, 1, pagirys, 3, 60);
+	std::string noStable;
+	const std::optional<ArrivalSpot> start = arrivalIn(
+		*vilkakalnis.region,
+		coachTrip(tables->building("laumkiemis_stable")->coaches[1]),
+		noStable
+	);
+	CHECK(noStable.empty());
+	REQUIRE(start);
+	CHECK(start->x == vilkakalnis.region->text.start->x);
+
+	checkCoaches(vilkakalnis, *tables, find, errors);
 	checkCoaches(pagirys, *tables, find, errors);
 	checkCoaches(kernave, *tables, find, errors);
 	checkCoaches(medvegalis, *tables, find, errors);
@@ -277,7 +301,7 @@ TEST_CASE(
 	CHECK(errors[0].find("has no coach back here") != std::string::npos);
 	errors.clear();
 	checkCoaches(pagirys, *tables, [](const std::string&) { return nullptr; }, errors);
-	REQUIRE(errors.size() == 1);
+	REQUIRE(errors.size() == 2); // to Kernavė, to Vilkakalnis
 	CHECK(errors[0].find("which is no region") != std::string::npos);
 	Trip nowhere = coachTrip(RIDE);
 	std::string error;

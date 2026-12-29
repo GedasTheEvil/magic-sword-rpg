@@ -40,6 +40,8 @@ void checkHires(
 [[nodiscard]] bool withParty(const Party& party, std::string_view npc);
 // Whether they are not at their place: with the party, or left somewhere (stay).
 [[nodiscard]] bool away(const Party& party, std::string_view npc);
+// They left their place to keep a building of the party's fort (plan fort-buildings).
+[[nodiscard]] bool leftForFort(const Party& party, std::string_view npc);
 [[nodiscard]] bool follows(const Party& party, std::string_view npc);
 
 enum class HireCheck : std::uint8_t { Ok, Slots, Gold };

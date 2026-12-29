@@ -919,6 +919,44 @@ ROSTER = {
         face=dict(skin="#deaa88", eye="#6a8a6a", hair="#a8683a", hair_style="short", hair_asset="culturalibre_hair_02", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.1,
                   cloth="#e6dfcc", trim="#b0281e", bg="#6a6e58", female=False, collar=True, belt="#b0281e"),
         height=1.82, walker=False),
+    # ---- Vilkakalnis (plan fort-buildings): an engineer in Kernavė, the two charm keepers, two guests of the tavern, the guard
+    "burkhard": dict(  # an engineer, about 52: broad, a cropped grey beard, a dark blue coat (Volkmar's model)
+        macros=dict(people="germanic", gender=1.0, age=0.71, muscle=0.76, weight=0.62,
+                    targets={"head/head-square": 0.5, "chin/chin-width-incr": 0.4}),
+        face=dict(skin="#cf9a78", eye="#5a7080", hair="#8a8076", hair_style="short", hair_asset="short01", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.35,
+                  cloth="#35445c", trim="#a89468", bg="#7c7264", female=False),
+        height=1.82, walker=False),
+    "fort_charms_order": dict(  # Brother Tilo, about 28: thin, tonsured, dark blond (Anno's model and habit)
+        macros=dict(people="germanic", gender=1.0, age=0.5, muscle=0.36, weight=0.34,
+                    targets={"head/head-oval": 0.6, "chin/chin-width-decr": 0.3}),
+        face=dict(skin="#ecc2a4", eye="#5a7a6a", hair="#8e7048", hair_style="tonsure", hair_asset="short02", beard=None, brow=0.95,
+                  cloth="#63584c", trim="#63584c", bg="#56606c", female=False, habit=True, cowl=True, hem=0.13, sleeve=0.9,
+                  sleeves="wide", mark="#e8e4da", mark_z=1.29, mark_size=1.35, rope="#c2ad82"),
+        height=1.76, walker=False),
+    "fort_charms_grove": dict(  # Audronė, about 40: dark braids, a rue wreath, a white linen dress (Rasa's model)
+        macros=dict(gender=0.0, age=0.62, muscle=0.44, weight=0.44, cupsize=0.5, firmness=0.45,
+                    targets={"head/head-rectangular": 0.3, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#dcaa88", eye="#5a6a4a", hair="#4a3424", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.95,
+                  cloth=LINEN, trim="#8a2a20", bg="#4c5a4e", female=True, headgear="wreath", wreath="#4c6a34"),
+        height=1.68, walker=False),
+    "gedmantas": dict(  # a guide, about 37: weathered, sandy hair and beard, a moss green tunic
+        macros=dict(gender=1.0, age=0.6, muscle=0.68, weight=0.4,
+                    targets={"head/head-rectangular": 0.4, "chin/chin-prominent-incr": 0.3}),
+        face=dict(skin="#c48e68", eye="#5a7a8a", hair="#a8814e", hair_style="short", hair_asset="culturalibre_hair_02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.15,
+                  cloth=MOSS, trim="#5a4a2a", bg="#7a7660", female=False),
+        height=1.79, walker=False),
+    "adelheid": dict(  # a travelling healer, about 38: a grey-blue veil, a brown wool dress
+        macros=dict(people="germanic", gender=0.0, age=0.6, muscle=0.5, weight=0.48, cupsize=0.5, firmness=0.45,
+                    targets={"head/head-square": 0.3, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#dca686", eye="#4a5a6a", hair="#6a4a30", hair_style="hidden", beard=None, brow=1.0,
+                  cloth=BROWN_WOOL, trim=LINEN, bg="#66605a", female=True, headgear="veil", veil="#8c9aa4"),
+        height=1.69, walker=False),
+    "fort_guard": dict(  # a guard of the fort, about 27: brown hair, a short beard (Vykintas' model)
+        macros=dict(gender=1.0, age=0.52, muscle=0.74, weight=0.48,
+                    targets={"head/head-oval": 0.3, "chin/chin-width-incr": 0.3}),
+        face=dict(skin="#d6a27e", eye="#4a6a5a", hair="#6e4c30", hair_style="short", hair_asset="short04", beard="stubble", brow=1.15,
+                  cloth=UNDYED, trim=MOSS, bg="#5e6a5c", female=False),
+        height=1.8, walker=False, guard="fur"),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]

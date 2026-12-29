@@ -1,0 +1,13 @@
+# Skomantas, the captain of the fort's guard (plan fort-buildings).
+greeting
+Two at the gate, one in the village, the others asleep. That is how it should be.
+
+topic round The round
+Down the ramp, across the green, up to the church and back. Longer than at home. The boots hold.
+
+topic hill The hill as a fort
+One road up, and it lies open for all to see. From the gate I can count who comes before he can count me. I would not like to be the
+one who has to take it. But somebody did once, and I should like to know how.
+
+topic men His men
+Fishermen's sons and one who will not say. They shoot at a sack every morning. The sack is winning, but it is close.

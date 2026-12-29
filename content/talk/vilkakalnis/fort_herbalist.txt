@@ -1,0 +1,17 @@
+# Nomeda, the herb woman of the fort (plan fort-buildings).
+greeting
+Come in, but do not lean on that. It is drying.
+
+topic stock What she has
+The plain ones, always. Against fire, against water, for the body: one of each a week, they take me a day. And one that takes me
+the other days. Do not ask for two.
+
+topic forest The wolf's hill
+Things grow here on the ashes that I have only heard of. The burnt ones left a good soil. That is not a nice thing to say, but it
+is true.
+
+topic milda Milda
+She let me go without a word. Then she sent a boy after me with a knife for roots, the good one. That was the word.
+
+# design.md Party, Skills: her trade.
+learn alchemy

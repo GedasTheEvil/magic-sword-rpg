@@ -1,0 +1,14 @@
+# Gleb in the store of the fort (plan fort-buildings).
+greeting
+Honest scales, dry shelves, and a door that people come in by. Look round! And talk to me while you look.
+
+topic trade The trade
+Wax and honey go west, cloth and iron come east, and all of it has to pass somebody. Now it passes me. A tenth of the way I
+used to go, and twice the money. I do not tell my brothers.
+
+topic silver Foreign silver
+Twice a man in a good cloak has paid me with coins that no people I know has struck. Good silver. I took it. But I put it in
+a box by itself, and I look at it in the evening, and I do not like it.
+
+topic steward The steward
+We compare our books. He has a very beautiful seven.

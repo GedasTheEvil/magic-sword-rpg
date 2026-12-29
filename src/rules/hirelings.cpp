@@ -189,8 +189,12 @@ bool withParty(const Party& party, std::string_view npc) {
 	return follows(party, npc) || std::ranges::contains(party.hirelings, npc, &Hireling::npc);
 }
 
+bool leftForFort(const Party& party, std::string_view npc) {
+	return std::ranges::any_of(party.fort.keepers, [&](const auto& k) { return k.second.from == npc; });
+}
+
 bool away(const Party& party, std::string_view npc) {
-	return withParty(party, npc) || party.settled.contains(std::string(npc));
+	return withParty(party, npc) || party.settled.contains(std::string(npc)) || leftForFort(party, npc);
 }
 
 std::vector<const NpcRow*> peopleAt(const Tables& tables, const Party& party, std::string_view id) {
@@ -201,6 +205,9 @@ std::vector<const NpcRow*> peopleAt(const Tables& tables, const Party& party, st
 		if ((moved ? n.movesTo : n.building) == id && !away(party, n.id))
 			out.push_back(&n);
 	}
+	if (const auto keeper = party.fort.keepers.find(std::string(id)); keeper != party.fort.keepers.end())
+		if (const NpcRow* row = tables.npc(keeper->second.npc)) // plan fort-buildings: the keeper before the guests
+			out.insert(out.begin(), row);
 	return out;
 }
 

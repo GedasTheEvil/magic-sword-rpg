@@ -1,0 +1,20 @@
+# Sirvydas in the training hall of the fort (plan fort-buildings): up to level 20.
+greeting
+Come in and shut the door. The stove is for me, the sand is for you.
+
+trains 20
+
+topic training Training
+I show you once. Then you do it until you hate me. Then you do it well. Past the twentieth level I have nothing for you: go
+and look for somebody better, and tell me if you find him.
+
+topic sieges The three sieges
+The first we won with stones. The second with stones and hunger, theirs and ours. In the third they had gone home by the
+morning, and nobody knows why. I think about the third the most.
+
+topic fur The fur
+It has a place of its own by the stove. If one of your pupils sits down on it, he runs round the hill.
+
+# design.md Party, Skills: a training yard teaches armsmaster and bodybuilding.
+learn armsmaster
+learn bodybuilding

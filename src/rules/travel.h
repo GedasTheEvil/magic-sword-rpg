@@ -30,11 +30,13 @@
 std::string makeJourney(Party& party, GameTime& time, const Trip& trip);
 
 // Way Home (plan magic-master): the towns with a coach stop in the regions the party has been to, in the stables' order
-// (buildings.tsv): no days, no food, no fare. `here`: the map's directory, the others beside it.
+// (buildings.tsv; one a quest opens, once it is done: `done`): no days, no food, no fare. `here`: the map's directory,
+// the others beside it.
 struct HomeTown {
 	std::string place; // its region's shown name
 	Trip trip; // to the stable's door
 };
-[[nodiscard]] std::vector<HomeTown> homeTowns(const Tables& tables, const MapStates& maps, const std::string& here);
+[[nodiscard]] std::vector<HomeTown>
+homeTowns(const Tables& tables, const MapStates& maps, const std::string& here, const QuestDone& done = {});
 
 #endif

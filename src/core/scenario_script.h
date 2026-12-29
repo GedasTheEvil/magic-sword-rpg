@@ -46,6 +46,7 @@ enum class Cmd : std::uint8_t {
 	Food,
 	Hire,
 	Follow,
+	Keeper, // plan fort-buildings
 	Visited,
 	Plot,
 	Cleared,

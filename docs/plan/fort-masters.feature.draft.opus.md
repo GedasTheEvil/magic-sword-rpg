@@ -1,6 +1,6 @@
 # Master craftsmen: gold and a favour
 
-Status: draft 2026-12-26, size L, needs [fort-buildings](fort-buildings.feature.draft.opus.md) first.
+Status: draft 2026-12-26, size L, needs [fort-buildings](fort-buildings.feature.md) first.
 
 ## Idea
 

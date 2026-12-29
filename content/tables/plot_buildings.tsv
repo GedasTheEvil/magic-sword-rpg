@@ -4,10 +4,21 @@
 # to its door open. door: metres from the plot's middle to its front, where the door is (X 0). The boxes stay on the plot
 # (13 m a side), the way from its front to the door free. burnt `never` (plan fort-church): of stone, it cannot burn. scaffold: a
 # decor.tsv row of its own while it goes up (default plot_scaffold).
-# These three are for the test region; plan fort-buildings puts the fort's own at the end.
+# These three are for the test region; the fort's own (plan fort-buildings) stand at the end, what they cost in fort.tsv.
 building	built	burnt	days	door	scaffold
 smith	smithy		7	2.75
 tavern	tavern		10	3.5
 herb_woman	log_house		5	2.5
 # The church of Vilkakalnis (plan fort-church): bare until the party chooses its path.
 fort_church	fort_church	never	20	5.35	fort_church_scaffold
+# The fort's own (plan fort-buildings): the looks of the Balts' houses, in fresh wood.
+fort_dwelling	log_house_elder_new_red		20	3.25
+fort_tavern	tavern_new_ochre		15	3.5
+fort_guardhouse	log_house_shingle_new		10	2.75
+fort_herbalist	log_house_small_new		5	2.15
+fort_store	granary_new		10	3.4
+fort_stable	stable_new		10	2.5
+fort_workshop	barn_new		10	3.7
+fort_smithy	smithy_new		15	2.75
+fort_training	log_house_shingle_new_ochre		20	2.75
+fort_magic_shop	log_house_new_blue		20	2.5

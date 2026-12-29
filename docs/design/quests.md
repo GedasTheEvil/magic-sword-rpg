@@ -14,7 +14,9 @@ Vaidotas"). Plan fort-steward adds: `clear MAP KEY* [MONSTER...]`, a `kill` for 
 place of a map); `show ITEM N...`, a `bring` that takes nothing; `raise ITEM MAP PLOT`, the item put up on that plot with Space, which pays at once.
 Plan fort-church adds: `build BUILDING MAP PLOT [by WHO...]`, that building standing on that plot, whoever ordered it. With `by` the party
 walks the craftsmen there itself (`by eckart domazhir|dailius:2`: Eckart and one of two carpenters, the second twice as fast). Space on the
-spot begins the work when one of each trade is with the party; the hint says who is missing. They stand beside it until it stands, then go home. Rewards: gold to the purse, experience to each member not dead (MM's, no split), an item to the selected
+spot begins the work when one of each trade is with the party; the hint says who is missing. They stand beside it until it stands, then go home.
+Plan fort-buildings adds: `keeper BUILDING [MAP]`, somebody won to keep that building of the fort; with the map it has to stand there too. Such a
+quest with a map is opened by the order of its building, no tile before ([fort.md](fort.md)). Rewards: gold to the purse, experience to each member not dead (MM's, no split), an item to the selected
 one's grid or the next one's with room (none anywhere: refused, nothing taken: "No room for the Bow: make room
 first"), the award to all four. The log: "Current quests" on top of the Awards page, the quests given and not done,
 their log line; a right-click its offer. Done ones move to the page's Quests group (their award).
@@ -143,8 +145,10 @@ numbers are the agent's). Mantrimas, a dry, proud townsman, stands in the duke's
 * "What was carried out": the four clues of the mine, which he keeps: he says what he makes of each and does not guess who bought. 400 gold, 2500 experience. This one done is "the mine
   is done" for the raid.
 
-A place cleared before it is asked for is paid at once. His next quests (engineers, guards, buildings) are plan
-[fort-buildings](../plan/fort-buildings.feature.draft.opus.md); he does not speak of them. A follower offers a map's quest only on that map.
+* "The engineers", "The dwelling", then a quest for each building ordered, to find its keeper (plan [fort-buildings](../plan/fort-buildings.feature.md)):
+  1000 to 2500 experience, no gold. All of it: [fort.md](fort.md).
+
+A place cleared before it is asked for is paid at once. A follower offers a map's quest only on that map.
 
 ## Reputation
 

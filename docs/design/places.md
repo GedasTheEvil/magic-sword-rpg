@@ -112,9 +112,10 @@ takes 5 to 30 days, a raid can burn it). Map content that follows the story, on 
 * `from QUEST` and `until QUEST` at the end of a `decor`, `monster`, `walker` or `door` line: there once the quest is done, until it is done.
 * `camp MODEL screen BUILDING from QUEST` at the end of a `plot` line (plan fort-steward): an old fire pit lies before the plot; from that quest on the decor model, its door to that building's screen, stands there in the ruin's
   place, a camp, until a building is ordered: the plot stays free for it. By a camp the party rests and waits, enemies near or not.
+* `aside X,Z` after it (plan fort-buildings): where the camp stands while the plot's building goes up or lies burnt, off every plot.
 * What stands changes when the party arrives or has let time pass (a rest, a wait, a night at an inn), never before its eyes: the map is then
-  loaded anew round it, so the boxes, the walk grid and the monsters' ways follow. Orders and raids come with the fort's plans; the rules are
-  `orderBuilding` and `burnPlot` (`src/world/map_stages.h`).
+  loaded anew round it, so the boxes, the walk grid and the monsters' ways follow. Orders are given on the steward's page ([fort.md](fort.md)); raids come with plan
+  fort-raid. The rules are `orderBuilding`, `pullDown` and `burnPlot` (`src/world/map_stages.h`).
 * `bin/mapcheck` checks such a region twice: as a new game finds it (ruins, no quest done), and with every quest done and a house as large as the
   plot on every plot, its front in reach. The table's check holds each building to that: its boxes on the plot, the way to its door free.
 * The save keeps each plot's building, craftsman, day and fire (`plot`); an older save has ruins.
@@ -122,7 +123,7 @@ takes 5 to 30 days, a raid can burn it). Map content that follows the story, on 
 ## Vilkakalnis
 
 **Vilkakalnis** (plan [vilkakalnis-region](../plan/solved/vilkakalnis-region.feature.md); the user, 2026-12-26 and 2026-12-27; the layout and numbers
-the agent's, open to change): the party's own land, east of Pagirys, 5 days on foot, no coach. Its story: [game-lore.md](../game-lore.md#vilkakalnis).
+the agent's, open to change): the party's own land, east of Pagirys, 5 days on foot, a coach once its stable stands. Its story: [game-lore.md](../game-lore.md#vilkakalnis).
 
 * **The road.** Old, from the ford of Pagirys round the bog to its east edge. Until the duke's errand is done young trees stand on it (`until`)
   and nothing is offered; then stumps and stacked wood lie beside it (`from`), and Rimvydas and Butrimas speak of it.
@@ -131,7 +132,7 @@ the agent's, open to change): the party's own land, east of Pagirys, 5 days on f
   35 years ago: black beams, moss, birches inside the houses, no ash.
 * **Plots** (all empty now, the ground level and kept clear by `decor.py`): `village_west`, `village_road`, `village_north`, `village_east`, `fort_west`,
   `fort_south`, `fort_east` for any building; `dwelling` on the hilltop; `church` by the village, on the burnt holy building's place. The steward's tent stands on `dwelling` until it is built.
-  `church` takes `fort_church` alone (plan fort-church); `dwelling` gets its `fixed` with its building.
+  `church` takes `fort_church` alone (plan fort-church); `dwelling` takes `fort_dwelling` alone.
 * **The church** (plan [fort-church](../plan/solved/fort-church.feature.md)): field stones, a shingle roof, a plank door, bare inside and out, no sign of either
   faith, no keeper and no services, until plan fort-temple dresses it. The arch over its gable is empty. The old fire bowl beside it stays cold.
 * **Who holds it.** The village (plan village-horde; the user, 2026-12-28: "a real infestation"): 17 nykštukai, 15 diggers, a fighter

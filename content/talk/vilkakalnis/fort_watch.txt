@@ -1,0 +1,15 @@
+# The fort's guards (plan fort-buildings). One of these lines, at random, when talked to.
+line
+All quiet. The captain says I should say it even when it is.
+
+line
+From up here you see them half a day before they see you. Then you wait half a day.
+
+line
+My father was here as a boy, before the fire. He does not want to come and look.
+
+line
+New boots. Everyone got them. Look.
+
+line
+A light over in the wood last night, on the north side. Gone when I looked twice. I wrote it down for the steward.

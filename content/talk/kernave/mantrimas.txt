@@ -1,7 +1,20 @@
 # Mantrimas, the party's steward (plan fort-steward; game-lore.md, Vilkakalnis): a townsman of Kernavė, dry, proud, good at
 # the work. He waits in the duke's hall from the errand on, follows the party with his tent and stays by it on the hill of
-# Vilkakalnis. His quests: quests.tsv. He promises nothing the game does not have yet.
+# Vilkakalnis. His quests: quests.tsv. He promises nothing the game does not have yet. The fort is run with him (plan fort-buildings).
 admit quest:dukes_errand
+steward
+
+greeting
+needs quest:fort_tavern:done quest:fort_dwelling:done
+Good evening. I say good evening because I have been to supper. The books are open, the ink is wet, and nobody has burned anything down.
+
+greeting
+needs quest:fort_dwelling:done
+Come in, wipe your boots. This time I mean it: this is a floor.
+
+greeting
+needs quest:fort_engineers:done
+They hammer from dawn on. It is the most beautiful noise I know. What do we build?
 
 greeting
 needs quest:fort_mine_trade:done
@@ -74,3 +87,18 @@ topic cube The small black cube
 needs quest:fort_tent:done item:black_cube
 Is it a weight? It has no mark. A toy? Nobody would give it to a child. I have turned it over six times, and I only know that it has six
 sides. Take your hand off my table with it, please.
+
+topic burkhard The engineers
+needs quest:fort_engineers:done
+Burkhard says my drawing of the hill is very neat, and that the hill is somewhere else. We get on.
+
+topic taxes The taxes
+needs quest:fort_dwelling:done
+Every house that stands pays a hundredth of what it cost you, each First Day, and the store two. It goes into my chest, and you fetch it
+yourselves: I do not send gold over that road. After four weeks the chest is full, and what comes then, I let the people keep. Do
+not look at me like that. It is a small chest.
+
+topic prosperity Prosperity
+needs quest:fort_dwelling:done
+I give the place a number. One for every house with a fire in it. A burnt one counts nothing, whatever the owner tells me. When we
+came here the number was nought.

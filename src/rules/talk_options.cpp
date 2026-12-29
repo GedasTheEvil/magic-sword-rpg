@@ -4,6 +4,8 @@
 #include "bathhouse.h"
 #include "builders.h"
 #include "character_screen.h"
+#include "fort.h"
+#include "fort_page.h"
 #include "hirelings.h"
 #include "knowledge.h"
 #include "lesson_prices.h"
@@ -290,7 +292,8 @@ void addPaidLessons(
 	for (const Teaching& t : talk.teaches)
 		if (isGuild(partyTables, t.id))
 			options.push_back(learnTile(partyTables, party, member, t.id, talker));
-	if (const HirelingRow* work = partyTables.hireling(talk.hire))
+	if (const HirelingRow* work = partyTables.hireling(talk.hire);
+		work != nullptr && !leftForFort(party, talker.person->id))
 		options.push_back(hireTile(party, *work));
 }
 
@@ -337,6 +340,10 @@ std::vector<TalkOption> talkOptions(
 		if (open)
 			addLessons(options, talker, party, tables, partyTables, member);
 		options.push_back({Kind::Back, {}, "Back"});
+	} else if (isFortMenu(menu)) { // plan fort-buildings
+		if (open)
+			options = fortOptions(talker, party, tables, partyTables, menu);
+		options.push_back({Kind::Back, {}, "Back"});
 	} else if (talker.talk != nullptr && access != TalkAccess::Barred) {
 		if (talker.shop != nullptr)
 			addTrade(options, *talker.shop, party);
@@ -344,6 +351,7 @@ std::vector<TalkOption> talkOptions(
 			addServices(options, *talker.building, party);
 		if (open) {
 			addPaidLessons(options, talker, party, partyTables, member);
+			addSteward(options, talker, party, partyTables);
 			if (teachesSkills(talker, tables, partyTables))
 				options.push_back({Kind::LearnMenu, {}, "Learn skills"});
 			addQuests(options, talker, party, partyTables, false);
@@ -351,7 +359,8 @@ std::vector<TalkOption> talkOptions(
 			addQuests(options, talker, party, partyTables, true); // nothing left to do there
 			addBounty(options, talker, party, tables, true);
 			for (const Topic& t : talker.talk->topics)
-				if (holds(t.needs, party) && (t.follow.empty() || mayJoin(partyTables, party, t.follow)))
+				if (holds(t.needs, party) && (t.follow.empty() || mayJoin(partyTables, party, t.follow)) &&
+					(t.keeps.empty() || canKeep(party, t)))
 					options.push_back(topicTile(party, t));
 		}
 	}
@@ -420,6 +429,12 @@ act(const TalkOption& option,
 		if (topic->price > 0) { // plan fort-church
 			party.gold -= topic->price;
 			message += std::format("{}{} gold", message.empty() ? "" : " for ", topic->price);
+		}
+		if (!topic->takes.empty()) // plan fort-buildings
+			takeFromGrids(party, topic->takes, 1);
+		if (!topic->keeps.empty()) {
+			winKeeper(partyTables, party, *topic, talker.person->id);
+			message += (message.empty() ? "" : ": ") + talker.person->name + " leaves for the fort";
 		}
 		if (!topic->stays.empty())
 			stay(party, topic->stays, talker.map, topic->stayX, topic->stayZ);
@@ -513,6 +528,15 @@ act(const TalkOption& option,
 	}
 	case TalkOption::Kind::Coach: // the building's (coachOption), no person's
 		return {};
+	case TalkOption::Kind::Fort: // plan fort-buildings
+	case TalkOption::Kind::Plot:
+	case TalkOption::Kind::Order:
+	case TalkOption::Kind::AskPullDown:
+	case TalkOption::Kind::PullDown:
+	case TalkOption::Kind::Taxes:
+	case TalkOption::Kind::Storage:
+	case TalkOption::Kind::Rest:
+		return fortAct(option, talker, party, tables, partyTables);
 	case TalkOption::Kind::LearnMenu:
 		return {Then::Learn, {}, {}};
 	case TalkOption::Kind::Back:

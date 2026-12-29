@@ -10,3 +10,11 @@ hire cook
 
 topic work Cooking
 I cook as well as I pick. Out there you eat dry bread, I think? Take me along, and one pot feeds you all twice.
+
+# Plan fort-buildings: the cook of the fort's tavern, for gold.
+topic tavern A tavern of her own
+needs quest:fort_tavern
+price 500
+keeps fort_tavern fort_cook
+A kitchen? With a roof, and a door I can shut when I have had enough of you all? Five hundred, for the pots and for my mother.
+I will be there before the thatch is on. And nobody tells me how much salt.

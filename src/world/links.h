@@ -135,7 +135,8 @@ struct ArrivalSpot {
 	float yawDeg = 0.f;
 };
 // In a region: at the door the trip names (to a map or a stable; OUT_OF_DOOR in front of it, looking its yaw), or at
-// the edge; none, with the error, when the region has no such door.
+// the edge; by coach to a stable of the party's own that stands no more (plan fort-buildings), at the region's start;
+// none, with the error, when the region has no such door.
 std::optional<ArrivalSpot> arrivalIn(const Region& region, const Trip& trip, std::string& error);
 // In an indoor map: at the entrance; none, with the error, for an unknown one.
 std::optional<ArrivalSpot> arrivalIn(const IndoorMap& map, const Trip& trip, std::string& error);

@@ -1,0 +1,10 @@
+# Frowin in the stable of the fort (plan fort-buildings): the coach to Laumkiemis (buildings.tsv).
+greeting
+If it is heavy, I put it on the roof. If it talks, I put it inside.
+
+topic road The road
+Three days to Laumkiemis, on the second, the fourth and the sixth day. On foot it is five, and your boots pay for it. From
+there other coaches go on.
+
+topic horses The horses
+Four of them. The grey one thinks, the others follow. As with people.

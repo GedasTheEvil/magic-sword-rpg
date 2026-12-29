@@ -207,7 +207,11 @@ void readSound(const MapLine& line, RegionText& text, MapErrors& errors) {
 }
 
 void readPlot(const MapLine& line, RegionText& text, MapErrors& errors) {
-	LineReader r(line, errors, "plot ID X Z yaw DEG [fixed BUILDING] [camp MODEL] [screen BUILDING] [from QUEST]");
+	LineReader r(
+		line,
+		errors,
+		"plot ID X Z yaw DEG [fixed BUILDING] [camp MODEL] [screen BUILDING] [from QUEST] [aside X,Z]"
+	);
 	PlacedPlot p{
 		r.word(1),
 		r.number(2, "x"),
@@ -217,10 +221,17 @@ void readPlot(const MapLine& line, RegionText& text, MapErrors& errors) {
 		line.number,
 		r.optionWord("camp", ""), // plan fort-steward
 		r.optionWord("screen", ""),
-		r.optionWord("from", "")
+		r.optionWord("from", ""),
+		std::nullopt
 	};
+	const std::string aside = r.optionWord("aside", ""); // plan fort-buildings
 	if (!r.ok())
 		return;
+	std::vector<std::pair<float, float>> at;
+	if (!aside.empty() && (p.camp.empty() || !readPath(aside, at) || at.size() != 1))
+		errors.add(line.number, "plot " + p.id + ": aside must be where its camp stands meanwhile, X,Z (aside 10,20)");
+	else if (!at.empty())
+		p.aside = at.front();
 	if (p.camp.empty() != p.campFrom.empty() || p.camp.empty() != p.campScreen.empty())
 		errors.add(line.number, "plot " + p.id + ": camp, screen and from go together");
 	const auto same = std::ranges::find(text.plots, p.id, &PlacedPlot::id);

@@ -12,6 +12,7 @@
 #include "../rules/bounties.h"
 #include "../rules/builders.h"
 #include "../rules/camp.h"
+#include "../rules/fort.h"
 #include "../rules/character_stats.h"
 #include "../rules/combat.h"
 #include "../rules/hirelings.h"
@@ -57,6 +58,7 @@
 #include <ranges>
 #include <type_traits>
 #include <string_view>
+#include <tuple>
 #include <utility>
 #include <variant>
 
@@ -147,6 +149,7 @@ Exploration::Exploration(const Parts& parts)
 		  [this](int wanted) { select(wanted); },
 		  [this] { p_.fight.playCoins(); }
 	  ),
+	  storage_(parts.tables, parts.partyTables, parts.game, actions_, [this](int wanted) { select(wanted); }),
 	  map_(parts.tables, parts.game, parts.world), menu_(parts.window, parts.settings),
 	  sunOpen_(!Bench::running() && (Scenario::running() || !parts.options.shotPath.empty())),
 	  animals_(parts.options.sound, parts.tables, Scenario::running() ? 1U : SDL_GetTicksNS()),
@@ -164,6 +167,11 @@ Exploration::Exploration(const Parts& parts)
 	p_.links.setCraftsman([this](const std::string& building) { // plan map-stages
 		return craftsmanOf(p_.game.maps[mapName(p_.game.mapDir)].plots, building);
 	});
+	p_.links.setFort( // plan fort-buildings
+		[this] { return fortDesk(); },
+		[this](const std::string& plot) { plotChanged(plot); },
+		[this] { storage_.open(); }
+	);
 	screens_.add(menu_);
 	screens_.add(p_.links);
 	screens_.add(p_.rest);
@@ -171,6 +179,7 @@ Exploration::Exploration(const Parts& parts)
 	screens_.add(character_);
 	screens_.add(spellbook_);
 	screens_.add(chest_);
+	screens_.add(storage_);
 	character_.open(p_.options.character);
 	p_.rest.setContext([this] { return restContext(); });
 	// As the window has it, not as the loaded game wants it (plan free-look-load-pointer): the first update then sets
@@ -270,6 +279,10 @@ Scenario::View Exploration::scenarioView() const {
 		const ScreenContext c = screenContext();
 		view.tiles = chest_.tiles(c.windowW, c.windowH);
 	}
+	if (Scenario::running() && top == &storage_) {
+		const ScreenContext c = screenContext();
+		view.tiles = storage_.tiles(c.windowW, c.windowH);
+	}
 	if (Scenario::running()) // plan scenario-goto
 		view.go = {p_.world.get(), &p_.scene, &p_.villagers, [this] { return useTakes(); }};
 	return view;
@@ -357,7 +370,35 @@ void Exploration::beginBuilding() {
 
 std::vector<std::string> Exploration::finishBuildings() {
 	GameState& g = p_.game;
-	return buildingsDone(p_.tables, p_.partyTables, g.party, g.maps, g.time.day());
+	std::vector<std::string> said = buildingsDone(p_.tables, p_.partyTables, g.party, g.maps, g.time.day());
+	for (std::string& fort : settleFort(p_.tables, p_.partyTables, g.party, g.maps, g.time.day()))
+		said.push_back(std::move(fort)); // plan fort-buildings
+	return said;
+}
+
+FortDesk Exploration::fortDesk() {
+	const Outdoors* out = outdoors();
+	GameState& g = p_.game;
+	if (out == nullptr || mapName(g.mapDir) != FORT_MAP)
+		return {};
+	return {&out->region.text, &g.maps[FORT_MAP].plots, g.time.day(), {}};
+}
+
+void Exploration::plotChanged(const std::string& plot) {
+	timePassed_ = true;
+	const Region& region = outdoors()->region;
+	Body& body = p_.game.cam.body;
+	const PlacedPlot* under = plotAt(region.text, body.x, body.z, BodyTuning::RADIUS * 2.f);
+	if (under == nullptr || under->id != plot || !under->aside)
+		return;
+	// The tent the party was in goes beside its plot: out before it, not under the scaffold.
+	constexpr float BEFORE_TENT = 4.f; // metres from the tent's middle
+	PlacedPlot beside = *under;
+	std::tie(beside.x, beside.z) = *under->aside;
+	const PlanPoint at = plotFront(beside, BEFORE_TENT);
+	body.x = at.x;
+	body.z = at.z;
+	body.feet = region.heightAt(at.x, at.z);
 }
 
 void Exploration::followersSpeak() {
@@ -709,7 +750,9 @@ void Exploration::startSpell(int member, const SpellRow& spell, Rank rank, const
 void Exploration::askHome(int member, const SpellRow& spell, const ItemRow* scroll) {
 	GameState& g = p_.game;
 	std::string why = p_.fight.state().placeRefusal(fightParty(), spell);
-	std::vector<HomeTown> towns = homeTowns(p_.tables, g.maps, g.mapDir);
+	std::vector<HomeTown> towns = homeTowns(p_.tables, g.maps, g.mapDir, [&g](const std::string& quest) {
+		return questDone(g.party, quest);
+	});
 	if (why.empty() && towns.empty())
 		why = spell.name + ": the party has been to no town yet";
 	if (!why.empty()) {
@@ -1756,7 +1799,8 @@ PartyHudFrame Exploration::hudFrame(const Float3& sunColour, const ScreenContext
 			{0.5f + 0.5f * sunColour[0] / top, 0.5f + 0.5f * sunColour[1] / top, 0.5f + 0.5f * sunColour[2] / top};
 	}
 	hud.fade = g.downFor >= 0.f ? std::min(1.f, g.downFor / DOWN_FADE_SECONDS) : washFade_;
-	hud.crosshair = g.cam.freeLook && !character_.isOpen() && !spellbook_.isOpen() && !chest_.isOpen();
+	hud.crosshair = g.cam.freeLook && !character_.isOpen() && !spellbook_.isOpen() && !chest_.isOpen() &&
+					!storage_.isOpen();
 	hud.look = look_; // plan classic-mouse-mode
 	if (p_.game.turn.on()) { // plan turn-mode
 		hud.banner = turnBanner();

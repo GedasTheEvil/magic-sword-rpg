@@ -293,6 +293,13 @@ std::optional<ArrivalSpot> arrivalIn(const Region& region, const Trip& trip, std
 				return d.screen == trip.stable;
 			return d.map == trip.fromMap && (trip.fromEntrance.empty() || d.entrance == trip.fromEntrance);
 		});
+		// A stable the party built, burnt or pulled down since (plan fort-buildings): the coach stops at the region's
+		// start.
+		if (door == region.text.doors.end() && trip.byCoach() && !region.text.plots.empty() && region.text.start) {
+			const auto& start = *region.text.start;
+			spot = {start.x, start.z, region.heightAt(start.x, start.z), start.yawDeg};
+			return spot;
+		}
 		if (door == region.text.doors.end()) {
 			error = "region " + region.text.header.name.value + " has no door to " + trip.fromMap + trip.stable +
 					(trip.fromEntrance.empty() ? "" : " entrance " + trip.fromEntrance);

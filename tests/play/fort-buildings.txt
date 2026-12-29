@@ -1,0 +1,17 @@
+# Play-test of plan fort-buildings: before the steward's tent on the cleared hilltop, the engineers won, 40000 gold.
+map vilkakalnis
+quest answer_call done
+quest dukes_errand done
+quest steward_roof done
+quest fort_way done
+quest fort_tent done
+quest fort_village done
+quest fort_engineers done
+cleared fort_
+cleared village_
+keeper burkhard
+gold 40000
+food 14
+at 352 172
+face 340
+time 09:00

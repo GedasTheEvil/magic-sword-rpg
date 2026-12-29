@@ -1,0 +1,46 @@
+# Plan fort-buildings: the steward in the dwelling has the smithy pulled down after a question: its plot is a ruin again, no
+# gold comes back.
+map vilkakalnis
+size 960x540
+at 352 172
+face 350
+quest answer_call done
+quest dukes_errand done
+quest steward_roof done
+quest fort_way done
+quest fort_tent done
+quest fort_village done
+quest fort_engineers done
+cleared fort_
+cleared village_
+keeper burkhard
+plot dwelling fort_dwelling built
+plot fort_east fort_smithy built
+gold 100
+time 11:00
+weather clear
+wait 2
+go door fort_dwelling
+use
+wait 2
+tile mantrimas
+wait 1
+tile buildings
+wait 1
+tile plot:fort_east
+wait 1
+shot smithy
+tile pull
+wait 1
+shot question
+tile yes
+wait 1
+expect gold == 100
+shot free
+tile leave
+wait 2
+expect screen == game
+go 366 176
+face 300
+wait 1
+shot ruin

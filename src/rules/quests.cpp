@@ -1,4 +1,5 @@
 #include "quests.h"
+#include "fort_row.h"
 #include "../core/paths.h"
 #include "awards.h"
 #include "hirelings.h"
@@ -149,6 +150,21 @@ std::optional<QuestGoal> parseBuildGoal(const std::vector<std::string>& words, s
 	return goal;
 }
 
+// `keeper BUILDING [MAP]` (plan fort-buildings); none with the reason in `why`.
+std::optional<QuestGoal> parseKeeperGoal(const std::vector<std::string>& words, std::string& why) {
+	if (words.size() < 2 || words.size() > 3) {
+		why = "keeper wants a building of the fort, and the map it has to stand on, if it has to (keeper fort_tavern "
+			  "vilkakalnis)";
+		return std::nullopt;
+	}
+	QuestGoal goal;
+	goal.kind = QuestGoal::Kind::Keeper;
+	goal.building = words[1];
+	if (words.size() == 3)
+		goal.map = words[2];
+	return goal;
+}
+
 // `clear MAP KEY* [MONSTER]...` or `raise ITEM MAP PLOT` (plan fort-steward); none with the reason in `why`.
 std::optional<QuestGoal> parsePlaceGoal(const std::vector<std::string>& words, std::string& why) {
 	QuestGoal goal;
@@ -183,6 +199,8 @@ std::optional<QuestGoal> parseGoal(std::string_view text, std::string& why) {
 		return parsePieces(words, why);
 	if (!words.empty() && (words[0] == "clear" || words[0] == "raise"))
 		return parsePlaceGoal(words, why);
+	if (!words.empty() && words[0] == "keeper")
+		return parseKeeperGoal(words, why);
 	if (!words.empty() && words[0] == "build")
 		return parseBuildGoal(words, why);
 	if (!words.empty() && (words[0] == "bring" || words[0] == "show")) {
@@ -240,20 +258,6 @@ std::optional<std::vector<std::pair<std::string, int>>> parseReputation(std::str
 
 bool dead(const PartyTables& tables, const Character& c) {
 	return worstCondition(tables, c.conditions) == Condition::Dead;
-}
-
-// Takes `n` of the item out of the grids, the first member's first.
-void takeFromGrids(Party& party, std::string_view item, int n) {
-	for (Character& c : party.members)
-		while (n > 0) {
-			const auto it = std::ranges::find_if(c.inventory.items(), [&](const PlacedItem& p) {
-				return p.item.id == item;
-			});
-			if (it == c.inventory.items().end())
-				break;
-			c.inventory.take(it->x, it->y);
-			n--;
-		}
 }
 
 // What a done quest gave, for the message line: "Quest done: 150 gold, 300 experience each, a Spear".
@@ -529,7 +533,7 @@ void checkQuests(
 					e.add(q.line, "goal: no item '" + item + "' in items/");
 		if (!q.goal.map.empty() && !std::filesystem::is_directory(Paths::findDir(mapsDir, q.goal.map)))
 			e.add(q.line, "goal: no map '" + q.goal.map + "' in " + mapsDir);
-		if (q.goal.kind == QuestGoal::Kind::Build &&
+		if ((q.goal.kind == QuestGoal::Kind::Build || q.goal.kind == QuestGoal::Kind::Keeper) &&
 			tables.plotBuilding(q.goal.building) == nullptr) // plan fort-church
 			e.add(q.line, "goal: no building '" + q.goal.building + "' in plot_buildings.tsv");
 		for (const std::vector<QuestBuilder>& trade : q.goal.by)
@@ -645,6 +649,19 @@ bool questOpen(const Party& party, const QuestRow& quest) {
 	return std::ranges::all_of(quest.needs, [&](const std::string& need) { return questDone(party, need); });
 }
 
+void takeFromGrids(Party& party, std::string_view item, int n) {
+	for (Character& c : party.members)
+		while (n > 0) {
+			const auto it = std::ranges::find_if(c.inventory.items(), [&](const PlacedItem& p) {
+				return p.item.id == item;
+			});
+			if (it == c.inventory.items().end())
+				break;
+			c.inventory.take(it->x, it->y);
+			n--;
+		}
+}
+
 QuestStep questStep(const Party& party, const QuestRow& quest) {
 	const auto it = party.quests.find(quest.id);
 	if (it == party.quests.end() || !it->second.given)
@@ -663,13 +680,23 @@ const std::string& questHolder(const Party& party, const QuestRow& quest) {
 	return quest.to.empty() || questStep(party, quest) == QuestStep::Offer ? quest.giver : quest.to;
 }
 
+namespace {
+
+// Plan fort-buildings: it comes with the order of its building (fort.h), no tile before.
+bool openedByOrder(const PartyTables& tables, const QuestRow& quest) {
+	return std::ranges::contains(tables.fort, quest.id, &FortRow::quest);
+}
+
+} // namespace
+
 std::vector<const QuestRow*> questsOf(const PartyTables& tables, const Party& party, std::string_view npc) {
 	std::vector<const QuestRow*> out;
 	for (const QuestRow& q : tables.quests)
 		// None: the party's from the start (plan invitation-letter), its tile only at its `to` person.
 		if (const std::string& at = questHolder(party, q);
 			!at.empty() && at == npc &&
-			(questStep(party, q) != QuestStep::Offer || (q.with.empty() && questOpen(party, q))))
+			(questStep(party, q) != QuestStep::Offer ||
+			 (q.with.empty() && questOpen(party, q) && !openedByOrder(tables, q))))
 			out.push_back(&q);
 	return out;
 }

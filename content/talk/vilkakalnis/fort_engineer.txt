@@ -1,0 +1,16 @@
+# Burkhard in the workshop of the fort (plan fort-buildings): he mends for half of what a smith takes (shops.tsv).
+greeting
+Mind the drawing. No, that is not a tablecloth.
+
+topic hill The hill
+Whoever laid out these foundations knew what he was doing. I have changed nothing. It is the first time I have ever said that.
+
+topic pace The pace
+With a roof over the bench we build a fourth sooner. Wet wood, wet rope, wet Eberwin: all of that takes time.
+
+topic mending Mending
+A sword, a buckle, a wheel. A smith asks what it was worth. I ask what is wrong with it. Therefore I am cheaper.
+
+topic fire The old fire
+I have dug where the beams lay. It did not begin in a kitchen. It began everywhere, on the same night. I tell you because you
+paid me; to your steward I said it was the damp.
