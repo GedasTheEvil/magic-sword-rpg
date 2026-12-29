@@ -29,7 +29,7 @@ skill audit; not to be implemented before the path exists: nobody could cast the
   Wendel (K). Pictures: `rune_<school>_grandmaster` from [rune-stone-looks](rune-stone-looks.feature.draft.opus.md),
   `book_<school>_grandmaster` from [spell-book-looks](spell-book-looks.feature.draft.opus.md).
 * **Sticks and scrolls** (the user, 2026-12-29: grandmaster spells get them, value about 500 each): a value of 500 for every one, no
-  price by mana; only the Light and Dark grandmaster scrolls are 1500 (plan [magic-light-dark](magic-light-dark.feature.draft.opus.md)). As the stones and books (the agent's reading): the four elemental spells a rune stick only, the three self
+  price by mana; only the Light scroll and the Dark rune stick are 1500 (plan [magic-light-dark](magic-light-dark.feature.draft.opus.md)). As the stones and books (the agent's reading): the four elemental spells a rune stick only, the three self
   spells a scroll only. Cast at grandmaster rank, level 10 (a proposal; master's are level 7). Pictures:
   `rune_stick_<school>_grandmaster` from [rune-stick-looks](rune-stick-looks.feature.draft.opus.md), `scroll_<school>_grandmaster` from
   [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md).

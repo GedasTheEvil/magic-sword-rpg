@@ -37,9 +37,15 @@ damage to every undead in sight, or one destroyed outright. The flat resistances
 * A `demon` column beside `undead` in monsters.tsv with the first demon. Undead of today resist light 0: good.
 * Characters have no light resistance; that stays.
 * Sources: teachers and books or stones by path, with the third promotion.
-* Grandmaster scrolls (the user, 2026-12-29): Last Judgement and Drinker of Souls each have a scroll, value 1500 (the other schools'
-  grandmaster sticks and scrolls: 500, plan [magic-grandmaster](magic-grandmaster.feature.draft.opus.md)). Their pictures are made here, in the
-  look of [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md).
+* Grandmaster, cast once (the user, 2026-12-29): Last Judgement (Light) has a **scroll**, Drinker of Souls (Dark) a **rune stick**, value
+  1500 each (the other schools' 500, plan [magic-grandmaster](magic-grandmaster.feature.draft.opus.md)).
+* **Symbols** (the user's suggestion, 2026-12-29): Light a golden cross with a sun on top, Dark a dark-green flame. Used wherever a school
+  shows its own: the spellbook, its bookmark, books, stones, sticks, scrolls. To watch: Light beside spirit's pale yellow
+  sun (the cross must lead), Dark beside fire's orange flame (another shape too, not only another colour; an outline or a glow, or it
+  drowns in dark stone and wood). The cross is a plain upright one.
+* The item pictures are made here, in the looks of [spell-book-looks](spell-book-looks.feature.draft.opus.md),
+  [rune-stone-looks](rune-stone-looks.feature.draft.opus.md), [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md) and
+  [rune-stick-looks](rune-stick-looks.feature.draft.opus.md).
 
 ## Open questions (the user's)
 
