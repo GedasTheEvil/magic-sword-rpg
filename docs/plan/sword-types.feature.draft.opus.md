@@ -78,6 +78,10 @@ Can be done in two steps, one-handed first; both belong to this plan.
   22, 12.2; wooden greatsword 12, 5.5; giant's sword 33, 15. A master with two duke's swords makes 44, 24.4: more than any
   two-handed sword. Raise the two-handed dice or lower their recovery if the greatswords should compete with that. The bronze sword
   (100 gold, the first village) already hits for 10 against 6. Run `tools/fight_sim.py` with the lowest, a middle and the highest of each.
+  Swords get faster by skill (the user, 2026-12-29: Armsmaster may shorten their recovery). The game has that already: from expert, 2 % off
+  the recovery a level of Armsmaster, for every weapon, and as much a level of Sword (`recoverySeconds`, combat.cpp; never below
+  30 %). With both at expert 10 the duke's sword strikes every 1.08 s, 20 a second. So weigh the ranges with a skilled fighter too, not by the
+  base recovery alone; if swords still lag, raise Armsmaster's share before touching the swords' own numbers.
   Axes, maces, spears and staffs fall far behind the better swords until they get ranges of their own (not this plan).
 * The magic sword (plan [magic-sword](magic-sword.feature.draft.opus.md)) must stay above all of these: more than +16 one-handed, or +21
   if it is two-handed. Its numbers are open there.

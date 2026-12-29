@@ -8,7 +8,7 @@ The user, 2026-12-29: a range of bows as the swords have (plan [sword-types](swo
 
 ## Decided (the user)
 
-* +0 is the practice bow, +10 the "Foreign longbow".
+* +0 is the practice bow, +10 the "Foreign longbow", a fine bow from a far land.
 * As for every weapon: the attack bonus adds to the damage too, and each is modelled in Blender with a picture of its own.
 
 ## The bows
@@ -31,9 +31,9 @@ today, the longbow 1 x 7.
   (`Attack::damageBonus()`, shots included), so that plan goes first.
 * **Rows** in `items/ranged.tsv`, each with a description in our own voice. The ids `bow` and `composite_bow` stay (old saves, shops, scenarios)
   with the numbers above; both gain +4 in an old save: fine.
-* **"Foreign"**: in this world the word also stands for the unnamed strangers (the Foreign buckle, scroll, cloth and coins, clues to the devil
-  worshippers, game-lore.md). See the open question; until it is answered the description says only that it came from far away and that no
-  tree here gives such a stave, with none of the strangers' signs on it.
+* **"Foreign"** here means a far land, nothing else (the user, 2026-12-29): the longbow is no clue to the strangers (whose buckle, scroll, cloth
+  and coins are "Foreign" too). Its description says it came from far away and that no tree here gives such a stave; none of the
+  strangers' signs on it.
 * **Start**: `skills.tsv` `start_item` of bow becomes `practice_bow`, with the numbers of today's start bow (+0, 1d6, 2).
 * **Models**: four new ones in `tools/blender/models/items.py`, each with its draw (`FRAMED`, as both bows have now). `bow_point` and `build_bow` take
   `composite` only: give them a shape (height, belly, recurve, grip) and materials.
@@ -47,11 +47,6 @@ today, the longbow 1 x 7.
 * **Tests**: the ladder (0 to 10 by 2, value rising with attack); the start item; both arrows of a master with the bonus; an old save's `bow` and
   `composite_bow` load. Tests that count on today's numbers change with them (combat, stats, the info box's "Attack: +2").
 * **Docs**: design/skills.md (its line with both bows' numbers), design/items.md (the range).
-
-## Open questions
-
-* Is the Foreign longbow made by the strangers (the devil worshippers' people), as a clue like their buckle and cloth, or just
-  a fine bow from a far land? As drafted: just a far land.
 
 ## Play-test
 
