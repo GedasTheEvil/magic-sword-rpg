@@ -279,11 +279,11 @@ The user, 2026-12-28 (confirmed; plan [magic-sword](plan/magic-sword.feature.dra
 magical sword to fight the Saturnians, the devils of Saturn. The lost people forged it of **sky-iron**, the metal the devil worshippers gathered to
 reach Saturn.
 
-* **Its restoring**, in stages: the party finds it, brings it back, finds the master smith who restores its metal, then magicians of the elements who
-  restore its power. Only then can it be wielded.
+* **Its restoring**, in stages: the party finds it, brings it back, finds the master smith who restores its metal. From then on it
+  can be wielded; enchanters of the elements then add to its power, one by one.
 * **Its power** (the user, 2026-12-29): a rank of its own, above the relics of the gods. Each enchanter who is won over gives it one element: fire,
-  air, water, earth, or poison. Two at least wake it; all five make it whole. Which ones is the party's choice.
-* **A key first:** a dungeon in [the south-east land](#the-south-east-land) opens only to the power of the sword.
+  air, water, earth, or poison. Two at least make it the key; all five make it whole. Which ones is the party's choice.
+* **A key first:** a dungeon in [the south-east land](#the-south-east-land) opens only to the power of the sword: with two elements or more on it.
 * **Everyone's sword:** once it is reforged, every party member who has no skill with swords learns it, whatever their class.
 * **What it is for:** the most powerful sword in the game, best against the main Saturnian bosses. They can be defeated without it.
 

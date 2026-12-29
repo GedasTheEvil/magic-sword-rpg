@@ -11,9 +11,9 @@ main bosses. They can be defeated without it: the sword makes it better, it is n
 ## Decided (the user, 2026-12-28)
 
 * The metal is **sky-iron**, forged by the lost people.
-* The stages: find the sword; bring it back; the master smith restores its metal; magicians of the elements restore its power; only then is it an
-  item that can be used.
-* It is a **key first**: a dungeon in the south-east land opens only to the power of the sword.
+* The stages: find the sword; bring it back; the master smith restores its metal: from then on it is a sword that
+  can be wielded; enchanters of the elements add to its power, one by one (2026-12-29: it is upgraded in stages).
+* It is a **key first**: a dungeon in the south-east land opens only to the power of the sword: it works as the key with 2 elements or more on it.
 * Sword only, no choice of another weapon.
 * Once it is reforged, every party member without the Sword skill learns it at level 1, normal rank, **even if their class does not allow it**.
 
@@ -23,21 +23,20 @@ Its rank and power (the user, 2026-12-29; more lore than a worked-out plan yet):
   hold for it.
 * Once restored: **+50 attack bonus** (to the damage too, as every weapon's), against +20 to +30 of the relics.
 * **+20 of each element** that an enchanter puts on it: fire, air, water, earth, and poison as the fifth. Each is an optional quest of its own
-  enchanter. **At least 2, at most 5.**
+  enchanter. **At least 2 for the key, at most 5.** Each is 20 flat damage of its type on every hit.
 
 ## Plan
 
-* A quest row per stage, tied by `needs` ([design/quests.md](../design/quests.md), Stages): each pays its share of the experience, the last gives the sword.
-  Until then it is a quest item that cannot be equipped, sold or thrown away.
+* A quest row per stage, tied by `needs` ([design/quests.md](../design/quests.md), Stages): each pays its share of the experience, the smith's gives the sword, each enchanter's an element.
+  Until the smith has restored it, it is a quest item that cannot be equipped, sold or thrown away.
 * The skill: a new quest reward. A class with no Sword rank in `skills.tsv` holds it at normal and can raise its level, not its rank (the agent's).
   Someone who has the skill keeps level and rank. Dead members learn it too. Old saves load; the skill page shows it for every class.
 * The weapon: an `items/melee.tsv` row, attack +50, and bonus damage against Saturnians only (the bosses included). Not an instant kill.
-* The elements (the agent's reading: 20 flat damage of the type on every hit, each cut by the monster's resistance to that type alone): the ones
-  done are saved with the game, and the info box lists them. The sword cannot be wielded before two are on it; the other three can be added
-  later, also after it is in use. With all five that is +50 and 100 a hit: the last bosses' health is set with 2 and with 5 in mind.
-* The locked way: a door that asks for the finished sword in the party's packs or hands; without it a line says what is missing.
+* The elements: 20 flat damage of the type on every hit, each cut by the monster's resistance to that type alone. The ones done are saved with
+  the game, and the info box lists them. The restored sword is wielded without any (+50 alone); each can be added at any time after. With all five that is +50 and 100 a hit: the last bosses' health is set with 0, 2 and 5 in mind.
+* The locked way: a door that asks for the sword with 2 elements or more in the party's packs or hands; else a line says what is missing.
 * Balance the bosses for a party without the sword.
-* Tests: each stage; the skill for a class without it, and unchanged for one with it; the door with and without the sword; the bonus against a
+* Tests: each stage; the skill for a class without it, and unchanged for one with it; the door without the sword, with 0, 1 and 2 elements; each element's damage and resistance; the bonus against a
   Saturnian and not against others; an old save. Docs: design.md (Quests, Items, Party), game-lore.md, glossary.md.
 
 ## Proposals (the agent's, not confirmed)
@@ -60,4 +59,4 @@ Its rank and power (the user, 2026-12-29; more lore than a worked-out plan yet):
 
 ## Play-test
 
-* Two scripts: a party with the broken sword before the smith (reforge it: a Sorcerer has Sword 1), and one with the finished sword at the dungeon's door.
+* Two scripts: a party with the broken sword before the smith (reforge it: a Sorcerer has Sword 1), and one at the dungeon's door with a sword of one element and an enchanter's quest about to end.
