@@ -54,8 +54,8 @@ The points below without "the user" are the agent's proposals.
   displacement mask, at a higher resolution from `tools/textures/runes.py` if 64 pixels show steps). Expert: one below the symbol; master: one each side
   below; grandmaster: three in an arc below. Never turned, mirrored or altered (the ugniavijas only in the user's form).
 * **Which signs**: fixed per school and rank, never per spell: one look per school and rank, a picture does not tell its spell (the user,
-  2026-12-16). Each rank keeps the lower one's and adds one. No moon signs: the user keeps the moon for the
-  Saturnians (2026-12-29). Few-stroke signs only (no `land_ploughed`, `light_full`). Start:
+  2026-12-16). Each rank keeps the lower one's and adds one. No moon among these added signs; a moon drawn anywhere on
+  a Baltic item is light, never dark: the dark moon is the Saturnians' (the user, 2026-12-29). Few-stroke signs only (no `land_ploughed`, `light_full`). Start:
 
   | Element | expert | master adds | grandmaster adds |
   |---|---|---|---|

@@ -46,7 +46,7 @@ damage to every undead in sight, or one destroyed outright. The flat resistances
 * **Dark's symbol, the shape** (the user's idea of 2026-12-29: the green fire combined with the time signs; the form is the agent's
   proposal): one merged shape, a spiral (`time_spiral`) whose outer end rises into two or three flame tongues, the spiral a lighter
   green. Not `time_knot` (it looks like the Christian fish) nor `time_waves` (busy when small, S shapes in a row).
-* Dark's extra signs on stones and sticks by rank, **stars, no moon** (the user, 2026-12-29: the moon is for the Saturnians): expert
+* Dark's extra signs on stones and sticks by rank, **stars, no moon** (the user, 2026-12-29: the dark moon is the Saturnians'): expert
   `star_eight`, master adds `star_diamond`, grandmaster adds `sky_tree` (a proposal). Not `star_cross`, `star_cross_bar`: they
   read as Christian crosses.
 * Where Dark's symbols show (the user, 2026-12-29): mostly on the guild of the dark elemental school, which does not exist yet; perhaps
