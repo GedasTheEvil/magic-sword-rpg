@@ -37,6 +37,9 @@ damage to every undead in sight, or one destroyed outright. The flat resistances
 * A `demon` column beside `undead` in monsters.tsv with the first demon. Undead of today resist light 0: good.
 * Characters have no light resistance; that stays.
 * Sources: teachers and books or stones by path, with the third promotion.
+* Grandmaster scrolls (the user, 2026-12-29): Last Judgement and Drinker of Souls each have a scroll, value 1500 (the other schools'
+  grandmaster sticks and scrolls: 500, plan [magic-grandmaster](magic-grandmaster.feature.draft.opus.md)). Their pictures are made here, in the
+  look of [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md).
 
 ## Open questions (the user's)
 
