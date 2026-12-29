@@ -62,8 +62,8 @@ Can be done in two steps, one-handed first; both belong to this plan.
 * **Models**: a `build_*` for each new one in `tools/blender/models/items.py` (16 new), exported to
   `media/models/items/weapons/`. Share a helper for blade, guard, grip and pommel with parameters, but the silhouettes must differ
   (guard, pommel, blade width, tip), not only the colour: the picture is how the player tells them apart.
-* **Pictures** with `tools/paper_doll.py` (an entry each in its item list and in `WEAPONS` of `models/paper_doll.py`), which
-  also writes `doll_offset`. Look at each on the doll and in the grid, and at all of them side by side on one sheet.
+* **Pictures** with `tools/weapon_render.py` (its help says what each weapon needs first: row, `BUILDERS`, `WEAPONS`). Look at its sheet, and
+  at each on the doll and in the grid.
 * **Shops** (`shops.tsv`): Tautvydas and Gailius sell rusty and bronze and the wooden greatsword; Kęstas and Kuzma bronze and iron;
   Wendel steel, the knight's and the Order's. The loot-only ones are never sold. Check that each shelf still fits (16 x 9 cells).
 * **Loot**: `rollTreasure` picks the kind, then any item of it with equal chance. No other melee weapon but the leitis spear
@@ -86,23 +86,11 @@ Can be done in two steps, one-handed first; both belong to this plan.
   scenarios that count on `sword` with +0 or the name "Sword" change with it (combat, stats, shops, `fight_sim_test.py`).
 * **Docs**: design/combat.md (damage = dice + the weapon's bonus + might), design/items.md (the ranges), trade.md's "the Sword costs 100", glossary (two-handed sword).
 
-## Rendering time (measured 2026-12-29)
+## Rendering
 
-Not a reason to wait, and no GPU work is needed for this plan:
-
-| Run | Seconds |
-|---|---|
-| `paper_doll.py --only sword`, 64 samples, 4 threads (the default) | 21.0 |
-| the same, 16 threads | 21.0 |
-| the same, 16 samples, 4 threads | 18.7 |
-| five weapons in one run | 50.8 |
-| `items.py --export --bake --only sword` (model and texture) | 12.0 |
-
-* Most of a single picture's time is the start (the room, the bodies), about 14 s; each further weapon adds about 7 s. So
-  render all of them in one run: `tools/paper_doll.py --only a,b,c,...`, about 2.5 minutes for all seventeen (estimated from the above).
-* Everything renders on the CPU (`cycles.device = "CPU"`). Cycles cannot use this machine's GPU: a Radeon Vega (Cezanne), and Blender
-  5.2's HIP kernels start at gfx1010; asked for HIP, CUDA, OptiX and oneAPI, it lists the CPU only.
-* EEVEE would run on it, but its light differs from the other doll pictures, and the start would take as long.
+`tools/weapon_render.py --skill sword` makes all missing models, textures and pictures in one batch, writes `doll_offset` and
+a sheet of all swords side by side. Measured 2026-12-29: one weapon from nothing 13 s, the pictures of all 13 of today's weapons 14 s.
+Rendering is on the CPU: Cycles cannot use this machine's GPU (Radeon Vega; Blender 5.2 lists the CPU only).
 
 ## Play-test
 

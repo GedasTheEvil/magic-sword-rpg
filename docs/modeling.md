@@ -91,6 +91,9 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
 * `tools/paper_doll.py` - the paper doll's pictures: runs `paper_doll.py` headless (Cycles, CPU), files the room, the
   figures and fists (`media/textures/doll/`) and the worn items' pictures (cropped to cells, their `doll_offset`
   written to the item tables); `--only sword,figure_3`, `--sheet tmp/doll.png` a contact sheet.
+* `tools/weapon_render.py` - a range of weapons in one batch: models, textures, pictures and `doll_offset`, new files into their
+  group, then a sheet of them side by side (`tmp/weapon_render.png`): `--skill axe` makes what is missing, `--force` all,
+  `--pictures` the pictures only. All 13 weapons' pictures take 14 s, for they need no body; its help says what a new weapon needs first.
 * `tools/interiors.py` - the buildings' insides behind the building screen: runs `interiors.py` headless (Cycles, CPU) into
   `media/textures/interiors/`; `--only home_baltic`, `--draft DIR` a small quick one (a full one takes 5 to 15 minutes), `--sheet OUT.png` a contact sheet.
 * MPFB2 (MakeHuman for Blender, extension `bl_ext.blender_org.mpfb`, CC0 base mesh and targets; installed in

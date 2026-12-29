@@ -2748,10 +2748,15 @@ def weapon_objects(model, length, item):
     return built_weapon(item, length)
 
 
+# The right fist's hole (J["r_fist"]) as `init_bodies` measures it, so that weapons alone render without the bodies, whose
+# making takes about 13 s; `main` compares the two whenever it has made them.
+R_FIST = V((-0.22155, -0.29888, 1.02004))
+
+
 def held(item):
     model, length, grip = WEAPONS[item]
     objs = weapon_objects(model, length, item)
-    m = Matrix.Translation(posed_point(J["r_fist"]) + V((0.0, -0.005, 0.0))) @ Matrix.Translation(V((0, 0, -grip * length)))
+    m = Matrix.Translation(posed_point(R_FIST) + V((0.0, -0.005, 0.0))) @ Matrix.Translation(V((0, 0, -grip * length)))
     for o in objs:
         o.data.transform(m)
     return objs
@@ -2767,7 +2772,7 @@ def on_back(item):
 
 
 # The fitted items: id -> (builder, whether the base body cuts it: it wraps the body).
-# Worn pieces are built in the unturned stance and turned with the figure (`pose`); weapons place themselves upright.
+# Worn pieces are built in the unturned stance and turned with the figure (`pose`). Weapons: `weapon_layers`.
 ITEM_LAYERS = {
     "leather_armour": (lambda: pose(body_armour("leather_armour")), True),
     "fur_armour": (lambda: pose(body_armour("fur_armour")), True),
@@ -2785,10 +2790,6 @@ ITEM_LAYERS = {
     "wool_cloak": (lambda: pose(cloak()), False),
     "amulet": (lambda: pose(amulet()), False),
 }
-for _w in WEAPONS:
-    ITEM_LAYERS[_w] = ((lambda w=_w: held(w)), False)
-for _w in RANGED:
-    ITEM_LAYERS[_w] = ((lambda w=_w: on_back(w)), False)
 # The foldable items' grid pictures (plan foldable-items): <picture>_folded, not worn, so nothing of the doll with them.
 FOLDED = {"wool_cloak_folded": folded_cloak}
 
@@ -2820,6 +2821,32 @@ def remove(objs):
         bpy.data.objects.remove(o)
 
 
+def frame_border(objs, margin=0.03):
+    """Renders only the part of the frame the objects cover (the picture keeps the frame's size, the rest is empty): a
+    weapon in 1 s instead of 7. objs empty: the whole frame again."""
+    from bpy_extras.object_utils import world_to_camera_view
+    sc = bpy.context.scene
+    sc.render.use_border = bool(objs)
+    if not objs:
+        return
+    bpy.context.view_layer.update()
+    pts = [world_to_camera_view(sc, sc.camera, o.matrix_world @ v.co) for o in objs for v in o.data.vertices]
+    sc.render.border_min_x = max(0.0, min(p.x for p in pts) - margin)
+    sc.render.border_max_x = min(1.0, max(p.x for p in pts) + margin)
+    sc.render.border_min_y = max(0.0, min(p.y for p in pts) - margin)
+    sc.render.border_max_y = min(1.0, max(p.y for p in pts) + margin)
+
+
+def weapon_layers(out, names):
+    """The weapons' pictures: the room's light, no body."""
+    for item in names:
+        objs = held(item) if item in WEAPONS else on_back(item)
+        frame_border(objs)
+        layer(out(item), objs)
+        frame_border(())
+        remove(objs)
+
+
 def main():
     argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
     ap = argparse.ArgumentParser()
@@ -2836,7 +2863,13 @@ def main():
 
     out = lambda name: os.path.join(args.out, name + ".png")  # noqa: E731
     room_objs = room()
+    weapons = [n for n in (*WEAPONS, *RANGED) if wanted(n)]
+    weapon_layers(out, weapons)
+    if only and set(only) <= set(weapons):
+        return
     init_bodies()
+    if (J["r_fist"] - R_FIST).length > 0.001:
+        raise SystemExit("paper_doll.py: the right fist moved: set R_FIST to %s and render the weapons again" % J["r_fist"])
     # the stand-in body (the envelope's skin): shadows and holdouts in the room and item layers; no hands nor the
     # forearms' ends, they would cut holes in the armour's sleeves (the grid picture)
     grey = material("stand_in", (0.5, 0.5, 0.5, 1))

@@ -9,7 +9,7 @@ Every layer is the whole doll frame (DOLL_W x DOLL_H pixels, one camera), so the
 * `figure_<n>`, `hand_<n>` -> media/textures/doll/<n>/figure.png and hand.png, whole frames (RGBA): portrait n's
   figure and its right fist, drawn over the main-hand weapon;
 * `hand_<gloves id>` -> media/textures/doll/<gloves id>/hand.png: the gloved right fist, over the bare one;
-* an item id (ITEM_LAYERS in the Blender script) -> media/textures/inventory/<picture>.png, cropped to what it covers
+* an item id (ITEM_LAYERS, WEAPONS or RANGED in the Blender script; weapons in one go with models: tools/weapon_render.py) -> media/textures/inventory/<picture>.png, cropped to what it covers
   and padded to whole grid cells (64 pixels, ITEM_CELL_PIXELS): the item's one picture, in the grid and on the doll.
   Its top left on the doll frame goes into its row's doll_offset column (content/tables/items/*.tsv) as "X Y".
 
@@ -173,7 +173,7 @@ def main(argv):
     args = ap.parse_args(argv)
     if not args.no_render:
         with tempfile.TemporaryDirectory() as tmp:
-            cmd = [RENDER, "-b", "--python", SCRIPT, "--", "--out", tmp, "--samples", str(args.samples)]
+            cmd = [RENDER, "-b", "--python-exit-code", "1", "--python", SCRIPT, "--", "--out", tmp, "--samples", str(args.samples)]
             if args.only:
                 cmd += ["--only", args.only]
             subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL)
