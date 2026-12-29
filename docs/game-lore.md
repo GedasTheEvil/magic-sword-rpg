@@ -324,6 +324,44 @@ Open: where it is found, what lies in the dungeon, its name. Proposals (the agen
 Order's armourer on the Christian one; the magicians are the masters the party knows, and the refused side's help too, at a price; the first regions
 hint at the sword in a song or on a stone; the great one's servants hunt for it.
 
+## Open points of the lore
+
+State of 2026-12-29: the review of the whole lore with the user, stopped half-way. **Nothing here is decided**: the picks are the agent's proposals, to ask
+the user about. What was decided stands in the sections above.
+
+**Saturn and the lost people**
+
+* The first link: the order has had communication for about 100 years, yet [Vilkakalnis](#vilkakalnis) (3) says a weak link, for communication only, opens
+  about when the basic fort is done. Pick: until then faint and rare, from then on strong and at will, since the great one is here.
+* When the great one came. Pick: a few years ago, as the 300 years came round.
+* If the raid does not win them the crater: what next? Pick: a second site in the south-east land, slower and dearer in sacrifices; so the party must go there.
+* The sword: when and how it broke. Pick: in the last battle, 300 years ago.
+* Where it lies, and who remembers. Pick: nobody fully; the Balts have a song, the Order a locked book (Ritterburg's shelf that needs the prior's leave), the
+  Slavs a tale, and only together they tell the place.
+* Why everyone can wield it once reforged. Pick: the old blood in all the peoples.
+* The dungeon it opens. Pick: the old landing place, locked by the lost people. The sword stays optional, so the great one needs another, harder way in.
+* The enemy has no voice: nobody speaks their tongue. Pick: one defector or envoy of theirs who speaks the Olden tongue.
+
+**Contradictions to settle**
+
+* The Leitis are the duke's warriors, but also the Pagan path's third tier and garrison, while the duke is neutral and sends no help. Pick: an old Baltic
+  brotherhood; some serve the duke, others Skirmantas.
+* [Undead and demons](#the-devil-worshippers) calls the undead Christian lore, but the bog's dead and the withered fire keepers are Baltic. Pick: the undead
+  belong to no faith.
+* Ritterburg has a prior who heads the monks; the plans fort-temple and third-promotions add an archbishop. Who ranks above whom? Pick: the prior alone.
+* The peace with the nykštukai comes after the party killed their headman and mine-master. Pick: a clan that sold to the strangers against their king's will.
+
+**Threads not tied yet**
+
+* The duke's absence: why, and when he leaves. Pick: he felt something coming, invited the peoples for it, and seeks allies abroad.
+* The Slavs have no part after the errand, though their lands lie towards the devil worshippers'. Pick: Belozersk is hit hardest and is the way south-east.
+* The old people's blame of the Order for the fire of Vilkakalnis: the party could bring both lords the proof before the oath.
+* The Order may take Velnias and the old gods for Saturn's devils ("your gods are devils"), the more so as both sides pay in blood.
+* The people once given to the bog: the pagans' dark side, which no one speaks of. Almantas could have to answer for it.
+* The moon in the sky dark red for a night when the link grows strong, as a first sign.
+* Saulius' ledger (plan den-of-thieves) has "one name more than he likes": the strangers' buyer in Kernavė.
+* No use yet: vilkolakis (Vilkakalnis is "wolf hill"), kaukai, aitvaras, the fern flower.
+
 ## Reagents
 
 Foraged things the alchemy uses ([design/alchemy.md](design/alchemy.md)); every one is real Baltic forest and meadow life:
@@ -356,7 +394,7 @@ with her basket.
 From the user (2026-12-14; plans knowledge, languages, letters-runes, cartography). The tribes speak Baltic tongues, close
 enough to understand each other; the party speaks one from birth. The Order's knights, monks and townsfolk speak their
 own tongue (Germanic) and few of them learn the tribes'; the clergy speak and write Latin, the lands east and south a
-Slavic tongue; the devil worshippers a tongue of their own that no one teaches; to deal with them the party must first find someone who
+Slavic tongue; the devil worshippers a tongue of their own that no one teaches. To deal with the Order the party must first find someone who
 speaks both, rarely inside the Order's walls: a travelling trader, a servant who ran away, a captive, a villager who
 took the new faith. Each tongue is learned from such a person for gold, not by training.
 
@@ -390,7 +428,7 @@ the runes are a mix with one clear core:
   one sign in five is borrowed, and the nature signs must stay dominant. The user's side note: even Egyptian
   hieroglyphs have been found written in Lithuanian, so a rare odd sign is fine.
 * Where they are found: rune staves, painted cloths and **rune stones**. The Baltic magic shops sell rune stones
-  instead of spell books ([design.md](design.md#open-questions), question 1). A rune stone's signs centre on one
+  instead of spell books ([design/magic.md](design/magic.md)). A rune stone's signs centre on one
   dominant sign for its school: fire, wind for air, water, earth, the grass snake for body (the implementer picks the
   signs; these are suggestions). Later plans carve signs into the world too: stones, posts, shrines.
 * Rune lore reads the whole mix, borrowed signs included. Letters (the Order's reading) does not read runes, even when a
