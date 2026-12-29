@@ -283,6 +283,8 @@ The user, 2026-12-17 (confirmed, not a proposal).
   even so he is super powerful as he is.
 * **The worshippers** (the user, 2026-12-29) are brainwashed fanatics, ready to sacrifice themselves to bring the devils in. They do not
   know how low the great one ranks: they think he is a god.
+* **Their order** (the user, 2026-12-29): about 100 years ago Saturn opened its preparations to them, communication first. They began as a small,
+  secretive order and grew again, just as in [the cycles before](#the-lost-people). The fire of Vilkakalnis 35 years ago falls into that growth.
 * **The sacrifices** (the user, 2026-12-29) do two things: they make the devils who are here now stronger, and they are the fuel of the link to Saturn that
   brings the next advance party.
 * **Why here** (the user, 2026-12-29): a coincidence. Their plan is not aimed at the Baltic lands or the party; the fort's new owners, and through them the
