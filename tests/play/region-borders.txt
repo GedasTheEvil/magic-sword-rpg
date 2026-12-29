@@ -1,7 +1,0 @@
-# Play-test of plan region-borders: Kernavė, by the Juodupis, facing south: the land, the river and the trees go on past
-# the region's edge; walk on for the travel prompt to Pagirys.
-map kernave
-at 296 485
-face 180
-time 12:00
-weather clear

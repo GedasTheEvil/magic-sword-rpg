@@ -599,3 +599,9 @@ Features:
 Bugs:
 
 * `gate-tower-gaps`: Sky shows under the towers of the hill fort's gate
+
+## 0.62.0 (2026-12-29)
+
+Features:
+
+* `region-borders`: Land past a region's edge: no cliff, the travel prompt comes sooner

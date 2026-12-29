@@ -1,6 +1,0 @@
-# Play-test of plan region-borders: Pagirys' south edge, no neighbour: the party stops and says so.
-map pagirys
-at 256 485
-face 180
-time 12:00
-weather clear
