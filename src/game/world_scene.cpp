@@ -661,6 +661,7 @@ std::unique_ptr<World> LoadWorld(
 		std::optional<IndoorMap> map = loadIndoor(dir, tables, errors);
 		if (!map)
 			return nullptr;
+		stageIndoor(*map, time);
 		auto world = std::make_unique<World>(Indoors{{mapName(dir), map->header, {}, {}}, std::move(*map)});
 		auto* indoors = std::get_if<Indoors>(world.get());
 		indoors->ground = std::make_unique<IndoorGround>(indoors->map);

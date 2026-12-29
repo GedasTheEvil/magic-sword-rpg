@@ -74,6 +74,9 @@ bool mayJoin(const PartyTables& tables, const Party& party, std::string_view npc
 		return false;
 	bool craftsman = false;
 	for (const QuestRow& q : tables.quests)
+		if (q.goal.npc == npc) // plan bandit-lair: along only while somebody waits for them
+			return questStep(party, q) == QuestStep::Waiting;
+	for (const QuestRow& q : tables.quests)
 		for (const std::vector<QuestBuilder>& trade : q.goal.by) {
 			if (!std::ranges::contains(trade, npc, &QuestBuilder::npc))
 				continue;

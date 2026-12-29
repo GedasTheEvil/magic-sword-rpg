@@ -1,0 +1,25 @@
+# Kiaunė, the bandits' go-between by the mouth of their lair (plan bandit-lair): takes the sealed chest and 2000 gold (quest ransom_paid).
+greeting
+needs quest:ransom:done
+Still here? The girl is at home, I hear. So there is nothing left between us to talk about, and I like that best.
+
+greeting
+needs away:jogaile
+Go, go. I have seen nothing. I sat here with my back to the hill and stirred my soup.
+
+greeting
+needs quest:ransom
+Slowly, and the hands where I see them. You come from the trader. I am only the one who talks: behind that door are the ones who don't.
+
+greeting
+You are lost. That is no question. There is a path, it goes back the way you came, and it is a good one.
+
+topic captain The captain
+He had a lord once, and a banner. Now he has a cave and thirty mouths. He keeps his word and he keeps his gold, and he wants nobody to
+touch either of them.
+
+topic door What is behind the door
+People who sleep badly. Some of them shoot. If you want to know more, you can open it, it is not locked. We never saw the need.
+
+topic self Whose side he is on
+The warm one. I carry words from one to the other, and each of them believes I bring the better ones to him.

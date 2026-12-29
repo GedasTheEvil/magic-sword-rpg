@@ -168,6 +168,7 @@ int FightState::join(
 		row.texture = j.npc->texture;
 		row.size = j.npc->size;
 		row.facingDeg = j.npc->facingDeg;
+		row.clips = villager->clips; // the body stays a villager's (plan bandit-lair: one fights as a bandit)
 		std::vector<std::string> errors;
 		if (const ModelInfo* info = shapeOf(row, errors))
 			shapes_[row.id] = info;

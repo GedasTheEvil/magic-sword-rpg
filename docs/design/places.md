@@ -41,6 +41,18 @@ leader's den east, and a tight way round from the sleepers to the den.
   [bandits-thieves](../plan/solved/bandits-thieves.feature.md), held within 20 % by a unit test; the last chest holds the quest's item; raided once: those outside
   carry `once` and a key of their own (`id camp_...`); no word of the devil worshippers in Pagirys (the user, 2026-12-17).
 
+## The bandit lair
+
+**The bandit lair** near Medvėgalis (the user, 2026-12-28: a ransomed daughter, for a party of level 9 to 10; plan [bandit-lair](../plan/bandit-lair.feature.md); the place, layout and
+numbers the agent's, open to change), the largest of the five: in the southern woods, on a shelf in a knoll's west side, 50 m south of the sorcerer's house, a
+trodden path from the back of his barn. The go-between Kiaunė sits there by a fire, nobody hostile; behind him the plank door
+(`content/maps/dungeons/bandit-lair/`): the mouth, the hall round its fire, the sleepers north with a tight way on to a nook, the pens with stolen cows and the
+stores south, the guard room, the captain's room, and behind a plank door the cell with Jogailė ([Quests](quests.md#the-ransom)).
+* 15 bandits, 7 archers, 2 leaders, the captain, 2 cutthroats. `tools/fight_sim.py`: its bot (no potions, doors or area spells) wins 85 % with the play-test's
+  promoted party of level 9, 55 % with one of the starting classes, one or two rests; the hall is the hard fight.
+* Gold: about 900 in purses, 4650 in four chests (levels 3 and 4), furs, amber and jewellery on top. Once the ransom is paid it lies in the captain's room too.
+* The captain's note: two carts on the eastern road are gone, and they were not his; no name, no explanation (plan saturn-signs).
+
 ## Ritterburg's people
 
 **Ritterburg's people** (plan [order-commander](../plan/solved/order-commander.feature.md); names but Konrad's and all

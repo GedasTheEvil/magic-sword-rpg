@@ -75,6 +75,8 @@ struct PlacedChest {
 	// `trap KIND DIFFICULTY` (plan traps-secret-doors, src/rules/traps.h): a traps.tsv row; empty: none.
 	std::string trap;
 	int trapDifficulty = 0;
+	std::string
+		from; // `from QUEST` (plan bandit-lair): indoors, there once the quest is done (stageIndoor); empty: always
 };
 
 constexpr int MAX_DIFFICULTY = 20; // a trap's or a secret door's: 1 to this

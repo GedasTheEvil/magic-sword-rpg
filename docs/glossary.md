@@ -446,6 +446,9 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | outlaws | | bandits and thieves together, in the names of scripts and the test map (plan bandits-thieves) | `outlaws.py`, `content/maps/test/test-outlaws/` |
 | lair | | a dungeon of bandits or thieves that brings gold, raided once; five are planned, a region each (plans bandits-thieves, bandit-camp) | `content/maps/dungeons/bandit-camp/` |
 | bandit camp | The bandits' cave | the first lair, in Pagirys' forest: the camp outside and the cave behind it (plan bandit-camp); its Bandit leader is no captain | `content/maps/dungeons/bandit-camp/`, `bandit_leader` in `monsters.tsv` |
+| bandit lair | The bandits' lair | the second and largest lair, south of Medvėgalis: Jogailė's cell, the go-between Kiaunė before it (plan bandit-lair) | `content/maps/dungeons/bandit-lair/` |
+| ransom | The ransom, The sealed chest | the quest with two ends, paid or fought for: 4000 gold in Rimtautas' sealed chest and 2000 of the party's (plan bandit-lair) | `ransom`, `ransom_paid`, `ransom_chest` in `quests.tsv` |
+| escort | | a quest goal: a person follows the party to who asked (plan bandit-lair) | `QuestGoal::Kind::Escort` |
 | keep | | an archer that keeps away: the metres it backs off within (`keep` column of monsters.tsv; plan bandits-thieves) | `MonsterRow::keep`, `Monster::backing` |
 | shout | Bandit: "Stop right there!" | what the first of a family says in the message line when it notices the party (`shout` column of monsters.tsv; plan bandits-thieves) | `MonsterRow::shouts`, `FightEvent::Kind::Notice` |
 | rise | | a monster that lies hidden (in the mud, under water) until the party is within its `rise` metres or hits it, then stands up (plan bog-dead) | `MonsterRow::rise`, `MonsterState::Lie`, `MonsterState::Rise`, `Monster::risen` |

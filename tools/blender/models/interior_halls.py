@@ -1486,5 +1486,54 @@ def training_tent():
     camera((0.0, -0.75, 1.6), (0.02, 3.9, 1.13), 23.5)
 
 
+def cave_cell():
+    """The cell in the bandits' lair (plan bandit-lair): a hollow in the rock behind a grate of poles, straw and a blanket, a bowl, days counted
+    on the wall, light from a torch outside."""
+    random.seed(121)
+    M = Materials()
+    X, Y, Z = 2.5, 4.6, 2.35
+    floor(M, "earth")
+
+    def rough(x, y, z, k=0.2):
+        return k * noise.noise(V((x * 0.8, y * 0.8, z))) + 0.07 * noise.noise(V((x * 2.7, y * 2.7, z * 2.7)))
+
+    def arch(v):  # the walls lean in towards the roof
+        return 0.75 * max(0.0, v - 0.55) ** 1.5
+
+    surface(lambda u, v: V((-X - 0.3 + (2 * X + 0.6) * u, Y + rough(6 * u, 0, 3 * v) - arch(v), Z * 1.12 * v)), 160, 90, M["stone"])
+    for s in (-1, 1):
+        surface(lambda u, v, s=s: V((s * (X + rough(3 * s, 7 * u, 3 * v) - arch(v)), -1.6 + (Y + 1.9) * u, Z * 1.12 * v)), 130, 70, M["stone"])
+    surface(lambda u, v: V((-X - 0.2 + (2 * X + 0.4) * u, -1.6 + (Y + 1.9) * v, Z + rough(6 * u, 7 * v, 9, 0.24))), 90, 90, M["stone"])
+    for i in range(26):  # rubble along the walls' foot
+        side = random.choice((-1, 0, 1))
+        s = random.uniform(0.08, 0.26)
+        at = (side * (X - random.uniform(0.0, 0.15)), random.uniform(1.8, Y), s * 0.3) if side else (random.uniform(-X, X), Y - random.uniform(0.0, 0.2), s * 0.3)
+        stone(at, (s, s * 0.8, s * 0.7), M["stone"])
+    # days counted on the back wall, scratched in fives
+    for i in range(31):
+        x = 0.35 + 0.05 * i + 0.09 * (i // 5)
+        y = Y + rough(6 * (x + X + 0.3) / (2 * X + 0.6), 0, 3 * 0.52) - 0.02
+        log((x, y, 1.3), (x + 0.01, y, 1.46), 0.007, M["pale"])
+    # straw and a blanket where she sleeps, a bowl and a jug, a bench
+    straw_on(M["straw"], -2.2, -0.4, 2.6, 4.2, 2600)
+    draped("blanket", ((-2.0, 2.9, 0.16), (-0.6, 2.8, 0.14), (-0.6, 3.9, 0.16), (-2.0, 4.0, 0.2)), M["wool"], folds=0.05)
+    bench(M, 0.6, 1.9, 3.7, 0.34, 0.44)
+    bowl((0.95, 3.85, 0.45), 0.11, 0.07, M["clay"], M["earth"])
+    pot((1.55, 3.88, 0.45), 0.09, 0.22, M["clay"])
+    # the grate, standing open to the left: poles bound with rope
+    for i in range(6):
+        x = 1.0 + 0.2 * i
+        log((x, 1.62, 0), (x + 0.01, 1.62, Z), 0.04, M["beam"])
+    for z in (0.5, 1.75):
+        log((0.9, 1.56, z), (2.6, 1.56, z), 0.045, M["beam"])
+    log((-X, 1.65, Z - 0.12), (X, 1.65, Z - 0.12), 0.11, M["beam"])
+    log((0.86, 1.65, 0), (0.86, 1.65, Z - 0.1), 0.1, M["beam"])
+    light("POINT", (-1.6, 0.4, 1.9), 95, (1.0, 0.58, 0.24), 0.08)
+    lantern(M, (0.1, 3.2, 1.75), Z - 0.1, 30)
+    fill(120, (-0.8, -1.2, 2.0), (0.0, 4.4, 1.0), (0.80, 0.80, 0.88))
+    haze(0.012)
+    camera((-0.25, -0.75, 1.5), (0.05, 3.9, 1.0), 24)
+
+
 SCENES = {f.__name__: f for f in (training_tent, steward_tent, church_planks, church_brick, church_domes, church_bare, temple_baltic, pirtis, banya, guild_fire, guild_air, guild_water, guild_earth, guild_body, guild_spirit, guild_mind,
-                                  hall_duke, hall_chief, terem, hall_commander, herb_house, charm_house, scriptorium, drill_hall)}
+                                  hall_duke, hall_chief, terem, hall_commander, herb_house, charm_house, scriptorium, drill_hall, cave_cell)}

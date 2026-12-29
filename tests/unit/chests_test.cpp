@@ -126,6 +126,10 @@ TEST_CASE("dungeon-chests: the line indoors and outdoors, and its errors") {
 	CHECK(has(roomErrors("chest a 6 0 2 level 1 key excalibur\n"), "unknown item 'excalibur'"));
 	CHECK(has(roomErrors("chest a 6 0 2 level 1\nchest a 7 0 3 level 1\n"), "chest 'a' again"));
 	CHECK(has(roomErrors("chest a 60 0 2 level 1\n"), "in no sector"));
+	CHECK(roomErrors("chest a 6 0 2 level 1 from granary_rats\n").empty()); // plan bandit-lair
+	MapErrors outside("m");
+	readPlacedChest(splitMapLines("chest a 1 3 level 2 from granary_rats").at(0), false, outside);
+	CHECK_FALSE(outside.empty()); // a region gates any line by itself
 	CHECK(has(roomErrors("chest a 6 1 2 level 1\n"), "does not stand on the floor"));
 	CHECK(has(roomErrors("chest a 2 -0.8 2 level 1\n"), "stands in the water"));
 }

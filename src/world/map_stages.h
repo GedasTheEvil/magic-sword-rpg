@@ -72,6 +72,9 @@ bool burnPlot(const Tables& tables, PlotWorks& works, const std::string& plot, i
 // The region as it stands: the lines of quests to come and of quests past taken out, each plot's model and, built, its
 // door put in. The monsters and walkers left keep the keys they had with every line there (saves name them).
 void stageRegion(RegionText& text, const Tables& tables, const PlotWorks& works, const StageTime& time);
+struct IndoorMap; // indoor.h
+// An indoor map as it stands (plan bandit-lair): the chests of quests to come taken out.
+void stageIndoor(IndoorMap& map, const StageTime& time);
 // Whether the plot's camp stands (plan fort-steward): its quest done, nothing built or being built there, nor burnt.
 [[nodiscard]] bool campStands(const PlacedPlot& plot, const PlotWorks& works, const StageTime& time);
 // Whether it stands aside meanwhile (plan fort-buildings; PlacedPlot::aside): the plot's building goes up or lies

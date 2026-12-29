@@ -919,6 +919,19 @@ ROSTER = {
         face=dict(skin="#deaa88", eye="#6a8a6a", hair="#a8683a", hair_style="short", hair_asset="culturalibre_hair_02", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.1,
                   cloth="#e6dfcc", trim="#b0281e", bg="#6a6e58", female=False, collar=True, belt="#b0281e"),
         height=1.82, walker=False),
+    # ---- the lair south of Medvėgalis (plan bandit-lair)
+    "jogaile": dict(  # Rimtautas' daughter, about 20: his dark hair in a long braid, thin after a month in a cell, woad blue
+        macros=dict(gender=0.0, age=0.4, muscle=0.42, weight=0.38, cupsize=0.5, firmness=0.7,
+                    targets={"head/head-oval": 0.4, "chin/chin-prominent-incr": 0.2}),
+        face=dict(skin="#e0b08c", eye="#4a5a5e", hair="#4e3626", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.95,
+                  cloth=WOAD, trim=RED_TRIM, bg="#4a4640", female=True),
+        height=1.64, walker=False),
+    "kiaune": dict(  # the bandits' go-between, about 42: narrow, a pointed chin, stubble, thin sandy hair (Volkmar's model)
+        macros=dict(gender=1.0, age=0.64, muscle=0.5, weight=0.36,
+                    targets={"head/head-triangular": 0.5, "chin/chin-prominent-incr": 0.4}),
+        face=dict(skin="#c89470", eye="#7a7448", hair="#8a6a48", hair_style="short", hair_asset="short04", beard="stubble", brow=0.9,
+                  cloth="#6e3428", trim="#c0a860", bg="#4e5a44", female=False),
+        height=1.76, walker=False),
     # ---- Vilkakalnis (plan fort-buildings): an engineer in Kernavė, the two charm keepers, two guests of the tavern, the guard
     "burkhard": dict(  # an engineer, about 52: broad, a cropped grey beard, a dark blue coat (Volkmar's model)
         macros=dict(people="germanic", gender=1.0, age=0.71, muscle=0.76, weight=0.62,

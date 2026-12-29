@@ -1,6 +1,7 @@
 #include "map_stages.h"
 #include "body.h"
 #include "decor_row.h"
+#include "indoor.h"
 #include "people_row.h"
 #include "plot_row.h"
 #include "map_lines.h"
@@ -181,6 +182,12 @@ const PlacedPlot* plotAt(const RegionText& text, float x, float z, float margin)
 		return block.contains(x, z);
 	});
 	return it == text.plots.end() ? nullptr : &*it;
+}
+
+void stageIndoor(IndoorMap& map, const StageTime& time) {
+	std::erase_if(map.chests, [&](const PlacedChest& c) {
+		return !c.from.empty() && !(time.done && time.done(c.from));
+	});
 }
 
 void stageRegion(RegionText& text, const Tables& tables, const PlotWorks& works, const StageTime& time) {

@@ -443,3 +443,27 @@ TEST_CASE("kernave-duke: the duke takes his letter: answer_call done, 1000 exper
 	CHECK(talk(party, "answer_call").said == call.done); // thanked for again, nothing more
 	CHECK(party.members[0].experience == before[0] + 1000);
 }
+
+TEST_CASE("quests table: escort, pays and the reputation `none` (plan bandit-lair)") {
+	const std::string head = "id\tgiver\ttitle\taward\tgoal\treputation\toffer\twaiting\tdone\tlog\tpays\n";
+	MapErrors errors("q");
+	const std::vector<QuestRow> rows = parseQuests(
+		head + "a\tzieda\tT\tquest_herb_woman\tescort vaidotas\t\to\tw\td\tl\t\n" +
+			"b\tzieda\tT\tquest_herb_woman\tbring chanterelle 1\tnone\to\tw\td\tl\t200\n",
+		errors
+	);
+	CHECK(errors.empty());
+	REQUIRE(rows.size() == 2);
+	CHECK(rows[0].goal.kind == QuestGoal::Kind::Escort);
+	CHECK(rows[0].goal.npc == "vaidotas");
+	CHECK_FALSE(rows[0].noReputation);
+	CHECK(rows[1].pays == 200);
+	CHECK(rows[1].noReputation);
+	CHECK(rows[1].reputation.empty());
+
+	CHECK(errorsOf("escort").size() == 1);
+	CHECK(errorsOf("escort vaidotas zieda").size() == 1);
+	MapErrors wrong("q");
+	parseQuests(head + "c\tzieda\tT\tquest_herb_woman\tescort vaidotas\t\to\tw\td\tl\t5\n", wrong);
+	CHECK(wrong.all().size() == 1); // pays goes with `bring`
+}

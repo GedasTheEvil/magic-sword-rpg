@@ -34,7 +34,8 @@ SHOT = 512  # the viewer's square shot
 # The cells (wide, tall) of an item drawn flat here, MM's sizes; an item not here gets its kind's. (The worn items'
 # pictures are tools/paper_doll.py's.)
 CELLS = {"empty_bottle": (1, 2),  # plan alchemy-base: a bottle as tall as a potion
-         "broken_bell": (7, 8)}  # plan promotion-quests: half a pack
+         "broken_bell": (7, 8),  # plan promotion-quests: half a pack
+         "sealed_chest": (3, 2)}  # plan bandit-lair
 KIND_CELLS = {"melee": (1, 3), "ranged": (2, 5), "armour": (2, 2), "potions": (1, 2), "reagents": (1, 1)}
 # The viewer's turn (yaw, pitch) of an item whose default view is not its side; default (0, 0).
 # The reagents (plan foraging, tools/blender/models/forage.py) lie on the ground: heaps and bunches read best from above.
@@ -42,6 +43,7 @@ VIEWS = {
     "chanterelle": (20, 20), "fly_agaric": (20, 15), "bilberry": (0, 55), "lingonberry": (0, 55),
     "st_johns_wort": (0, 75), "wormwood": (0, 75), "linden_blossom": (0, 75), "snowdrop": (0, 75), "nightshade": (0, 60),
     "broken_bell": (215, 15),
+    "sealed_chest": (0, 12),
 }
 # A placeholder's colour by kind.
 KIND_COLOURS = {

@@ -1,6 +1,6 @@
 # The bandit lair near Medvėgalis: the ransomed daughter
 
-Status: draft 2026-12-28, size L, needs [bandits-thieves](solved/bandits-thieves.feature.md), [bandit-camp](solved/bandit-camp.feature.md) first.
+Status: implemented 2026-12-29, waiting for the user's play-test. Was: draft 2026-12-28, size L, needs [bandits-thieves](solved/bandits-thieves.feature.md), [bandit-camp](solved/bandit-camp.feature.md) first.
 
 ## Idea
 
@@ -35,6 +35,24 @@ quest giver (first half of it, then all: the user, the same day), and some reput
 * Tuning: `tools/fight_sim.py MAP --play tests/play/bandit-lair.txt` (plan fight-sim) says how often its party wins, where it loses, how many rests it needs.
 * Tests: both ends, their gold and reputation, never both; 1999 gold in the purse: refused; the chest cannot be sold; her place at home after it. Docs: design.md (Quests, Hired help), game-lore.md.
 
+## As built
+
+The whole of it; how it works: [design/quests.md](../design/quests.md#the-ransom), [design/places.md](../design/places.md#the-bandit-lair). The agent's choices, open to change:
+
+* The go-between is Kiaunė ("the marten"), before the lair, no bandit outside: the talk comes first. Attacked, he fights alone and it costs no reputation; the
+  ransom can then no longer be paid.
+* Three quests: the ransom (Rimtautas), paying it (Kiaunė, an award, no reward), the sealed chest (Rimtautas, 4000 gold). The last is there after a payment too: it hints that
+  the chest can be taken back.
+* She is in a cell, a screen behind a door in the rock with a picture of its own; she stands nowhere as a figure.
+* About 5550 gold in coins. 15 bandits, 7 archers, 2 leaders (the camp's), the captain, 2 cutthroats, 2 stolen cows.
+* `tools/fight_sim.py bandit-lair --play tests/play/bandit-lair.txt`, 40 tries: 85 % won, one rest mostly; with the starting classes 55 %.
+
 ## Play-test
 
-* `tests/play/bandit-lair.txt`: level 9, the chest in the pack, before the mouth. Pay once, fight once. Does the choice feel like one?
+Before the lair, level 9, the chest in Rūta's pack, 2100 gold: `bin/game --play tests/play/bandit-lair.txt`
+
+* Pay once: talk to Kiaunė by the fire, "Pay the ransom" twice. Jogailė follows; bring her to Rimtautas (Medvėgalis, the house at 350 290, north). 4000 experience, +5.
+* Then the raid after it: the captain's room holds the sealed chest and your 2000; Rimtautas pays 4000 for the chest.
+* Start again and fight: the plank door; she is behind the captain's room, "Take her home". Kiaunė wants nothing any more. Is the hall too hard, the rest too easy?
+* The captain's chest: read the note (right-click).
+* Does the choice feel like one?

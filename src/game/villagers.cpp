@@ -115,6 +115,14 @@ std::vector<FightState::Joiner> Villagers::leave() {
 	return out;
 }
 
+std::vector<FightState::Joiner> Villagers::leaveAlone(int i) {
+	const Walker& w = walkers_.all[static_cast<size_t>(i)];
+	std::vector<FightState::Joiner> out{{w.row, i, w.x, w.y, w.z, w.yawDeg, w.key}};
+	walkers_.all.erase(walkers_.all.begin() + i);
+	shown_.erase(shown_.begin() + i);
+	return out;
+}
+
 std::vector<FightState::Joiner> Villagers::leaveDead(const std::map<std::string, DeadMonster>& kills) {
 	std::vector<FightState::Joiner> out;
 	for (size_t i = walkers_.all.size(); i-- > 0;) {

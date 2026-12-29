@@ -140,7 +140,7 @@ keep where they stand when the party leaves the map: back on it, a door opened i
 ## Chests
 
 **Chests** (plan dungeon-chests, 2026-12-24; the agent's choices, open to change; after MM; the screen: plan chest-screen, the user, 2026-12-28). `chest ID X Z level N [yaw DEG]
-[gold DICE] [items N] [key ITEM] [trap KIND DIFFICULTY] [holds ITEM...]` (indoors `X Y Z`; `holds` last), its front to the south at yaw 0.
+[gold DICE] [items N] [key ITEM] [trap KIND DIFFICULTY] [from QUEST] [holds ITEM...]` (indoors `X Y Z`; `holds` last; `from`, plan bandit-lair: there once the quest is done), its front to the south at yaw 0.
 Opened with the use key or a click, from 2 m and in sight: its content is rolled the first time: gold (LEVEL d20 x 5 without its own dice),
 N items (1) of the treasure level N (1 to 6, or the one below, as a corpse's; always so many) and those it `holds`. `key`: some
 member must carry it. Then [its inside shows](screens.md#an-open-chest) and the party takes what it wants; an emptied one only says so. Hired help takes its share

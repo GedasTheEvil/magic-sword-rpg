@@ -175,3 +175,6 @@ fort_charms_grove	Audronė	the charm keeper	Audronė, from the grove of Medvėga
 gedmantas	Gedmantas	a guide	Gedmantas, a guide without a caravan. He knows every ford between Pagirys and the lakes, and which of them know him.		fort_tavern							baltic olden
 adelheid	Adelheid	a healer	Adelheid, a travelling healer. She goes where people get hurt, so a fort that is being built suits her.		fort_tavern							germanic olden
 fort_guard	A guard	a guard of the fort	One of the captain's men.			fort_watch	baltic_guard_3		1.8		0.9		baltic_guard
+# Plan bandit-lair: the trader's daughter in the bandits' cell, at home once the ransom quest is done; the bandits' man by their mouth.
+jogaile	Jogailė	the trader's daughter	Jogailė, the daughter of Rimtautas the trader. She keeps his books, and nobody cheats her twice.		lair_cell		young_woman_1		1.64		1.0	baltic olden		trader_house ransom
+kiaune	Kiaunė	a go-between	They call him Kiaunė, the marten. He talks for people who would rather not be seen.				german_man_2		1.76		0.9	baltic olden	bandit

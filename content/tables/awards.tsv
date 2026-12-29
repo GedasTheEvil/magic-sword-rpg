@@ -63,3 +63,6 @@ quest_fort_stable	quest	Opened a coach road to Vilkakalnis	Built the stable of V
 quest_fort_smithy	quest	Lit a forge at Vilkakalnis	Built the smithy of Vilkakalnis and bought Lutz of Ritterburg out of his apprenticeship.	
 quest_fort_training	quest	Opened a training hall at Vilkakalnis	Built the training hall of Vilkakalnis and won Sirvydas of Medvėgalis, who stood in three sieges, with a fox fur for his knees.	
 quest_wedding_brooch	quest	Brought back the wedding brooch	Took Butvilė's silver brooch back from the bandits in the forest over the river from Laumkiemis.	
+quest_ransom	quest	Brought Jogailė home	Brought Jogailė, the daughter of the trader Rimtautas, out of the bandits' lair south of Medvėgalis.
+quest_ransom_paid	quest	Paid the bandits' ransom	Paid six thousand gold for Jogailė, two thousand of it the party's own.
+quest_ransom_chest	quest	Returned the sealed chest	Brought Rimtautas his sealed chest back, and he gave the four thousand in it to the party.

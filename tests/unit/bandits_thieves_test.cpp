@@ -146,10 +146,12 @@ TEST_CASE("bandits-thieves: the thieves are quicker than any bandit, and slower 
 	}
 }
 
-TEST_CASE("bandits-thieves: people of no land: no walker fights as one of them") {
+TEST_CASE(
+	"bandits-thieves: people of no land: no walker fights as one of them but their go-between (plan bandit-lair)"
+) {
 	for (const NpcRow& npc : tables().npcs)
 		for (const char* id : ALL)
-			CHECK(npc.fights != id);
+			CHECK((npc.fights == id) == (npc.id == "kiaune" && std::string(id) == "bandit"));
 }
 
 TEST_CASE("bandits-thieves: a model for each family, the gear cut out by the texture, with a run and a shot") {

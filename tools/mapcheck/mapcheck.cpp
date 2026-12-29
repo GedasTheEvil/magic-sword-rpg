@@ -166,6 +166,8 @@ int main(int argc, char** argv) {
 		checkAmbience(*map, MEDIA_DIR "sounds/nature/", errors); // plan nature-ambience
 		if (map->region)
 			checkEdgeQuests(*partyTables, *map->region, map->dir, errors); // plan travel-locks
+		if (map->indoor)
+			checkChestQuests(*partyTables, *map->indoor, map->dir, errors); // plan bandit-lair
 		errors.insert(errors.end(), report.errors.begin(), report.errors.end());
 		for (const std::string& w : report.warnings)
 			std::println(stderr, "{}", w);

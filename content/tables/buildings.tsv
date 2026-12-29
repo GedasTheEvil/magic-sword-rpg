@@ -126,3 +126,5 @@ fort_workshop	The workshop	smithy_baltic
 fort_smithy	The smithy	smithy_baltic	A cold forge. Nobody is here.
 fort_training	The training hall	drill_hall	Sand on the floor without a footprint in it. Nobody is here.
 fort_magic_shop	The charm house	charm_house	Nobody is here.
+# The cell in the bandits' lair (plan bandit-lair): a door of a dungeon's wall (indoor.map).
+lair_cell	The cell	cave_cell	The bars stand open. Straw, a bowl, and nobody.

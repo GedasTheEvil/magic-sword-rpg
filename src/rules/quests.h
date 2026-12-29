@@ -63,6 +63,14 @@ void checkEdgeQuests(
 	const std::string& dir,
 	std::vector<std::string>& errors
 );
+struct IndoorMap; // ../world/indoor.h
+// The same of an indoor map's chests, their `from QUEST` (plan bandit-lair).
+void checkChestQuests(
+	const PartyTables& partyTables,
+	const IndoorMap& map,
+	const std::string& dir,
+	std::vector<std::string>& errors
+);
 void checkCoachQuests(
 	const PartyTables& partyTables,
 	const Tables& tables,

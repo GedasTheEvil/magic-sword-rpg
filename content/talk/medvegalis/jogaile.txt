@@ -1,0 +1,35 @@
+# Jogailė, the trader's daughter (plan bandit-lair): in the cell of the bandits' lair, then behind the party, then at home. She goes with
+# nobody her father did not send.
+greeting
+needs quest:ransom:done
+You again! Sit down, have some bread. I am going through the books of a whole month, and Father wrote amber into the belts.
+
+greeting
+needs follower:jogaile
+North, over the field, and then the road. I know the way from there. I counted the steps when they brought me, all of them.
+
+greeting
+needs quest:ransom
+Did my father send you? What did he sell? No, do not tell me. The boat. He sold the boat.
+
+greeting
+Another one. If you want a ransom too, stand in line. And if you came to save me: who sent you? I go with nobody my father Rimtautas
+did not send. The last kind stranger is sitting out there by the fire.
+
+topic bandits The bandits
+There are more of them than the captain can feed, and he knows it. He takes from one end of the road to pay the other. I looked at
+his tally once, and I told him where he had it wrong. After that I got a blanket.
+
+topic captain The captain
+needs follower:jogaile
+He served a lord, and the lord did not pay him. He tells it every evening, and every evening the lord gets bigger.
+
+topic carts The eastern road
+needs quest:ransom:done
+He shouted for two nights about some carts on the eastern road. Not because they had taken them. Because they had not.
+
+topic follow Take her home
+needs quest:ransom
+follow jogaile
+Give me a moment, I have sat here for a month and my legs are asleep. No, you go in front, you have the iron. I walk behind you and I
+do not scream. I tried it on the first day, it does not help.

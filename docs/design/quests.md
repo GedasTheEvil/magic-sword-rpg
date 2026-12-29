@@ -16,7 +16,10 @@ Plan fort-church adds: `build BUILDING MAP PLOT [by WHO...]`, that building stan
 walks the craftsmen there itself (`by eckart domazhir|dailius:2`: Eckart and one of two carpenters, the second twice as fast). Space on the
 spot begins the work when one of each trade is with the party; the hint says who is missing. They stand beside it until it stands, then go home.
 Plan fort-buildings adds: `keeper BUILDING [MAP]`, somebody won to keep that building of the fort; with the map it has to stand there too. Such a
-quest with a map is opened by the order of its building, no tile before ([fort.md](fort.md)). Rewards: gold to the purse, experience to each member not dead (MM's, no split), an item to the selected
+quest with a map is opened by the order of its building, no tile before ([fort.md](fort.md)).
+Plan bandit-lair adds: `escort NPC`, that person following the party to who asked; the reward ends it, they live where their `moves` says. A `bring` with
+`pays GOLD` takes gold from the purse with the items; with less in it the giver waits. Reputation `none` moves nobody's. A quest whose `joins` person is
+along already, or whose `during` quest is done, is asked for no more and leaves the log (freed by the sword: nothing to pay). Rewards: gold to the purse, experience to each member not dead (MM's, no split), an item to the selected
 one's grid or the next one's with room (none anywhere: refused, nothing taken: "No room for the Bow: make room
 first"), the award to all four. The log: "Current quests" on top of the Awards page, the quests given and not done,
 their log line; a right-click its offer. Done ones move to the page's Quests group (their award).
@@ -102,6 +105,17 @@ The herb woman Žieda, 5 chanterelles and 5 bilberries (60 gold, 150 experience,
 the elder Vaidotas, the rats round the granary and the barns (150 gold, 300 experience); the hunter Eitvilas, every
 bat in the bat cave (200 gold, 500 experience, his bow); the weaver Butvilė, her wedding brooch, a silver ring with two grass snakes, gone with a robbed cart:
 in the last chest of [the bandit camp](places.md#the-bandit-camp) (200 gold, 800 experience, +3 with the Balts; from the start, plan [bandit-camp](../plan/solved/bandit-camp.feature.md)).
+
+## The ransom
+
+Plan [bandit-lair](../plan/bandit-lair.feature.md) (the user, 2026-12-28; the names and texts the agent's). Bandits hold Jogailė, the daughter of
+Medvėgalis' trader Rimtautas, for 6000 gold; he has 4000, in a sealed chest he gives the party (a quest item, not sold, not opened). Two ways, both 4000 experience and +5
+with the Balts, paid once when she is home:
+* **Pay:** the go-between Kiaunė before [the lair](places.md#the-bandit-lair) takes the chest and 2000 gold of the party's own (`ransom_paid`); she follows the party.
+* **Fight:** she follows from the cell in the last room, the lair's gold is the party's.
+* **The chest** back to him with his seal on it: he gives the party the 4000 (`ransom_chest`), also when it was paid first and taken back from the captain's room, with the 2000.
+She goes with nobody her father did not send, takes no slot and no share, cannot die, and lives in his house afterwards. Kiaunė attacked fights alone, as a
+bandit: nobody holds it against the party; then only the fight is left.
 
 ## The duke's call
 

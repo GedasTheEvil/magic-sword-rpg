@@ -308,7 +308,7 @@ std::optional<PlacedChest> readPlacedChest(const MapLine& line, bool withY, MapE
 	LineReader r(
 		head,
 		errors,
-		withY ? "chest ID X Y Z level N [yaw DEG] [gold DICE] [items N] [key ITEM]"
+		withY ? "chest ID X Y Z level N [yaw DEG] [gold DICE] [items N] [key ITEM] [from QUEST]"
 			  : "chest ID X Z level N [yaw DEG] [gold DICE] [items N] [key ITEM]"
 	);
 	const size_t zAt = withY ? 4 : 3;
@@ -321,6 +321,7 @@ std::optional<PlacedChest> readPlacedChest(const MapLine& line, bool withY, MapE
 	c.gold = r.optionWord("gold", "");
 	c.items = r.optionInteger("items", 1);
 	c.key = r.optionWord("key", "");
+	c.from = r.optionWord("from", "");
 	c.line = line.number;
 	if (!r.ok())
 		return std::nullopt;

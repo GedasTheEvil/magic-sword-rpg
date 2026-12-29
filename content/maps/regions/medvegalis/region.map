@@ -1130,7 +1130,6 @@ decor tree_pine 131.87 493.2 yaw 224
 decor tree_birch 300.91 491.94 yaw 344
 decor bush_hazel 414.91 458.67 yaw 241
 decor tree_birch 114.61 495.66 yaw 276
-decor fern 357.71 463.6 yaw 329
 decor tree_pine 54.16 488.42 yaw 55
 decor tree_birch 190.14 491.14 yaw 286
 decor fern 482.96 470.41 yaw 188
@@ -1178,7 +1177,6 @@ decor tree_birch 184.38 458.41 yaw 246
 decor bush_hazel 386.2 450.79 yaw 20
 decor tree_oak 326.88 454.95 yaw 108
 decor tree_oak 51.57 352.7 yaw 331
-decor tree_spruce 354.31 469.83 yaw 304
 decor tree_birch 247.58 454.3 yaw 21
 decor tree_pine 215.79 467.59 yaw 171
 decor tree_oak 482.2 413.38 yaw 203
@@ -1277,7 +1275,6 @@ decor tree_birch 79.87 460.99 yaw 297
 decor tree_pine 18.99 354.36 yaw 294
 decor tree_oak 165.41 491.91 yaw 304
 decor tree_pine 36.2 419.71 yaw 81
-decor tree_birch 363.06 461.28 yaw 194
 decor tree_pine 467.65 396.75 yaw 179
 decor tree_pine 410.85 480.62 yaw 223
 decor tree_pine 64.55 376.27 yaw 299
@@ -1303,7 +1300,6 @@ decor tree_birch 30.86 381.36 yaw 216
 decor fern 253.99 468.01 yaw 71
 decor fern 290.6 480.65 yaw 197
 decor fern 16.4 422.83 yaw 257
-decor tree_pine 346.92 475.81 yaw 122
 decor bush_hazel 446.3 482.84 yaw 270
 decor tree_birch 37.24 461.98 yaw 170
 decor fern 219.16 363.58 yaw 105
@@ -1602,3 +1598,22 @@ monster stag 411 166 wander 5
 monster deer 407 161 count 3 radius 3 wander 5
 monster fox 467 451
 monster fox 41 145
+
+# The bandits' lair (plan bandit-lair): in the southern woods, on a shelf cut into the west side of a wooded knoll, 50 m south of the
+# sorcerer's house; a trodden path from the back of his barn. A small fire and the bandits' go-between; behind him the plank door
+# (dungeons/bandit-lair). Levelled, raised and painted with terrain.py; three trees felled for it.
+decor cave_door 362.5 470 yaw 270
+door 362.5 470 map bandit-lair entrance mouth yaw 90
+decor camp_fire 351 471
+decor bench 351.4 473.6 yaw 10
+decor cart_broken 346.6 478 yaw 55
+decor guard_tent 355 462.4 yaw 15
+decor spear_rack 360.4 464.8 yaw 320
+decor woodpile 359.4 476.4 yaw 215
+decor barrel 357.4 477.8 yaw 70
+decor barrel_stack 351 462 yaw 340
+decor stump 354.31 477.4 yaw 40
+decor stump 346.92 466.4 yaw 200
+decor rock_tall 364.8 464.6 yaw 30
+decor rock_flat 365.4 476 yaw 80
+walker kiaune 349.6 469.4 yaw 70

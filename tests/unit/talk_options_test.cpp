@@ -265,9 +265,18 @@ TEST_CASE("building-screen: the words show by themselves for a refusal and for w
 	}
 	std::ranges::sort(first);
 	CHECK(
-		first ==
-		std::vector<
-			std::string>{"dailius", "daugirdas", "eckart", "konrad", "mantrimas", "mstislav", "skirmantas", "vytenis"}
+		first == std::vector<std::string>{
+					 "dailius",
+					 "daugirdas",
+					 "eckart",
+					 "jogaile",
+					 "konrad",
+					 "mantrimas",
+					 "mstislav",
+					 "rimtautas",
+					 "skirmantas",
+					 "vytenis"
+				 }
 	);
 	CHECK(greetsFirst(talker("ugne"), party(0))); // "Members only."
 	NpcRow prince = npc("zieda");

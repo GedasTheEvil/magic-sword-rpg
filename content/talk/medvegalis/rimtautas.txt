@@ -1,4 +1,8 @@
-# Rimtautas, the trader of Medvėgalis (plan pagan-shops).
+# Rimtautas, the trader of Medvėgalis (plan pagan-shops); his daughter Jogailė and the ransom (plan bandit-lair).
+greeting
+needs quest:ransom:done
+Amber, bottles, belts, and today a better price than yesterday. Ask Jogailė, she makes the prices now.
+
 greeting
 Amber from the coast, bottles from the south, belts from my sister's loom. Name it, and I will tell you what it is worth.
 

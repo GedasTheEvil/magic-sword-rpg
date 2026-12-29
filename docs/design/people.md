@@ -44,7 +44,7 @@ boards, tiles or brick in the halls of the duke, the prince and the chief; tiles
 | Churches, temple, baths | `church_planks` (Kernavė), `church_brick` (Ritterburg), `church_domes` (Belozersk); `temple_baltic`; `pirtis`, `banya` |
 | Guilds, both of a school share one | `guild_fire`, `guild_air`, `guild_water`, `guild_earth`, `guild_body`, `guild_spirit`, `guild_mind` |
 | Halls | `hall_duke`, `hall_chief`, `terem`, `hall_commander` |
-| Of their own | `granary`, `herb_house`, `charm_house`, `scriptorium`, `drill_hall`, `steward_tent`, `training_tent` |
+| Of their own | `granary`, `herb_house`, `charm_house`, `scriptorium`, `drill_hall`, `steward_tent`, `training_tent`, `cave_cell` |
 
 The first person inside is picked, and nobody speaks by themselves, but for a refusal ("You don't understand Baltic.",
 "Members only.") and those with more than one greeting in their talk file (the rulers and the duke's steward: it tells
@@ -154,4 +154,5 @@ open to change). `hirelings.tsv`: a profession's fee, share and work; a person w
   (Awards page). `price GOLD` beside `follow` is what it costs ("Hire Eckart for 800"); `keeps BUILDING NPC` (plan fort-buildings) sends the speaker to keep that building of the
   fort as that `npcs.tsv` row, `takes ITEM` is a gift the party gives for it; `needs away:ID` gates on a person who follows, is
   hired or stays somewhere else. A quest's `joins NPC` does the same from its reward on. First use: the steward Mantrimas
-  ([Quests](quests.md), The steward).
+  ([Quests](quests.md), The steward). One a quest `escort`s (plan bandit-lair: Jogailė) joins only while it is open, also out of a dungeon's cell, a building
+  screen on a door in its wall (`door SECTOR EDGE screen ID`).

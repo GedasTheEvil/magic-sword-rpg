@@ -1,0 +1,61 @@
+# Plan bandit-lair: the emptied lair after the ransom is paid: hall, pens, captain's room with his chest and the ransom, the plank door, the cell;
+# then the raid's end: Jogailė freed there.
+map bandit-lair
+size 960x540
+quest ransom
+skill 1 disarm_traps normal 9
+skill 1 perception normal 9
+cleared mouth_watch
+cleared hall
+cleared beds
+cleared pens
+cleared stores
+cleared nook
+cleared guard
+cleared captain
+at 28 40
+face 270
+gold 0
+wait 2
+expect alive == 2 # the stolen cows
+expect chests == 4
+shot hall
+go 36 64
+face 180
+wait 1
+shot pens
+go 34 17
+face 0
+wait 1
+shot beds
+go 65 36
+face 180
+wait 1
+shot guard
+go 40 69.6
+go 48 70
+go 59.5 70.5
+face 270
+wait 1
+shot stores
+go 88 40
+face 270
+wait 1
+shot captain
+go 94 53
+face 180
+wait 1
+shot cell_way
+use
+wait 3s
+go 94 60
+go door lair_cell
+shot cell_door
+use
+wait 2
+expect npc == jogaile
+shot cell
+tile follow
+wait 1
+expect following == 1
+shot freed

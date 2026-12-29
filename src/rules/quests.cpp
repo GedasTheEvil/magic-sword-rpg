@@ -4,6 +4,7 @@
 #include "awards.h"
 #include "hirelings.h"
 #include "reputation.h"
+#include "../world/indoor.h"
 #include "../world/tsv.h"
 #include "../world/item_row.h"
 #include "../world/people_row.h"
@@ -199,6 +200,11 @@ std::optional<QuestGoal> parseGoal(std::string_view text, std::string& why) {
 		return parsePieces(words, why);
 	if (!words.empty() && (words[0] == "clear" || words[0] == "raise"))
 		return parsePlaceGoal(words, why);
+	if (words.size() == 2 && words[0] == "escort") { // plan bandit-lair
+		goal.kind = QuestGoal::Kind::Escort;
+		goal.npc = words[1];
+		return goal;
+	}
 	if (!words.empty() && words[0] == "keeper")
 		return parseKeeperGoal(words, why);
 	if (!words.empty() && words[0] == "build")
@@ -229,7 +235,7 @@ std::optional<QuestGoal> parseGoal(std::string_view text, std::string& why) {
 	}
 	why =
 		"a goal is `bring ITEM N...`, `show ITEM N...`, `kill MAP [MONSTER]...`, `clear MAP KEY* [MONSTER]...`, `raise "
-		"ITEM MAP PLOT`, `build BUILDING MAP PLOT [by WHO...]` or `pieces NAME WHAT | NAME WHAT...`";
+		"ITEM MAP PLOT`, `build BUILDING MAP PLOT [by WHO...]`, `escort NPC` or `pieces NAME WHAT | NAME WHAT...`";
 	return std::nullopt;
 }
 
@@ -265,6 +271,8 @@ std::string rewardText(const Tables& tables, const QuestRow& quest, int experien
 	std::vector<std::string> parts;
 	if (quest.gold > 0)
 		parts.push_back(std::format("{} gold", quest.gold));
+	if (quest.pays > 0)
+		parts.push_back(std::format("{} gold paid", quest.pays));
 	if (experience > 0)
 		parts.push_back(std::format("{} experience each", experience));
 	if (const ItemRow* item = tables.item(quest.item))
@@ -321,7 +329,8 @@ std::string reward(
 ) {
 	QuestProgress& done = party.quests[quest.id];
 	done.done = true;
-	party.gold += quest.gold;
+	party.gold += quest.gold - quest.pays;
+	leave(party, quest.goal.npc); // plan bandit-lair: brought home
 	giveAll(partyTables, party, experience);
 	// Plan fort-church: a craftsman whose name is in the award: the row `AWARD_NPC`, where there is one.
 	std::string award = quest.award;
@@ -337,7 +346,7 @@ std::string reward(
 		if (const std::string text = promoteParty(partyTables, party, *to); !text.empty())
 			message += ". " + text;
 	std::vector<std::pair<std::string, int>> moved = quest.reputation; // plan reputation
-	if (moved.empty())
+	if (moved.empty() && !quest.noReputation)
 		moved.emplace_back(done.faction.empty() ? std::string(faction) : done.faction, REPUTATION_QUEST);
 	for (const auto& [whose, by] : moved)
 		if (const std::string text = changeReputation(tables, party, whose, by); !text.empty())
@@ -450,7 +459,8 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 									 {"part"},		  {"with"}, // plan dukes-errand
 									 {"gives"},		  {"during"}, // plan errand-gifts
 									 {"path"}, // plan path-choice
-									 {"joins"}}; // plan fort-steward
+									 {"joins"}, // plan fort-steward
+									 {"pays"}}; // plan bandit-lair
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
 	std::vector<QuestRow> rows;
@@ -479,7 +489,10 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 		q.log = r.text("log");
 		q.needs = r.ids("needs");
 		q.advance = r.integer("advance", 0, 1'000'000, 0);
-		if (const auto moved = parseReputation(r.cell("reputation"), why))
+		q.noReputation = r.cell("reputation") == "none";
+		if (q.noReputation)
+			q.reputation.clear();
+		else if (const auto moved = parseReputation(r.cell("reputation"), why))
 			q.reputation = *moved;
 		else
 			r.error("reputation", why);
@@ -503,6 +516,9 @@ std::vector<QuestRow> parseQuests(std::string_view text, MapErrors& errors) {
 		q.gives = r.ids("gives");
 		q.during = r.id("during");
 		q.joins = r.id("joins");
+		q.pays = r.integer("pays", 0, 1'000'000, 0);
+		if (q.pays > 0 && q.goal.kind != QuestGoal::Kind::Bring)
+			r.error("pays", "with a goal `bring` alone");
 		if (r.rowOk() && std::ranges::contains(rows, q.id, &QuestRow::id))
 			r.error("id", "'" + q.id + "' again");
 		if (r.rowOk())
@@ -565,6 +581,8 @@ void checkQuests(
 			e.add(q.line, "during: no other quest '" + q.during + "' in quests.tsv");
 		if (needsItself(partyTables, q))
 			e.add(q.line, "needs: '" + q.id + "' needs itself, by way of its needs");
+		if (!q.goal.npc.empty() && tables.npc(q.goal.npc) == nullptr)
+			e.add(q.line, "goal: no person '" + q.goal.npc + "' in npcs.tsv");
 		if (!q.joins.empty() && tables.npc(q.joins) == nullptr)
 			e.add(q.line, "joins: no person '" + q.joins + "' in npcs.tsv");
 		if (!q.item.empty() && tables.item(q.item) == nullptr)
@@ -608,6 +626,19 @@ void checkEdgeQuests(
 	}
 	errors.insert(errors.end(), e.all().begin(), e.all().end());
 	errors.insert(errors.end(), goals.all().begin(), goals.all().end());
+}
+
+void checkChestQuests(
+	const PartyTables& partyTables,
+	const IndoorMap& map,
+	const std::string& dir,
+	std::vector<std::string>& errors
+) {
+	MapErrors e(dir + "/indoor.map");
+	for (const PlacedChest& c : map.chests)
+		if (!c.from.empty() && partyTables.quest(c.from) == nullptr)
+			e.add(c.line, "chest " + c.id + ": from: no quest '" + c.from + "' in quests.tsv");
+	errors.insert(errors.end(), e.all().begin(), e.all().end());
 }
 
 void checkCoachQuests(
@@ -670,9 +701,13 @@ QuestStep questStep(const Party& party, const QuestRow& quest) {
 		return QuestStep::Done;
 	bool met = it->second.met;
 	if (quest.goal.kind == QuestGoal::Kind::Bring || quest.goal.kind == QuestGoal::Kind::Show)
-		met = std::ranges::all_of(quest.goal.items, [&](const auto& want) {
-			return countInGrids(party, want.first) >= want.second;
-		});
+		met = std::ranges::all_of(
+				  quest.goal.items,
+				  [&](const auto& want) { return countInGrids(party, want.first) >= want.second; }
+			  ) &&
+			  party.gold >= quest.pays;
+	if (quest.goal.kind == QuestGoal::Kind::Escort)
+		met = follows(party, quest.goal.npc);
 	return met ? QuestStep::Ready : QuestStep::Waiting;
 }
 
@@ -687,6 +722,15 @@ bool openedByOrder(const PartyTables& tables, const QuestRow& quest) {
 	return std::ranges::contains(tables.fort, quest.id, &FortRow::quest);
 }
 
+// Whom the quest would bring along is with the party or away already (plan bandit-lair: freed by the sword, no ransom
+// to pay any more): nobody asks for it, given or not.
+bool joinedElsewhere(const Party& party, const QuestRow& quest) {
+	if (quest.joins.empty() || questDone(party, quest.id))
+		return false;
+	const auto during = party.quests.find(quest.during);
+	return away(party, quest.joins) || (during != party.quests.end() && during->second.done);
+}
+
 } // namespace
 
 std::vector<const QuestRow*> questsOf(const PartyTables& tables, const Party& party, std::string_view npc) {
@@ -694,7 +738,7 @@ std::vector<const QuestRow*> questsOf(const PartyTables& tables, const Party& pa
 	for (const QuestRow& q : tables.quests)
 		// None: the party's from the start (plan invitation-letter), its tile only at its `to` person.
 		if (const std::string& at = questHolder(party, q);
-			!at.empty() && at == npc &&
+			!at.empty() && at == npc && !joinedElsewhere(party, q) &&
 			(questStep(party, q) != QuestStep::Offer ||
 			 (q.with.empty() && questOpen(party, q) && !openedByOrder(tables, q))))
 			out.push_back(&q);
@@ -712,7 +756,8 @@ std::vector<const QuestRow*> takenTogether(const PartyTables& tables, const Ques
 std::vector<const QuestRow*> currentQuests(const PartyTables& tables, const Party& party) {
 	std::vector<const QuestRow*> out;
 	for (const QuestRow& q : tables.quests)
-		if (const QuestStep step = questStep(party, q); step == QuestStep::Waiting || step == QuestStep::Ready)
+		if (const QuestStep step = questStep(party, q);
+			(step == QuestStep::Waiting || step == QuestStep::Ready) && !joinedElsewhere(party, q))
 			out.push_back(&q);
 	return out;
 }
