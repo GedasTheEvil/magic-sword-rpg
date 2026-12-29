@@ -12,10 +12,13 @@ in steps of 3.
 
 * +0 wooden sword (the starting weapon), +2 rusty old sword, +4 bronze sword (the current model), +6 iron sword.
 * The attack bonus is the main difference; every sword has its own picture.
+* The attack bonus adds to the damage too: `2d3 +0` and `2d3 +10` differ by 10 damage.
+* The names below.
+* Every sword is modelled in Blender and its picture rendered from the model.
 
 ## The swords
 
-All but the four above are the agent's proposals: names, looks, values, shops. Values set the treasure level
+Names: the user's. Looks, dice, recovery, values and shops: the agent's, open to change. Values set the treasure level
 (`TREASURE_VALUE`, loot.cpp).
 
 One-handed: damage 3d3, recovery 1.8 (today's sword), picture 1 x 4 cells.
@@ -66,20 +69,40 @@ Can be done in two steps, one-handed first; both belong to this plan.
 * **Loot**: `rollTreasure` picks the kind, then any item of it with equal chance. No other melee weapon but the leitis spear
   (never found) is worth more than 60 today, so from level 4 up every melee find would be a sword, and at level 6 +12 is as likely as +21. Weigh the
   better ones down (a `treasure` override cannot: 6 is the top), or accept it and say so in the report.
-* **Balance**: `attack` is only the chance to hit, no damage. At a total attack of 14 against armour class 18 a blow lands
-  65 %, with +16 more 78 %; against 30, 52 % and 68 %. Run `tools/fight_sim.py` with the lowest and the highest sword.
+* **Damage**: `Attack::damageBonus()` (character_stats.h) also counts `weapon`, the attack bonus. The rolls (combat.cpp) and the
+  Stats page's range both go through it, bows and an off-hand weapon included. The bonus still counts to hit. It is one
+  rule for every weapon (the agent's reading, as in MM6 to 8), so the others that have a bonus gain damage: dagger +1, hunting knife,
+  composite bow and steel crossbow +2, leitis spear +4 (its dice go from 2d10+3 to 2d10, or it is counted twice). The
+  Stats page's damage texts name the weapon's part; the info box's line reads `Damage: 3d3 +4`.
+* **Balance** (average a blow, dice and bonus alone; the second number a second of recovery): wooden sword 6, 3.3; duke's sword
+  22, 12.2; wooden greatsword 12, 5.5; giant's sword 33, 15. A master with two duke's swords makes 44, 24.4: more than any
+  two-handed sword. Raise the two-handed dice or lower their recovery if the greatswords should compete with that. The bronze sword
+  (100 gold, the first village) already hits for 10 against 6. Run `tools/fight_sim.py` with the lowest, a middle and the highest of each.
+  Axes, maces, spears and staffs fall far behind the better swords until they get ranges of their own (not this plan).
 * The magic sword (plan [magic-sword](magic-sword.feature.draft.opus.md)) must stay above all of these: more than +16 one-handed, or +21
   if it is two-handed. Its numbers are open there.
-* **Tests**: the two ladders (attack 0 to 16 by 2, 0 to 21 by 3, value rising with attack, every two-handed one
+* **Tests**: the bonus in the damage range and in the roll (main hand, off hand, bow); the two ladders (attack 0 to 16 by 2, 0 to 21 by 3, value rising with attack, every two-handed one
   covering the off hand); the start item; a master's off hand refuses a two-handed one; an old save's `sword` loads. Existing tests and
   scenarios that count on `sword` with +0 or the name "Sword" change with it (combat, stats, shops, `fight_sim_test.py`).
-* **Docs**: design/items.md (the ranges), trade.md's "the Sword costs 100", glossary (two-handed sword).
+* **Docs**: design/combat.md (damage = dice + the weapon's bonus + might), design/items.md (the ranges), trade.md's "the Sword costs 100", glossary (two-handed sword).
 
-## Open questions
+## Rendering time (measured 2026-12-29)
 
-* Does the bonus also add to damage, as in MM6 to 8 (there +16 is +16 to hit and to damage)? As drafted: to hit only, like every
-  weapon here. Then the high swords gain little against weak armour. Adding it would change all weapons and is a plan of its own.
-* The proposed names and looks above +6, and all of the two-handed ones.
+Not a reason to wait, and no GPU work is needed for this plan:
+
+| Run | Seconds |
+|---|---|
+| `paper_doll.py --only sword`, 64 samples, 4 threads (the default) | 21.0 |
+| the same, 16 threads | 21.0 |
+| the same, 16 samples, 4 threads | 18.7 |
+| five weapons in one run | 50.8 |
+| `items.py --export --bake --only sword` (model and texture) | 12.0 |
+
+* Most of a single picture's time is the start (the room, the bodies), about 14 s; each further weapon adds about 7 s. So
+  render all of them in one run: `tools/paper_doll.py --only a,b,c,...`, about 2.5 minutes for all seventeen (estimated from the above).
+* Everything renders on the CPU (`cycles.device = "CPU"`). Cycles cannot use this machine's GPU: a Radeon Vega (Cezanne), and Blender
+  5.2's HIP kernels start at gfx1010; asked for HIP, CUDA, OptiX and oneAPI, it lists the CPU only.
+* EEVEE would run on it, but its light differs from the other doll pictures, and the start would take as long.
 
 ## Play-test
 
