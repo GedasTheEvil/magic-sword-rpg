@@ -73,7 +73,7 @@ The points below without "the user" are the agent's proposals.
 * Sheet: `tests/out/rune_stones.png`, the 20 stones by school and rank, at 128 pixels and at the grid's size. Show it to the
   user before the pictures are final.
 * Docs: design/magic.md (Learning: the looks), modeling.md (the script's row), development.md, where-is-x.
-* Not in it: the master and grandmaster items, rune sticks, the stones in the shop interiors (`rune_stone` in `interior_props.py`).
+* Not in it: the master and grandmaster items, rune sticks (plan [rune-stick-looks](rune-stick-looks.feature.draft.opus.md)), the stones in the shop interiors (`rune_stone` in `interior_props.py`).
 
 ## Play-test
 

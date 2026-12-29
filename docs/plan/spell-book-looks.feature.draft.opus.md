@@ -44,7 +44,7 @@ The points below without "the user" are the agent's proposals.
 * Sheet: `tests/out/spell_books.png`, schools by ranks, at 128 pixels and at the grid's size, the rune stones beside if they are
   done. Show it to the user before the pictures are final.
 * Docs: design/magic.md (Learning: the looks), modeling.md (the script's row), development.md, where-is-x.
-* Not in it: the prayer book and other readable books, scrolls, the spellbook screen, the books in the shop interiors.
+* Not in it: the prayer book and other readable books, scrolls (plan [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md)), the spellbook screen, the books in the shop interiors.
 
 ## Play-test
 
