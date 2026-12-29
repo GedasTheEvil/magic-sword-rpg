@@ -15,7 +15,7 @@ grow bold. The signs (the agent's reading of the user's "b + c"): travellers mis
 * **Second sign**: a black cube on the party's own ground, found by the steward. The raid follows (plan [fort-raid](fort-raid.feature.draft.opus.md)).
 * The devil worshippers: a people, not monsters. A fighter, an archer and a priest with a spell, one skinned model with coats and gear; their looks our own
   ([game-lore.md](../game-lore.md#the-devil-worshippers)). No devils yet: those are the late game's.
-* Their symbols: the black cube and the moon ([game-lore.md](../game-lore.md#the-devil-worshippers); the user, 2026-12-29), on their gear and
+* Their symbols: the black cube, a dark crescent moon, the shape of Saturn ([game-lore.md](../game-lore.md#the-devil-worshippers); the user, 2026-12-29), on their gear and
   beside the cube at the fort.
 * Their tongue: no talk, scrolls "in an unknown tongue".
 * Tests: nothing of it before the turn; each sign after it. Docs: game-lore.md, design.md (Monsters).
