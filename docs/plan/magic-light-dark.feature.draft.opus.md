@@ -10,7 +10,14 @@ path, Dark on the Pagan path, never both (design.md The path). Dark is the old g
 damage to every undead in sight, or one destroyed outright. The flat resistances are in: plan
 [light-path-resistances](solved/light-path-resistances.feature.md). Neither school has a spell, a teacher or a book today.
 
-## Plan (a proposal, 2026-12-24, after MM7)
+## Decided for Dark (the user, 2026-12-29)
+
+* Elemental magic tied to nature, with spells like lightning, but dark purple. It strays the most from MM6 to MM8.
+* Additional damage to the devils and their worshippers.
+* No raising of the dead, no control of the undead.
+* Partly blood sacrifice: spells for which the party takes a little damage and gets a buff or a bonus.
+
+## Plan (a proposal, 2026-12-24, after MM7; Dark's rows changed 2026-12-29 to fit the above, the agent's)
 
 | Light | Rank | Mana | Does |
 |---|---|---|---|
@@ -26,14 +33,16 @@ damage to every undead in sight, or one destroyed outright. The flat resistances
 | Dark (the old gods') | Rank | Mana | Does |
 |---|---|---|---|
 | Bog Mist | normal | 15 | 25 + 1d10 a level dark on one |
-| Thirsty Blade | normal | 20 | a weapon's hits give a fifth of their damage back as health |
+| Blood Oath | normal | 10 | each member gives a tenth of their health (never the last point): the party's blows and shots do more damage for a while |
 | Withering | normal | 25 | a monster's damage halved for a minute a level |
 | Thunder's Answer | expert | 30 | who strikes the party takes as much |
-| Splinters | expert | 30 | a fan of 5, 7, 9 splinters, 6 + 1d6 a level each |
+| Purple Lightning | expert | 30 | a dark-purple bolt that leaps from one monster to the next, 3, 5, 7 in all, 6 + 1d6 a level each |
 | Storm of the Old Gods | master | 50 | 1d25 a level on a target and all within 6 m |
 | End of Summer | master | 55 | outdoors: 50 + 1 a level on every hostile monster of the map; once a day |
 | Drinker of Souls | grandmaster | 60 | every living monster in sight: 25 + 1d8 a level, shared out as health |
 
+* Dark's additional damage needs a mark for the worshippers too, who are people and no demons: a column of its own, or a kind (`devil`, `worshipper`)
+  in place of `demon`. Half as much again on both (the agent's number).
 * A `demon` column beside `undead` in monsters.tsv with the first demon. Undead of today resist light 0: good.
 * Characters have no light resistance; that stays.
 * Sources: teachers and books or stones by path, with the third promotion.
@@ -57,7 +66,10 @@ damage to every undead in sight, or one destroyed outright. The flat resistances
 
 ## Open questions (the user's)
 
-* The names of the two schools; the teachers; whether raising the dead as a servant fits the old gods (left out here).
+* The names of the two schools; the teachers.
+* Drinker of Souls (drains the living, MM7's way): does it still fit a school of nature? The agent's proposal: a great storm of purple lightning
+  paid for in blood takes its place, and its rune stick.
+* Dark's symbol is a green flame, its lightning dark purple: keep both colours, or make the symbol purple too?
 
 ## Play-test
 

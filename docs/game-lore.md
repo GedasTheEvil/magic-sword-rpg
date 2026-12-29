@@ -34,10 +34,18 @@ The magic schools follow MM's shape (four elements, three of the self, light and
 | Mind | the žyniai (pagan priests and seers) | dreams, visions, charm, fear |
 | Body | the healers and herb women | healing, strength, cures, poison |
 | Holy (placeholder; MM's Light) | the Christian saints and angels | holy light, relics, banishing |
-| Dark elemental (placeholder; MM's Dark) | the old gods together, Perkūnas at their head | to be decided with the school |
+| Dark elemental (placeholder; MM's Dark) | the old gods together, Perkūnas at their head | the wild side of nature: dark-purple lightning, the price of blood; a bane of the devils and their worshippers |
 
 The two late schools' names are placeholders (the user, 2026-12-17): "holy" for the Christian path's, "dark elemental"
 for the Pagan path's; both get their real names later. The code and tables still call them Light and Dark.
+
+**The old gods' school** (the user, 2026-12-29; "dark" is only the placeholder's word):
+
+* It is elemental magic, tied to nature. Some of its spells are like lightning, but dark purple.
+* It does additional damage to the devils **and** their worshippers: Perkūnas is the devils' foe.
+* Never raising the dead, never control over the undead.
+* Partly **blood sacrifice**: for some spells the party takes a little damage and gets a buff or a bonus for it.
+* Of all the schools it strays the most from the classic ones of MM6 to MM8.
 
 The pagans worship Perkūnas, the head of the old gods (the user, 2026-12-17). Velnias is not their god: he stays the
 folk trickster of the village tales, a dealmaker whom a clever peasant can cheat, a minor figure. He is not one of the
@@ -271,7 +279,7 @@ The user, 2026-12-17 (confirmed, not a proposal).
 
 **Undead and demons** (the user, 2026-12-20): the undead (the bog dead, ghosts, skeletons, zombies, vampires) are
 Christian lore, the demons are the devil worshippers'. Both are the special targets of Light magic, which affects them
-above all other creatures.
+above all other creatures. The [old gods' school](#beliefs-and-magic) does additional damage to the devils and their worshippers, not to the undead (the user, 2026-12-29).
 
 ## The south-east land
 
