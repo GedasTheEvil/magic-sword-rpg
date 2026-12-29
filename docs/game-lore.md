@@ -59,7 +59,8 @@ through their patrons (Laima, the žyniai, the herb women), and the monks have s
 their own. Each master teaches only a party that has chosen their side.
 
 Under the myths lie the traces of an older power of our own making (the role MM's ancient lore plays): a lost people. They forged
-[the magic sword](#the-magic-sword) of sky-iron (the user, 2026-12-28). What else they were: to decide with the story.
+[the magic sword](#the-magic-sword) of sky-iron (the user, 2026-12-28). They fought the devils
+of Saturn more than once, 300 and 600 years ago (the user, 2026-12-29). What else they were: to decide with the story.
 
 ## Creatures
 
@@ -196,7 +197,8 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
      2026-12-28). The steward gives the next quests. Then the old mine under the hill.
      In it (plan vilkakalnis-mine; the agent's): the stone lies as a husk in its crater, chiselled empty; fourteen loads went out, paid with foreign silver and cloth, the last
      one a year or two ago; a small black cube was left on the husk. The nykštukai's city has its gate at the bottom, shut.
-  3. Engineers, the dwelling, the tavern: the basic fort. About then the link to Saturn opens, and the devil worshippers grow bold.
+  3. Engineers, the dwelling, the tavern: the basic fort. About then a weak link to Saturn opens, for communication only: nobody
+     can come through it (the user, 2026-12-29). The devil worshippers grow bold. The full link needs the crater (5).
   4. More buildings, each with a craftsman to win; travellers go missing, bands show themselves, a black cube lies at the fort.
   5. The raid. What the party saves stays, what falls burns. Why they come (the user, 2026-12-29): the link needs the crater where the black stone fell, and
      the party has built its fort on top of it. The sky-iron is long gone from there; it is the place they want.
