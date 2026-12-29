@@ -13,6 +13,7 @@ example a saint's mace, a crossbow, a heavy armour.
 * The kinds: a saint's mace, a crossbow, a heavy armour.
 * The rules of relic-weapons hold: found by chance, several enchantments baked in, 30,000 to 50,000 gold, weapons +20 to +30, elemental
   damage from 15 a hit, the drawbacks (opposing element -20; two or more schools of magic endurance -10).
+* Relics are not tied to the path: either one can find and use all of them.
 
 ## The relics
 
@@ -30,8 +31,7 @@ The agent's within these rules, open to change: names, numbers, looks. No saint 
 * **An armour as a relic** is new: relic-weapons' tests ask for an attack bonus and elemental damage; for armour it is the armour value instead, above the Knight's
   plate's 24. It does no elemental damage and raises no magic, so no drawback rule covers it: speed -10 is the agent's proposal.
 * **The mace** suits the Missionary: it raises the self schools, as the Hearth staff raises the elements for the Sorcerer.
-* **Finding**: they join the one pool of relics not given yet, so each relic gets rarer. Either path can find and use any of them, as with the
-  old gods' four.
+* **Finding**: they join the one pool of relics not given yet, so each relic gets rarer.
 * **Models**: the mace and the crossbow in `tools/blender/models/items.py`, pictures by `tools/weapon_render.py`; the plate is fitted to the bodies by
   `tools/paper_doll.py`, as all armour.
 * **Leitis gear**: `leitis_gear_test.cpp` leaves the relic armour out too.
@@ -42,7 +42,6 @@ The agent's within these rules, open to change: names, numbers, looks. No saint 
 ## Open questions (to refine with the user)
 
 * The plate's drawback: speed -10, or something else?
-* Are the relics tied to the path (Christian ones on the Christian path only), or open to both, as drafted?
 
 ## Play-test
 
