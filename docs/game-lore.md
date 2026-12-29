@@ -258,6 +258,12 @@ The user, 2026-12-17 (confirmed, not a proposal).
   "the great one". Their main symbols (the user, 2026-12-29): the **black cube**, a **dark crescent moon** and the **shape of Saturn** (the
   planet in its ring). The **dark** moon is theirs: from
   dark red (blood red) to black, whichever shows on its background, never light. A white or light moon is just the ordinary moon: the Baltic moon signs are that, and stay.
+* **What the devils want** (the user, 2026-12-29): the whole planet. Saturn is a poor place to live, even for devils.
+* **The great one** (the user, 2026-12-29) is no high-ranked being on Saturn, only the leader of the advance party to earth. The Saturnians are short of
+  resources and energy, so they cannot send legions: those who come are few.
+* **The worshippers** (the user, 2026-12-29) are brainwashed fanatics, ready to sacrifice themselves to bring the devils in.
+* **Why here** (the user, 2026-12-29): a coincidence. Their plan is not aimed at the Baltic lands or the party; the fort's new owners, and through them the
+  region, just happened to notice them.
 * **Their tongue:** their own, which the party can never learn (no teacher, no tongue skill). A message or scroll of
   theirs is only marked "in the language of the devil worshippers".
 * **In the story:** nothing of them at the beginning (the first region does not mention them, the user 2026-12-17);

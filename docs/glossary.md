@@ -90,7 +90,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | price range | | a lowest, base and highest price and the formula between them, for a lesson or any other thing (plan lesson-prices) | `PriceRange`, `rangePrice`, `rules/price_range.h` |
 | price terms | | what a deal's prices hang on: the trader's haggle and the tongue; a new term is a field (plan talk-options) | `PriceTerms`, `priceTerms`, `buyPrice`, `salePrice` |
 | devil worshippers | devil worshippers | the third faction (the user, 2026-12-17): a foreign people from the south and east who serve the devils of Saturn, foes of the tribes and the orders; their tongue cannot be learned ([game-lore.md](game-lore.md#the-devil-worshippers)) | |
-| Saturn | Saturn | the devils' world; their nameless leader is "the great one", their symbols a black cube, a dark crescent moon and the shape of Saturn ([game-lore.md](game-lore.md#the-devil-worshippers)) | |
+| Saturn | Saturn | the devils' world; their nameless leader on earth is "the great one", head of a small advance party and of no high rank at home, their symbols a black cube, a dark crescent moon and the shape of Saturn ([game-lore.md](game-lore.md#the-devil-worshippers)) | |
 | Saturnians | Saturnians | the devils of Saturn, the late game's main foes; not the devil worshippers, who are people (plan magic-sword) | |
 | sky-iron | sky-iron | the metal of a black stone fallen from the sky: dug at Vilkakalnis, sought by the devil worshippers, the metal of the magic sword ([game-lore.md](game-lore.md#vilkakalnis)) | |
 | magic sword | (no name yet) | the lost people's sword of sky-iron, restored in stages late in the game; a key first, best against the Saturnians (plan magic-sword) | |
