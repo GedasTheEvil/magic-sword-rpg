@@ -49,6 +49,8 @@ damage to every undead in sight, or one destroyed outright. The flat resistances
 * Dark's extra signs on stones and sticks by rank, **stars, no moon** (the user, 2026-12-29: the moon is for the Saturnians): expert
   `star_eight`, master adds `star_diamond`, grandmaster adds `sky_tree` (a proposal). Not `star_cross`, `star_cross_bar`: they
   read as Christian crosses.
+* Where Dark's symbols show (the user, 2026-12-29): mostly on the guild of the dark elemental school, which does not exist yet; perhaps
+  on some new walkers later. The moon signs on today's Baltic items (the mind stones and sticks among them) stay as they are.
 * The item pictures are made here, in the looks of [spell-book-looks](spell-book-looks.feature.draft.opus.md),
   [rune-stone-looks](rune-stone-looks.feature.draft.opus.md), [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md) and
   [rune-stick-looks](rune-stick-looks.feature.draft.opus.md).
