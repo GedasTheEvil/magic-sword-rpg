@@ -15,6 +15,7 @@ Thunder axe and the Trident of the waves, first drafted as the tops of their ran
 * Found in the hardest dungeons, or on the strongest monsters: by a chance, never for sure.
 * The attack bonus is +20 to +30, clearly above every basic weapon.
 * Several enchantments each, baked in: always the same ones, and no other can be added. A normal item has one at most.
+* Elemental damage of a relic starts at 15 a hit, never less (the user, 2026-12-29).
 * The price is 30,000 to 50,000 gold, by the type.
 
 ## The relics
@@ -23,13 +24,13 @@ The agent's within these limits, open to change: which bonus, price, enchantment
 
 | id | Name | Whose | Attack | Damage | Enchantments | Price | Look |
 |---|---|---|---|---|---|---|---|
-| `sun_hammer` | Sun hammer | Kalvelis, the smith | 22 | 1d6 | 2d6 fire a hit, endurance +15, hit points +30 | 30,000 | a great blunt head of red gold, a sun's rays cut in its face, that glows at the edges; one-handed |
-| `thunder_axe` | Thunder axe | Perkūnas, thunder | 25 | 1d9 | 2d6 air a hit, might +15, speed +10 | 38,000 | a double-curved blade inlaid with golden lightning, a haft of black oak; one-handed |
-| `wave_trident` | Trident of the waves | Bangpūtys, sea and waves | 30 | 2d10 | 2d6 water a hit, accuracy +15, armour +10 | 50,000 | green bronze, three tines like breaking waves, amber in the socket; two-handed, as spears are |
+| `sun_hammer` | Sun hammer | Kalvelis, the smith | 22 | 1d6 | 15 fire a hit, endurance +15, hit points +30 | 30,000 | a great blunt head of red gold, a sun's rays cut in its face, that glows at the edges; one-handed |
+| `thunder_axe` | Thunder axe | Perkūnas, thunder | 25 | 1d9 | 17 air a hit, might +15, speed +10 | 38,000 | a double-curved blade inlaid with golden lightning, a haft of black oak; one-handed |
+| `wave_trident` | Trident of the waves | Bangpūtys, sea and waves | 30 | 2d10 | 19 water a hit, accuracy +15, armour +10 | 50,000 | green bronze, three tines like breaking waves, amber in the socket; two-handed, as spears are |
 
 ## Plan
 
-* **Enchantments of the row**: a new column `relic` of the item tables, a list of effect and amount (`damage_fire 2d6, endurance 15, hit_points 30`),
+* **Enchantments of the row**: a new column `relic` of the item tables, a list of effect and amount (`damage_fire 15, endurance 15, hit_points 30`),
   the effects those of `enchantments.tsv`; an item with it is a relic. An `Item` holds one enchantment and that stays so: the relic's are read from
   its row, nothing new is saved. Every reader of `activeEnchantment` (worn effects in character_stats.cpp, the damage parts in combat.cpp, the
   info box) asks for a list instead: the item's own one, or the row's several.
@@ -49,11 +50,13 @@ The agent's within these limits, open to change: which bonus, price, enchantment
 * **The Leitis gear** is the best of its kind short of relics (design/items.md): `leitis_gear_test.cpp` leaves the relics out.
 * **The magic sword** ([magic-sword](magic-sword.feature.draft.opus.md)) is a story of its own and stays the most powerful sword; its
   numbers, open there, have to stand beside these (+20 to +30, several enchantments).
-* **Balance**: the trident hits for 41 with its bonus and 7 water, a basic two-handed sword at best for 33. Run `tools/fight_sim.py` with a
+* **Elemental damage** is flat, 15 to 19 (the agent's numbers above 15): above a normal weapon's best tier (3d6, 10.5 on average, plan
+  [enchantment-prices](enchantment-prices.feature.draft.opus.md)), below the magic sword's 20 an element.
+* **Balance**: the trident hits for 41 with its bonus and 19 water, a basic two-handed sword at best for 33. Run `tools/fight_sim.py` with a
   relic on the hardest map.
 * **Lore**: Kalvelis is new to the game: add him to game-lore.md (Baltic myth: the smith who forged the sun and hung it in the
   sky) and to the glossary, with "relic". The schools' patrons stay as they are.
-* **Tests**: each relic +20 to +30, 30,000 to 50,000 gold, two enchantments at least, above every basic weapon of its skill; all its effects
+* **Tests**: each relic +20 to +30, elemental damage 15 or more, 30,000 to 50,000 gold, two enchantments at least, above every basic weapon of its skill; all its effects
   work worn, none while unidentified; never in `rollTreasure` nor a shop's stock; the chance; no second one of a kind in a
   game, also after a load; it does not break. Docs: design/items.md (Relics), combat.md (loot), maps.md (the chest's `relic`).
 

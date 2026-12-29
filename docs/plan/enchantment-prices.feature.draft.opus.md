@@ -12,6 +12,7 @@ whatever the bonus). MM7's rule instead: an enchantment adds gold, by what it gi
 * Each point of an attribute, hit points, armour or spell points adds 100 gold: +10 hit points add 1000.
 * The best elemental enchantments add 2000.
 * Regeneration of health or of mana adds 3000.
+* Resistances: 100 a point too.
 * "of <school> Magic" adds 4000. It raises the skill in that school by half its points, rounded down.
 
 ## The prices
@@ -22,7 +23,7 @@ whatever the bonus). MM7's rule instead: an enchantment adds gold, by what it gi
 | attributes, great (2d5+5) | 100 a point | 700 to 1500 |
 | hit points, spell points (2d5) | 100 a point | 200 to 1000 |
 | armour (1d4+1; Stone Walls 2d4+5) | 100 a point | 200 to 500; 700 to 1300 |
-| resistances (2d5+5) | 100 a point (the agent's: not named by the user) | 700 to 1500 |
+| resistances (2d5+5) | 100 a point | 700 to 1500 |
 | elemental damage, three tiers (the agent's below the best) | 500, 1000, 2000 | today only 1d6: 500 |
 | regeneration of health, of mana (new) | 3000 | |
 | of <school> Magic (new) | 4000 | |
@@ -32,6 +33,7 @@ whatever the bonus). MM7's rule instead: an enchantment adds gold, by what it gi
 * **The rule**: in `enchantments.tsv` `price_factor` goes; two columns come, `price` (flat gold) and `price_per_point` (times the rolled amount), exactly one
   of them set, checked by the table reader. `itemValue` (item.cpp) becomes the row's value plus that. Everything else reads `itemValue`: shop prices, sales, the info box.
 * **Elemental tiers**: today each of fire, water, air and earth has one row, 1d6. Add two each: 2d6 at levels 4 to 6, 3d6 at 5 to 6, with names of their own.
+  The dice are the agent's, open to change; the best tier stays below the relics' 15 flat on average (10.5).
 * **Regeneration**: effects `regen` and `regen_mana`, one row each, worn, levels 5 to 6: 1 point every 10 game minutes (`REGEN_MINUTES`), as the
   regeneration potions. `regenerate` (afflictions.h) takes the strongest of several buffs; a worn item counts as one more, so two items or an item and a potion do not add up.
 * **Magic schools**: an effect per school, worn, levels 5 to 6: fire, air, water, earth, spirit, mind, body. Light and dark come with plan
@@ -55,11 +57,6 @@ whatever the bonus). MM7's rule instead: an enchantment adds gold, by what it gi
 A shop pays 30 % of the value before haggling. A level 1 find with hit points (+6 on average) sells for about 180 gold more than the plain item;
 until now the enchantment added a few gold. Enchanted finds become the main income: compare a full early dungeon's gold with lesson and gear prices, before and after.
 If it is too much, lower the drop chance, not the user's prices.
-
-## Open questions
-
-* 3d6 beats the relics' baked-in 2d6 of fire or air. Raise the relics', or make the best tier 2d6.
-* Resistances at 100 a point: right, or cheaper?
 
 ## Play-test
 
