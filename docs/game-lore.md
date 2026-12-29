@@ -255,7 +255,9 @@ The user, 2026-12-17 (confirmed, not a proposal).
 * **Who:** a foreign people from the south and the east, enemies of everyone: the tribes and the Christian orders
   alike. The two sides do not unite against them: each fights them alone, and they keep fighting each other.
 * **What they serve:** the devils of Saturn. Saturn is the devils' world. Their leader has no name: he is called
-  "the great one". Their sign is a **black cube**.
+  "the great one". Their sign is a **black cube**. The **moon** belongs to their symbols too: use it there more, and not in new signs of
+  the Baltic magic (the user, 2026-12-29). Its form is open; the agent's proposal: a black or eclipsed full disc, never a crescent, which
+  beside their homeland ([The south-east land](#the-south-east-land)) would read as a real religion's sign.
 * **Their tongue:** their own, which the party can never learn (no teacher, no tongue skill). A message or scroll of
   theirs is only marked "in the language of the devil worshippers".
 * **In the story:** nothing of them at the beginning (the first region does not mention them, the user 2026-12-17);

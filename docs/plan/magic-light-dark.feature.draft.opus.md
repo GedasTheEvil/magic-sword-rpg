@@ -43,6 +43,12 @@ damage to every undead in sight, or one destroyed outright. The flat resistances
   shows its own: the spellbook, its bookmark, books, stones, sticks, scrolls. To watch: Light beside spirit's pale yellow
   sun (the cross must lead), Dark beside fire's orange flame (another shape too, not only another colour; an outline or a glow, or it
   drowns in dark stone and wood). The cross is a plain upright one.
+* **Dark's symbol, the shape** (the user's idea of 2026-12-29: the green fire combined with the time signs; the form is the agent's
+  proposal): one merged shape, a spiral (`time_spiral`) whose outer end rises into two or three flame tongues, the spiral a lighter
+  green. Not `time_knot` (it looks like the Christian fish) nor `time_waves` (busy when small, S shapes in a row).
+* Dark's extra signs on stones and sticks by rank, **stars, no moon** (the user, 2026-12-29: the moon is for the Saturnians): expert
+  `star_eight`, master adds `star_diamond`, grandmaster adds `sky_tree` (a proposal). Not `star_cross`, `star_cross_bar`: they
+  read as Christian crosses.
 * The item pictures are made here, in the looks of [spell-book-looks](spell-book-looks.feature.draft.opus.md),
   [rune-stone-looks](rune-stone-looks.feature.draft.opus.md), [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md) and
   [rune-stick-looks](rune-stick-looks.feature.draft.opus.md).
