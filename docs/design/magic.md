@@ -55,7 +55,8 @@ change): learned and cast by an expert of the school and above.
   minute). A slow does not wear off so: it still fights.
 * Ice Spear and Icy Breath slow whom they hurt by half for 5 seconds.
 * The master rank (plan [magic-master](../plan/solved/magic-master.feature.md); names and numbers the agent's, open to change): learned
-  from books only, no master stones (the user, 2026-12-27; plan [magic-master-teachers](../plan/solved/magic-master-teachers.feature.md)), or cast
+  from books (plan [magic-master-teachers](../plan/solved/magic-master-teachers.feature.md)), the elements' from stones too once plan
+  [rune-stones-master](../plan/rune-stones-master.feature.draft.sonet.md) is built, or cast
   from scrolls and rune sticks at level 7, master.
 
 | School | Spells |
@@ -100,8 +101,11 @@ change): learned and cast by an expert of the school and above.
 The user, 2026-12-15: spells are learned from two sources. The Christian towns sell spell books (letters and a tongue to read
 them). The Baltic magic shops sell **rune stones** (rune lore to read them) for fire, air, water and earth at normal and
 expert rank, for the normal spells of spirit, mind and body (the user, 2026-12-20) and for Cure Poison (an expert spell). Mind,
-spirit and body from expert rank up (Cure Poison aside) come only from the Christian books; the master spells of every school
-come from books only, no stones (the user, 2026-12-27). Grandmaster ranks and Light / Dark follow the party's path
+spirit and body from expert rank up (Cure Poison aside) come only from the Christian books; the master spells of
+the elements from books and stones, the self schools' from books only. **Grandmaster: the elements from rune stones only, never books;
+the self schools from books only, never stones** (the user, 2026-12-29, instead of books only from master up). Not built yet: the
+master stones (plan [rune-stones-master](../plan/rune-stones-master.feature.draft.sonet.md)) and the grandmaster rank (plan
+[magic-grandmaster](../plan/magic-grandmaster.feature.draft.opus.md)). Grandmaster ranks and Light / Dark follow the party's path
 ([The path](party.md#the-path)).
 
 ## Learning

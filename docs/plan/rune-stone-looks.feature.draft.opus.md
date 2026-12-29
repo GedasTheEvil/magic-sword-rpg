@@ -18,12 +18,19 @@ Today: flat drawings by `rune()` in `tools/textures/spells.py`, `rune_<school>_<
 all seven schools; expert for fire, air, water, earth, body (the same outline, darker, a silver ring). No master or
 grandmaster stone exists.
 
-## Open question (the user's)
+## Which stones exist (the user, 2026-12-29)
 
-Do master and grandmaster stones become **items**? The user's rule of 2026-12-27 says books only from master up, no stones
-([design/magic.md](../design/magic.md), Where spells come from; also in
-[magic-grandmaster](magic-grandmaster.feature.draft.opus.md)). Until the user changes it: model all four ranks, ship normal
-and expert, show master and grandmaster only on the preview sheet. Items, prices and sellers would be a plan of their own.
+Master and grandmaster stones become items, for the elements only: elemental grandmaster spells come from stones alone, self
+grandmaster spells from books alone. Self schools keep no stones from expert up, Cure Poison aside. So 20 pictures:
+
+| Rank | Schools | Items |
+|---|---|---|
+| normal | all seven | there |
+| expert | fire, air, water, earth, body | there |
+| master | fire, air, water, earth | plan [rune-stones-master](rune-stones-master.feature.draft.sonet.md) |
+| grandmaster | fire, air, water, earth | plan [magic-grandmaster](magic-grandmaster.feature.draft.opus.md) |
+
+All 20 are rendered and shipped here, so the item plans only name them.
 
 ## Plan
 
@@ -31,7 +38,10 @@ The points below without "the user" are the agent's proposals.
 
 * **Script**: `tools/blender/models/rune_stones.py` (Cycles, orthographic, transparent, as `ui_icons.py`), run by a small
   `tools/rune_stones.py [--sheet] [NAME...]` through `tools/render.sh`; reuse `fit` of `tools/ui_icons.py`. Same file names and
-  size, so no code and no table's `picture` changes. Fixed seed, the same light for all.
+  size, so no code and no table's `picture` changes. Fixed seed. Light, camera and helpers in a module of their own, shared
+  with the books (plan [spell-book-looks](spell-book-looks.feature.draft.opus.md)); whichever plan comes first makes it.
+* **Free hand** (the user: stones and books are both 2 x 2 cells, "a bit of artistic freedom"): outline, tilt and
+  arrangement are the implementer's, as long as the stone fills its 2 x 2 cells well.
 * **Normal re-rendered too** (the user left it open; recommended): beside rendered stones the flat one looks like another
   game's. Same idea: rough grey river stone, the symbol alone, shallow and painted.
 * **Stones**, one per rank, the same for every school (the school is the symbol and its colour):
@@ -46,15 +56,13 @@ The points below without "the user" are the agent's proposals.
 * **Which signs**: fixed per school and rank, never per spell: one look per school and rank, a picture does not tell its spell (the user,
   2026-12-16). Each rank keeps the lower one's and adds one. Few-stroke signs only (no `land_ploughed`, `light_full`). Start:
 
-  | School | expert | master adds | grandmaster adds |
+  | Element | expert | master adds | grandmaster adds |
   |---|---|---|---|
   | fire | fire_cross | sun | ugniavijas |
   | air | bird | winds_cross | sky_fork |
   | water | rain_straight | moon_boat | time_waves |
   | earth | land_crossed | grain | tree |
-  | spirit | bird | sky_tree | star_eight |
-  | mind | moon | time_spiral | odd_eye |
-  | body | snake | grass | light_cross |
+  | body | snake | - | - |
 
   The info box's sign line (`signs` in `runes.tsv`) stays the spell's own.
 * **Readable in the grid**: check at the size the inventory draws, not only at 128 pixels. If three signs blur, make them bigger and
@@ -62,10 +70,10 @@ The points below without "the user" are the agent's proposals.
 * **Old marks go**: the silver ring and the rank's notches. The expert stones' descriptions in `runes.tsv` say "in a ring of
   silver": rewrite them to the new look.
 * Remove `rune()` from `spells.py` so `--only items` cannot paint over the renders; keep `rune_stick` and the books.
-* Sheet: `tests/out/rune_stones.png`, seven schools by four ranks, at 128 pixels and at the grid's size. Show it to the
+* Sheet: `tests/out/rune_stones.png`, the 20 stones by school and rank, at 128 pixels and at the grid's size. Show it to the
   user before the pictures are final.
 * Docs: design/magic.md (Learning: the looks), modeling.md (the script's row), development.md, where-is-x.
-* Not in it: rune sticks, the stones in the shop interiors (`rune_stone` in `interior_props.py`).
+* Not in it: the master and grandmaster items, rune sticks, the stones in the shop interiors (`rune_stone` in `interior_props.py`).
 
 ## Play-test
 
