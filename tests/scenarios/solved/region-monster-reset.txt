@@ -20,7 +20,7 @@ wait 2s
 expect plants == 55
 expect alive == 68
 expect corpses == 4
-go 402 6
+go 402 10
 face 0
 hold W 2s
 wait 2
