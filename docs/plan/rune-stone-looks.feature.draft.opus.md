@@ -1,0 +1,75 @@
+# Rune stone looks by rank: rendered stones, more signs the higher the rank
+
+Status: draft 2026-12-29, size M, needs nothing first.
+
+## Idea
+
+The user, 2026-12-29: a better look for the expert, master and grandmaster rune stones. The stone is a Blender model, the
+runes are rendered into it. All show the school's (element's) symbol; the rank adds signs from `media/textures/runes/signs/`:
+
+| Rank | Stone | Signs besides the school's symbol |
+|---|---|---|
+| normal | the cheap one, fine as it is; "perhaps re-rendered as well" | 0 |
+| expert | more polished | 1 |
+| master | (between the two) | 2 |
+| grandmaster | the most expensive looking | 3 |
+
+Today: flat drawings by `rune()` in `tools/textures/spells.py`, `rune_<school>_<rank>.png`, 128 x 128 (2 x 2 cells). Normal for
+all seven schools; expert for fire, air, water, earth, body (the same outline, darker, a silver ring). No master or
+grandmaster stone exists.
+
+## Open question (the user's)
+
+Do master and grandmaster stones become **items**? The user's rule of 2026-12-27 says books only from master up, no stones
+([design/magic.md](../design/magic.md), Where spells come from; also in
+[magic-grandmaster](magic-grandmaster.feature.draft.opus.md)). Until the user changes it: model all four ranks, ship normal
+and expert, show master and grandmaster only on the preview sheet. Items, prices and sellers would be a plan of their own.
+
+## Plan
+
+The points below without "the user" are the agent's proposals.
+
+* **Script**: `tools/blender/models/rune_stones.py` (Cycles, orthographic, transparent, as `ui_icons.py`), run by a small
+  `tools/rune_stones.py [--sheet] [NAME...]` through `tools/render.sh`; reuse `fit` of `tools/ui_icons.py`. Same file names and
+  size, so no code and no table's `picture` changes. Fixed seed, the same light for all.
+* **Normal re-rendered too** (the user left it open; recommended): beside rendered stones the flat one looks like another
+  game's. Same idea: rough grey river stone, the symbol alone, shallow and painted.
+* **Stones**, one per rank, the same for every school (the school is the symbol and its colour):
+  * normal: rough, matt, uneven, a chip or two;
+  * expert: ground smooth, dark slate, a soft sheen, bevelled edge;
+  * master: polished dark stone with fine veins, a regular shape, the cuts filled with silver;
+  * grandmaster: near-black, mirror polish, amber veins and an amber inset (the Baltic treasure), the cuts filled with gold.
+* **Symbol and signs**: the symbol stays large and in the school's colour (`SIGNS` in `interior_props.py`, the shapes of
+  `school_sign` in `spells.py`). The signs are smaller, cut into the stone from the PNGs (their alpha as a bump or
+  displacement mask, at a higher resolution from `tools/textures/runes.py` if 64 pixels show steps). Expert: one below the symbol; master: one each side
+  below; grandmaster: three in an arc below. Never turned, mirrored or altered (the ugniavijas only in the user's form).
+* **Which signs**: fixed per school and rank, never per spell: one look per school and rank, a picture does not tell its spell (the user,
+  2026-12-16). Each rank keeps the lower one's and adds one. Few-stroke signs only (no `land_ploughed`, `light_full`). Start:
+
+  | School | expert | master adds | grandmaster adds |
+  |---|---|---|---|
+  | fire | fire_cross | sun | ugniavijas |
+  | air | bird | winds_cross | sky_fork |
+  | water | rain_straight | moon_boat | time_waves |
+  | earth | land_crossed | grain | tree |
+  | spirit | bird | sky_tree | star_eight |
+  | mind | moon | time_spiral | odd_eye |
+  | body | snake | grass | light_cross |
+
+  The info box's sign line (`signs` in `runes.tsv`) stays the spell's own.
+* **Readable in the grid**: check at the size the inventory draws, not only at 128 pixels. If three signs blur, make them bigger and
+  the symbol smaller, before dropping detail elsewhere. Ranks must differ at a glance, without counting signs.
+* **Old marks go**: the silver ring and the rank's notches. The expert stones' descriptions in `runes.tsv` say "in a ring of
+  silver": rewrite them to the new look.
+* Remove `rune()` from `spells.py` so `--only items` cannot paint over the renders; keep `rune_stick` and the books.
+* Sheet: `tests/out/rune_stones.png`, seven schools by four ranks, at 128 pixels and at the grid's size. Show it to the
+  user before the pictures are final.
+* Docs: design/magic.md (Learning: the looks), modeling.md (the script's row), development.md, where-is-x.
+* Not in it: rune sticks, the stones in the shop interiors (`rune_stone` in `interior_props.py`).
+
+## Play-test
+
+* `tests/play/rune-stone-looks.txt`: a pack with a normal and an expert stone of each school that has them, books and sticks beside. The
+  expert ones look more polished and carry one sign; the ranks and schools are told apart at a glance.
+* Right-click a stone: the picture in the info box is sharp, the description fits it.
+* `tests/out/rune_stones.png`: master with two signs, grandmaster with three and the most precious stone.
