@@ -83,8 +83,7 @@ Can be done in two steps, one-handed first; both belong to this plan.
   combat.cpp; never below 30 %). With both at expert 10 the duke's sword strikes every 1.08 s, 20 a second. Armsmaster is for melee
   only (the user, 2026-12-29; plan [armsmaster-melee](armsmaster-melee.feature.draft.sonet.md)). So weigh the ranges with a skilled fighter too, not by
   the base recovery alone.
-  Axes, spears, maces, crossbows and bows get ranges of their own (plans axe-types, spear-types, mace-types, crossbow-types, bow-types). Daggers
-  and staffs have no such plan yet (2026-12-29) and fall behind until they do.
+  The other weapon skills get ranges of their own (plans axe-types, spear-types, mace-types, dagger-types, staff-types, crossbow-types, bow-types).
 * The magic sword (plan [magic-sword](magic-sword.feature.draft.opus.md)) stands far above all of these: +50, and up to five elements.
 * **Tests**: the bonus in the damage range and in the roll (main hand, off hand, bow); the two ladders (attack 0 to 16 by 2, 0 to 21 by 3, value rising with attack, every two-handed one
   covering the off hand); the start item; a master's off hand refuses a two-handed one; an old save's `sword` loads. Existing tests and
