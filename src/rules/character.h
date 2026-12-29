@@ -200,9 +200,9 @@ bool setCondition(Character& c, Condition condition, double now);
 [[nodiscard]] int learnedExperience(const Character& c, int xp);
 // Gives the character `xp` (its Learning bonus on top); returns what it got.
 int giveExperience(Character& c, int xp);
-// Armsmaster (a weapon in hand: `armed`; unarmed gets nothing): the attack bonus (normal and up: level), the damage
-// bonus (master: level, grandmaster: twice that, and the attack twice), the extra speed points off the recovery (expert
-// and up: level).
+// Armsmaster (a melee weapon in hand: `armed`; unarmed and a shot get nothing, plan armsmaster-melee): the attack bonus
+// (normal and up: level), the damage bonus (master: level, grandmaster: twice that, and the attack twice), the extra
+// speed points off the recovery (expert and up: level).
 [[nodiscard]] int armsmasterAttack(const Character& c, bool armed);
 [[nodiscard]] int armsmasterDamage(const Character& c, bool armed);
 [[nodiscard]] int armsmasterSpeed(const Character& c, bool armed);

@@ -200,8 +200,6 @@ Attack rangedAttack(const Tables& tables, const PartyTables& partyTables, const 
 	a.spells = buffAmount(c, SpellEffect::Bless);
 	if (bow->skill != Skill::None)
 		addSkill(a, bow->skill, c);
-	a.armsmaster = armsmasterAttack(c, true); // plan passive-skills
-	a.armsDamage = armsmasterDamage(c, true);
 	a.spellDamage = buffAmount(c, SpellEffect::Damage);
 	a.damageMin = std::max(1, bow->damage.min() + a.damageBonus());
 	a.damageMax = std::max(1, bow->damage.max() + a.damageBonus());
@@ -518,9 +516,8 @@ std::string statInfo(
 	case StatRow::ShootDamage:
 		return rangedAttack(tables, partyTables, c).possible
 				   ? std::format(
-						 "Damage {}: a shot's, the weapon's dice (no might), {} from Armsmaster{}{}{}",
+						 "Damage {}: a shot's, the weapon's dice (no might){}{}{}",
 						 line.value,
-						 signedText(rangedAttack(tables, partyTables, c).armsDamage),
 						 partText(rangedAttack(tables, partyTables, c).rankDamage, "the skill's rank"),
 						 buffText(tables, strongestBuff(c, SpellEffect::Damage)),
 						 line.tone == StatTone::Down ? "\nHalved: weak" : ""

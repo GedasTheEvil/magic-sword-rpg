@@ -43,7 +43,7 @@ today, the longbow 1 x 7.
 * **Balance**: an average shot, dice and bonus, and a second of recovery: practice 3.5, 1.8; bow 7.5, 3.8; composite 11, 6.1; steppe 13, 7.2;
   longbow 15, 7.5 (the grand arbalest of [crossbow-types](crossbow-types.feature.draft.opus.md) 24.5, 7.7). A bow master shoots two arrows, and
   each has the whole bonus: 15 a second with the longbow, from 30 m, above the best one-handed sword (12.2; 20 with Sword and Armsmaster at expert 10,
-  and Armsmaster is for melee only: plan [armsmaster-melee](armsmaster-melee.feature.draft.sonet.md)). Check it with
+  and Armsmaster is for melee only: plan [armsmaster-melee](armsmaster-melee.feature.md)). Check it with
   `tools/fight_sim.py`; if it is too much, the second arrow gets the dice without the bonus.
 * **Tests**: the ladder (0 to 10 by 2, value rising with attack); the start item; both arrows of a master with the bonus; an old save's `bow` and
   `composite_bow` load. Tests that count on today's numbers change with them (combat, stats, the info box's "Attack: +2").

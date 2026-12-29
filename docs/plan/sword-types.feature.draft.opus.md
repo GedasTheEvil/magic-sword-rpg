@@ -81,7 +81,7 @@ Can be done in two steps, one-handed first; both belong to this plan.
   (100 gold, the first village) already hits for 10 against 6. Run `tools/fight_sim.py` with the lowest, a middle and the highest of each.
   Swords get faster by skill: from expert, 2 % off the recovery a level of Armsmaster and as much a level of Sword (`recoverySeconds`,
   combat.cpp; never below 30 %). With both at expert 10 the duke's sword strikes every 1.08 s, 20 a second. Armsmaster is for melee
-  only (the user, 2026-12-29; plan [armsmaster-melee](armsmaster-melee.feature.draft.sonet.md)). So weigh the ranges with a skilled fighter too, not by
+  only (the user, 2026-12-29; plan [armsmaster-melee](armsmaster-melee.feature.md)). So weigh the ranges with a skilled fighter too, not by
   the base recovery alone.
   The other weapon skills get ranges of their own (plans axe-types, spear-types, mace-types, dagger-types, staff-types, crossbow-types, bow-types).
 * The magic sword (plan [magic-sword](magic-sword.feature.draft.opus.md)) stands far above all of these: +50, and up to five elements.

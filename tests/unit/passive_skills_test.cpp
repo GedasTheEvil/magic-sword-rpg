@@ -131,7 +131,7 @@ TEST_CASE("passive-skills: Learning applies per character to a kill and to a que
 	CHECK(giveExperience(party.members[0], 200) == 200);
 }
 
-TEST_CASE("passive-skills: Armsmaster by rank, with a weapon (bow too), not unarmed") {
+TEST_CASE("passive-skills: Armsmaster by rank, with a melee weapon, not unarmed") {
 	Character c = darius();
 	know(c, Skill::Armsmaster, 0, Rank::Normal);
 	CHECK(armsmasterAttack(c, true) == 0);
@@ -154,7 +154,7 @@ TEST_CASE("passive-skills: Armsmaster by rank, with a weapon (bow too), not unar
 	CHECK(armsmasterSpeed(c, false) == 0);
 }
 
-TEST_CASE("passive-skills: Armsmaster on the Stats page's attack and damage, melee and a shot") {
+TEST_CASE("passive-skills: Armsmaster on the Stats page's attack and damage, melee") {
 	Character c = darius();
 	know(c, Skill::Armsmaster, 0, Rank::Normal);
 	wear(c, "sword", Slot::MainHand);
@@ -164,13 +164,6 @@ TEST_CASE("passive-skills: Armsmaster on the Stats page's attack and damage, mel
 	CHECK(melee.bonus() == plain.bonus() + 2);
 	CHECK(melee.damageMin == plain.damageMin + 2);
 	CHECK(melee.damageMax == plain.damageMax + 2);
-	wear(c, "composite_bow", Slot::Ranged);
-	know(c, Skill::Armsmaster, 0, Rank::Normal);
-	const Attack shotPlain = rangedAttack(T(), P(), c);
-	know(c, Skill::Armsmaster, 2, Rank::Master);
-	const Attack shot = rangedAttack(T(), P(), c);
-	CHECK(shot.bonus() == shotPlain.bonus() + 2);
-	CHECK(shot.damageMax == shotPlain.damageMax + 2);
 	// The fist gets nothing.
 	Character fist = darius();
 	know(fist, Skill::Armsmaster, 2, Rank::Master);
@@ -197,4 +190,47 @@ TEST_CASE("passive-skills: Armsmaster expert shortens the recovery, within the m
 	const float fist0 = recoverySeconds(T(), P(), fist, Blow::Melee);
 	know(fist, Skill::Armsmaster, 5, Rank::Expert);
 	CHECK(recoverySeconds(T(), P(), fist, Blow::Melee) == fist0);
+}
+
+TEST_CASE("armsmaster-melee: at each rank a shot gets nothing of Armsmaster, a sword all of it") {
+	for (const Rank rank : {Rank::Normal, Rank::Expert, Rank::Master, Rank::Grandmaster}) {
+		CAPTURE(static_cast<int>(rank));
+		for (const char* weapon : {"bow", "crossbow"}) {
+			CAPTURE(weapon);
+			Character c = darius();
+			wear(c, weapon, Slot::Ranged);
+			know(c, Skill::Armsmaster, 0, Rank::Normal);
+			const Attack plain = rangedAttack(T(), P(), c);
+			const float recovery = recoverySeconds(T(), P(), c, Blow::Shot);
+			REQUIRE(plain.possible);
+			know(c, Skill::Armsmaster, 5, rank);
+			const Attack shot = rangedAttack(T(), P(), c);
+			CHECK(shot.bonus() == plain.bonus());
+			CHECK(shot.damageMin == plain.damageMin);
+			CHECK(shot.damageMax == plain.damageMax);
+			CHECK(recoverySeconds(T(), P(), c, Blow::Shot) == recovery);
+		}
+		Character c = darius();
+		wear(c, "sword", Slot::MainHand);
+		know(c, Skill::Armsmaster, 0, Rank::Normal);
+		const Attack plain = meleeAttack(T(), P(), c);
+		const float recovery = recoverySeconds(T(), P(), c, Blow::Melee);
+		know(c, Skill::Armsmaster, 5, rank);
+		const Attack blow = meleeAttack(T(), P(), c);
+		CHECK(blow.bonus() > plain.bonus());
+		CHECK((blow.damageMax > plain.damageMax) == (rank >= Rank::Master));
+		CHECK((recoverySeconds(T(), P(), c, Blow::Melee) < recovery) == (rank >= Rank::Expert));
+	}
+}
+
+TEST_CASE("armsmaster-melee: the Stats page names Armsmaster on Attack and its damage, not on Shoot's") {
+	Character c = darius();
+	wear(c, "sword", Slot::MainHand);
+	wear(c, "bow", Slot::Ranged);
+	know(c, Skill::Armsmaster, 5, Rank::Grandmaster);
+	const auto says = [&c](StatRow row) { return statInfo(T(), P(), c, row).find("Armsmaster") != std::string::npos; };
+	CHECK(says(StatRow::Attack));
+	CHECK(says(StatRow::Damage));
+	CHECK_FALSE(says(StatRow::Shoot));
+	CHECK_FALSE(says(StatRow::ShootDamage));
 }

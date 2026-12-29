@@ -41,7 +41,7 @@ listed at all. The skills:
 * Magic: fire, air, water, earth (the elemental schools), spirit, mind, body (the self schools), light, dark (light
   and dark after the third promotion, by the path: [The path](party.md#the-path)).
 * Misc: alchemy, identify item, identify monster, repair, merchant, perception, disarm traps, bodybuilding (health), meditation (mana),
-  learning (experience), armsmaster (all weapons). (Foraging is a knowledge: [Alchemy](alchemy.md).)
+  learning (experience), armsmaster (all melee weapons). (Foraging is a knowledge: [Alchemy](alchemy.md).)
 
 A skill's effect comes with the plan that uses it; the table lists them all. What each skill, rank, spell, condition and
 resistance does today, who teaches it and which plan fills the gap: [skills-audit.md](../skills-audit.md).
@@ -117,7 +117,7 @@ right-click on a teacher's tile) says what each rank does.
 
 Misc skill rules (the user, 2026-12-20), MM7's with its rank factor (normal 1, expert 2, master 3, grandmaster 5;
 power = level x factor): Bodybuilding + power x the class's health gain, Meditation + power x its mana gain (maxima
-only); Learning + (9 + power) % experience; Armsmaster, any weapon: normal attack + level, expert also shorter
+only); Learning + (9 + power) % experience; Armsmaster, any melee weapon (not a bow or crossbow): normal attack + level, expert also shorter
 recovery (the level in speed points off it), master also damage + level, grandmaster attack and damage + 2 x level;
 the fist gets none; the maxima follow the skill at once, current health and mana stay; the Stats page shows all of it (plan
 [passive-skills](../plan/solved/passive-skills.feature.md)). Repair: some monsters' hits (and later spells) break

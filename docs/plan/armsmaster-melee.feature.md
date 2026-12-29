@@ -1,6 +1,6 @@
 # Armsmaster helps melee weapons only
 
-Status: draft 2026-12-29, size S, needs nothing first.
+Status: implemented 2026-12-29, waiting for the user's play-test. Was: draft 2026-12-29, size S, needs nothing first.
 
 ## Idea
 

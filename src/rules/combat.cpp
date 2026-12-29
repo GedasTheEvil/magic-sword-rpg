@@ -139,12 +139,11 @@ std::vector<DamagePart> rollEnchantmentDamage(const Tables& tables, const Charac
 
 float recoverySeconds(const Tables& tables, const PartyTables& partyTables, const Character& c, Blow blow) {
 	float base = CombatTuning::UNARMED_RECOVERY;
-	bool armed = false;
+	bool armed = false; // a melee weapon in hand: Armsmaster's (plan armsmaster-melee)
 	int rank = 0; // plan weapon-armour-ranks
 	if (blow == Blow::Shot) {
 		if (const ItemRow* bow = worn(tables, c, Slot::Ranged, ItemKind::Ranged)) {
 			base = bow->recovery;
-			armed = true;
 			rank = weaponRanks(bow->skill, c.skill(bow->skill)).speed;
 		}
 	} else if (const ItemRow* main = worn(tables, c, Slot::MainHand, ItemKind::Melee)) {

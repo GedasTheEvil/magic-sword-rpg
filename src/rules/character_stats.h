@@ -63,7 +63,7 @@ struct Attack {
 	int weapon = 0, accuracy = 0, skill = 0; // the weapon's attack bonus, the current accuracy's bonus, its skill level
 	int spells = 0; // Bless's (plan magic-normal-spells) or a potion's
 	int spellDamage = 0; // a potion's on the damage (plan alchemy-master)
-	int armsmaster = 0, armsDamage = 0; // Armsmaster's attack and damage bonus (plan passive-skills)
+	int armsmaster = 0, armsDamage = 0; // Armsmaster's attack and damage bonus, melee only (plan armsmaster-melee)
 	int rankDamage = 0; // the weapon skill's rank on the damage (weaponRanks, plan weapon-armour-ranks)
 	int rankSpeed = 0; // ...in speed points off the recovery
 	int pierce = 0; // ...the percent of the target's armour class that does not count
