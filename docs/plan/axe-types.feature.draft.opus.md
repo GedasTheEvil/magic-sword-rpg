@@ -11,6 +11,7 @@ chopping wood upwards. Halberds and poleaxes, two-handed, are axes too. Names an
 
 * The first axe is a crude, rusty one for chopping wood.
 * Halberds and poleaxes belong to the Axe skill and are two-handed.
+* No relics among the basic weapons (the user, 2026-12-29); they are in [relic-weapons](relic-weapons.feature.draft.opus.md).
 * As for every weapon: the attack bonus adds to the damage too, and each is modelled in Blender with a picture of its own.
 
 ## The axes
@@ -29,7 +30,7 @@ One-handed: damage 1d9, recovery 2 (today's axe), picture 2 x 3 cells.
 | 10 | `semigallian_axe` | Semigallian axe | a flared blade with a pierced cross, bronze rings on the haft | 550 | loot, level 5 |
 | 12 | `riders_axe` | Rider's axe | small blade, a hammer behind it, an all-steel haft | 850 | Kuzma (1), level 6 |
 | 14 | `boyars_axe` | Boyar's axe | blade and socket chased with silver beasts, dark red haft | 1400 | loot, level 6 |
-| 16 | `thunder_axe` | Thunder axe | Perkūnas' sign: a double-curved blade inlaid with golden lightning, black oak haft | 2400 | loot, level 6 |
+| 16 | `voivodes_axe` | Voivode's axe | a long slim beard, gilded, garnets on the socket, a haft banded with silver | 2400 | loot, level 6 |
 
 Two-handed: `two_handed` yes, damage 2d10, recovery 2.4, 2 cells wide, 6 to 9 high (the grid's height).
 
@@ -42,7 +43,7 @@ Two-handed: `two_handed` yes, damage 2d10, recovery 2.4, 2 cells wide, 6 to 9 hi
 | 12 | `poleaxe` | Poleaxe | small blade, toothed hammer, spike, steel langets | 780 | Kuzma (1), level 6 |
 | 15 | `order_halberd` | Order's halberd | a black cross cut through a bright blade, white and black shaft | 1250 | loot, level 6 |
 | 18 | `princes_poleaxe` | Prince's poleaxe | gilded head, engraved, velvet-wrapped shaft with a tassel | 1900 | loot, level 6 |
-| 21 | `oak_feller` | Oak-feller | a huge old double blade, runes, a haft of bog oak bound in iron | 3300 | loot, level 6 |
+| 21 | `oak_feller` | Oak-feller | a huge double blade, a haft of bog oak bound in iron | 3300 | loot, level 6 |
 
 ## Plan
 
@@ -63,7 +64,7 @@ Can be done in two steps, one-handed first; both belong to this plan.
   loot-only ones are never sold. Check that each shelf still fits (16 x 9 cells): these are 2 cells wide.
 * **Loot**: values set the treasure level. Together with the swords this evens out the melee finds at level 4 and up; how the best ones are
   weighed down is decided in sword-types, use the same.
-* **Balance**: an average blow, dice and bonus: rusty 5, thunder axe 21, felling axe 11, oak-feller 32; a little under the swords, for an axe
+* **Balance**: an average blow, dice and bonus: rusty 5, voivode's axe 21, felling axe 11, oak-feller 32; a little under the swords, for an axe
   master adds damage + L and a grandmaster pierces armour. Run `tools/fight_sim.py` with the lowest, a middle and the highest.
 * **Tests**: the two ladders (0 to 16 by 2, 0 to 21 by 3, value rising with attack, every two-handed one covering the off hand); the start
   item; an old save's `axe` loads. Tests that count on today's axe change with it (`loot_test`, `weapon_ranks_test`).

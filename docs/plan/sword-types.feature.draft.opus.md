@@ -14,6 +14,7 @@ in steps of 3.
 * The attack bonus is the main difference; every sword has its own picture.
 * The attack bonus adds to the damage too: `2d3 +0` and `2d3 +10` differ by 10 damage.
 * The names below.
+* No relics among the basic weapons (the user, 2026-12-29); they are in [relic-weapons](relic-weapons.feature.draft.opus.md).
 * Every sword is modelled in Blender and its picture rendered from the model.
 
 ## The swords
@@ -47,7 +48,7 @@ the grid is 9 high).
 | 12 | `order_greatsword` | Order's greatsword | white grip, a black cross on the pommel | 800 | Wendel (1), level 6 |
 | 15 | `flame_sword` | Flame-bladed sword | a waved blade, side lugs | 1300 | loot, level 6 |
 | 18 | `headsman_sword` | Headsman's sword | broad, square tip, short guard | 2000 | loot, level 6 |
-| 21 | `giants_sword` | Giant's sword | huge, old, runes along the fuller, fur-wrapped grip | 3500 | loot, level 6 |
+| 21 | `giants_sword` | Giant's sword | huge, a dark broad blade, fur-wrapped grip | 3500 | loot, level 6 |
 
 ## Plan
 
