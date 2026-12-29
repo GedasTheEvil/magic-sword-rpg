@@ -116,7 +116,7 @@ WalkGrid::WalkGrid(const Region& region, const std::vector<Obstacle>& decor)
 	: width(static_cast<int>(region.sizeX() / OUTDOOR_CELL)), depth(static_cast<int>(region.sizeZ() / OUTDOOR_CELL)) {
 	open.assign(static_cast<size_t>(width) * static_cast<size_t>(depth), Cell::Shut);
 	heights.assign(open.size(), 0.f);
-	const int edge = static_cast<int>(CELL_METRES / OUTDOOR_CELL); // the region's outermost cells are closed
+	const WalkLimit limit = region.walkLimit(); // closed past it, and the outermost cells inside it
 	const float steepest = BodyTuning::maxGradient() * BodyTuning::maxGradient();
 	const float deepest = region.text.water ? *region.text.water - BodyTuning::WADE_DEPTH
 											: std::numeric_limits<float>::lowest();
@@ -135,7 +135,8 @@ WalkGrid::WalkGrid(const Region& region, const std::vector<Obstacle>& decor)
 			const float east = ((ne - nw) * (1.f - z) + (se - sw) * z) / CELL_METRES;
 			const float down = (south - north) / CELL_METRES;
 			heights[index(i, j)] = h;
-			const bool inside = i >= edge && j >= edge && i < width - edge && j < depth - edge;
+			const bool inside = p.x > limit.west + CELL_METRES && p.z > limit.north + CELL_METRES &&
+								p.x < limit.east - CELL_METRES && p.z < limit.south - CELL_METRES;
 			const bool walked = h >= deepest && east * east + down * down <= steepest;
 			open[index(i, j)] = inside && walked ? Cell::Open : Cell::Shut;
 		}

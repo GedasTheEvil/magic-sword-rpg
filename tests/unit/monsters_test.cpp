@@ -276,7 +276,8 @@ void checkGridMatchesBruteForce(const std::string& dir) {
 			const PlanPoint slope = ground.gradient(x, z);
 			const float steep = std::hypot(slope.x, slope.z) - BodyTuning::maxGradient();
 			const float deep = region->text.water ? *region->text.water - h - BodyTuning::WADE_DEPTH : -1.f;
-			const bool inside = i > 1 && j > 1 && i < width - 2 && j < depth - 2;
+			constexpr int SHUT = static_cast<int>(WALK_INSET + CELL_METRES); // round the rim (plan region-borders)
+			const bool inside = i >= SHUT && j >= SHUT && i < width - SHUT && j < depth - SHUT;
 			const auto near = [&](const Obstacle& o) {
 				return o.blocks && o.pushCircle(x, z, WalkGridTuning::BODY + 0.002f).has_value();
 			};

@@ -23,7 +23,9 @@ constexpr float USE_REACH = 2.5f; // metres from the party's centre to a door's 
 constexpr float USE_CONE_DEG = 60.f; // a door within this of the way the party looks (either side)
 constexpr float DOOR_BELOW = 2.f, DOOR_ABOVE = 3.f; // outdoors: a door's height range round the ground under it
 constexpr float OUT_OF_DOOR = 2.f; // coming out of a region door: this far in front of it
-constexpr float EDGE_REACH = 0.6f; // the party at an edge: its centre this near it (the ground keeps it RADIUS off)
+constexpr float EDGE_REACH =
+	0.6f; // the party at an edge: its centre this near the walk limit (the ground keeps it RADIUS
+		  // off); all three from the limit, WALK_INSET inside the region (plan region-borders)
 constexpr float EDGE_REARM = 3.f; // after a no, the edge asks again once the party went this far from it
 constexpr float EDGE_INSET = 2.f; // over an edge: arriving this far inside the neighbour's opposite edge
 constexpr float SEARCH_STEP = 0.5f; // the arrival's search for walkable ground: rings this far apart...
@@ -98,19 +100,32 @@ tripOver(const Region& region, Side side, float x, float z, float yawDeg, const 
 // The ride a stable sells (plan coach).
 Trip coachTrip(const CoachRoute& route);
 
+// A body from an older save past the walk limit (plan region-borders), moved in to walkable ground EDGE_INSET inside
+// it: too far from the edge for it to ask at once. None for one that stands inside.
+std::optional<Body> broughtInside(const Ground& ground, const Region& region, const Body& body);
+
 // The edge with an open neighbour the party at (x, z) stands at (within EDGE_REACH; at a corner the nearer one); none
 // elsewhere.
 std::optional<Side> edgeAt(const Region& region, float x, float z, const QuestDone& done = {});
 
-// When to ask to travel (plan map-links): once when the party reaches an edge with a neighbour; after a no, again only
-// once it went EDGE_REARM from that edge (or reached another one). A new one for each map entered.
+// An edge the party just came to: one to ask about, or a closed one (no neighbour, or a locked one: they look the
+// same).
+struct EdgeMet {
+	Side side = Side::North;
+	bool open = false;
+	bool operator==(const EdgeMet&) const = default;
+};
+
+// When to ask to travel (plan map-links), or to say that the way on is closed (plan region-borders): once when the
+// party reaches an edge; after that, again only once it went EDGE_REARM from that edge (or reached another one, or the
+// edge opened meanwhile). A new one for each map entered.
 class EdgeWatch {
   public:
-	// The edge to ask about now; none most frames.
-	std::optional<Side> update(const Region& region, float x, float z, const QuestDone& done = {});
+	// The edge come to now; none most frames.
+	std::optional<EdgeMet> update(const Region& region, float x, float z, const QuestDone& done = {});
 
   private:
-	std::optional<Side> asked_;
+	std::optional<EdgeMet> met_;
 };
 
 // Where the party arrives, before it is moved to walkable ground.

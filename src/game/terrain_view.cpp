@@ -7,6 +7,7 @@
 #include "../render/gl/matrix_stack.h"
 #include "../render/lighting.h"
 #include "../render/shadow_maps.h"
+#include "../world/borderland.h"
 #include <algorithm>
 #include <bit>
 #include <cmath>
@@ -24,28 +25,25 @@ struct Weights {
 	std::array<float, SURFACE_KINDS> w{};
 };
 
-// A corner's share of each surface among the (up to four) cells round it.
-Weights cornerWeights(const Region& region, int i, int j) {
+// A point's share of each surface: a cell's middle is its own, a corner takes those of the four cells round it.
+Weights weightsAt(const BorderGround& ground, const GroundPatch::Point& p) {
 	Weights out;
-	int cells = 0;
-	for (int dj = -1; dj <= 0; dj++)
-		for (int di = -1; di <= 0; di++) {
-			const int ci = i + di, cj = j + dj;
-			if (ci < 0 || cj < 0 || ci >= region.width || cj >= region.depth)
-				continue;
-			out.w[static_cast<size_t>(region.surface(ci, cj))] += 1.f;
-			cells++;
-		}
-	for (float& w : out.w)
-		w /= static_cast<float>(std::max(cells, 1));
+	if (p.middle) {
+		out.w[static_cast<size_t>(ground.surfaceAt(p.x, p.z))] = 1.f;
+		return out;
+	}
+	constexpr float HALF = CELL_METRES / 2.f;
+	for (const float dz : {-HALF, HALF})
+		for (const float dx : {-HALF, HALF})
+			out.w[static_cast<size_t>(ground.surfaceAt(p.x + dx, p.z + dz))] += 0.25f;
 	return out;
 }
 
-void pushVertex(std::vector<float>& v, const Region& region, float x, float z) {
-	const float y = region.heightAt(x, z);
+void pushVertex(std::vector<float>& v, const BorderGround& ground, float x, float z) {
+	const float y = ground.heightAt(x, z);
 	const float e = CELL_METRES * 0.5f;
-	const float dx = (region.heightAt(x + e, z) - region.heightAt(x - e, z)) / (2.f * e);
-	const float dz = (region.heightAt(x, z + e) - region.heightAt(x, z - e)) / (2.f * e);
+	const float dx = (ground.heightAt(x + e, z) - ground.heightAt(x - e, z)) / (2.f * e);
+	const float dz = (ground.heightAt(x, z + e) - ground.heightAt(x, z - e)) / (2.f * e);
 	const float len = std::sqrt(dx * dx + 1.f + dz * dz);
 	// u east, v north (the textures' top is north): the normal map's frame (lighting.cpp, mappedNormal).
 	v.insert(
@@ -87,43 +85,23 @@ void TerrainView::build(const Region& region) {
 	waterHeight = region.text.water.value_or(0.f);
 	sizeX = region.sizeX();
 	sizeZ = region.sizeZ();
-	for (int cj = 0; cj * CHUNK_CELLS < region.depth; cj++)
-		for (int ci = 0; ci * CHUNK_CELLS < region.width; ci++)
-			buildChunk(region, ci, cj);
+	const BorderGround ground(region);
+	for (const GroundPatch& patch : groundPatches(region, CHUNK_CELLS))
+		buildChunk(ground, patch);
 }
 
-void TerrainView::buildChunk(const Region& region, int ci, int cj) {
-	const int i0 = ci * CHUNK_CELLS, j0 = cj * CHUNK_CELLS;
-	const int cw = std::min(CHUNK_CELLS, region.width - i0), cd = std::min(CHUNK_CELLS, region.depth - j0);
-	// The corners (cw + 1) x (cd + 1), then the cells' centres cw x cd.
-	auto corner = [&](int a, int b) { return static_cast<std::uint32_t>(b * (cw + 1) + a); };
-	auto centre = [&](int a, int b) { return static_cast<std::uint32_t>((cw + 1) * (cd + 1) + b * cw + a); };
+void TerrainView::buildChunk(const BorderGround& ground, const GroundPatch& patch) {
 	std::vector<float> vertices;
 	std::vector<Weights> weights;
-	for (int b = 0; b <= cd; b++)
-		for (int a = 0; a <= cw; a++) {
-			pushVertex(
-				vertices,
-				region,
-				static_cast<float>(i0 + a) * CELL_METRES,
-				static_cast<float>(j0 + b) * CELL_METRES
-			);
-			weights.push_back(cornerWeights(region, i0 + a, j0 + b));
-		}
-	for (int b = 0; b < cd; b++)
-		for (int a = 0; a < cw; a++) {
-			pushVertex(
-				vertices,
-				region,
-				(static_cast<float>(i0 + a) + 0.5f) * CELL_METRES,
-				(static_cast<float>(j0 + b) + 0.5f) * CELL_METRES
-			);
-			Weights own;
-			own.w[static_cast<size_t>(region.surface(i0 + a, j0 + b))] = 1.f;
-			weights.push_back(own);
-		}
+	vertices.reserve(patch.points.size() * FLOATS);
+	weights.reserve(patch.points.size());
+	for (const GroundPatch::Point& p : patch.points) {
+		pushVertex(vertices, ground, p.x, p.z);
+		weights.push_back(weightsAt(ground, p));
+	}
 
 	Chunk chunk;
+	chunk.casts = patch.fine;
 	std::array<float, 3> low = {vertices[0], vertices[1], vertices[2]}, high = low;
 	for (size_t v = 0; v < vertices.size(); v += FLOATS)
 		for (size_t a = 0; a < 3; a++) {
@@ -144,22 +122,15 @@ void TerrainView::buildChunk(const Region& region, int ci, int cj) {
 
 	// Per kind: the opaque triangles (the first kind they have) and the blended ones (a later kind they have).
 	std::array<std::vector<std::uint32_t>, SURFACE_KINDS> opaque, blended;
-	for (int b = 0; b < cd; b++)
-		for (int a = 0; a < cw; a++) {
-			const std::array<std::uint32_t, 4> ring =
-				{corner(a, b), corner(a + 1, b), corner(a + 1, b + 1), corner(a, b + 1)};
-			const std::uint32_t mid = centre(a, b);
-			for (size_t t = 0; t < 4; t++) {
-				const std::array<std::uint32_t, 3> tri = {ring[t], mid, ring[(t + 1) % 4]}; // anticlockwise from above
-				bool first = true;
-				for (size_t k = 0; k < SURFACE_KINDS; k++) {
-					if (weights[tri[0]].w[k] <= 0.f && weights[tri[1]].w[k] <= 0.f && weights[tri[2]].w[k] <= 0.f)
-						continue;
-					(first ? opaque : blended)[k].insert((first ? opaque : blended)[k].end(), tri.begin(), tri.end());
-					first = false;
-				}
-			}
+	for (const std::array<std::uint32_t, 3>& tri : patch.triangles) {
+		bool first = true;
+		for (size_t k = 0; k < SURFACE_KINDS; k++) {
+			if (weights[tri[0]].w[k] <= 0.f && weights[tri[1]].w[k] <= 0.f && weights[tri[2]].w[k] <= 0.f)
+				continue;
+			(first ? opaque : blended)[k].insert((first ? opaque : blended)[k].end(), tri.begin(), tri.end());
+			first = false;
 		}
+	}
 
 	for (size_t k = 0; k < SURFACE_KINDS; k++) {
 		Pass& pass = chunk.passes[k];
@@ -215,12 +186,18 @@ void TerrainView::draw() {
 	if (!Lighting::use(style, gProj.top(), gMv.top()))
 		return;
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	std::vector<const Chunk*> seen; // the chunks with something in the view (plan region-borders)
+	for (const Chunk& c : chunks) {
+		const Vec4 eye = gMv.top() * Vec4{c.centre[0], c.centre[1], c.centre[2], 1.f};
+		if (!besideView(gProj.top(), eye, c.radius))
+			seen.push_back(&c);
+	}
 	for (size_t k = 0; k < SURFACE_KINDS; k++) {
 		textures[k].Bind();
 		Lighting::setNormalMap(static_cast<unsigned>(normals[k].ID()));
 		Lighting::use(style, gProj.top(), gMv.top()); // the normal map's toggle into the program
-		for (const Chunk& c : chunks) {
-			const Pass& p = c.passes[k];
+		for (const Chunk* c : seen) {
+			const Pass& p = c->passes[k];
 			if (p.vao == 0)
 				continue;
 			glBindVertexArray(p.vao);
@@ -250,7 +227,7 @@ void TerrainView::draw() {
 
 void TerrainView::castShadows(float x, float z, float range) const {
 	for (const Chunk& c : chunks) {
-		if (std::hypot(c.centre[0] - x, c.centre[2] - z) > range + c.radius)
+		if (!c.casts || std::hypot(c.centre[0] - x, c.centre[2] - z) > range + c.radius)
 			continue;
 		for (const Pass& p : c.passes) // each triangle once: the opaque ones of the first kind it has
 			if (p.vao != 0 && p.opaque > 0) {
@@ -272,7 +249,7 @@ void TerrainView::castShadows(float x, float z, float range) const {
 void TerrainView::drawWater() {
 	if (!water)
 		return;
-	constexpr float MARGIN = 2.f; // past the region's edge, under the far ground there
+	constexpr float MARGIN = Borderland::SKIRT; // as far as the ground
 	Batch& batch = Lighting::batch();
 	batch.style.kind = DefaultShader::Kind::Texture;
 	white.Bind();

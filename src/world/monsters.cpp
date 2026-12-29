@@ -17,7 +17,7 @@ using namespace MonsterTuning;
 
 constexpr float GOLDEN_ANGLE = 2.39996f;
 constexpr float MAX_SECONDS = 0.1f;
-constexpr float EDGE = 2.f; // metres a monster keeps from the region's edge
+constexpr float EDGE = 2.f; // metres a monster keeps from the region's walk limit
 constexpr float LOS_STEP = 1.f; // metres between the samples of a line of sight
 constexpr float INDOOR_LOS_STEP = 0.25f; // indoors (plan bat-cave): finer, a corner's wall is thin
 constexpr float WAY_REACHED = 0.5f; // metres from a point of its way it goes on to the next
@@ -144,8 +144,7 @@ float MonsterGround::waterOver(float ground) const {
 void MonsterGround::keepIn(float& x, float& z) const {
 	if (region_ == nullptr)
 		return;
-	x = std::clamp(x, EDGE, region_->sizeX() - EDGE);
-	z = std::clamp(z, EDGE, region_->sizeZ() - EDGE);
+	region_->walkLimit().keepIn(x, z, EDGE);
 }
 
 // --- Monsters ---

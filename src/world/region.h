@@ -24,6 +24,16 @@
 constexpr float CELL_METRES = 2.f;
 constexpr int MAX_REGION_CELLS = 256; // a side, design.md
 
+// The walk limit (plan region-borders): the party, the monsters and the walkers keep this far inside the region on all
+// four sides; the strip past it is scenery, drawn on into the borderland (borderland.h).
+constexpr float WALK_INSET = 8.f;
+struct WalkLimit {
+	float west = 0.f, north = 0.f, east = 0.f, south = 0.f;
+	[[nodiscard]] bool contains(float x, float z) const { return x >= west && z >= north && x <= east && z <= south; }
+	// (x, z) moved to the nearest point `margin` inside the limit.
+	void keepIn(float& x, float& z, float margin) const;
+};
+
 // The four edges, as `edge SIDE ...` names them; north is z = 0.
 enum class Side : std::uint8_t { North, East, South, West };
 constexpr std::array<const char*, 4> SIDE_NAMES = {"north", "east", "south", "west"};
@@ -171,6 +181,8 @@ struct Region {
 	[[nodiscard]] float sizeX() const { return static_cast<float>(width) * CELL_METRES; }
 	[[nodiscard]] float sizeZ() const { return static_cast<float>(depth) * CELL_METRES; }
 	[[nodiscard]] bool contains(float x, float z) const { return x >= 0.f && z >= 0.f && x <= sizeX() && z <= sizeZ(); }
+	// Where the party may walk (a region too small for WALK_INSET, a test's: the middle half).
+	[[nodiscard]] WalkLimit walkLimit() const;
 	// Sample (i, j), clamped to the grid.
 	[[nodiscard]] float height(int i, int j) const;
 	[[nodiscard]] SurfaceKind surface(int i, int j) const;

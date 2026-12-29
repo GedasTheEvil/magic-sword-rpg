@@ -81,7 +81,7 @@ leaves at any hour.
 **Locked ways** (the user, 2026-12-22; plan [travel-locks](../plan/solved/travel-locks.feature.md)): travel that is not
 granted yet is not offered. An edge (`edge SIDE REGION DAYS needs QUEST`) or a coach route (`REGION STABLE DAYS GOLD
 WEEKDAYS needs QUEST`) names the quest that opens it: until that quest is done there is no prompt, no name on the map, no tile
-and no message, as if there were no neighbour. Opened, it stays open (the quests done are saved). First use: the way to
+and no hint, as if there were no neighbour: at either the party only says "We don't want to go there." (Link details). Opened, it stays open (the quests done are saved). First use: the way to
 Vilkakalnis, the party's own land (`steward_roof`): Pagirys' east edge. Behind `needs`, an edge can ask for company
 (plan fort-steward): `with NPC` following and `carrying ITEM` in the packs, `until QUEST` is done; else that person (or
 the message line, when they are not there) says what is missing, and nobody leaves.
@@ -94,9 +94,12 @@ stands 2 m in front of the door that way, looking that way. Indoors on a sector'
 `door SECTOR EDGE map NAME entrance ID` (another indoor map), and `exit SECTOR EDGE map REGION [entrance ID]` back out,
 to the region's door that leads to this map (to that entrance, if named; else the first). A door is used within 2.5 m
 of it (a wall door from its sector's side and floor), within 60 degrees of the way the party looks; its name shows on
-the message line when it comes in reach. Walking to within 0.6 m of an edge with a neighbour asks once; after a no it
-asks again once the party went 3 m from it. Yes arrives 2 m inside the neighbour's opposite edge, as far along it,
-looking the same way. Every arrival moves to the nearest walkable ground (a footing, no wall or box, no water deeper
+the message line when it comes in reach. The party's ground ends at the walk limit, 8 m inside the region on all four
+sides (plan region-borders); the strip past it and the borderland beyond are only seen. Walking to within 0.6 m of the
+limit at an edge with a neighbour asks once; after a no it asks again once the party went 3 m from it. At an edge
+without one, or a locked one, the message line says "We don't want to go there.", as often (the user, 2026-12-29: the
+same words for both, no hint why). Yes arrives 2 m inside the neighbour's opposite limit, as far along it, looking the
+same way. Every arrival moves to the nearest walkable ground (a footing, no wall or box, no water deeper
 than it wades). The travel days pass on the clock ([Time](time.md)); on foot they eat food. The building screen shows the building's people ([People](people.md)).
 A `walker ID X Z [radius R] [path X,Z;X,Z...] [yaw D] [practice X,Z]` line places a villager in a region's street (plan village-walkers;
 `yaw`: the way one that only stands looks, plan leitis-guards):

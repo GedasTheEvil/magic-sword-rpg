@@ -371,6 +371,9 @@ Play(const Session& s, GameState& game, std::unique_ptr<World> world, int& statu
 			return GameEnd::Quit;
 		}
 	}
+	if (const auto* outdoors = std::get_if<Outdoors>(world.get())) // an older save (plan region-borders)
+		if (const std::optional<Body> inside = broughtInside(*outdoors->ground, outdoors->region, game.cam.body))
+			game.cam.body = *inside;
 	Logger::info("party", partyDump(partyTables, game.party));
 
 	// The loading screen (plan loading-screen): up from the creation screen's end to the last step below. Steps: the

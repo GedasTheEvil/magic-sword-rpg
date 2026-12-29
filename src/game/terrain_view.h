@@ -4,12 +4,15 @@
 #include <array>
 #include <vector>
 #include "../render/textures.h"
+#include "../world/borderland.h"
 #include "../world/region.h"
 
-// The ground of an outdoor region drawn (plan map-outdoor): a mesh per chunk of CHUNK_CELLS x CHUNK_CELLS cells, built
-// once at load. Each cell is four triangles round its centre: the centre is its own surface, a corner the share of
-// each surface among the cells round it, so two surfaces blend from one cell's centre to the next. A surface's
-// texture (media/textures/terrain/<kind>.png) with its normal map (<kind>_n.png) covers TILE_METRES of ground.
+// The ground of an outdoor region drawn (plan map-outdoor), and the borderland round it (borderland.h, plan
+// region-borders): a mesh per chunk of CHUNK_CELLS x CHUNK_CELLS cells, built once at load; the chunks beside the view
+// are not drawn. Each cell is four triangles round its centre (more beside smaller cells): the centre is its own
+// surface, a corner the share of each surface among the cells round it, so two surfaces blend from one cell's centre to
+// the next. A surface's texture (media/textures/terrain/<kind>.png) with its normal map (<kind>_n.png) covers
+// TILE_METRES of ground.
 //
 // The blend, a pass per surface kind in SurfaceKind's order: a triangle is drawn opaque by the first kind it has, then
 // each later kind over it with the vertex alpha w / (the weights of the kinds up to it); a vertex ends at each kind's
@@ -43,6 +46,7 @@ class TerrainView {
 		std::array<Pass, SURFACE_KINDS> passes{};
 		std::array<float, 3> centre{}; // its bounding sphere, world space
 		float radius = 0.f;
+		bool casts = true; // shadows: not the borderland's far cells
 	};
 	std::vector<Chunk> chunks;
 	std::array<Texture, SURFACE_KINDS> textures;
@@ -50,7 +54,7 @@ class TerrainView {
 	Texture white;
 	bool water = false;
 	float waterHeight = 0.f, sizeX = 0.f, sizeZ = 0.f;
-	void buildChunk(const Region& region, int ci, int cj);
+	void buildChunk(const BorderGround& ground, const GroundPatch& patch);
 };
 
 #endif

@@ -79,7 +79,7 @@ class OutdoorGround final : public Ground {
 	// ground lies deeper. The party's own ground alone: the monsters and the map checker keep the shore.
 	explicit OutdoorGround(const Region& region, bool waterWalk = false) : region(region), waterWalk(waterWalk) {}
 	[[nodiscard]] std::optional<Footing> footing(float x, float z, float feet, float reach) const override;
-	void pushOut(float& x, float& z, float feet, float reach) const override; // the region's edges
+	void pushOut(float& x, float& z, float feet, float reach) const override; // the region's walk limit
 	[[nodiscard]] std::optional<PlanPoint> slideAgainst(float x, float z) const override;
 	// The ground's rise a metre east and south at (x, z).
 	[[nodiscard]] PlanPoint gradient(float x, float z) const;

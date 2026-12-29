@@ -15,7 +15,7 @@ using namespace WalkerTuning;
 namespace {
 
 constexpr float MAX_SECONDS = 0.1f;
-constexpr float EDGE = 2.f; // metres a walker keeps from the region's edge
+constexpr float EDGE = 2.f; // metres a walker keeps from the region's walk limit
 constexpr float STUCK_SHARE = 0.1f; // a step shorter than this share of the one it wanted: it pushes at something
 constexpr float DEG = std::numbers::pi_v<float> / 180.f;
 
@@ -322,8 +322,9 @@ void Walkers::update(const Region& region, const Ground& ground, const PartySpot
 			w.timer = PAUSE;
 			w.route.clear();
 		}
-		w.x = std::clamp(body.x, EDGE, region.sizeX() - EDGE);
-		w.z = std::clamp(body.z, EDGE, region.sizeZ() - EDGE);
+		w.x = body.x;
+		w.z = body.z;
+		region.walkLimit().keepIn(w.x, w.z, EDGE);
 		w.y = body.feet;
 	}
 }

@@ -21,6 +21,8 @@
 namespace {
 
 // A flat 64 x 64 m region (32 cells a side) at height h; water below it where `pool` says.
+constexpr float IN = WALK_INSET; // the edges are met there (plan region-borders)
+
 Region flatRegion(const std::string& lines = "", float h = 1.f) {
 	Region r;
 	MapErrors errors("r");
@@ -173,8 +175,8 @@ TEST_CASE("links: arrivals at an edge, out of a door, at an entrance") {
 	edge.yawDeg = 5.f;
 	const std::optional<ArrivalSpot> e = arrivalIn(region, edge, error);
 	REQUIRE(e);
-	CHECK(e->x == doctest::Approx(64.f - Links::EDGE_INSET));
-	CHECK(e->z == doctest::Approx(64.f - Links::EDGE_INSET));
+	CHECK(e->x == doctest::Approx(64.f - IN - Links::EDGE_INSET));
+	CHECK(e->z == doctest::Approx(64.f - IN - Links::EDGE_INSET));
 	CHECK(e->yawDeg == doctest::Approx(5.f));
 	CHECK(e->feet == doctest::Approx(1.f));
 
@@ -235,13 +237,13 @@ TEST_CASE("links: the travel prompt asks once at an edge, again after leaving it
 	const Region region = flatRegion("edge north up 1\nedge east right 1\n");
 	EdgeWatch watch;
 	CHECK(!watch.update(region, 30.f, 30.f));
-	CHECK(watch.update(region, 30.f, 0.4f) == Side::North);
-	CHECK(!watch.update(region, 31.f, 0.4f)); // still there after a no
-	CHECK(!watch.update(region, 31.f, 2.f)); // not far enough away
-	CHECK(!watch.update(region, 31.f, 4.f)); // away: asks again next time
-	CHECK(watch.update(region, 31.f, 0.5f) == Side::North);
-	CHECK(watch.update(region, 63.6f, 0.5f) == Side::East); // the corner: the nearer edge
-	CHECK(!edgeAt(region, 0.4f, 30.f)); // west: no neighbour
+	CHECK(watch.update(region, 30.f, IN + 0.4f) == EdgeMet{Side::North, true});
+	CHECK(!watch.update(region, 31.f, IN + 0.4f)); // still there after a no
+	CHECK(!watch.update(region, 31.f, IN + 2.f)); // not far enough away
+	CHECK(!watch.update(region, 31.f, IN + 4.f)); // away: asks again next time
+	CHECK(watch.update(region, 31.f, IN + 0.5f) == EdgeMet{Side::North, true});
+	CHECK(watch.update(region, 63.6f - IN, IN + 0.5f) == EdgeMet{Side::East, true}); // the corner: the nearer edge
+	CHECK(!edgeAt(region, IN + 0.4f, 30.f)); // west: no neighbour
 }
 
 TEST_CASE("travel-locks: a locked edge asks nothing and goes nowhere until its quest is done") {
@@ -250,14 +252,16 @@ TEST_CASE("travel-locks: a locked edge asks nothing and goes nowhere until its q
 	const QuestDone granted = [](const std::string& quest) { return quest == "grant"; };
 	CHECK(region.text.edges[0].needs == "grant");
 	EdgeWatch watch;
-	CHECK(!watch.update(region, 30.f, 0.4f)); // nobody to ask: locked
-	CHECK(!watch.update(region, 30.f, 0.4f, none));
-	CHECK(!edgeAt(region, 30.f, 0.4f, none));
+	CHECK(watch.update(region, 30.f, IN + 0.4f) == EdgeMet{Side::North, false}); // nobody to ask: locked
+	CHECK(!watch.update(region, 30.f, IN + 0.4f, none));
+	CHECK(!edgeAt(region, 30.f, IN + 0.4f, none));
 	CHECK(!tripOver(region, Side::North, 30.f, 0.4f, 0.f, none));
-	CHECK(edgeAt(region, 63.6f, 0.5f, none) == Side::East); // the corner: the open one, though the locked is nearer
+	CHECK(
+		edgeAt(region, 63.6f - IN, IN + 0.5f, none) == Side::East
+	); // the corner: the open one, though the locked is nearer
 	CHECK(tripOver(region, Side::East, 63.6f, 30.f, 0.f, none)); // an edge with no `needs` is open to all
 
-	CHECK(watch.update(region, 30.f, 0.4f, granted) == Side::North); // standing there as it opens
+	CHECK(watch.update(region, 30.f, IN + 0.4f, granted) == EdgeMet{Side::North, true}); // standing there as it opens
 	const std::optional<Trip> trip = tripOver(region, Side::North, 30.f, 0.4f, 0.f, granted);
 	REQUIRE(trip);
 	CHECK(trip->map == "up");

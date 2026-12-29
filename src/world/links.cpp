@@ -55,18 +55,35 @@ Side opposite(Side side) {
 }
 
 // The party's centre from the region's edge `side`.
+// Metres to the walk limit on that side.
 float distanceTo(const Region& region, Side side, float x, float z) {
+	const WalkLimit limit = region.walkLimit();
 	switch (side) {
 	case Side::North:
-		return z;
+		return z - limit.north;
 	case Side::South:
-		return region.sizeZ() - z;
+		return limit.south - z;
 	case Side::West:
-		return x;
+		return x - limit.west;
 	case Side::East:
-		return region.sizeX() - x;
+		return limit.east - x;
 	}
 	return 0.f;
+}
+
+// The nearest side within EDGE_REACH that `counts`.
+template <typename Counts> std::optional<Side> sideAt(const Region& region, float x, float z, const Counts& counts) {
+	std::optional<Side> at;
+	float nearest = EDGE_REACH;
+	for (size_t s = 0; s < SIDE_NAMES.size(); s++) {
+		const auto side = static_cast<Side>(s);
+		const float d = distanceTo(region, side, x, z);
+		if (d <= nearest && counts(region.text.edges[s])) {
+			at = side;
+			nearest = d;
+		}
+	}
+	return at;
 }
 
 } // namespace
@@ -215,33 +232,34 @@ Trip coachTrip(const CoachRoute& route) {
 }
 
 std::optional<Side> edgeAt(const Region& region, float x, float z, const QuestDone& done) {
-	std::optional<Side> at;
-	float nearest = EDGE_REACH;
-	for (size_t s = 0; s < region.text.edges.size(); s++) {
-		const auto side = static_cast<Side>(s);
-		const float d = distanceTo(region, side, x, z);
-		const RegionEdge& edge = region.text.edges[s];
-		if (!edge.region.empty() && d <= nearest && wayOpen(edge.needs, done)) {
-			at = side;
-			nearest = d;
-		}
-	}
+	return sideAt(region, x, z, [&](const RegionEdge& e) { return !e.region.empty() && wayOpen(e.needs, done); });
+}
+
+std::optional<EdgeMet> EdgeWatch::update(const Region& region, float x, float z, const QuestDone& done) {
+	std::optional<EdgeMet> at;
+	if (const std::optional<Side> open = edgeAt(region, x, z, done))
+		at = {*open, true};
+	else if (const std::optional<Side> closed = sideAt(region, x, z, [](const RegionEdge&) { return true; }))
+		at = {*closed, false};
+	if (met_ && distanceTo(region, met_->side, x, z) >= EDGE_REARM)
+		met_.reset();
+	// In a corner a closed edge does not make the open one beside it ask again.
+	if (!at || at == met_ || (met_ && met_->open && !at->open))
+		return std::nullopt;
+	met_ = at;
 	return at;
 }
 
-std::optional<Side> EdgeWatch::update(const Region& region, float x, float z, const QuestDone& done) {
-	const std::optional<Side> at = edgeAt(region, x, z, done);
-	if (asked_) {
-		if (at && *at != *asked_) {
-			asked_ = at;
-			return at;
-		}
-		if (distanceTo(region, *asked_, x, z) < EDGE_REARM)
-			return std::nullopt;
-		asked_.reset();
-	}
-	asked_ = at;
-	return at;
+std::optional<Body> broughtInside(const Ground& ground, const Region& region, const Body& body) {
+	const WalkLimit limit = region.walkLimit();
+	if (limit.contains(body.x, body.z))
+		return std::nullopt;
+	Body moved;
+	moved.x = body.x;
+	moved.z = body.z;
+	limit.keepIn(moved.x, moved.z, EDGE_INSET);
+	moved.feet = region.heightAt(moved.x, moved.z);
+	return standNear(ground, &region, moved.x, moved.z, moved.feet).value_or(moved);
 }
 
 Trip wakeTrip(const MapHeader& header, const std::string& here) {
@@ -251,23 +269,23 @@ Trip wakeTrip(const MapHeader& header, const std::string& here) {
 std::optional<ArrivalSpot> arrivalIn(const Region& region, const Trip& trip, std::string& error) {
 	ArrivalSpot spot;
 	if (trip.side) {
-		const float sx = region.sizeX(), sz = region.sizeZ();
-		const bool northSouth = *trip.side == Side::North || *trip.side == Side::South;
-		const float along = std::clamp(trip.along, EDGE_INSET, (northSouth ? sx : sz) - EDGE_INSET);
+		const WalkLimit limit = region.walkLimit();
+		spot = {trip.along, trip.along};
 		switch (*trip.side) {
 		case Side::North:
-			spot = {along, EDGE_INSET};
+			spot.z = limit.north;
 			break;
 		case Side::South:
-			spot = {along, sz - EDGE_INSET};
+			spot.z = limit.south;
 			break;
 		case Side::West:
-			spot = {EDGE_INSET, along};
+			spot.x = limit.west;
 			break;
 		case Side::East:
-			spot = {sx - EDGE_INSET, along};
+			spot.x = limit.east;
 			break;
 		}
+		limit.keepIn(spot.x, spot.z, EDGE_INSET);
 		spot.yawDeg = trip.yawDeg;
 	} else if (!trip.fromMap.empty() || trip.byCoach()) {
 		const auto door = std::ranges::find_if(region.text.doors, [&](const RegionDoor& d) {

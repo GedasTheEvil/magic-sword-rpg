@@ -104,6 +104,7 @@ void FightState::restore(size_t i) {
 	m.x = dead->second.x;
 	m.y = dead->second.y;
 	m.z = dead->second.z;
+	world_.keepIn(m.x, m.z); // an older save's past the walk limit (plan region-borders)
 	m.yawDeg = dead->second.yawDeg;
 	gone_[i] = dead->second.looted;
 	carried_[i] = {dead->second.item, dead->second.emptied};

@@ -14,6 +14,7 @@
 #include "../render/sky.h"
 #include "../render/textures.h"
 #include "../rules/quests.h"
+#include "../world/borderland.h"
 #include "../world/decor_row.h"
 #include "../world/item_row.h"
 #include "../world/monster_row.h"
@@ -803,6 +804,14 @@ Scene ShowWorld(
 		scene.plants.push_back(s != nullptr ? scene.standing.size() : NO_PLANT);
 		if (s != nullptr)
 			scene.standing.push_back({s, f.x, f.y, f.z, f.yawDeg});
+	}
+	if (outdoors != nullptr) { // plan region-borders: only drawn, no boxes and no names
+		const BorderGround ground(outdoors->region);
+		for (const PlacedDecor& d : borderTrees(outdoors->region)) {
+			const DecorRow& row = *tables.decorRow(d.id); // the loader checked the id
+			if (Shared* s = loadShared(models, "decor", row.model, row.texture, errors))
+				scene.standing.push_back({s, d.x, ground.heightAt(d.x, d.z), d.z, d.yawDeg});
+		}
 	}
 	return scene;
 }

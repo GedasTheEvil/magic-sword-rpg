@@ -106,7 +106,9 @@ void followFloor(const Ground& ground, Body& body, float seconds, MoveEvents& ev
 } // namespace
 
 std::optional<Footing> OutdoorGround::footing(float x, float z, float feet, float reach) const {
-	if (x < RADIUS - EPS || z < RADIUS - EPS || x > region.sizeX() - RADIUS + EPS || z > region.sizeZ() - RADIUS + EPS)
+	const WalkLimit limit = region.walkLimit(); // plan region-borders
+	constexpr float NEAR = RADIUS - EPS;
+	if (x < limit.west + NEAR || z < limit.north + NEAR || x > limit.east - NEAR || z > limit.south - NEAR)
 		return std::nullopt;
 	const float floor = region.heightAt(x, z);
 	if (waterWalk && region.text.water && *region.text.water - WATER_SINK > floor) { // plan water-walk
@@ -127,8 +129,7 @@ std::optional<Footing> OutdoorGround::footing(float x, float z, float feet, floa
 }
 
 void OutdoorGround::pushOut(float& x, float& z, float /*feet*/, float /*reach*/) const {
-	x = std::clamp(x, RADIUS, region.sizeX() - RADIUS);
-	z = std::clamp(z, RADIUS, region.sizeZ() - RADIUS);
+	region.walkLimit().keepIn(x, z, RADIUS);
 }
 
 PlanPoint OutdoorGround::gradient(float x, float z) const {

@@ -521,11 +521,44 @@ void checkCreatures(const Region& region, const std::vector<Obstacle>& obstacles
 			errors.add(m.line, "monster " + m.id + " at " + at(m.x, m.z) + " stands in a wall");
 }
 
+// Plan region-borders: past the walk limit is scenery (decor, a river's sound), nothing the party deals with.
+void checkWalkLimit(const Region& region, MapErrors& errors) {
+	const WalkLimit limit = region.walkLimit();
+	const auto check = [&](float x, float z, int line, const std::string& what) {
+		if (!limit.contains(x, z))
+			errors.add(
+				line,
+				what + " at " + at(x, z) + " is past the walk limit, " + std::to_string(static_cast<int>(WALK_INSET)) +
+					" m inside the region's edge"
+			);
+	};
+	const RegionText& text = region.text;
+	if (text.start)
+		check(text.start->x, text.start->z, text.start->line, "the start");
+	for (const RegionDoor& d : text.doors)
+		check(d.x, d.z, d.line, "the door");
+	for (const PlacedChest& c : text.chests)
+		check(c.x, c.z, c.line, "chest " + c.id);
+	for (const LyingItem& i : text.items)
+		check(i.x, i.z, i.line, "item " + i.item);
+	for (const PlacedMonster& m : text.monsters)
+		check(m.x, m.z, m.line, "monster " + m.id);
+	for (const PlacedWalker& w : text.walkers) {
+		check(w.x, w.z, w.line, "walker " + w.id);
+		for (const auto& [x, z] : w.path)
+			check(x, z, w.line, "walker " + w.id + "'s point");
+	}
+	for (const PlacedForage& f : text.forage)
+		for (const auto& [x, z] : forageSpread(f))
+			check(x, z, f.line, "forage " + f.item);
+}
+
 MapReport checkRegionMap(const CheckedMap& map, const Region& region, const FindMap& find) {
 	MapReport report;
 	const std::string name = mapName(map.dir);
 	MapErrors errors(map.dir + "/region.map");
 	checkRegionLinks(region, name, find, errors);
+	checkWalkLimit(region, errors);
 
 	const OutdoorGround base(region);
 	Reach reach(map.obstacles, OUTDOOR_GRID, false);
@@ -562,14 +595,17 @@ MapReport checkRegionMap(const CheckedMap& map, const Region& region, const Find
 		if (edge.region.empty())
 			continue;
 		const auto side = static_cast<Side>(s);
-		const float length = side == Side::North || side == Side::South ? region.sizeX() : region.sizeZ();
+		const bool northSouth = side == Side::North || side == Side::South;
+		const WalkLimit limit = region.walkLimit();
+		const float from = (northSouth ? limit.west : limit.north) + Links::EDGE_INSET;
+		const float length = (northSouth ? limit.east : limit.south) - Links::EDGE_INSET - from;
 		int bad = 0, tried = 0;
 		std::string first;
-		const auto samples = static_cast<int>((length - 2.f * Links::EDGE_INSET) / EDGE_SAMPLE) + 1;
+		const auto samples = static_cast<int>(length / EDGE_SAMPLE) + 1;
 		for (int k = 0; k < samples; k++) {
 			Trip trip;
 			trip.side = side;
-			trip.along = Links::EDGE_INSET + static_cast<float>(k) * EDGE_SAMPLE;
+			trip.along = from + static_cast<float>(k) * EDGE_SAMPLE;
 			std::string error;
 			const std::optional<ArrivalSpot> spot = arrivalIn(region, trip, error);
 			if (!spot)

@@ -15,5 +15,5 @@ hold W 2s
 wait 2
 expect screen == game
 expect map == pagirys
-expect x > 510
+expect x > 503
 shot missing

@@ -213,7 +213,8 @@ stopped or drops. Movers start at FROM; one is free once its trigger is in reach
 `step` on its floor, a switch naming it): a door then stands open, a lift at either end (the party rides it). A key
 counts as carried, so a key behind its own door is not found: no shipped map locks a door with one, the check comes with
 the first that does. Errors: a door, exit, switch, mover's trigger, chest, lying item or monster (within 3 m) out of reach; an arrival
-with no walkable ground within 2 m; a link to a map that is not there, an entrance it lacks, or with no way back (a
+with no walkable ground within 2 m; a door, chest, item, monster, walker, forage spot or start past the walk limit
+(8 m inside the edge, plan region-borders); a link to a map that is not there, an entrance it lacks, or with no way back (a
 region door and the map's exit to it, two indoor maps' doors, two regions' opposite edges); a place reached with no
 way back to a way out (an exit, a map door, an edge with a neighbour, the region's start), once per such area, at the
 one-way drop, slope, jump or arrival into it. Warning: more lights than the game draws (16) reaching one place. Notes

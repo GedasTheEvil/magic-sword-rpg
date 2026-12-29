@@ -191,12 +191,12 @@ TEST_CASE("water-walk: the spell carries it over deep water, at one height, and 
 	CHECK(body.feet > -WATER_SINK); // out on the far side
 }
 
-TEST_CASE("movement: the region's edge holds it") {
+TEST_CASE("movement: the region's walk limit holds it") {
 	const Region region = regionOf([](float, float) { return 0.f; });
 	const OutdoorGround ground(region);
-	Body body = at(ground, 32.f, 3.f);
+	Body body = at(ground, 32.f, WALK_INSET + 3.f);
 	hold(ground, body, forward(0.f), 2.f);
-	CHECK(body.z == doctest::Approx(RADIUS));
+	CHECK(body.z == doctest::Approx(WALK_INSET + RADIUS)); // plan region-borders
 }
 
 TEST_CASE("movement: a wall stops the body at its radius; walking at it slantwise slides along") {

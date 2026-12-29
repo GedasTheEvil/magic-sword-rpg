@@ -1,0 +1,16 @@
+# Plan region-borders: Pagirys' south edge has no neighbour: the party stops 8 m inside the region, no travel prompt, the
+# land goes on past it.
+map pagirys
+size 960x540
+at 256 490
+face 180
+time 12:00
+weather clear
+wait 2
+hold W 8s
+wait 2
+expect screen == game
+expect map == pagirys
+expect z > 503
+expect z < 504
+shot closed

@@ -216,6 +216,20 @@ TEST_CASE("map check: more lights than the game draws meeting in one place warn"
 	CHECK(r.warnings.empty());
 }
 
+TEST_CASE("map check: region-borders: what the party deals with past the walk limit is an error, scenery is not") {
+	const CheckedMap map = regionOf(
+		"isle",
+		"start 20 20\ndoor 30 4 screen smithy_test\nmonster rat 5 30\nwalker linas 20 20 path 20,30;60,30\n"
+		"sound river 2 2 radius 3\n",
+		FLAT
+	);
+	const MapReport r = checkMap(map, [](const std::string&) { return nullptr; });
+	CHECK(has(r.errors, "maps/isle/region.map:7: the door at 30,4 is past the walk limit"));
+	CHECK(has(r.errors, "maps/isle/region.map:8: monster rat at 5,30 is past the walk limit"));
+	CHECK(has(r.errors, "maps/isle/region.map:9: walker linas's point at 60,30 is past the walk limit"));
+	CHECK_FALSE(has(r.errors, "region.map:10:")); // the river's sound
+}
+
 TEST_CASE("map check: a plateau past a cliff keeps its door and monster out of reach; a row of boxes blocks a way") {
 	// The plateau (samples 21 to 27, x and z 42 to 54) 5 m over the rest.
 	const auto plateau = [](int i, int j) { return i >= 21 && i <= 27 && j >= 21 && j <= 27 ? 6.f : 1.f; };

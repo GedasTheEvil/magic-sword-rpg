@@ -405,6 +405,16 @@ std::vector<std::pair<float, float>> forageSpread(const PlacedForage& f) {
 	return out;
 }
 
+void WalkLimit::keepIn(float& x, float& z, float margin) const {
+	x = std::clamp(x, west + margin, std::max(west + margin, east - margin));
+	z = std::clamp(z, north + margin, std::max(north + margin, south - margin));
+}
+
+WalkLimit Region::walkLimit() const {
+	const float inX = std::min(WALK_INSET, sizeX() / 4.f), inZ = std::min(WALK_INSET, sizeZ() / 4.f);
+	return {inX, inZ, sizeX() - inX, sizeZ() - inZ};
+}
+
 float Region::height(int i, int j) const {
 	i = std::clamp(i, 0, width - 1);
 	j = std::clamp(j, 0, depth - 1);

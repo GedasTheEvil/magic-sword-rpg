@@ -1539,13 +1539,16 @@ void Exploration::watchEdges() {
 		return;
 	const Camera& cam = p_.game.cam;
 	const QuestDone done = [this](const std::string& quest) { return questDone(p_.game.party, quest); };
-	const std::optional<Side> side = edgeWatch_.update(out->region, cam.body.x, cam.body.z, done);
-	if (!side)
+	const std::optional<EdgeMet> met = edgeWatch_.update(out->region, cam.body.x, cam.body.z, done);
+	if (!met)
 		return;
-	const RegionEdge& edge = out->region.text.edges[static_cast<size_t>(*side)];
-	if (const std::string missing = escortMissing(edge, p_.tables, p_.game.party); !missing.empty())
+	const RegionEdge& edge = out->region.text.edges[static_cast<size_t>(met->side)];
+	if (!met->open) // plan region-borders: no neighbour, or a locked one, the same words
+		ui::message("We don't want to go there.");
+	else if (const std::string missing = escortMissing(edge, p_.tables, p_.game.party); !missing.empty())
 		ui::message(missing);
-	else if (const std::optional<Trip> over = tripOver(out->region, *side, cam.body.x, cam.body.z, cam.yawDeg, done))
+	else if (const std::optional<Trip> over =
+				 tripOver(out->region, met->side, cam.body.x, cam.body.z, cam.yawDeg, done))
 		p_.links.askTravel(*over, mapTitle(siblingMap(p_.game.mapDir, over->map)));
 }
 

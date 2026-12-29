@@ -152,6 +152,7 @@ gets its row. Terms in [glossary.md](glossary.md).
 | Test dungeon (rooms, corridor, stairs, ramp, gallery over a hall, torches) | `content/maps/test/test-dungeon/` |
 | Test map of an 8 m edge to fall off (plan fall-damage) | `content/maps/test/test-fall/` |
 | Terrain drawing (chunk meshes, surface blending, normal maps, water plane) | `game/terrain_view.*` |
+| Past a region's edge (plan region-borders): the mirrored land, its cells and trees, the walk limit, a closed edge's message, an older save moved in (`BorderGround`, `groundPatches`, `borderTrees`, `WALK_INSET`, `Region::walkLimit`, `EdgeMet`, `broughtInside`, `checkWalkLimit`) | `world/borderland.*`, `world/region.*`, `world/links.*`, `world/map_check.cpp`, `game/terrain_view.*`, `game/exploration.cpp` (`watchEdges`) |
 | Surface kinds (`SurfaceKind`, `SURFACE_NAMES`, `surfaceKindNamed`): what the ground is under the party, its terrain texture | `world/surface.h` |
 | Terrain textures and normal maps (grass, dirt, sand, road, rock, lakebed, field, forest, moss) | `tools/textures/terrain.py`, `media/textures/terrain/` |
 | Top-down map picture (regions; indoor maps by floor height, `--from --to`; collision boxes, `--boxes`) | `tools/map/render.py` |

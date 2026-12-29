@@ -1,6 +1,6 @@
 # Land past a region's edge: no cliff, the travel prompt comes sooner
 
-Status: draft 2026-12-29, size M, needs nothing first.
+Status: implemented 2026-12-29, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs nothing first.
 
 ## Idea
 
@@ -55,10 +55,19 @@ Two parts; the first removes the cliff, the second keeps the party off the seam.
 Tests: unit tests for the mirror (no step at an edge or corner), the limit, prompt and arrival, an old save's position.
 Scenario shots at an edge of each region, one at a river (Kernavė south), one from a hill (Medvėgalis), one at dusk.
 
-## Open
+## As built
 
-* The mirror shows if something striking stands near an edge (a lone hill, a bend of the river). Look at the shots; if it
-  does, blend the mirrored heights towards the edge's mean with distance.
+* The mirror did show: the castle mounds near Kernavė's and Medvėgalis' edges had twins. So mirrored ground above the edges'
+  mean height sinks with distance (from 40 m, at 180 m 15 % is left); hollows and river beds stay, rivers run on.
+* `WALK_INSET` is in region.h (not `Links::`): the ground, the monsters and the walkers use it, below links.h.
+* One map did change: Kernavė's `heights.png`, 102 samples. The Šventupė's wading shelf at the west and east edges, there for
+  the arrivals, had to reach the new arrival line 10 m in.
+* Monsters' places are not saved, only the fallen ones': those, and the party, are moved in at load.
+* Past 64 m from the edge the cells are 8 m and cast no shadow; from 512 m the skirt, cells of 64 m, to 1024 m.
+* Frame times, AMD Radeon (renoir), 1920 x 1080, offscreen, noon, one run each (HEAD against this): Vilkakalnis' forest edge
+  167 -> 108 FPS (GPU 5.6 -> 10.5 ms: the mirrored trees and their shadows; the ground 286k -> 192k triangles by the culling),
+  `forest` 118 -> 101. This alone: village 92, hills 92, mill 137, medvegalis 102, belozersk 94, ritterburg 85, night 84,
+  mist 90. The slowest 5 % of frames: 14 to 16.6 ms.
 
 ## Play-test
 
