@@ -10,19 +10,21 @@ gem into the band), shown here as two rings. Both go. Instead 4 to 5 new rings, 
 ## Decided (the user)
 
 * Better rings cost more. That is their only difference: no ring has a property of its own unless it is enchanted.
+* Prices from 100 (copper) to 1500 (the user, 2026-12-29; the first draft's 30 to 700 was too low).
 * Both old rings are removed, the new ones are modelled from scratch (nothing from `rings.py`'s old shapes).
 
 ## The rings
 
-Five; names, looks, values and shops are the agent's, open to change. Values set the treasure level (`TREASURE_VALUE`, loot.cpp).
+Five; names, looks, values and shops are the agent's, open to change. The
+level is the row's `treasure` override: by value alone (`TREASURE_VALUE`, loot.cpp) copper would be level 3, and finds of level 1 and 2 would have no jewellery.
 
 | id | Name | Look | Value | Level | Found |
 |---|---|---|---|---|---|
-| `copper_ring` | Copper ring | a plain, slightly uneven hammered band | 30 | 1 | traders, magic shop |
-| `silver_ring` | Silver ring | two twisted wires, the ends wound round the band | 60 | 2 | traders, magic shop |
-| `amber_ring` | Amber ring | silver band, a big domed honey amber in a plain bezel | 120 | 3 | Wendel, Dieter, magic shop |
-| `gold_ring` | Gold ring | a broad signet, a sun sign cut into its flat face | 300 | 4 | Wendel (1), loot |
-| `garnet_ring` | Garnet ring | gold band, a faceted dark red garnet in four claws, small beads beside it | 700 | 5 | loot |
+| `copper_ring` | Copper ring | a plain, slightly uneven hammered band | 100 | 1 | traders, magic shop |
+| `silver_ring` | Silver ring | two twisted wires, the ends wound round the band | 250 | 3 | traders, magic shop |
+| `amber_ring` | Amber ring | silver band, a big domed honey amber in a plain bezel | 500 | 4 | Wendel, Dieter, magic shop |
+| `gold_ring` | Gold ring | a broad signet, a sun sign cut into its flat face | 900 | 5 | Wendel (1), loot |
+| `garnet_ring` | Garnet ring | gold band, a faceted dark red garnet in four claws, small beads beside it | 1500 | 6 | loot |
 
 ## Plan
 
@@ -32,9 +34,9 @@ Five; names, looks, values and shops are the agent's, open to change. Values set
 * **Pictures**: rendered from the models in one Blender run, seen a little from above so that the hole and the stone both show.
   `tools/weapon_render.py` does weapons only; reuse its picture code or `tools/item_pictures.py`. Look at a sheet of all five
   at 64 px and in the grid. Rings are not drawn on the doll's body, only in the column beside it: no `doll_offset`.
-* **Rows** in `items/jewellery.tsv`, each with a description in our own voice; `ring_band` and `ring_gem` go.
+* **Rows** in `items/jewellery.tsv` (add the `treasure` column, as in armour.tsv), each with a description in our own voice; `ring_band` and `ring_gem` go.
 * **Old saves**: `readSave` drops an item whose id the tables lack, so the old ids must be mapped: `ring_band` to `copper_ring`,
-  `ring_gem` to `amber_ring` (the same values), keeping enchantment, amount, identified and broken. In one place that serves every
+  `ring_gem` to `amber_ring` (the nearest looks; both gain value, 30 to 100 and 120 to 500: fine), keeping enchantment, amount, identified and broken. In one place that serves every
   line holding an item: worn, pack, shop stock, and the `kill-item` and `chest-item` lines, which hold it as `parseItem` text.
   Do not touch the fixtures in `tests/saves/`: they hold `ring_gem` and are the test.
 * **Shops** (`shops.tsv`: wendel, skaiste, saulius, rimtautas, dieter): the new ids by the table above. **Chests**: `bandit-camp/indoor.map` holds one of
@@ -46,12 +48,14 @@ Five; names, looks, values and shops are the agent's, open to change. Values set
 
 ## Effects on balance
 
-* An enchantment multiplies the value (`price_factor`), so the same bonus costs more on a better ring: 1.5 makes 45 on copper, 1050 on garnet.
+* An enchantment multiplies the value (`price_factor`), so the same bonus costs more on a better ring: 1.5 makes 150 on copper, 2250 on garnet.
   A better ring is thus loot to sell, never a stronger one. This follows from the user's rule.
 * Found jewellery is always enchanted (`rollTreasure`), so a plain ring comes only from a shop or a chest's `holds`.
-* Today no jewellery is above level 3, so finds of level 5 and 6 have none. The gold and garnet rings add it there: rings then
+* Low finds pay more: a level 1 or 2 ring is worth 150 enchanted instead of 45. Check the early gold against it.
+* Today no jewellery is above level 3, so finds of level 5 and 6 have none. The amber, gold and garnet rings add it there: rings then
   take a share of those finds from weapons and armour.
-* Repair's difficulty is the value over 30: an enchanted garnet ring (1050) needs 35, so in practice a grandmaster or a shop.
+* Repair's difficulty is the value over 30: enchanted copper (150) needs 5, amber (750) 25, garnet (2250) 75: from amber up in practice a grandmaster or a shop.
+  `repair-identify-in-use.txt` and `repair_test.cpp` use the old rings: check their numbers.
 
 ## Open questions
 
