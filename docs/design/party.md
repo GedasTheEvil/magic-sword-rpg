@@ -44,8 +44,8 @@ shows on its Stats page; a portrait step draws a name of its sex and homeland.
 the Pagan path. It is made by an oath before one of two lords, after the raid on the party's fort (the user, 2026-12-26;
 [game-lore.md](../game-lore.md#vilkakalnis), plan [path-envoys](../plan/path-envoys.feature.draft.opus.md)), and cannot be changed. The Christian path leans on the self schools (spirit, mind, body) and Light. The
 Pagan path leans on the elemental schools (fire, air, water, earth) and Dark, the old gods' school (not Velnias's: the
-pagans worship Perkūnas). Light and Dark are MM's names here; the placeholders are "holy" and "dark elemental", real
-names later (the user, 2026-12-17). Their symbols: Light a golden cross with a sun on top, Dark a dark-green flame (the user, 2026-12-29). What Dark is: [game-lore.md](../game-lore.md#beliefs-and-magic). Every character's third
+pagans worship Perkūnas). Light and Dark are MM's names here: Dark is **Ancient magic** in the game (the user, 2026-12-29), Light's placeholder is "holy", its real
+name later (the user, 2026-12-17). Their symbols: Light a golden cross with a sun on top, Dark a dark-green flame (the user, 2026-12-29). What Dark is: [game-lore.md](../game-lore.md#beliefs-and-magic). Every character's third
 promotion follows the party's path. The path gates:
 * Normal and expert ranks of every magic school are open before the choice.
 * Master: every magic school (Light and Dark aside) has two master teachers, one on each path, and each teaches only a

@@ -10,7 +10,7 @@ main bosses. They can be defeated without it: the sword makes it better, it is n
 
 ## Decided (the user, 2026-12-28)
 
-* The metal is **sky-iron**, forged by the lost people.
+* The metal is **sky-iron**, forged by the lost people more than 600 years ago, for the same enemy (the user, 2026-12-29).
 * The stages: find the sword; bring it back; the master smith restores its metal: from then on it is a sword that
   can be wielded; enchanters of the elements add to its power, one by one (2026-12-29: it is upgraded in stages).
 * It is a **key first**: a dungeon in the south-east land opens only to the power of the sword: it works as the key with 2 elements or more on it.

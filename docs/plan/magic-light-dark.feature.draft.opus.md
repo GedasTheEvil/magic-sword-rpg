@@ -12,6 +12,7 @@ damage to every undead in sight, or one destroyed outright. The flat resistances
 
 ## Decided for Dark (the user, 2026-12-29)
 
+* Its name: **Ancient magic** in the game, "ancient elemental magic" in lore and talk. The id stays `dark`.
 * Elemental magic tied to nature, with spells like lightning, but dark purple. It strays the most from MM6 to MM8.
 * Additional damage to the devils and their worshippers.
 * No raising of the dead, no control of the undead.
@@ -39,14 +40,14 @@ damage to every undead in sight, or one destroyed outright. The flat resistances
 | Purple Lightning | expert | 30 | a dark-purple bolt that leaps from one monster to the next, 3, 5, 7 in all, 6 + 1d6 a level each |
 | Storm of the Old Gods | master | 50 | 1d25 a level on a target and all within 6 m |
 | End of Summer | master | 55 | outdoors: 50 + 1 a level on every hostile monster of the map; once a day |
-| Drinker of Souls | grandmaster | 60 | every living monster in sight: 25 + 1d8 a level, shared out as health |
+| Nature's Wrath | grandmaster | 60 | a storm of purple lightning on every hostile monster in sight: 25 + 1d8 a level; each member pays a tenth of their health (never the last point) |
 
 * Dark's additional damage needs a mark for the worshippers too, who are people and no demons: a column of its own, or a kind (`devil`, `worshipper`)
   in place of `demon`. Half as much again on both (the agent's number).
 * A `demon` column beside `undead` in monsters.tsv with the first demon. Undead of today resist light 0: good.
 * Characters have no light resistance; that stays.
 * Sources: teachers and books or stones by path, with the third promotion.
-* Grandmaster, cast once (the user, 2026-12-29): Last Judgement (Light) has a **scroll**, Drinker of Souls (Dark) a **rune stick**, value
+* Grandmaster, cast once (the user, 2026-12-29): Last Judgement (Light) has a **scroll**, Nature's Wrath (Dark) a **rune stick**, value
   1500 each (the other schools' 500, plan [magic-grandmaster](magic-grandmaster.feature.draft.opus.md)).
 * **Symbols** (the user's suggestion, 2026-12-29): Light a golden cross with a sun on top, Dark a dark-green flame. Used wherever a school
   shows its own: the spellbook, its bookmark, books, stones, sticks, scrolls. To watch: Light beside spirit's pale yellow
@@ -58,7 +59,7 @@ damage to every undead in sight, or one destroyed outright. The flat resistances
 * Dark's extra signs on stones and sticks by rank, **stars, no moon** (the user, 2026-12-29: the dark moon is the Saturnians'): expert
   `star_eight`, master adds `star_diamond`, grandmaster adds `sky_tree` (a proposal). Not `star_cross`, `star_cross_bar`: they
   read as Christian crosses.
-* Where Dark's symbols show (the user, 2026-12-29): mostly on the guild of the dark elemental school, which does not exist yet; perhaps
+* Where Dark's symbols show (the user, 2026-12-29): mostly on the guild of Ancient magic, which does not exist yet; perhaps
   on some new walkers later. The moon signs on today's Baltic items (the mind stones and sticks among them) stay as they are.
 * The item pictures are made here, in the looks of [spell-book-looks](spell-book-looks.feature.draft.opus.md),
   [rune-stone-looks](rune-stone-looks.feature.draft.opus.md), [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md) and
@@ -66,9 +67,8 @@ damage to every undead in sight, or one destroyed outright. The flat resistances
 
 ## Open questions (the user's)
 
-* The names of the two schools; the teachers.
-* Drinker of Souls (drains the living, MM7's way): does it still fit a school of nature? The agent's proposal: a great storm of purple lightning
-  paid for in blood takes its place, and its rune stick.
+* Light's name; the teachers.
+* Nature's Wrath: the name is the user's (2026-12-29; it takes the place of Drinker of Souls, which will not exist). What it does is the agent's proposal.
 * Dark's symbol is a green flame, its lightning dark purple: keep both colours, or make the symbol purple too?
 
 ## Play-test

@@ -34,14 +34,14 @@ The magic schools follow MM's shape (four elements, three of the self, light and
 | Mind | the žyniai (pagan priests and seers) | dreams, visions, charm, fear |
 | Body | the healers and herb women | healing, strength, cures, poison |
 | Holy (placeholder; MM's Light) | the Christian saints and angels | holy light, relics, banishing |
-| Dark elemental (placeholder; MM's Dark) | the old gods together, Perkūnas at their head | the wild side of nature: dark-purple lightning, the price of blood; a bane of the devils and their worshippers |
+| Ancient elemental magic, in the game "Ancient magic" (MM's Dark) | the old gods together, Perkūnas at their head | the wild side of nature: dark-purple lightning, the price of blood; a bane of the devils and their worshippers |
 
-The two late schools' names are placeholders (the user, 2026-12-17): "holy" for the Christian path's, "dark elemental"
-for the Pagan path's; both get their real names later. The code and tables still call them Light and Dark.
+The Christian path's late school still has a placeholder name, "holy" (the user, 2026-12-17). The Pagan path's is **ancient elemental magic** in
+lore and talk, **Ancient magic** for short on the game's screens (the user, 2026-12-29). The code and the ids still call them light and dark.
 
-**The old gods' school** (the user, 2026-12-29; "dark" is only the placeholder's word):
+**Ancient elemental magic**, the old gods' school (the user, 2026-12-29):
 
-* It is elemental magic, tied to nature. Some of its spells are like lightning, but dark purple.
+* It comes from the old ones, the [lost people](#the-lost-people) who fought the devils (the agent's reading of the name). It is elemental magic, tied to nature. Some of its spells are like lightning, but dark purple.
 * It does additional damage to the devils **and** their worshippers: Perkūnas is the devils' foe.
 * Never raising the dead, never control over the undead.
 * Partly **blood sacrifice**: for some spells the party takes a little damage and gets a buff or a bonus for it.
@@ -53,14 +53,22 @@ devils of Saturn, though villagers may confuse the two at first.
 
 The two paths (the user, 2026-12-15, confirmed; the rules in [design/party.md](design/party.md)): midgame the party sides with
 the Christian orders or with the old gods. The Christian path teaches the self schools to their height and gives
-Holy. The Pagan path does the same for the elements and gives the old gods' dark elemental school. Before the choice, both worlds teach normal and
+Holy. The Pagan path does the same for the elements and gives the old gods' ancient elemental magic. Before the choice, both worlds teach normal and
 expert ranks. Master is taught on both paths, each by its own teachers: the pagans reach it in the self schools
 through their patrons (Laima, the žyniai, the herb women), and the monks have studied the elements up to master on
 their own. Each master teaches only a party that has chosen their side.
 
-Under the myths lie the traces of an older power of our own making (the role MM's ancient lore plays): a lost people. They forged
-[the magic sword](#the-magic-sword) of sky-iron (the user, 2026-12-28). They fought the devils
-of Saturn more than once, 300 and 600 years ago (the user, 2026-12-29). What else they were: to decide with the story.
+Under the myths lie the traces of an older power of our own making (the role MM's ancient lore plays): [the lost people](#the-lost-people).
+
+## The lost people
+
+The user, 2026-12-28 and 2026-12-29 (confirmed). Also "the old ones".
+
+* **Their enemy:** the devils of Saturn, who come every 300 years. The old ones fought them 600 and 300 years ago, and before that. Now it is time again.
+* **The sword:** they forged [the magic sword](#the-magic-sword) of sky-iron more than 600 years ago, for this same enemy.
+* **Their end:** they won. In the times of peace they had few children, and to survive they mixed with the local tribes. So they were never destroyed, and
+  their blood is in the peoples of today.
+* **What is left** (the agent's reading): the Olden tongue, which no land owns ([Tongues and letters](#tongues-and-letters)), and ancient elemental magic.
 
 ## Creatures
 
@@ -299,7 +307,7 @@ pharaohs, pyramids, mummies or animal-headed gods.
 ## The magic sword
 
 The user, 2026-12-28 (confirmed; plan [magic-sword](plan/magic-sword.feature.draft.opus.md)). Towards the end of the game the party seeks a
-magical sword to fight the Saturnians, the devils of Saturn. The lost people forged it of **sky-iron**, the metal the devil worshippers gathered to
+magical sword to fight the Saturnians, the devils of Saturn. The [lost people](#the-lost-people) forged it of **sky-iron** more than 600 years ago, the metal the devil worshippers gathered to
 reach Saturn.
 
 * **Its restoring**, in stages: the party finds it, brings it back, finds the master smith who restores its metal. From then on it
