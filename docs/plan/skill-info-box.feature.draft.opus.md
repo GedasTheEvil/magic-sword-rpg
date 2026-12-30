@@ -50,22 +50,23 @@ Example, Darius the Fighter (tier 1), sword (orange: Master, Grandmaster; the cl
   where that is simple. Held right button only, over the screen's middle, never over the party bar (docs/ui.md).
 * **Colours**: name `palette().title`, ranks `ink`, Never `inkRed`, Promotion a new `Palette` ink (`inkOrange`), one per
   skin: readable on birch's light linen and wood-iron's dark wood, and clearly apart from the red and the gold.
-* **Bonus**: "Bonus: +5" = `skill(s).level - baseSkill(s).level`, no line at 0. No item adds to a skill yet: today this
-  shows the class's bonus (plan tier3-perks) and the hired help's (plan hirelings). An item bonus, once one exists, must go
-  through `Character::skill()` and then shows by itself.
+* **Bonus** (the user, 2026-12-30): one line, the final sum: item bonuses (they come in a later plan) and the hired help's
+  stack. "Bonus: +5" = `skill(s).level - baseSkill(s).level`, no line at 0, no split by source. Today that is the hired
+  help's (plan hirelings) and the class's (plan tier3-perks). A later item bonus is added in `Character::skill()`, on top
+  of the others, and then shows by itself: say so in the comment there.
 * **Teacher's and trainer's tile**: the same box for the selected character, so both places read alike. `lessonInfo`'s
   "Darius: level 4, Normal" goes from it.
 * **What goes**: level and rank (the row shows them), the next level's cost (a click on the row says "Needs 5 skill points"),
   the next rank's level (the trainer's refusal says it), the class's highest rank (the colours say it).
 * **Tests**: reach for each case (own class, one promotion, two, never, each path chosen and none); the box's parts; bonus
-  0 and above; every shipped skill has four rank texts. Change those that read the old string: `character_screen_test.cpp`,
+  0, one source, class and hired help stacked; every shipped skill has four rank texts. Change those that read the old string: `character_screen_test.cpp`,
   `weapon_ranks_test.cpp`, `tier3_perks_test.cpp`, and `lessonInfo`'s.
 * **Docs**: `design/screens.md` (the Skills page's right-click), `design/skills.md` (where the text shows), `ui.md` (the box, the
   new ink), a glossary row `skill info box`.
 * Scenario with shots on both skins: a skill with white, orange and red ranks, one with a bonus, the longest text (mace), a
   trainer's tile.
 
-Agent's choices, open to change: the teacher's tile gets the box too; class and hired help count in the bonus line; the
+Agent's choices, open to change: the teacher's tile gets the box too; the class's bonus counts in the bonus line; the
 label is "Grand", as in MM8; no legend for the colours.
 
 ## Play-test
