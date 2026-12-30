@@ -65,6 +65,7 @@ Under the myths lie the traces of an older power of our own making (the role MM'
 The user, 2026-12-28 and 2026-12-29 (confirmed). Also "the old ones".
 
 * **Their enemy:** the devils of Saturn, who come every 300 years. The old ones fought them 600 and 300 years ago, and before that. Now it is time again.
+  Each time the devils appeared in a different part of the world (the user, 2026-12-30).
 * **The sword:** they forged [the magic sword](#the-magic-sword) of sky-iron more than 600 years ago, for this same enemy.
 * **Their end:** they won. In the times of peace they had few children, and to survive they mixed with the local tribes. So they were never destroyed, and
   their blood is in the peoples of today.
@@ -320,6 +321,7 @@ reach Saturn.
   1. Repairs at the fort uncover a cave. The party looks into it and finds a secret room with traces of the lost people.
   2. To everyone's surprise they can read the texts there. The sword is not in the room: the texts tell of a treasure and the area where it is hidden.
   3. The party clears the caves to the end and hires workers to dig. After 2 or 3 days they show what they found: the sword, broken and rusted.
+* **Why there** (the user, 2026-12-30): the lost people hid it in a place where no one would think to look. There was no fort on the hill then.
 * **Its restoring**, in stages: the party finds it, brings it back, finds the master smith who restores its metal. From then on it
   can be wielded; enchanters of the elements then add to its power, one by one.
 * **Its power** (the user, 2026-12-29): a rank of its own, above the relics of the gods. Each enchanter who is won over gives it one element: fire,
@@ -344,12 +346,13 @@ the user about. What was decided stands in the sections above.
 * The sword: when and how it broke. Pick: in the last battle, 300 years ago.
 * Why the party can read the texts of the cave. Pick: they are in the Olden tongue, in its own old signs, which nobody has seen written before; even a member
   without letters can read them, by the old blood.
-* Why the sword lies under the party's own fort. Pick: the lost people kept watch there, where Saturn's stones fall; so it is fate, not chance.
+* Why they left texts beside a thing they hid. Pick: hidden from the devils, not from their own: only who has the Olden tongue can read where it lies.
 * The cave's place: Vilkakalnis has a stream and no swamp yet. Pick: under the wet ground by the Vilkupis, found when the workers dig a well or a drain.
 * Who believes that the nykštukai burned Vilkakalnis: in Laumkiemis they blame the Order or lightning. Pick: the false traces lie in the ruins and the
   nykštukai were invited in after the fire, so whoever comes and looks blames them, the party first of all.
 * Why everyone can wield it once reforged. Pick: the old blood in all the peoples.
-* The dungeon it opens. Pick: the old landing place, locked by the lost people. The sword stays optional, so the great one needs another, harder way in.
+* The dungeon it opens, in the south-east land. Pick: the landing place of an earlier cycle, locked by the lost people; then this cycle's landing was
+  somewhere else, as each is in another part of the world. The sword stays optional, so the great one needs another, harder way in.
 * The enemy has no voice: nobody speaks their tongue. Pick: one defector or envoy of theirs who speaks the Olden tongue.
 
 **Contradictions to settle**
