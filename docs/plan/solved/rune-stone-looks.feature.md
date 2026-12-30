@@ -1,6 +1,6 @@
 # Rune stone looks by rank: rendered stones, more signs the higher the rank
 
-Status: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs nothing first.
+Status: solved 2026-12-30 (play-tested by the user). Was: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs nothing first.
 
 ## Idea
 
@@ -27,9 +27,9 @@ up, Cure Poison aside: a line of 2026-12-15 kept on by mistake, not the user's r
 | Rank | Schools | Items |
 |---|---|---|
 | normal | all seven | there |
-| expert | all seven | elements and Cure Poison there; the other self ones plan [rune-stones-self-expert](rune-stones-self-expert.feature.draft.sonet.md) |
-| master | all seven | plan [rune-stones-master](rune-stones-master.feature.draft.sonet.md) |
-| grandmaster | fire, air, water, earth | plan [magic-grandmaster](magic-grandmaster.feature.draft.opus.md) |
+| expert | all seven | elements and Cure Poison there; the other self ones plan [rune-stones-self-expert](../rune-stones-self-expert.feature.draft.sonet.md) |
+| master | all seven | plan [rune-stones-master](../rune-stones-master.feature.draft.sonet.md) |
+| grandmaster | fire, air, water, earth | plan [magic-grandmaster](../magic-grandmaster.feature.draft.opus.md) |
 
 All 25 are rendered and shipped here, so the item plans only name them.
 
@@ -40,7 +40,7 @@ The points below without "the user" are the agent's proposals.
 * **Script**: `tools/blender/models/rune_stones.py` (Cycles, orthographic, transparent, as `ui_icons.py`), run by a small
   `tools/rune_stones.py [--sheet] [NAME...]` through `tools/render.sh`; reuse `fit` of `tools/ui_icons.py`. Same file names and
   size, so no code and no table's `picture` changes. Fixed seed. Light, camera and helpers in a module of their own, shared
-  with the books (plan [spell-book-looks](spell-book-looks.feature.draft.opus.md)); whichever plan comes first makes it.
+  with the books (plan [spell-book-looks](../spell-book-looks.feature.draft.opus.md)); whichever plan comes first makes it.
 * **Free hand** (the user: stones and books are both 2 x 2 cells, "a bit of artistic freedom"): outline, tilt and
   arrangement are the implementer's, as long as the stone fills its 2 x 2 cells well.
 * **Normal re-rendered too** (the user left it open; recommended): beside rendered stones the flat one looks like another
@@ -77,7 +77,7 @@ The points below without "the user" are the agent's proposals.
 * Sheet: `tests/out/rune_stones.png`, the 25 stones by school and rank, at 128 pixels and at the grid's size. Show it to the
   user before the pictures are final.
 * Docs: design/magic.md (Learning: the looks), modeling.md (the script's row), development.md, where-is-x.
-* Not in it: the master and grandmaster items, rune sticks (plan [rune-stick-looks](rune-stick-looks.feature.draft.opus.md)), the stones in the shop interiors (`rune_stone` in `interior_props.py`).
+* Not in it: the master and grandmaster items, rune sticks (plan [rune-stick-looks](../rune-stick-looks.feature.draft.opus.md)), the stones in the shop interiors (`rune_stone` in `interior_props.py`).
 
 ## Done
 

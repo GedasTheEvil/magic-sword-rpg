@@ -62,7 +62,7 @@ damage to every undead in sight, or one destroyed outright. The flat resistances
 * Where Dark's symbols show (the user, 2026-12-29): mostly on the guild of Ancient magic, which does not exist yet; perhaps
   on some new walkers later. The moon signs on today's Baltic items (the mind stones and sticks among them) stay as they are.
 * The item pictures are made here, in the looks of [spell-book-looks](spell-book-looks.feature.draft.opus.md),
-  [rune-stone-looks](rune-stone-looks.feature.md), [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md) and
+  [rune-stone-looks](solved/rune-stone-looks.feature.md), [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md) and
   [rune-stick-looks](rune-stick-looks.feature.draft.opus.md).
 
 ## Open questions (the user's)

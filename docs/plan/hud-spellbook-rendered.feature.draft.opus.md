@@ -1,12 +1,12 @@
 # HUD spellbook button: a book and a rune stone, rendered in 3D
 
-Status: draft 2026-12-30, size S, needs [spell-book-looks](spell-book-looks.feature.draft.opus.md), [rune-stone-looks](rune-stone-looks.feature.md) first.
+Status: draft 2026-12-30, size S, needs [spell-book-looks](spell-book-looks.feature.draft.opus.md), [rune-stone-looks](solved/rune-stone-looks.feature.md) first.
 
 ## Idea
 
 The user, 2026-12-30: the party bar's spellbook icon (`media/textures/ui/wood-iron/spellbook.png`) is to be rendered from a
 3D model. "Possible option": a rune stone and a spell book, from the models of [spell-book-looks](spell-book-looks.feature.draft.opus.md)
-and [rune-stone-looks](rune-stone-looks.feature.md), as spells come from both.
+and [rune-stone-looks](solved/rune-stone-looks.feature.md), as spells come from both.
 
 Today: a flat 64 x 64 drawing per skin (`spellbook()` and `iron_spellbook()` in `tools/textures/ui.py`), loaded unfiltered
 by `PartyHud::load`, drawn by `PartyHud::spellbookButton` above the letter "C". The food and gold counts beside it are

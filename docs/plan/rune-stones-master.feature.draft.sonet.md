@@ -1,6 +1,6 @@
 # Master rune stones: the master spells learned from stones too
 
-Status: draft 2026-12-29, size M, needs [rune-stone-looks](rune-stone-looks.feature.md) first.
+Status: draft 2026-12-29, size M, needs [rune-stone-looks](solved/rune-stone-looks.feature.md) first.
 
 ## Idea
 

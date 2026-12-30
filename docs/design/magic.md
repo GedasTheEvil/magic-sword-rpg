@@ -116,7 +116,7 @@ dropped on a character's paper doll teaches its spell when the character has the
 is used up. Learning plays one generic sound for every school (a chime), no character voice: voices come later as a voice set per character, if ever (the user, 2026-12-21; plan [action-sounds](../plan/solved/action-sounds.feature.md)). A spell book or rune stone takes **2 x 2 cells** of the inventory grid (the user, 2026-12-19). **One look per school and rank** (the user, 2026-12-16): every normal fire book looks the same, every
 normal fire rune stone the same; expert fire books share another look, expert fire stones another, and so on for every
 rank and every school. A book's or stone's picture never tells its spell (its name and info do). The **rune stones' looks** (plan
-[rune-stone-looks](../plan/rune-stone-looks.feature.md)): rendered stones, the school's symbol large in its
+[rune-stone-looks](../plan/solved/rune-stone-looks.feature.md)): rendered stones, the school's symbol large in its
 colour, the rank in the stone and in the signs cut below the symbol, fixed per school (never per spell): normal a rough
 grey river stone, the symbol alone; expert dark slate ground smooth, one sign in chalk; master polished dark stone with
 pale veins, two signs in silver; grandmaster near-black, mirror polished, amber veins and an amber inset in gold, three
