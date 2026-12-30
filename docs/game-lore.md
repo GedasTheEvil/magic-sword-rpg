@@ -173,7 +173,9 @@ Kernavė's river: Šventupė; the duke's steward: Daugirdas. The fort, its monst
 **The Order's people and their ranks** (the user, 2026-12-22; plan
 [order-commander](plan/solved/order-commander.feature.md)): in Ritterburg the commander (komtur) Konrad von Wolfsee
 rules: a crusader, a knight of the Order and no monk, cold and polite, a stranger from a land far west. The prior heads
-the monks (plan [fort-church](plan/solved/fort-church.feature.md)). The commander's scribe Brother Ludger is a monk
+the monks (plan [fort-church](plan/solved/fort-church.feature.md)). Above the prior stands the
+**archbishop of Ritterburg**, the highest churchman of the land, who answers to the pope alone: through him the pope is called in the Christian ending (the user,
+2026-12-30, chose the archbishop for the tie to the pope; that the prior stays under him is the agent's). The commander's scribe Brother Ludger is a monk
 who serves in his hall; the monks who walk by the church (plan [monk-walker](plan/solved/monk-walker.feature.md)) are
 other people again, each with a name and a rank of his own. Below the knights stand the men-at-arms, paid soldiers. The
 townsfolk came with the first wagons; the Balts outside the walls were beaten a generation ago, keep their houses and
@@ -360,7 +362,7 @@ follows from [the path](#the-path-and-betrayal):
 
 * **The Pagan path:** a new cave is made, with records of how to fight the devils and the sword preserved in it, and hidden again for the future. It stays a
   secret, as the lost people kept it.
-* **The Christian path:** the pope is called. The Church declares it a war with hell and the coming of Satan. The records go to the Vatican, to prepare for the next
+* **The Christian path:** the pope is called, through the archbishop of Ritterburg. The Church declares it a war with hell and the coming of Satan. The records go to the Vatican, to prepare for the next
   battle in 300 years. The heroes are declared saints after they die. The sword goes to Rome, kept as a relic under a Christian
   name, "Sword of the archangel" or the like, as pagan names were made Christian in real history.
 
@@ -385,7 +387,6 @@ the user about. What was decided stands in the sections above.
 
 * [Undead and demons](#the-devil-worshippers) calls the undead Christian lore, but the bog's dead and the withered fire keepers are Baltic. Pick: the undead
   belong to no faith.
-* Ritterburg has a prior who heads the monks; the plans fort-temple and third-promotions add an archbishop. Who ranks above whom? Pick: the prior alone.
 * The peace with the nykštukai comes after the party killed their headman and mine-master. Pick: the party brings them the proof that their
   friends used them and left them with the blame for the fort; that is the peace quest's heart.
 
