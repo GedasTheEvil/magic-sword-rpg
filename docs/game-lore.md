@@ -210,10 +210,11 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
      In it (plan vilkakalnis-mine; the agent's): the stone lies as a husk in its crater, chiselled empty; fourteen loads went out, paid with foreign silver and cloth, the last
      one a year or two ago; a small black cube was left on the husk. The nykštukai's city has its gate at the bottom, shut.
   3. Engineers, the dwelling, the tavern: the basic fort. About then a weak link to Saturn opens, for communication and small
-     supplies only: nobody can come through it (the user, 2026-12-29 and 2026-12-30). The devil worshippers grow bold. The full link needs the crater (5).
+     supplies only: nobody can come through it (the user, 2026-12-29 and 2026-12-30). The devil worshippers grow bold.
   4. More buildings, each with a craftsman to win; travellers go missing, bands show themselves, a black cube lies at the fort.
-  5. The raid. What the party saves stays, what falls burns. Why they come (the user, 2026-12-29): the link needs the crater where the black stone fell, and
-     the party has built its fort on top of it. The sky-iron is long gone from there; it is the place they want.
+  5. The raid. What the party saves stays, what falls burns. Why they come (the user, 2026-12-30; before it was the crater's
+     place for the link): they need materials to complete [the giant black cube](#the-devil-worshippers). This is not the only mine they can have, so losing
+     here does not stop them.
   6. Envoys of the Order and of the Balts come to the tavern (not from a side whose reputation is below -8). The party visits the lord who
      invited it; the oath before him is the path choice. The Slavs stay neutral: theirs is the weakest army.
   7. The oath brings a few soldiers, the taxes, and the path's own building quests.
@@ -323,8 +324,9 @@ magical sword to fight the Saturnians, the devils of Saturn. The [lost people](#
 reach Saturn.
 
 * **Where it is found** (the user, 2026-12-30; the details to refine): in a swampy cave, by accident, or by fate, during a quest that seems to have nothing to do
-  with it. It comes only after the oath, with the fort 100 % complete:
-  1. The workers are done and look for worms in their free time. They find something, and ask the fort's lords for 500 gold to dig: a day or two, and the
+  with it. It comes only after the oath, with the fort 100 % complete, every
+  plot built and none burnt, which finishing the game requires:
+  1. The workers are done and look for worms in their free time. They find something, and ask the fort's lords for 500 gold to dig (a small sum, paid again for the second dig): a day or two, and the
      entrance of a cave is free. The party looks into it and finds a secret room with traces of the lost people.
   2. To everyone's surprise they can read the texts there. The sword is not in the room: the texts tell of a treasure and the area where it is hidden.
   3. The party clears the caves to the end and hires workers to dig. After 2 or 3 days they show what they found: the sword, broken and rusted.
@@ -343,6 +345,16 @@ Open: its name. Proposals (the agent, 2026-12-28): the smith is the nykštukai's
 Order's armourer on the Christian one; the magicians are the masters the party knows, and the refused side's help too, at a price; the first regions
 hint at the lost people in a song or on a stone.
 
+## The endings
+
+The user, 2026-12-30 (confirmed). The great one's landing is beaten, but the cycle is not broken: the devils come again in 300 years. How the world is made ready for it
+follows from [the path](#the-path-and-betrayal):
+
+* **The Pagan path:** a new cave is made, with records of how to fight the devils and the sword preserved in it, and hidden again for the future. It stays a
+  secret, as the lost people kept it.
+* **The Christian path:** the pope is called. The Church declares it a war with hell and the coming of Satan. The records go to the Vatican, to prepare for the next
+  battle in 300 years. The heroes are declared saints after they die.
+
 ## Open points of the lore
 
 State of 2026-12-30: the review of the whole lore with the user, not finished. **Nothing here is decided**: the picks are the agent's proposals, to ask
@@ -351,7 +363,8 @@ the user about. What was decided stands in the sections above.
 **Saturn and the lost people**
 
 * When the great one came. Pick: a few years ago, as the 300 years came round.
-* If the raid does not win them the crater: what next? Pick: they fall back on the gate in the south-east and hurry the cube on; so the party must go there.
+* What material they still want from Vilkakalnis: the sky-iron went out in fourteen loads, all paid. Pick: the black stone itself, whose husk lies in the
+  crater; the metal was for the gate, the stone is for the cube's walls.
 * The sword: when and how it broke. Pick: in the last battle, 300 years ago.
 * Why the party can read the texts of the cave. Pick: they are in the Olden tongue, in its own old signs, which nobody has seen written before; even a member
   without letters can read them, by the old blood.
@@ -360,9 +373,7 @@ the user about. What was decided stands in the sections above.
 * The missing people of Vilkakalnis: Laumkiemis' men found no one to bury (Butrimas' talk), and nobody has an answer to it. The strangers took them
   away as sacrifices (the user, 2026-12-30), as they take the travellers now. Open: how the party learns it. Pick: a tally at the old base, in groups of five.
 * Why everyone can wield it once reforged. Pick: the old blood in all the peoples.
-* The gate in the south-east and the crater under the fort. Pick: the gate is too weak to let anyone through; the full link needs both, the gate and the
-  crater's place.
-* The fort at 100 %: does it mean the masters too? The main story needs it now, as the sword is the key. Pick: every plot built and none burnt; the masters are not asked for.
+* The Christian ending: what becomes of the sword. Pick: it goes with the records, as a relic behind a locked door.
 * The enemy has no voice: nobody speaks their tongue. Pick: one defector or envoy of theirs who speaks the Olden tongue.
 
 **Contradictions to settle**

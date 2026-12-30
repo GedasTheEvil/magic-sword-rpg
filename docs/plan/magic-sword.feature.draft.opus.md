@@ -13,8 +13,8 @@ main bosses. As a **weapon** it is optional: they can be defeated with others. A
 
 * The metal is **sky-iron**, forged by the lost people more than 600 years ago, for the same enemy (the user, 2026-12-29).
   They made it of a **devil's key**, with enchantments added (the user, 2026-12-30): that is why it opens what only devils can unlock.
-* Found (the user, 2026-12-30; details to refine): only after the oath and with the fort 100 % complete. The workers are done and look for worms in
-  their free time; they find something and ask 500 gold to dig: a day or two frees the entrance of a swampy cave; a secret room of the lost people with texts
+* Found (the user, 2026-12-30; details to refine): only after the oath and with the fort 100 % complete (every plot built, none burnt; finishing the game requires it). The workers are done and look for worms in
+  their free time; they find something and ask 500 gold to dig (and again for the second dig): a day or two frees the entrance of a swampy cave; a secret room of the lost people with texts
   the party can read, to everyone's surprise; the caves cleared, hired workers dig 2 or 3 days and bring up the sword, broken and rusted.
   The lost people hid it there because no one would look in such a place; there was no fort yet.
 * The stages: find the sword; bring it back; the master smith restores its metal: from then on it is a sword that
