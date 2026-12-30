@@ -395,3 +395,17 @@ TEST_CASE("guards-fight-alone: of all the people only the bandits' go-between fi
 			row.id
 		);
 }
+
+TEST_CASE("guards-fight-alone: a villager attacked turns everybody and costs 20; an outlaw fights alone, at no cost") {
+	const Tables& t = shipped().tables;
+	Party p = defaultParty(shipped().party);
+	const WalkerAttacked guard = walkerAttacked(t, p, "baltic", *t.npc("norbutas"));
+	CHECK_FALSE(guard.alone);
+	CHECK(guard.message.find("falls") != std::string::npos);
+	CHECK(reputation(p, "baltic") == -20);
+	p.standing.clear();
+	const WalkerAttacked between = walkerAttacked(t, p, "baltic", *t.npc("kiaune"));
+	CHECK(between.alone);
+	CHECK(between.message.empty());
+	CHECK(reputation(p, "baltic") == 0);
+}

@@ -270,6 +270,8 @@ TEST_CASE("magic guilds: joined as a knowledge is learned, in its own words; the
 	CHECK(std::ranges::contains(all.at("audrius").teaches, "rune_lore", &Teaching::id));
 	CHECK(std::ranges::contains(all.at("anselm").teaches, "letters", &Teaching::id));
 	CHECK(std::ranges::contains(all.at("anselm").teaches, "latin", &Teaching::id));
+	// Plan languages: a party without a Balt has him alone to learn Baltic from; his Olden tongue everybody knows.
+	CHECK(std::ranges::contains(all.at("anselm").teaches, "baltic", &Teaching::id));
 }
 
 TEST_CASE("tongues (plan languages): talk while a conscious member speaks one of the person's; the refusal's words") {

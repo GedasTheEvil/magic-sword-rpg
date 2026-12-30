@@ -307,6 +307,16 @@ TEST_CASE("collision: the village buildings") {
 		CHECK(body.z == doctest::Approx(30.f + 3.45f + RADIUS).epsilon(0.001));
 		CHECK(body.feet == doctest::Approx(0.f));
 	}
+	SUBCASE("the post mill's trestle blocks under its sails, the sails do not (plan windmill-sails, z 32.4)") {
+		std::vector<Obstacle> mill = placedRow(*tables, "windmill_post", 32.f, 30.f);
+		for (const Obstacle& sails : placedRow(*tables, "windmill_post_sails", 32.f, 30.f))
+			mill.push_back(sails);
+		const ObstacleGround ground(outdoor, mill);
+		Body body = standing(ground, 32.f, 37.f);
+		hold(ground, body, north(), 3.f);
+		CHECK(body.z == doctest::Approx(30.f + 2.4f + RADIUS).epsilon(0.001));
+		CHECK(body.feet == doctest::Approx(0.f));
+	}
 	SUBCASE("plan peoples-houses: up the izba's step and porch to its door") {
 		const std::vector<Obstacle> izba = placedRow(*tables, "izba", 32.f, 30.f);
 		const ObstacleGround ground(outdoor, izba);

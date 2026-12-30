@@ -2608,3 +2608,41 @@ TEST_CASE("monsters-fight-monsters: in turn mode a monster on another strikes in
 	CHECK(strikes(50.f) == std::pair{true, 10});
 	CHECK(strikes(10.f) == std::pair{false, 0});
 }
+
+TEST_CASE("monster-info: a ray finds the nearest monster it hits, its corpse too, not a looted one or a miss") {
+	Field f;
+	f.region.text.monsters = {{.id = "test-rat", .x = 64.f, .z = 62.5f}, {.id = "test-rat", .x = 64.f, .z = 58.f}};
+	f.enter("field");
+	REQUIRE(f.fight.monsters().size() == 2);
+	const ViewRay north{.x = 64.f, .y = 0.4f, .z = 64.f};
+	CHECK(f.fight.pick(north) == 0); // of two in line the nearer
+	CHECK(f.fight.pick({.x = 64.f, .y = 0.4f, .z = 60.f}) == 1); // the other lies behind the eye
+	CHECK(f.fight.pick({.x = 61.f, .y = 0.4f, .z = 64.f}) == -1); // 3 m beside them
+	CHECK(f.fight.pick({.x = 64.f, .y = 0.4f, .z = 64.f, .dz = 1.f}) == -1); // looking away
+	f.fight.killNearest(f.who());
+	const OutdoorGround ground(f.region);
+	const ObstacleGround on(ground, f.decor);
+	for (int i = 0; i < 120; i++)
+		f.fight.update(on, f.who(), 1.f / 60.f);
+	REQUIRE(f.fight.corpses() == 1);
+	const Monster& corpse = f.fight.monsters()[0];
+	const ViewRay down{.x = corpse.x, .y = 2.f, .z = corpse.z, .dy = -1.f, .dz = 0.f};
+	CHECK(f.fight.pick(down) == 0);
+	REQUIRE(f.fight.corpseInReach(f.who()) == 0);
+	f.fight.loot(f.who(), 0, 0, oneCell);
+	CHECK(f.fight.pick(down) == -1);
+}
+
+TEST_CASE("monster-combat: a respawn brings the monsters back and forgets the kills, over a trip too") {
+	Field f;
+	f.enter("field");
+	f.fight.killNearest(f.who());
+	CHECK(f.fight.alive() == 0);
+	f.fight.respawn(f.tables, f.decor);
+	CHECK(f.fight.alive() == 1);
+	CHECK(f.fight.corpses() == 0);
+	f.enter("elsewhere");
+	CHECK(f.maps["field"].kills.empty());
+	f.enter("field");
+	CHECK(f.fight.alive() == 1);
+}

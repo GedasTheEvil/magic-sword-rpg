@@ -144,10 +144,11 @@ Exception: a plan that does not change the game (build, tooling, code style, doc
 levels or balance) needs no user confirmation: its kind is `tooling`, and `move <slug> implemented` solves it.
 
 When a plan moves to `docs/plan/solved/`, turn the behaviour checks of its scenarios (`expect` lines; `solve` lists
-the parked ones that have them) into unit tests (`tests/unit/`, [testing.md](testing.md)). A scenario that needs a
-screenshot stays in `tests/scenarios/solved/`: `make test` skips it, `make test SCENARIO=...` still runs it, and the
-[release run](testing.md#release-run) keeps it green, or it is deleted when its checks are unit tests. Goal: lean, fast
-tests.
+the parked ones that have them) into unit tests (`tests/unit/`, [testing.md](testing.md)), then delete the scenario
+(plan release-run-speed). A rule that sits in `src/game/`, where no unit test reaches it, moves to `src/rules/` (or
+`src/world/`) first. Only two kinds stay in `tests/scenarios/solved/`: one that checks what only the running game shows
+(keys, the pointer, several systems together), and one whose picture is worth a later look. `make test` skips them,
+`make test SCENARIO=...` runs one, the [release run](testing.md#release-run) keeps them green. Goal: lean, fast tests.
 
 ## Won't do
 

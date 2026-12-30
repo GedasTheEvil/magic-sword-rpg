@@ -5,10 +5,12 @@ party menu
 size 1280x720
 wait 2
 expect screen == title
+expect music == menu
 shot title
 key Return
 wait 2
 expect screen == create
+expect music == menu
 key Escape
 wait 2
 expect screen == title

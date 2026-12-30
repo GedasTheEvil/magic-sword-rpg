@@ -47,6 +47,14 @@ TalkAccess talkAccess(const Talker& talker, const Party& party) {
 
 Tongue tongueOf(TalkAccess access) { return access == TalkAccess::Foreign ? Tongue::Foreign : Tongue::Shared; }
 
+PriceTerms dealTerms(const Talker& keeper, const Party& party, int member) {
+	return priceTerms(
+		party.members[static_cast<size_t>(member)],
+		tongueOf(talkAccess(keeper, party)),
+		reputationPrice(party, keeper.faction)
+	);
+}
+
 bool holds(const TalkNeed& need, const Party& party) {
 	if (need.kind == TalkNeed::Kind::Item)
 		return carries(party, need.id);

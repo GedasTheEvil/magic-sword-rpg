@@ -517,3 +517,21 @@ TEST_CASE("kernave-duke: the steward's gate: in to the duke with his letter, not
 	CHECK(greeting(p).starts_with("Welcome back."));
 	CHECK(talkGreeting(vytenis, p, partyTables(), 0).starts_with("My letter-bearers!"));
 }
+
+TEST_CASE("languages: the deal's terms: the keeper's tongue and the reputation with their land are in the price") {
+	Party p = party(300);
+	Talker smith = talker("tautvydas");
+	smith.faction = "baltic";
+	const ItemRow* dagger = tables().item("dagger");
+	REQUIRE(dagger != nullptr);
+	const auto asks = [&] { return buyPrice(*dagger, dealTerms(smith, p, 0)); };
+	CHECK(dealTerms(smith, p, 0).tongue == Tongue::Shared);
+	CHECK(asks() == 25);
+	for (Character& c : p.members)
+		std::erase(c.awards, "baltic");
+	CHECK(dealTerms(smith, p, 0).tongue == Tongue::Foreign);
+	CHECK(asks() == 32);
+	p.standing["baltic"].points = -25;
+	CHECK(dealTerms(smith, p, 0).reputation == -25);
+	CHECK(asks() > 32);
+}

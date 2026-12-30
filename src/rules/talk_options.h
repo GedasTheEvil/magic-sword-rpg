@@ -61,6 +61,8 @@ enum class TalkAccess : std::uint8_t { Open, Foreign, Barred };
 [[nodiscard]] TalkAccess talkAccess(const Talker& talker, const Party& party);
 // The deal's tongue: Foreign when the party does not speak the keeper's.
 [[nodiscard]] Tongue tongueOf(TalkAccess access);
+// The terms member `member` trades on with them: its haggle, their tongue, the reputation with their land.
+[[nodiscard]] PriceTerms dealTerms(const Talker& keeper, const Party& party, int member);
 
 // Whether a gate holds: quest:ID given (done or not), quest:ID:done rewarded, item:ID carried by a member (carries),
 // follower:ID with the party (hirelings.h), away:ID with it or left somewhere (plan fort-church).

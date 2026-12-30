@@ -37,6 +37,12 @@ std::string changeReputation(const Tables& tables, Party& party, std::string_vie
 // Whether attacking this walker is nobody's concern (plan guards-fight-alone): one who fights as an outlaw
 // (monsters.tsv) fights alone, at no cost; for anybody else the whole map turns (REPUTATION_ATTACK).
 [[nodiscard]] bool isOutlaw(const Tables& tables, const NpcRow& walker);
+// This walker of `faction`'s map attacked: who turns on the party, and the reputation lost (its message; empty: none).
+struct WalkerAttacked {
+	bool alone = false; // an outlaw: the others walk on, and the map does not remember it
+	std::string message;
+};
+WalkerAttacked walkerAttacked(const Tables& tables, Party& party, std::string_view faction, const NpcRow& walker);
 
 // The faction's prices: this percent better (below 0 worse), 1 a point up to MAX_REPUTATION_PRICE (PriceTerms,
 // shops.h).

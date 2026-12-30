@@ -260,6 +260,9 @@ TEST_CASE("selection (plan party-ui): only one who can act; the next able one on
 	knockOut(1, Condition::Unconscious);
 	CHECK(keepSelection(t, party, 2) == -1);
 	CHECK(keepSelection(t, party, -1) == -1);
+	for (Character& c : party.members)
+		c.conditions.reset();
+	CHECK(keepSelection(t, party, -1) == 0); // woken after all were down: the first one
 }
 
 TEST_CASE("a skill's rank rises within the class's maximum, at the next rank's level") {

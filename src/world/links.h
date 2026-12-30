@@ -97,6 +97,8 @@ tripOver(const Region& region, Side side, float x, float z, float yawDeg, const 
 // The one ride a stable sells on that weekday (weekdayOf's, plan coach-schedules), or null. A locked one is returned
 // too: ask wayOpen.
 [[nodiscard]] const CoachRoute* coachOn(const std::vector<CoachRoute>& routes, int weekday);
+// That ride when its way is open, else null: what the stable offers that day.
+[[nodiscard]] const CoachRoute* openCoachOn(const std::vector<CoachRoute>& routes, int weekday, const QuestDone& done);
 // The ride a stable sells (plan coach).
 Trip coachTrip(const CoachRoute& route);
 

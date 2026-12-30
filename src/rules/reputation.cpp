@@ -63,6 +63,12 @@ bool isOutlaw(const Tables& tables, const NpcRow& walker) {
 	return fights != nullptr && fights->outlaw;
 }
 
+WalkerAttacked walkerAttacked(const Tables& tables, Party& party, std::string_view faction, const NpcRow& walker) {
+	if (isOutlaw(tables, walker))
+		return {.alone = true, .message = {}};
+	return {.alone = false, .message = changeReputation(tables, party, faction, REPUTATION_ATTACK)};
+}
+
 int donationPoints(int donations) {
 	int points = 0;
 	while (points < DONATION_POINTS && donations >= (2 << (points + 1)) - 2) // point N: 2 + 4 + ... + 2^N

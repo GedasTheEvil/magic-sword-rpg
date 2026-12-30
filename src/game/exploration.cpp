@@ -451,14 +451,15 @@ void Exploration::openChest(int chest) {
 	if (p_.fight.state().partyDown())
 		return;
 	bool sprung = false; // plan traps-secret-doors: its message stays on the line
-	if (const int trap = g.traps.ofChest(chest); trap >= 0 && g.chests.unlocked(static_cast<size_t>(chest), g.party)) {
-		const bool* keys = Scenario::keyboard(SDL_GetKeyboardState(nullptr));
-		const bool force = keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT];
-		if (g.traps.seen(static_cast<size_t>(trap)) && !force) {
-			disarm(trap);
-			return;
-		}
-		spring(trap);
+	const bool* keys = Scenario::keyboard(SDL_GetKeyboardState(nullptr));
+	const bool force = keys[SDL_SCANCODE_LSHIFT] || keys[SDL_SCANCODE_RSHIFT];
+	const ChestUse use = g.traps.chestUse(chest, g.chests.unlocked(static_cast<size_t>(chest), g.party), force);
+	if (use == ChestUse::Disarm) {
+		disarm(g.traps.ofChest(chest));
+		return;
+	}
+	if (use == ChestUse::Spring) {
+		spring(g.traps.ofChest(chest));
 		sprung = true;
 		if (p_.fight.state().partyDown())
 			return;
@@ -669,12 +670,15 @@ void Exploration::attackKey() {
 	std::string worse; // plan reputation: one incident, all of them turn at once
 	if (const int walker = p_.villagers.inView(partySpot(), p_.game.cam.yawDeg, distance);
 		walker >= 0 && distance < p_.fight.state().targetDistance(fightParty())) {
-		if (isOutlaw(p_.tables, *p_.villagers.walker(walker).row)) { // plan bandit-lair: nobody stands by him
-			target = p_.fight.join(p_.tables, p_.villagers.leaveAlone(walker), walker, false);
-		} else {
-			target = p_.fight.join(p_.tables, p_.villagers.leave(), walker);
-			worse = changeReputation(p_.tables, p_.game.party, p_.game.faction, REPUTATION_ATTACK);
-		}
+		const NpcRow& who = *p_.villagers.walker(walker).row;
+		WalkerAttacked attacked = walkerAttacked(p_.tables, p_.game.party, p_.game.faction, who);
+		target = p_.fight.join(
+			p_.tables,
+			attacked.alone ? p_.villagers.leaveAlone(walker) : p_.villagers.leave(),
+			walker,
+			!attacked.alone
+		);
+		worse = std::move(attacked.message);
 	} else if (std::isinf(p_.fight.state().targetDistance(fightParty()))) { // plan free-shot: ahead, as the view looks
 		p_.fight.shootFree(fightParty(), p_.game.selected, RayThrough(p_.game.cam, 0.f, 0.f, 1.f), GameClock::now());
 		return;
@@ -809,7 +813,7 @@ void Exploration::quickSpell() {
 		return;
 	}
 	// It asks first: where to (plan magic-master), whom (magic-master-self: never the caster).
-	if (spell->effect == SpellEffect::WayHome || spell->effect == SpellEffect::Raise) {
+	if (quickAsks(*spell)) {
 		g.selected = actor;
 		pickSpell(*spell);
 		return;

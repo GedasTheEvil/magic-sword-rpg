@@ -965,3 +965,10 @@ TEST_CASE("a school holds at most SPELLBOOK_SLOTS spells: the grid's") {
 	REQUIRE(errors.all().size() == 1);
 	CHECK(errors.all()[0].find("the spellbook's grid holds 11") != std::string::npos);
 }
+
+TEST_CASE("magic-master-self: the quick key asks first for Way Home and Call Back, for no other effect") {
+	CHECK(quickAsks(spell("way_home")));
+	CHECK(quickAsks(spell("call_back")));
+	CHECK_FALSE(quickAsks(spell("heal")));
+	CHECK_FALSE(quickAsks(spell("fire_bolt")));
+}

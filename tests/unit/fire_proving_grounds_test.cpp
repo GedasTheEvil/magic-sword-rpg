@@ -353,3 +353,28 @@ TEST_CASE("fire-proving-grounds: a Fighter with four Fire Bolt scrolls opens the
 	CHECK(hall.read("rune_stick_fire_bolt"));
 	CHECK(hall.marks.open() == std::vector<std::string>{"stone_door"});
 }
+
+TEST_CASE("fire-proving-grounds: saved while the door rises, it goes on rising after the load") {
+	MapErrors errors("m");
+	IndoorMap map = rooms(BOWLS + GATE, errors), fresh = rooms(BOWLS + GATE, errors);
+	REQUIRE(errors.empty());
+	Body body;
+	body.x = 1.f;
+	body.z = 2.f;
+	body.sector = 0;
+	MapMovers movers(map);
+	movers.open({"gate"});
+	for (int i = 0; i < 60; i++) // half way up at most: 3 m at 1 m a second
+		movers.update(body, 1.f / 60.f, NO_KEYS);
+	const float half = map.sectors[2].ceilingAt(8.2f, 2.f);
+	CHECK(half > 0.5f);
+	CHECK(half < 2.f);
+
+	MapMovers loaded(fresh);
+	loaded.restore(movers.store());
+	CHECK(fresh.sectors[2].ceilingAt(8.2f, 2.f) == doctest::Approx(half));
+	loaded.open({"gate"}); // the lit bowls, as on every coming in
+	for (int i = 0; i < 5 * 60; i++)
+		loaded.update(body, 1.f / 60.f, NO_KEYS);
+	CHECK(fresh.sectors[2].ceilingAt(8.2f, 2.f) == doctest::Approx(3.f));
+}

@@ -188,6 +188,13 @@ int TrapState::ofChest(int chest) const {
 	return -1;
 }
 
+ChestUse TrapState::chestUse(int chest, bool unlocked, bool force) const {
+	const int trap = ofChest(chest);
+	if (trap < 0 || !unlocked)
+		return ChestUse::Open;
+	return seen(static_cast<size_t>(trap)) && !force ? ChestUse::Disarm : ChestUse::Spring;
+}
+
 int TrapState::underfoot(const Body& body) const {
 	for (size_t i = 0; i < things_.size() && body.grounded; i++)
 		if (things_[i].kind == Kind::Floor && things_[i].index == body.sector && !spent(i))

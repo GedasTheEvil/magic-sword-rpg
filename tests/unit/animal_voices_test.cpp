@@ -172,3 +172,19 @@ TEST_CASE("the voice column: its form, and rows of one voice alike") {
 	CHECK(errorsOf("", "cow 40 day") == 1);
 	CHECK(errorsOf("", "cow 0 day 40") == 1);
 }
+
+TEST_CASE("the voice column: the shipped hens and crows shy from the party, crying, and never fight") {
+	Paths::enterRootDir();
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables.has_value());
+	for (const char* id : {"hen", "crow"}) {
+		CAPTURE(id);
+		const MonsterRow* row = tables->monster(id);
+		REQUIRE(row != nullptr);
+		CHECK(row->temper == Temper::Timid);
+		CHECK(row->shy > 0.f);
+		CHECK_FALSE(row->voice.name.empty()); // its flee file: the case above
+	}
+	CHECK(tables->monster("crow")->flies);
+}

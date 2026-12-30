@@ -11,8 +11,12 @@
 #include "../../src/rules/party_tables.h"
 #include "../../src/rules/shop_row.h"
 #include "../../src/rules/talk_options.h"
+#include "../../src/world/indoor.h"
+#include "../../src/world/item_row.h"
 #include "../../src/world/map_lines.h"
+#include "../../src/world/monster_row.h"
 #include "../../src/world/people_row.h"
+#include "../../src/world/region.h"
 #include "../../src/world/tables.h"
 #include <algorithm>
 #include <array>
@@ -184,4 +188,24 @@ TEST_CASE("lesson-prices: the shipped regions' taxes") {
 		CHECK(header.tax.line > 0);
 		CHECK(taxOf(header) == tax);
 	}
+}
+
+TEST_CASE("lesson-prices: a party without a Balt finds Anselm's 300 in the bat cave and the bog, on the average") {
+	const Shipped& s = shipped();
+	std::vector<std::string> errors;
+	const std::optional<IndoorMap> cave = loadIndoor(Paths::findDir(CONTENT_DIR "maps", "bat-cave"), s.tables, errors);
+	const std::optional<Region> land = loadRegion(Paths::findDir(CONTENT_DIR "maps", "pagirys"), s.tables, errors);
+	REQUIRE(cave);
+	REQUIRE(land);
+	const auto average = [](const Dice& d) { return static_cast<float>(d.count * (d.sides + 1)) / 2.f + d.bonus; };
+	float gold = START_GOLD;
+	for (const PlacedMonster& m : cave->monsters)
+		gold += static_cast<float>(m.count) * average(s.tables.monster(m.id)->gold);
+	for (const PlacedChest& c : cave->chests)
+		gold += average(parseDice(c.gold).value_or(Dice{}));
+	for (const PlacedMonster& m : land->text.monsters)
+		if (s.tables.monster(m.id)->family == "drowned")
+			gold += static_cast<float>(m.count) * average(s.tables.monster(m.id)->gold);
+	CAPTURE(gold);
+	CHECK(gold >= static_cast<float>(price(LessonKind::Language, NONE, 0)));
 }

@@ -995,7 +995,7 @@ def solve(args):
                 git("rm", "-q", str(rel(script)), check=True)
                 removed.append(script.name)
     for f in behaviour:
-        print(f"  {f} has expect lines: its behaviour checks belong in a unit test (docs/plans.md, Solved)")
+        print(f"  {f} has expect lines: its behaviour checks belong in a unit test, then delete it (docs/plans.md, Solved)")
     old, new = sync_version(kinds)
     msg = f"Solved: {', '.join(slugs)}" + (" (play-tested by the user)" if playtested else "") + "."
     if parked:

@@ -45,6 +45,10 @@ std::string springTrap(
 );
 
 // The traps and secret doors of the map the party is on.
+// What a use of a chest does: opens it (no armed trap, or no key: it stays shut and the trap waits), only tries to
+// disarm its trap (the chest stays shut), or springs it and then opens the chest.
+enum class ChestUse : std::uint8_t { Open, Disarm, Spring };
+
 class TrapState {
   public:
 	enum class Kind : std::uint8_t { Chest, Floor, Door };
@@ -78,6 +82,8 @@ class TrapState {
 	std::vector<size_t> perceive(const Party& party, const Body& body, const Sees& sees);
 	// The armed trap of chest `chest`; -1: none.
 	[[nodiscard]] int ofChest(int chest) const;
+	// A use of chest `chest`: a seen trap is disarmed first, an unseen or a forced (Shift) one springs.
+	[[nodiscard]] ChestUse chestUse(int chest, bool unlocked, bool force) const;
 	// The armed floor trap the party stands on; -1: none.
 	[[nodiscard]] int underfoot(const Body& body) const;
 	// The nearest armed floor trap already seen, within REACH in front of the party; -1: none.

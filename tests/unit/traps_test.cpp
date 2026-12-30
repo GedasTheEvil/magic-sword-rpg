@@ -353,7 +353,31 @@ TEST_CASE("traps-secret-doors: a secret door: seen it says so, unseen it opens t
 		CHECK(movers.states()[0].phase == MoverPhase::AtTo);
 		traps.openedDoor(0);
 		CHECK(traps.spent(0));
+		CHECK(traps.found() == 1); // opened unseen: known from then on
 	}
+}
+
+TEST_CASE("traps-secret-doors: a chest's use: a seen trap is disarmed first, an unseen or a forced one springs") {
+	IndoorMap map = goodRooms("chest a 1 0 2 level 1 trap needle 2\nchest b 1 0 3 level 1\n");
+	TrapState traps;
+	traps.enter({}, map.chests, &map, shipped().tables);
+	const auto trap = static_cast<size_t>(traps.ofChest(0));
+	REQUIRE(traps.ofChest(0) >= 0);
+	CHECK(traps.chestUse(0, true, false) == ChestUse::Spring); // nobody saw it
+	CHECK(traps.chestUse(0, false, false) == ChestUse::Open); // locked: the lock says so, the needle waits
+	Party party = plainParty();
+	teach(party.members[0], Skill::Perception, Rank::Expert, 4);
+	Body body;
+	body.x = 1.5f;
+	body.z = 3.f;
+	CHECK_FALSE(traps.perceive(party, body, {}).empty());
+	REQUIRE(traps.seen(trap));
+	CHECK(traps.chestUse(0, true, false) == ChestUse::Disarm);
+	CHECK(traps.chestUse(0, true, true) == ChestUse::Spring); // Shift
+	CHECK(traps.chestUse(0, false, true) == ChestUse::Open);
+	traps.spend(trap);
+	CHECK(traps.chestUse(0, true, false) == ChestUse::Open); // the next use
+	CHECK(traps.chestUse(1, true, false) == ChestUse::Open); // never had one
 }
 
 TEST_CASE("traps-secret-doors: the minimap leaves out what lies behind a secret door until it opens") {

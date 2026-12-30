@@ -765,6 +765,10 @@ SpellInfoBox spellInfoBox(const PartyTables& partyTables, const SpellRow& spell)
 	return box;
 }
 
+bool quickAsks(const SpellRow& spell) {
+	return spell.effect == SpellEffect::WayHome || spell.effect == SpellEffect::Raise;
+}
+
 std::vector<Skill> knownSchools(const PartyTables& partyTables, const Character& c) {
 	std::vector<Skill> out;
 	for (int s = static_cast<int>(Skill::Fire); s < static_cast<int>(Skill::Fire) + MAGIC_SCHOOLS; s++) {

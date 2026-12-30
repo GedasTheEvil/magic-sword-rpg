@@ -1,12 +1,17 @@
 // The soundscape's choices (plan soundscape, src/rules/soundscape_mix.h): a placed sound's gain and pan by distance and
 // bearing, the ambience layers' gains (plan nature-ambience), the map's track and bed.
 #include "../../external/doctest/doctest.h"
+#include "../../src/core/paths.h"
 #include "../../src/rules/soundscape_mix.h"
+#include "../../src/world/region.h"
+#include "../../src/world/tables.h"
 #include <cmath>
 #include <filesystem>
 #include <fstream>
 #include <iterator>
+#include <optional>
 #include <string>
+#include <vector>
 
 namespace {
 float layer(const LayerGains& gains, AmbienceLayer which) { return gains[static_cast<size_t>(which)]; }
@@ -215,4 +220,22 @@ TEST_CASE("nature-ambience: every layer's loop is there, every shipped map has i
 		maps++;
 	}
 	CHECK(maps >= 8);
+}
+
+TEST_CASE("nature-ambience: on the shipped maps: the river at the ford at night, the wind on Medvegalis' fort") {
+	Paths::enterRootDir();
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables);
+	const auto loudest = [&](const char* map, float x, float z, double hour) {
+		const std::optional<Region> region = loadRegion(Paths::findDir(CONTENT_DIR "maps", map), *tables, errors);
+		REQUIRE(region);
+		AmbienceScene scene = mayNoon();
+		scene.minuteOfDay = hour * 60.;
+		scene.place = naturePlace(*region, x, z);
+		return std::string(loudestLayer(layerGains(scene)));
+	};
+	CHECK(loudest("pagirys", 312.f, 222.f, 1.) == "river");
+	CHECK(loudest("pagirys", 304.f, 222.f, 1.) == "night"); // the crickets, a few steps off
+	CHECK(loudest("medvegalis", 182.f, 192.f, 12.) == "wind");
 }

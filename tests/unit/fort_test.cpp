@@ -12,6 +12,7 @@
 #include "../../src/rules/party_tables.h"
 #include "../../src/rules/quest_row.h"
 #include "../../src/rules/quests.h"
+#include "../../src/rules/rest.h"
 #include "../../src/rules/save_game.h"
 #include "../../src/rules/save_slots.h"
 #include "../../src/rules/talk_options.h"
@@ -566,4 +567,21 @@ TEST_CASE("fort-buildings: the chest, the keepers and the stored things are save
 	CHECK(there.y == 2);
 	CHECK(there.item.hardened);
 	CHECK(there.item.coat.damage == 3);
+}
+
+TEST_CASE("fort-buildings: a night under the own roof: everyone healed, the clock on to the morning, no gold") {
+	Party p = settled(50);
+	PlotWorks works;
+	Talker who = steward(works, FORT_DWELLING);
+	who.now = (TODAY * 24. + 20.) * 60.;
+	for (Character& c : p.members)
+		c.health = 1;
+	const std::optional<TalkOption> bed = tileOf(who, p, TalkOption::Kind::Rest);
+	REQUIRE(bed);
+	const TalkAct slept = take(*bed, who, p);
+	CHECK(slept.minutes == doctest::Approx(bedMinutes(who.now)));
+	CHECK(slept.minutes > 0.);
+	CHECK(p.gold == 50);
+	for (const Character& c : p.members)
+		CHECK(c.health == c.healthMax);
 }

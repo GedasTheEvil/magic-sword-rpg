@@ -55,6 +55,14 @@ Not part of this: the push still runs the kept scenarios. If those, or the run e
 textures (about 35 % of a load at most; it may help the player's loading too), the longest script first, batches of one map in one game (danger: state
 leaking from script to script; the proof is `result.txt` equal to the run alone).
 
+## State (2026-12-30)
+
+* Steps 1, 2 and 4 are done. The audit: 285 scripts with `expect`, 196 covered by unit tests already, 45 with a gap, 25 only the running
+  game can check, 19 a thin path (a screen opened, a talk). The other 66 have no `expect`.
+* Closed by unit tests: 27 of the gaps. For that five decisions moved out of `src/game/`: `walkerAttacked` (reputation.h),
+  `TrapState::chestUse`, `openCoachOn` (links.h), `dealTerms` (talk_options.h), `quickAsks` (magic.h). The other gaps keep their script.
+* Step 3 waits for the user: 308 scripts to delete, 43 to keep.
+
 ## Risk
 
 A fault in `src/game/` that no unit test reaches is found up to ten versions later, or in play, and more scripts will be out of date

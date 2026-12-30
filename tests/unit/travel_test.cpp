@@ -196,6 +196,14 @@ TEST_CASE("coach-schedules: a stable's one ride of each weekday, Medvėgalis' no
 		rides("laumkiemis_stable") ==
 		Week{"kernave", "vilkakalnis", "kernave", "vilkakalnis", "kernave", "vilkakalnis", "kernave"}
 	); // plan fort-buildings
+	const std::vector<CoachRoute>& yard = tables->building("laumkiemis_stable")->coaches; // plan coach-schedules-none
+	const QuestDone none = [](const std::string&) { return false; };
+	const QuestDone stable = [](const std::string& quest) { return quest == "fort_stable"; };
+	CHECK(openCoachOn(yard, 1, none) == nullptr); // the fort has no stable yet: no coach on a Second Day
+	REQUIRE(openCoachOn(yard, 1, stable) != nullptr);
+	CHECK(openCoachOn(yard, 1, stable)->region == "vilkakalnis");
+	REQUIRE(openCoachOn(yard, 2, none) != nullptr);
+	CHECK(openCoachOn(yard, 2, none)->region == "kernave");
 	CHECK(rides("fort_stable") == Week{"-", "pagirys", "-", "pagirys", "-", "pagirys", "-"});
 	CHECK(rides("ritterburg_stable") == Week{"-", "kernave", "-", "kernave", "-", "kernave", "-"}); // plan order-town
 	CHECK(rides("medvegalis_stable") == Week{"-", "kernave", "-", "kernave", "-", "kernave", "kernave"});

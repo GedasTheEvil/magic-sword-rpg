@@ -973,3 +973,12 @@ TEST_CASE("monsters-fight-monsters: one that fights for the party leaves it alon
 	w.monsters.kill(1);
 	CHECK(bitesAt(w.run(party, 5.f), 0, THE_PARTY) > 0); // over: the party's enemy again
 }
+
+TEST_CASE("monsters: of the shipped rats the common one is peaceful, the giant one hostile") {
+	Paths::enterRootDir();
+	std::vector<std::string> errors;
+	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
+	REQUIRE(tables);
+	CHECK(tables->monster("rat")->temper == Temper::Peaceful);
+	CHECK(tables->monster("rat_giant")->temper == Temper::Hostile);
+}

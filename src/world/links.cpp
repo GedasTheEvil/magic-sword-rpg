@@ -222,6 +222,11 @@ const CoachRoute* coachOn(const std::vector<CoachRoute>& routes, int weekday) {
 	return it == routes.end() ? nullptr : &*it;
 }
 
+const CoachRoute* openCoachOn(const std::vector<CoachRoute>& routes, int weekday, const QuestDone& done) {
+	const CoachRoute* c = coachOn(routes, weekday);
+	return c != nullptr && wayOpen(c->needs, done) ? c : nullptr;
+}
+
 Trip coachTrip(const CoachRoute& route) {
 	Trip trip;
 	trip.map = route.region;

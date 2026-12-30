@@ -196,9 +196,9 @@ void LinkScreens::setOptions() {
 const CoachRoute* LinkScreens::todaysCoach() const {
 	if (building_ == nullptr || party_ == nullptr || time_ == nullptr)
 		return nullptr;
-	const CoachRoute* c = coachOn(building_->coaches, weekdayOf(time_->day()));
-	const auto done = [this](const std::string& quest) { return questDone(*party_, quest); };
-	return c != nullptr && wayOpen(c->needs, done) ? c : nullptr;
+	return openCoachOn(building_->coaches, weekdayOf(time_->day()), [this](const std::string& quest) {
+		return questDone(*party_, quest);
+	});
 }
 
 void LinkScreens::addCoaches() {
@@ -492,9 +492,8 @@ int LinkScreens::member() const { return selected_ != nullptr ? std::max(*select
 
 ShopDeal LinkScreens::deal() const {
 	const NpcRow* keeper = picked_ >= 0 ? people_[static_cast<size_t>(picked_)] : nullptr;
-	const Tongue tongue = keeper != nullptr && ready() ? tongueOf(talkAccess(talker(), *party_)) : Tongue::Shared;
-	const int reputation = party_ != nullptr && faction_ != nullptr ? reputationPrice(*party_, *faction_) : 0;
-	return {tables_, partyTables_, party_, member(), keeper, tongue, reputation};
+	const PriceTerms terms = keeper != nullptr && ready() ? dealTerms(talker(), *party_, member()) : PriceTerms{};
+	return {tables_, partyTables_, party_, member(), keeper, terms.tongue, terms.reputation};
 }
 
 std::optional<Trip> LinkScreens::take(const SDL_Event& event, const ScreenContext& c) {
