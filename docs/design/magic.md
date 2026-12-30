@@ -121,7 +121,7 @@ colour, the rank in the stone and in the signs cut below the symbol, fixed per s
 grey river stone, the symbol alone; expert dark slate ground smooth, one sign in chalk; master polished dark stone with
 pale veins, two signs in silver; grandmaster near-black, mirror polished, amber veins and an amber inset in gold, three
 signs in gold. Pictures for every school up to master, the elements at grandmaster too (25, `tools/rune_stones.py`). The **spell books' looks** (plan
-[spell-book-looks](../plan/spell-book-looks.feature.md)): rendered closed books, the leather in the school's
+[spell-book-looks](../plan/solved/spell-book-looks.feature.md)): rendered closed books, the leather in the school's
 colour, the school's symbol on the cover, the rank in the binding: normal plain worn leather, the symbol pressed in and
 painted, a strap with a wooden toggle; expert raised bands on the spine, silver corners, the symbol inlaid in silver;
 master tooled leather with gilt lines, gilt corners and bands, a clasp, gilt page edges; grandmaster a gold frame set with

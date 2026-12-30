@@ -1,11 +1,11 @@
 # Spell book looks: rendered books, richer the higher the rank
 
-Status: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs nothing first.
+Status: solved 2026-12-30 (play-tested by the user). Was: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-29: the spell books "look very flat now"; render them from a book model, as the rune stones (plan
-[rune-stone-looks](solved/rune-stone-looks.feature.md)). Books and stones are both 2 x 2 cells; "a bit of artistic freedom".
+[rune-stone-looks](rune-stone-looks.feature.md)). Books and stones are both 2 x 2 cells; "a bit of artistic freedom".
 
 Today: `book()` in `tools/textures/spells.py` draws a flat cover in the school's colour with a white symbol, gilt corners
 from expert, gilt bands from master. 21 files, `book_<school>_<rank>.png`, 128 x 128: seven schools, normal to master.
@@ -14,7 +14,7 @@ from expert, gilt bands from master. 21 files, `book_<school>_<rank>.png`, 128 x
 
 The 21 of today, and grandmaster for spirit, mind and body: 24 pictures. No elemental grandmaster books (the user, 2026-12-29:
 those spells come from stones alone). The three grandmaster books' items come with
-[magic-grandmaster](magic-grandmaster.feature.draft.opus.md); their pictures ship here.
+[magic-grandmaster](../magic-grandmaster.feature.draft.opus.md); their pictures ship here.
 
 ## Plan
 
@@ -44,7 +44,7 @@ The points below without "the user" are the agent's proposals.
 * Sheet: `tests/out/spell_books.png`, schools by ranks, at 128 pixels and at the grid's size, the rune stones beside if they are
   done. Show it to the user before the pictures are final.
 * Docs: design/magic.md (Learning: the looks), modeling.md (the script's row), development.md, where-is-x.
-* Not in it: the prayer book and other readable books, scrolls (plan [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md)), the spellbook screen, the books in the shop interiors.
+* Not in it: the prayer book and other readable books, scrolls (plan [spell-scroll-looks](../spell-scroll-looks.feature.draft.opus.md)), the spellbook screen, the books in the shop interiors.
 
 ## Done
 

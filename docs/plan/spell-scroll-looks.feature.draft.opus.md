@@ -1,11 +1,11 @@
 # Spell scroll looks: rendered scrolls, richer the higher the rank
 
-Status: draft 2026-12-29, size M, needs [spell-book-looks](spell-book-looks.feature.md) first.
+Status: draft 2026-12-29, size M, needs [spell-book-looks](solved/spell-book-looks.feature.md) first.
 
 ## Idea
 
 The user, 2026-12-29: render the spell scrolls in Blender too, as the spell books (plan
-[spell-book-looks](spell-book-looks.feature.md)).
+[spell-book-looks](solved/spell-book-looks.feature.md)).
 
 Today: `scroll()` in `tools/textures/spells.py`, a flat roll with a round seal, 128 x 64 (2 x 1 cells). 14 files: `scroll_<school>` and
 `scroll_<school>_master` for all seven schools. An expert scroll shows the normal picture.
