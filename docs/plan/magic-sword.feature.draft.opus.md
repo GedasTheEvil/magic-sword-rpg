@@ -23,6 +23,7 @@ main bosses. As a **weapon** it is optional: they can be defeated with others. A
   2026-12-30; [game-lore.md](../game-lore.md#the-devil-worshippers)): it works as the key with 2 elements or more on it.
 * Sword only, no choice of another weapon.
 * Once it is reforged, every party member without the Sword skill learns it at level 1, normal rank, **even if their class does not allow it**.
+  The master smith teaches them, taking his time, for the sword matters that much: "Even a kid can wield a sword when I'm done." (the user, 2026-12-30)
 
 Its rank and power (the user, 2026-12-29; more lore than a worked-out plan yet):
 

@@ -344,7 +344,8 @@ reach Saturn.
   air, water, earth, or poison. Two at least make it the key; all five make it whole. Which ones is the party's choice.
 * **A key first:** it opens [the giant black cube](#the-devil-worshippers) in [the south-east land](#the-south-east-land) for the party, for it was made of a
   devil's key (the user, 2026-12-30); with two elements or more on it.
-* **Everyone's sword:** once it is reforged, every party member who has no skill with swords learns it, whatever their class.
+* **Everyone's sword:** once it is reforged, every party member who has no skill with swords learns it, whatever their class. The master smith
+  teaches them (the user, 2026-12-30): he sees how much hangs on this sword and takes his time. "Even a kid can wield a sword when I'm done."
 * **What it is for:** the most powerful sword in the game, best against the main Saturnian bosses. As a weapon it is optional: the party can
   fight them with others. As the key it is not: the cube opens to nothing else the party can have (the user, 2026-12-30).
 
@@ -378,7 +379,6 @@ the user about. What was decided stands in the sections above.
 * The cave's place: Vilkakalnis has a stream and no swamp yet. Pick: under the wet ground by the Vilkupis, found when the workers dig a well or a drain.
 * The missing people of Vilkakalnis: Laumkiemis' men found no one to bury (Butrimas' talk), and nobody has an answer to it. The strangers took them
   away as sacrifices (the user, 2026-12-30), as they take the travellers now. Open: how the party learns it. Pick: a tally at the old base, in groups of five.
-* Why everyone can wield it once reforged. Pick: the old blood in all the peoples.
 * The enemy has no voice: nobody speaks their tongue. Pick: one defector or envoy of theirs who speaks the Olden tongue.
 
 **Contradictions to settle**
