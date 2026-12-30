@@ -23,8 +23,10 @@ No behaviour of the game may change. Goal (the agent's): under 10 minutes on the
 * Maps: pagirys starts 111 scripts, kernave 54, test-region 52, medvegalis 31: four maps, 7 of 10 scripts.
 * 66 scripts have no `expect`: they prove only that nothing crashes and every command (`go`, `tile`) works; nobody looks at their
   shots at a release.
-* What the runs found: 35 of 232, then 15 of 285, then 1 of 340 failed. The records of the first two say no fault in the game, only
-  scripts out of date; check the third (region-monster-reset, `go` found no way).
+* What the runs found: 35 of 232, then 15 of 285 failed, all scripts out of date; then 1 of 340 (region-monster-reset, not looked into). The run
+  for 0.63.0 found **a real fault** the unit tests, `make check` and a play-test had missed: plan
+  [guards-fight-alone](guards-fight-alone.bug.draft.opus.md), by leitis-guards-fight and medvegalis-fort-life, both of solved plans. So cut with
+  care: these two have `expect` lines, and step 5 would have found it only if they were due.
 
 ## Plan
 
