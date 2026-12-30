@@ -364,6 +364,22 @@ Open: its name. Proposals (the agent, 2026-12-28): the smith is the nykštukai's
 Order's armourer on the Christian one; the magicians are the masters the party knows, and the refused side's help too, at a price; the first regions
 hint at the lost people in a song or on a stone.
 
+## The main story in short
+
+The whole line as decided up to 2026-12-30; each step's section above has the details, the plans their order.
+
+1. The duke's letter, his errand to three lords, the deed of Vilkakalnis.
+2. The fort is cleared and rebuilt; the mine shows that somebody bought sky-iron there.
+3. The basic fort stands. The duke leaves in secret and never returns: [duke-leaves](plan/duke-leaves.feature.draft.opus.md).
+4. Travellers vanish, a black cube lies at the fort: [saturn-signs](plan/saturn-signs.feature.draft.opus.md). The raid comes for the black stone: [fort-raid](plan/fort-raid.feature.draft.opus.md).
+5. The oath, Pagan or Christian: [path-envoys](plan/path-envoys.feature.draft.opus.md). Then the nykštukai, peace or extermination: [nykstukai-city](plan/nykstukai-city.feature.draft.opus.md).
+6. The fort is complete; the workers look for worms and find the cave, then the broken sword: [sword-cave](plan/sword-cave.feature.draft.opus.md).
+7. The sword is restored, with two elements at least: [magic-sword](plan/magic-sword.feature.draft.opus.md).
+8. Through Belozersk to [the south-east land](#the-south-east-land): [south-east-land](plan/south-east-land.feature.draft.opus.md), the mine and its captives:
+   [saturn-mine](plan/saturn-mine.feature.draft.opus.md), the old base and the gate: [saturn-gate](plan/saturn-gate.feature.draft.opus.md).
+9. The giant black cube and the great one: [black-cube](plan/black-cube.feature.draft.opus.md); the devils: [saturnians](plan/saturnians.feature.draft.opus.md).
+10. The ending by path: [endings](plan/endings.feature.draft.opus.md).
+
 ## The endings
 
 The user, 2026-12-30 (confirmed). The great one's landing is beaten, but the cycle is not broken: the devils come again in 300 years. How the world is made ready for it
@@ -386,6 +402,10 @@ the user about. What was decided stands in the sections above.
 * Why the party can read the texts of the cave. Pick: they are in the Olden tongue, in its own old signs, which nobody has seen written before; even a member
   without letters can read them, by the old blood.
 * Why they left texts beside a thing they hid. Pick: hidden from the devils, not from their own: only who has the Olden tongue can read where it lies.
+* Do ordinary people live in the south-east too, beside the worshippers? Pick: yes, an oasis village that fears the order.
+* Does the great one speak? Pick: once, in the Olden tongue, words bent out of the hum.
+* Is the mine with the captives a side quest? Pick: yes.
+* Can the game be played on after the ending? Pick: yes.
 * The cave's place: Vilkakalnis has a stream and no swamp yet. Pick: under the wet ground by the Vilkupis, found when the workers dig a well or a drain.
 * The missing people of Vilkakalnis: Laumkiemis' men found no one to bury (Butrimas' talk), and nobody has an answer to it. The strangers took them
   away as sacrifices (the user, 2026-12-30), as they take the travellers now. Open: how the party learns it. Pick: a tally at the old base, in groups of five.

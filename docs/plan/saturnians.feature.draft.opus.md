@@ -26,6 +26,8 @@ their worshippers, who are people.
   commands worshippers). Placeholder names.
 * **Looks**, beyond what is decided: the two arms one above the other, the left shoulder smooth; the crescent's points up, dark red to black; dark skin; a limp from the uneven feet, so the
   walk needs clips and a skeleton of its own. The wings are a part of the model that a tier's texture leaves clear, as the nykštukai's gear.
+* **The hum as a warning** (the agent's): heard through walls before the devil is seen, 25 m or more; the worshippers near them hum the same tones, badly.
+* The worshippers' crescent is the shape of their gods' horns (the agent's reading): the horns and the sign have one drawing.
 * The slits of the mouth open one after the other when it casts or strikes, a dull red light behind them; the beard is strands, not a shell, as all hair.
 * Horns and hooves: the Church takes them for the devils of hell, which makes its mistake in the Christian ending easy to understand.
 * **Few and hard**: never more than two in one fight before the cube, each a boss's fight for a party of level 20 and up. No packs.

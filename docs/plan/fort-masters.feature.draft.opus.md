@@ -39,7 +39,7 @@ What each gives over the common one, and the favours: proposed by the agent, con
 |---|---|---|
 | Herbalist | by a quest, up to **grandmaster potions** | none |
 | Smithy | sky-iron, from the nykštukai after the peace | the Order's armourer: heavy armour, plate |
-| Guardhouse | Leitis riders | men-at-arms, crossbows |
+| Guardhouse | Leitis riders, those who left Kernavė (plan [duke-leaves](duke-leaves.feature.draft.opus.md)) | men-at-arms, crossbows |
 | Magic shop (its only keeper) | **rune sticks** and magic items of the Balts | **scrolls** and magic items of the Order |
 
 * The magic shop sells no books and no rune stones: those stay with the guilds and the towns.
