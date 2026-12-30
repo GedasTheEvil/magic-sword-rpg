@@ -1,6 +1,6 @@
 # Skill info box: name, description, what each rank does, bonus (MM8's layout)
 
-Status: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-30, size M, needs nothing first.
+Status: solved 2026-12-30 (play-tested by the user). Was: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-30, size M, needs nothing first.
 
 ## Idea
 

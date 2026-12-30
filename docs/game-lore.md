@@ -233,7 +233,7 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
 Plans, in order: [map-stages](plan/solved/map-stages.feature.md), [nykstukai](plan/solved/nykstukai.feature.md),
 [vilkakalnis-region](plan/solved/vilkakalnis-region.feature.md), [fort-steward](plan/solved/fort-steward.feature.md),
 [vilkakalnis-mine](plan/solved/vilkakalnis-mine.feature.md), [fort-buildings](plan/solved/fort-buildings.feature.md),
-[fort-masters](plan/fort-masters.feature.draft.opus.md), [saturn-signs](plan/saturn-signs.feature.md),
+[fort-masters](plan/fort-masters.feature.draft.opus.md), [saturn-signs](plan/solved/saturn-signs.feature.md),
 [fort-raid](plan/fort-raid.feature.draft.opus.md), [path-envoys](plan/path-envoys.feature.draft.opus.md),
 [nykstukai-city](plan/nykstukai-city.feature.draft.opus.md).
 
@@ -321,7 +321,7 @@ The user, 2026-12-17 (confirmed, not a proposal).
   region, just happened to notice them.
 * **Their tongue:** their own, which the party can never learn (no teacher, no tongue skill). A message or scroll of
   theirs is only marked "in the language of the devil worshippers".
-* **The first signs** (plan [saturn-signs](plan/saturn-signs.feature.md); the names the agent's): from the basic fort on, travellers go missing on the
+* **The first signs** (plan [saturn-signs](plan/solved/saturn-signs.feature.md); the names the agent's): from the basic fort on, travellers go missing on the
   roads, most of them from Belozersk (Zhiroslav the salt carter, whose cart lies burnt on Kernavė's east road; Gorislava, a potter's widow; Jomantas of
   Kernavė; Ortlieb, a wine carter on the south road), people hear singing with no words at night, and bands of worshippers stand in the forests. With the
   fort's guard and the mine's trade known, the steward finds a black cube the size of a head on a stone in the yard, the dark moon and Saturn painted beside it.
@@ -378,7 +378,7 @@ The whole line as decided up to 2026-12-30; each step's section above has the de
 1. The duke's letter, his errand to three lords, the deed of Vilkakalnis.
 2. The fort is cleared and rebuilt; the mine shows that somebody bought sky-iron there.
 3. The basic fort stands. The duke leaves in secret and never returns: [duke-leaves](plan/duke-leaves.feature.draft.opus.md).
-4. Travellers vanish, a black cube lies at the fort: [saturn-signs](plan/saturn-signs.feature.md). The raid comes for the black stone: [fort-raid](plan/fort-raid.feature.draft.opus.md).
+4. Travellers vanish, a black cube lies at the fort: [saturn-signs](plan/solved/saturn-signs.feature.md). The raid comes for the black stone: [fort-raid](plan/fort-raid.feature.draft.opus.md).
 5. The oath, Pagan or Christian: [path-envoys](plan/path-envoys.feature.draft.opus.md). Then the nykštukai, peace or extermination: [nykstukai-city](plan/nykstukai-city.feature.draft.opus.md).
 6. The fort is complete; the workers look for worms and find the cave, then the broken sword: [sword-cave](plan/sword-cave.feature.draft.opus.md).
 7. The sword is restored, with two elements at least: [magic-sword](plan/magic-sword.feature.draft.opus.md).

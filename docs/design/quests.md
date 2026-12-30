@@ -32,7 +32,7 @@ advance)").
 
 ## Story turns
 
-**Story turns** (plan [saturn-signs](../plan/saturn-signs.feature.md), 2026-12-30; the agent's): a point of the story that several quests done make,
+**Story turns** (plan [saturn-signs](../plan/solved/saturn-signs.feature.md), 2026-12-30; the agent's): a point of the story that several quests done make,
 named once in `content/tables/turns.tsv` (its quests, or turns above it). Reached, it counts as a quest done, for good and saved with the quests: a map line's
 `from`/`until`, a talk gate `turn:ID` (or `quest:ID:done`), a quest's `needs`, an edge's or a coach's `needs` name it as a quest. Never in the log, no
 message, no scene: the world changes on the party's next arrival. It is reached as the last of its quests is rewarded, and as a save loads (an older save

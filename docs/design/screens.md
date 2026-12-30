@@ -81,7 +81,7 @@ skills the character knows (MM's way: unlearned ones hidden; a group with none i
 name (none for normal), the level right. MM7's rule spends the points: a skill from level N to N+1 costs N+1 points, no
 level cap (a rank caps only what a trainer teaches); a skill the points can raise now shows green, a click raises it,
 else the message line says why ("Needs 5 skill points"). A right-click: the skill info box, on a teacher's or trainer's tile too
-(the user, 2026-12-30; plan [skill-info-box](../plan/skill-info-box.feature.md), MM8's): the name, what the skill
+(the user, 2026-12-30; plan [skill-info-box](../plan/solved/skill-info-box.feature.md), MM8's): the name, what the skill
 is, a line for what each rank does, and "Bonus: +5" when the level has one. A rank that needs a promotion first is orange,
 one the character can never reach (the path chosen counts) red. No level, cost or next rank in it.
 

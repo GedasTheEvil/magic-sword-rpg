@@ -1,10 +1,10 @@
 # The Saturnians: the devils of the advance party
 
-Status: draft 2026-12-30, size L, needs [saturn-signs](saturn-signs.feature.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
+Status: draft 2026-12-30, size L, needs [saturn-signs](solved/saturn-signs.feature.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
 
 ## Idea
 
-The late game's main foes; lore: [game-lore.md](../game-lore.md#the-devil-worshippers). The devils of Saturn, as monsters: none exists yet. Plan [saturn-signs](saturn-signs.feature.md) makes
+The late game's main foes; lore: [game-lore.md](../game-lore.md#the-devil-worshippers). The devils of Saturn, as monsters: none exists yet. Plan [saturn-signs](solved/saturn-signs.feature.md) makes
 their worshippers, who are people.
 
 ## Decided (the user)

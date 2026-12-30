@@ -1,17 +1,17 @@
 # Mace types: nine maces, from the crude mace to the bulava
 
-Status: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs [sword-types](solved/sword-types.feature.md) first.
+Status: solved 2026-12-30 (play-tested by the user). Was: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs [sword-types](sword-types.feature.md) first.
 
 ## Idea
 
-The user, 2026-12-29: a range of maces as the swords have (plan [sword-types](solved/sword-types.feature.md)), from a "rock on a stick" (the crude mace)
+The user, 2026-12-29: a range of maces as the swords have (plan [sword-types](sword-types.feature.md)), from a "rock on a stick" (the crude mace)
 to hammers, flails, morning stars and buzdygans.
 
 ## Decided (the user)
 
 * Maces are one-handed only: no two-handed range.
 * +0 is the crude mace, a rock on a stick.
-* No relics among the basic weapons (they are in [relic-weapons](relic-weapons.feature.draft.opus.md)).
+* No relics among the basic weapons (they are in [relic-weapons](../relic-weapons.feature.draft.opus.md)).
 * As for every weapon: the attack bonus adds to the damage too, and each is modelled in Blender with a picture of its own.
 
 ## The maces
@@ -33,7 +33,7 @@ Damage 1d6, recovery 1.6 (as today), picture 1 x 3 cells, the flail and the hamm
 
 ## Plan
 
-* **Damage**: the attack bonus on the damage comes with [sword-types](solved/sword-types.feature.md)
+* **Damage**: the attack bonus on the damage comes with [sword-types](sword-types.feature.md)
   (`Attack::damageBonus()`), so that plan goes first.
 * **Rows** in `items/melee.tsv`, each with a description in our own voice. The ids `mace` and `club` stay (old saves, shops, scenarios) with the
   numbers above. The mace's dice go from 1d6+1 to 1d6, for the bonus is damage now; the club's from 1d4 to 1d6.
@@ -63,7 +63,7 @@ Damage 1d6, recovery 1.6 (as today), picture 1 x 3 cells, the flail and the hamm
   `tools/fight_sim.py bandit-lair`, the level 9 party of the old bandit-lair play script with Darius on Mace expert 6, 24 tries:
   crude mace, morning star and bulava 24 won, his bronze sword 22. Rūta and Bruno there carry `mace`: from 1d6+1 to the iron mace's 1d6 +4.
 * **Tests**: `tests/unit/mace_types_test.cpp` (the ladder, one-handed, the start item, the old ids, shops and finds); the club's
-  1-gold price and fee in shops_test and repair_test now on the crude mace. Scenario `tests/scenarios/mace-types.txt`: the pack,
+  1-gold price and fee in shops_test and repair_test now on the crude mace. Scenario `mace-types` (deleted once solved: its rules are in mace_types_test.cpp): the pack,
   the doll beside the shield, Tautvydas's shelf.
 
 ## Play-test

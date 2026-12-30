@@ -20,7 +20,7 @@ rescued**.
 * **The dungeon** `content/maps/dungeons/saturn-mine/`, in the region of plan [south-east-land](south-east-land.feature.draft.opus.md): an open pit with ramps, galleries, the sorting hall, the
   pens, the crater of a second black stone. Worshippers, desert vermin, one or two devils (plan [saturnians](saturnians.feature.draft.opus.md)).
 * **The missing**: ten captives, five of them the names of Mstislav's quest, the others from the towns whose taverns spoke of them (plan
-  [saturn-signs](saturn-signs.feature.md) names them there: the player should know the names). Three are too late: their things lie by the altar.
+  [saturn-signs](solved/saturn-signs.feature.md) names them there: the player should know the names). Three are too late: their things lie by the altar.
 * **Freeing them**: a pen's lock, a key or disarm traps. A freed captive runs for the entrance on their own, not a follower to guard; out of danger once the way behind the party is clear. Each saved one
   pays its share (Stages), and stands at home again afterwards (`moves`), with a line of thanks.
 * **What it tells without words**: a tally on the wall in groups of five, as in the scroll of Vilkakalnis; carts of black stone cut to one size; a drawing of the cube.

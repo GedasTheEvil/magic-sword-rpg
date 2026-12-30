@@ -128,7 +128,7 @@ state word after it. The width is fixed (`ITEM_INFO_W`, at most 2.4 times the he
 that makes it taller than `ITEM_INFO_TALL` takes `ITEM_INFO_WIDE`. The box has its own fonts (`ItemInfoFonts`), smaller than
 the screens' body and small text, so that it hides little of the inventory. The other info boxes stay `ui::info`'s small labels.
 
-The skill info box (plan [skill-info-box](plan/skill-info-box.feature.md); `src/game/skill_info_view.*`, layout
+The skill info box (plan [skill-info-box](plan/solved/skill-info-box.feature.md); `src/game/skill_info_view.*`, layout
 `ui::skillInfoLayout`, words `skillInfoBox` in `src/rules/skill_info.h`), MM8's: while the right button is held on a skill (the
 Skills page, a teacher's tile), the same panel, place and fonts without a picture: the name centred in `title`, the
 description, a line per rank with its label in a column of its own, the bonus. A rank's label and text are `ink`, `inkOrange`

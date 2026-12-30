@@ -204,7 +204,7 @@ flees, 12d10 gold, 40 % of level 2.
 
 ## The devil worshippers
 
-**The devil worshippers** (plan [saturn-signs](../plan/saturn-signs.feature.md), 2026-12-30; the numbers and looks the agent's, open to change; who they
+**The devil worshippers** (plan [saturn-signs](../plan/solved/saturn-signs.feature.md), 2026-12-30; the numbers and looks the agent's, open to change; who they
 are: [game-lore.md](../game-lore.md#the-devil-worshippers)): people, not monsters, for a party of level 9 to 12. Fanatics: none of them flees, their
 minds are hard to move (mind 50 %), they are at their best at night. Of no land and no faction: killing them moves no reputation. No words, no talk
 screen, no shout: the first to see the party hums, many tones at once and none in tune, their copy of their gods' voice.

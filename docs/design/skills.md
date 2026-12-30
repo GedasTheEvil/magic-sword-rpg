@@ -46,7 +46,7 @@ listed at all. The skills:
 A skill's effect comes with the plan that uses it; the table lists them all. What each skill, rank, spell, condition and
 resistance does today, who teaches it and which plan fills the gap: [skills-audit.md](../skills-audit.md).
 
-**Bonus** (the user, 2026-12-30; plan [skill-info-box](../plan/skill-info-box.feature.md)): the class's, the hired
+**Bonus** (the user, 2026-12-30; plan [skill-info-box](../plan/solved/skill-info-box.feature.md)): the class's, the hired
 help's and the items' bonuses to a skill's level add up, and the box shows the one sum. Items do not stack with each other:
 of several worn items with a bonus to the same skill only the highest counts (no item has one yet).
 

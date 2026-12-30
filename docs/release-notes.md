@@ -618,3 +618,14 @@ Features:
 Bugs:
 
 * `guards-fight-alone`: Anybody of a town attacked fights alone, and it costs no reputation
+
+## 0.64.0 (2026-12-30)
+
+Features:
+
+* `hud-spellbook-rendered`: HUD spellbook button: a book and a rune stone, rendered in 3D
+* `mace-types`: Mace types: nine maces, from the crude mace to the bulava
+* `rune-stone-looks`: Rune stone looks by rank: rendered stones, more signs the higher the rank
+* `saturn-signs`: The link to Saturn opens: signs before the raid
+* `skill-info-box`: Skill info box: name, description, what each rank does, bonus (MM8's layout)
+* `spell-book-looks`: Spell book looks: rendered books, richer the higher the rank
