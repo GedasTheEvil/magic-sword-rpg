@@ -384,37 +384,6 @@ std::string clickSkill(Character& c, Skill skill) {
 	return std::format("Needs {} skill point{}", cost, cost == 1 ? "" : "s");
 }
 
-std::string skillText(const SkillRow& row) {
-	std::string text = row.name + "\n" + row.text;
-	for (const std::string_view rank : {" Expert: ", " Master: ", " Grandmaster: "})
-		if (const size_t at = text.find(rank); at != std::string::npos)
-			text[at] = '\n';
-	return text;
-}
-
-std::string skillInfo(const PartyTables& tables, const Character& c, Skill skill) {
-	const SkillRow& row = tables.skill(skill);
-	const SkillLevel& known = c.baseSkill(skill);
-	const auto rankName = [&](Rank r) { return tables.rankName[static_cast<size_t>(r)]; };
-	std::string text = std::format("{}\nLevel {}, {}", skillText(row), skillLevelText(c, skill), rankName(known.rank));
-	const ClassRow* classRow = tables.classRow(c.classId);
-	const std::optional<Rank> max = classRow != nullptr ? classRow->maxRank[static_cast<size_t>(skill)]
-														: std::optional<Rank>{};
-	if (known.rank != Rank::Grandmaster) {
-		const auto next = static_cast<Rank>(std::to_underlying(known.rank) + 1);
-		text += std::format("\nNext rank: {} at level {}", rankName(next), tables.rankLevel[static_cast<size_t>(next)]);
-	}
-	if (classRow != nullptr)
-		text += std::format(
-			"\n{}'s highest rank: {}",
-			className(*classRow, c.sex),
-			max ? rankName(*max) : std::string("no rank")
-		);
-	const int cost = skillRaiseCost(known.level);
-	text += std::format("\nNext level: {} skill point{}", cost, cost == 1 ? "" : "s");
-	return text;
-}
-
 // --- The item pictures ---
 
 const AlphaMask& ItemPictures::mask(const ItemRow& item) {

@@ -254,28 +254,6 @@ TEST_CASE("weapon-armour-ranks: the blow meets a pierced armour; the damage roll
 	CHECK(statInfo(T(), P(), c, StatRow::Attack).contains("20% of the target's armour"));
 }
 
-TEST_CASE("weapon-armour-ranks: the skill's text says each rank's part on a line of its own") {
-	for (const Skill s :
-		 {Skill::Sword,
-		  Skill::Dagger,
-		  Skill::Axe,
-		  Skill::Spear,
-		  Skill::Mace,
-		  Skill::Staff,
-		  Skill::Bow,
-		  Skill::Crossbow,
-		  Skill::LightArmour,
-		  Skill::MediumArmour,
-		  Skill::HeavyArmour,
-		  Skill::Shield}) {
-		const std::string text = skillText(P().skill(s));
-		CAPTURE(text);
-		CHECK(text.contains("\nExpert: "));
-		CHECK(text.contains("\nMaster: "));
-		CHECK(text.contains("\nGrandmaster: "));
-	}
-}
-
 TEST_CASE("monster-conditions: the mace's and the staff's stun: a percent a level from master, 30 at most, told") {
 	const auto with = [](Skill skill, int level, Rank rank, const char* weapon) {
 		return melee(wearing(fighter(skill, level, rank), weapon, Slot::MainHand));

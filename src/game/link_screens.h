@@ -21,6 +21,7 @@
 // All hold the party still. The layouts are GL-free (src/core/dialog_layout.h); this draws them with the ui parts
 // (ui_draw.h) and reads their keys and clicks. A right-click on a portrait: who they are.
 
+#include "item_info_view.h"
 #include "screen.h"
 #include "shop_page.h"
 #include "../core/dialog_layout.h"
@@ -33,6 +34,7 @@
 #include "../render/ui_draw.h"
 #include "../rules/character.h"
 #include "../rules/party_names.h"
+#include "../rules/skill_info.h"
 #include "../rules/talk_options.h"
 #include "../world/game_time.h"
 #include "../world/links.h"
@@ -180,6 +182,8 @@ class LinkScreens : public Screen {
 	std::function<void(double)> passTime_;
 	Rng* rng_ = nullptr; // a pool line's pick (GameState::talkRng)
 	Font titleFont_, heading_, body_, small_;
+	ItemInfoFonts infoFonts_;
+	std::optional<SkillInfoBox> pointedSkill_; // this frame's pointed lesson tile's, drawn over the rest
 	int fontGeneration_ = -1;
 	std::map<std::string, Texture> portraits_; // by portrait id
 	Texture picture_; // the open building's, kept till another one's

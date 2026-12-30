@@ -1,0 +1,13 @@
+# Play-test of plan skill-info-box: Darius the Fighter's Skills page opens by the Skills button, before Tautvydas's smithy
+# in Laumkiemis, who teaches (a right-click on his tiles). Rūta, a Girinis, has a class bonus on her bow.
+map pagirys
+at 251.12 290.10
+face 252
+time 11:00
+weather clear
+gold 5000
+skill 1 mace normal 4
+skill 1 staff normal 1
+class 2 hunter_dark 12
+skill 2 bow expert 6
+character 1

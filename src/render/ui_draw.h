@@ -66,6 +66,7 @@ constexpr Color INK = {0.24f, 0.14f, 0.07f}; // text: dark brown
 constexpr Color INK_DIM = {0.47f, 0.37f, 0.27f}; // secondary text, footers
 constexpr Color INK_RED = {0.62f, 0.12f, 0.08f};
 constexpr Color INK_GREEN = {0.13f, 0.46f, 0.10f}; // a number above its base (plan character-stats-page)
+constexpr Color INK_ORANGE = {0.78f, 0.34f, 0.f}; // a rank after a promotion (plan skill-info-box)
 // The party bar's bars: health from green through yellow to red as it drops (healthColour), mana blue.
 constexpr Color HEALTH_FULL = {0.22f, 0.62f, 0.18f};
 constexpr Color HEALTH_HALF = {0.86f, 0.70f, 0.12f};
@@ -81,6 +82,7 @@ struct Palette {
 	Color inkDim; // secondary text, footers
 	Color inkRed; // a refusal, a number below its base, the compass's N
 	Color inkGreen; // a number above its base
+	Color inkOrange; // a skill's rank that needs a promotion first (plan skill-info-box)
 	Color hover; // a pointed row or item: drawn over the field at hoverAlpha
 	float hoverAlpha;
 	Color rule; // lines on a field (the inventory grid's, when the skin has no grid.png)
@@ -90,12 +92,13 @@ struct Palette {
 					 // studs
 };
 inline constexpr Palette BIRCH_PALETTE =
-	{INK, INK_DIM, INK_RED, INK_GREEN, LINEN_HOVER, 1.f, LINEN_SHADE, WOOD, {0.52f, 0.33f, 0.04f}, false};
+	{INK, INK_DIM, INK_RED, INK_GREEN, INK_ORANGE, LINEN_HOVER, 1.f, LINEN_SHADE, WOOD, {0.52f, 0.33f, 0.04f}, false};
 inline constexpr Palette DARK_WOOD_PALETTE = {
 	{0.93f, 0.88f, 0.77f},
 	{0.70f, 0.62f, 0.50f},
 	{0.98f, 0.45f, 0.36f},
 	{0.56f, 0.86f, 0.42f},
+	{1.f, 0.66f, 0.16f},
 	{1.f, 0.92f, 0.75f},
 	0.12f,
 	{0.16f, 0.10f, 0.06f},

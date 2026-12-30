@@ -1,0 +1,56 @@
+# Plan skill-info-box: the box on the Skills page (white and orange, red, the bonus, the longest text) and on
+# Tautvydas's trainer tile.
+map pagirys
+at 251.12 290.10
+face 252
+time 11:00
+weather clear
+gold 5000
+skill 1 mace normal 4
+skill 1 staff normal 1
+class 2 hunter_dark 12
+skill 2 bow expert 6
+wait 3
+key I
+wait 2
+click 22.8 65.8
+wait 2
+press 10.9 20.2 right
+wait 2
+expect info == 1
+shot longest
+release right
+wait 2
+press 10.9 23.3 right
+wait 2
+expect info == 1
+shot never
+release right
+wait 2
+expect info == 0
+key 2
+wait 2
+press 10.9 20.2 right
+wait 2
+expect info == 1
+shot bonus
+release right
+wait 2
+key Escape
+wait 2
+key F
+wait 2
+press 89.6 38.9 right
+wait 2
+expect info == 1
+shot trainer
+release right
+wait 2
+tile learn
+wait 2
+press 89.6 33.9 right
+wait 2
+expect info == 1
+shot teacher
+release right
+wait 2

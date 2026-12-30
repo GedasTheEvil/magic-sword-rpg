@@ -77,7 +77,9 @@ struct Character {
 
 	[[nodiscard]] int attribute(Attribute a) const { return attributes[static_cast<size_t>(a)]; } // the base
 	// What every effect of a skill reads: its level with the class's bonus, which does nothing on one not known, and
-	// the hired help's, which does (they work for the party: the helper's level, at normal).
+	// the hired help's, which does (they work for the party: the helper's level, at normal). These add up. No item has
+	// a skill bonus yet: it goes in here too, of several worn ones to the same skill only the highest (plan
+	// skill-info-box).
 	[[nodiscard]] SkillLevel skill(Skill s) const {
 		SkillLevel known = skills[static_cast<size_t>(s)];
 		if (known.level > 0)

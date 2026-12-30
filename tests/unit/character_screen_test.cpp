@@ -897,8 +897,7 @@ TEST_CASE("the Skills page (plan character-skills-page): MM6's two panels, the k
 		));
 }
 
-TEST_CASE("the Skills page: a click raises a skill the points allow, else says why; the info box") {
-	const PartyTables& pt = shipped().party;
+TEST_CASE("the Skills page: a click raises a skill the points allow, else says why") {
 	Character darius = emptyParty().members[0];
 	REQUIRE(darius.skill(Skill::Sword).level == 1);
 	darius.skillPoints = 4;
@@ -908,15 +907,6 @@ TEST_CASE("the Skills page: a click raises a skill the points allow, else says w
 	CHECK(clickSkill(darius, Skill::Sword) == "Needs 3 skill points");
 	CHECK(darius.skill(Skill::Sword).level == 2);
 	CHECK(darius.skillPoints == 2);
-	const std::string info = skillInfo(pt, darius, Skill::Sword);
-	CHECK(info.starts_with(skillText(pt.skill(Skill::Sword)) + "\nLevel 2, Normal\n"));
-	CHECK(info.find("Next rank: Expert at level 4") != std::string::npos);
-	CHECK(info.find("Fighter's highest rank: Expert") != std::string::npos);
-	CHECK(info.find("Next level: 3 skill points") != std::string::npos);
-	darius.skills[static_cast<size_t>(Skill::HeavyArmour)] = {.level = 10, .rank = Rank::Grandmaster};
-	const std::string top = skillInfo(pt, darius, Skill::HeavyArmour);
-	CHECK(top.starts_with("Heavy armour\n"));
-	CHECK(top.find("Next rank") == std::string::npos);
 }
 
 TEST_CASE("the starting item of each skill (plan skill-starting-items): in the grid, never worn") {

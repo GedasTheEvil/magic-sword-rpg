@@ -7,6 +7,7 @@
 // and its state in red. The words: itemInfoBox (rules/character_screen.h); the places: ui::itemInfoLayout.
 
 #include "item_icons.h"
+#include "../core/ui_layout.h"
 #include "../render/font.h"
 #include "../rules/character_screen.h"
 #include "../world/tables_fwd.h"
@@ -19,6 +20,11 @@ struct ItemInfoFonts {
 	Font text; // the hints, the description, what is read
 	int generation = -1; // ui::bodyFontGeneration() of the last load
 };
+
+// What the skill's box (skill_info_view.h) shares: the fonts, loaded when needed, and the panel with its shadow, field
+// and rim, between shapes.
+void loadInfoFonts(ItemInfoFonts& fonts);
+void drawInfoFrame(const ui::Rect& page, const ui::Rect& field);
 
 // Over everything on the 160 x 100 canvas, between shapes; nothing while the right button is not held for info.
 void drawItemInfo(

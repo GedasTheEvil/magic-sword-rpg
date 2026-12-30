@@ -20,7 +20,7 @@ dark oak panels framed in iron with rivets, dark stained wood fields with light 
   unidentified item's `?` box) and text on a red tile.
 * **Bands** (`ornamentBand`): the trim along the bar's top and under a screen's title: the skin's band (iron with
   rivets by default; birch's Baltic woven pattern, `ORNAMENT_RED` and `ORNAMENT_WHITE`). A primary tile is red (`TileStyle::Red`).
-* **Text**: the palette's `ink` (`inkDim` secondary, `inkRed`, `inkGreen` a number above its base) in DejaVu Sans Condensed Bold, TrueType
+* **Text**: the palette's `ink` (`inkDim` secondary, `inkRed`, `inkGreen` a number above its base, `inkOrange` a skill's rank after a promotion) in DejaVu Sans Condensed Bold, TrueType
   (`media/fonts/`, `ui::DEJAVU_FONT`), for titles too.
 * **Pictures, not code**: a skin is a directory `media/textures/ui/<skin>/` with `panel.png` (the bar's and the
   screens' ground, `ui::PANEL_TILE` canvas units a side), `field.png` (tiles, info boxes, labels: dark text goes on it;
@@ -127,6 +127,12 @@ larger of its text fonts, the hints, the description and a readable item's text 
 state word after it. The width is fixed (`ITEM_INFO_W`, at most 2.4 times the height), the height grows with the text; a letter
 that makes it taller than `ITEM_INFO_TALL` takes `ITEM_INFO_WIDE`. The box has its own fonts (`ItemInfoFonts`), smaller than
 the screens' body and small text, so that it hides little of the inventory. The other info boxes stay `ui::info`'s small labels.
+
+The skill info box (plan [skill-info-box](plan/skill-info-box.feature.md); `src/game/skill_info_view.*`, layout
+`ui::skillInfoLayout`, words `skillInfoBox` in `src/rules/skill_info.h`), MM8's: while the right button is held on a skill (the
+Skills page, a teacher's tile), the same panel, place and fonts without a picture: the name centred in `title`, the
+description, a line per rank with its label in a column of its own, the bonus. A rank's label and text are `ink`, `inkOrange`
+(after a promotion) or `inkRed` (never).
 
 The building screen (plan [building-screen](plan/solved/building-screen.feature.md); `src/game/building_view.cpp`, layout `ui::buildingLayout`,
 tests `tests/unit/building_screen_test.cpp`) fills `ui::screenArea`. Right the action bar, `ACTION_BAR_W` wide: a

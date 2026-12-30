@@ -80,8 +80,10 @@ a header, two panels: Weapons then Magic left, Armour then Misc right; each grou
 skills the character knows (MM's way: unlearned ones hidden; a group with none its heading alone), the rank after the
 name (none for normal), the level right. MM7's rule spends the points: a skill from level N to N+1 costs N+1 points, no
 level cap (a rank caps only what a trainer teaches); a skill the points can raise now shows green, a click raises it,
-else the message line says why ("Needs 5 skill points"). A right-click: what it does (skills.tsv's text), its level
-and rank, the next rank and its level, the class's highest rank, the next level's cost.
+else the message line says why ("Needs 5 skill points"). A right-click: the skill info box, on a teacher's or trainer's tile too
+(the user, 2026-12-30; plan [skill-info-box](../plan/skill-info-box.feature.md), MM8's): the name, what the skill
+is, a line for what each rank does, and "Bonus: +5" when the level has one. A rank that needs a promotion first is orange,
+one the character can never reach (the path chosen counts) red. No level, cost or next rank in it.
 
 ## An open chest
 

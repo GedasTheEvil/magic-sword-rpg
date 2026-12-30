@@ -46,6 +46,10 @@ listed at all. The skills:
 A skill's effect comes with the plan that uses it; the table lists them all. What each skill, rank, spell, condition and
 resistance does today, who teaches it and which plan fills the gap: [skills-audit.md](../skills-audit.md).
 
+**Bonus** (the user, 2026-12-30; plan [skill-info-box](../plan/skill-info-box.feature.md)): the class's, the hired
+help's and the items' bonuses to a skill's level add up, and the box shows the one sum. Items do not stack with each other:
+of several worn items with a bonus to the same skill only the highest counts (no item has one yet).
+
 ## Who teaches which rank
 
 **Who teaches which rank** (plan [skill-trainers](../plan/solved/skill-trainers.feature.md); by trade, open to change). L
@@ -110,8 +114,8 @@ at most 30, for 2 seconds; a grandmaster's mace holds for 5 instead. The Stats p
 
 A speed point is 2% (as Armsmaster's), all of them never below 30% of the recovery. Piercing: 2% of the target's armour
 class a level does not count, at most half. A weapon in the off hand adds its dice and its attack bonus, the recovery is
-the slower weapon's; dropped on the paper doll it goes to the hand it is nearer to. The skill's text (Skills page, and a
-right-click on a teacher's tile) says what each rank does.
+the slower weapon's; dropped on the paper doll it goes to the hand it is nearer to. The skill info box (a right-click on
+the Skills page or a teacher's tile) says what each rank does ([screens.md](screens.md)).
 
 ## Misc skills
 

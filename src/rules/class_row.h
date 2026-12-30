@@ -46,7 +46,8 @@ struct SkillRow {
 	Skill skill = Skill::None;
 	std::string name;
 	SkillGroup group = SkillGroup::Misc;
-	std::string text; // what it does, a sentence (the Skills page's info box, plan character-skills-page)
+	std::string text; // what it is, a sentence or two (the skill info box, plan skill-info-box)
+	std::array<std::string, RANKS> rankText; // by Rank: what it does at that rank
 	std::string startItem; // an item id a character with the skill starts with (plan skill-starting-items); empty: none
 	int line = 0;
 };

@@ -7,6 +7,7 @@
 #include "../../src/rules/character_screen.h"
 #include "../../src/rules/character_stats.h"
 #include "../../src/rules/party_tables.h"
+#include "../../src/rules/skill_info.h"
 #include "../../src/world/rule_names.h"
 #include "../../src/rules/rank_trainers.h"
 #include "../../src/rules/class_row.h"
@@ -66,7 +67,7 @@ TEST_CASE("tier3-perks: a class bonus raises a known skill's level, not its base
 	CHECK(meleeAttack(T(), P(), c).skill == attack + 5);
 	CHECK(skillLevelText(c, Skill::Spear) == "4 +5");
 	CHECK(skillLevelText(c, Skill::Sword) == std::to_string(c.baseSkill(Skill::Sword).level));
-	CHECK(skillInfo(P(), c, Skill::Spear).find("Level 4 +5, Normal") != std::string::npos);
+	CHECK(skillInfoBox(P(), c, Skill::Spear, Path::None).bonus == "Bonus: +5");
 
 	// The next level costs what the base's does, and raises the base.
 	c.skillPoints = 5;

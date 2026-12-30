@@ -137,26 +137,30 @@ TEST_CASE("classes: a promotion's class above it, a tier below; the path at tier
 }
 
 TEST_CASE("skills: a row per skill, a class's highest rank by column") {
+	const std::string HEAD =
+		"id\tname\tgroup\ttext\trank_normal\trank_expert\trank_master\trank_grandmaster\twarrior\n";
 	MapErrors classErrors("c.tsv");
 	std::vector<ClassRow> classes = parseClasses(CLASS_HEAD + WARRIOR, classErrors);
 	MapErrors errors("s.tsv");
 	const std::vector<SkillRow> rows = parseSkills(
-		"id\tname\tgroup\ttext\twarrior\nsword\tSword\tweapon\tSwords.\texpert\nfire\tFire magic\tmagic\tFire.\t\n",
+		HEAD + "sword\tSword\tweapon\tSwords.\tN\tE\tM\tG\texpert\nfire\tFire magic\tmagic\tFire.\tN\tE\tM\tG\t\n",
 		classes,
 		errors
 	);
 	CHECK(rows[static_cast<size_t>(Skill::Sword)].name == "Sword");
 	CHECK(rows[static_cast<size_t>(Skill::Sword)].text == "Swords.");
+	CHECK(rows[static_cast<size_t>(Skill::Sword)].rankText[2] == "M");
 	CHECK(classes[0].maxRank[static_cast<size_t>(Skill::Sword)] == Rank::Expert);
 	CHECK_FALSE(classes[0].maxRank[static_cast<size_t>(Skill::Fire)].has_value());
 	CHECK(anyHas(errors.all(), "s.tsv: no row for the skill 'dagger'"));
 	MapErrors bad("s.tsv");
-	parseSkills("id\tname\tgroup\ttext\twarrior\nswrd\tSword\tweapon\tSwords.\texpert\n", classes, bad);
+	parseSkills(HEAD + "swrd\tSword\tweapon\tSwords.\tN\tE\tM\tG\texpert\n", classes, bad);
 	CHECK(anyHas(bad.all(), "s.tsv:2: id: 'swrd' is not a skill"));
-	// What a skill does is required (plan character-skills-page): the Skills page's info box shows it.
+	// What a skill is and does at each rank is required (plan skill-info-box): the info box shows it.
 	MapErrors noText("s.tsv");
-	parseSkills("id\tname\tgroup\ttext\twarrior\nsword\tSword\tweapon\t\texpert\n", classes, noText);
+	parseSkills(HEAD + "sword\tSword\tweapon\t\tN\tE\t\tG\texpert\n", classes, noText);
 	CHECK(anyHas(noText.all(), "s.tsv:2: text"));
+	CHECK(anyHas(noText.all(), "s.tsv:2: rank_master"));
 }
 
 TEST_CASE("skill points (plan character-skills-page): level N to N+1 costs N+1; a known skill only") {

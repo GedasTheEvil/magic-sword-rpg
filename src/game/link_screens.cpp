@@ -2,6 +2,7 @@
 #include "../rules/reputation.h"
 #include "../rules/quests.h"
 #include "link_screens.h"
+#include "skill_info_view.h"
 
 #include "../render/gl/gl_includes.h"
 #include "../core/paths.h"
@@ -769,10 +770,8 @@ void LinkScreens::drawTiles(const ui::TalkLayout& l, int hoveredOption) {
 			continue;
 		drawTileIcon(tiles.back(), *option);
 		if (static_cast<int>(i) == hoveredOption && party_ != nullptr)
-			if (const std::string info =
-					lessonInfo(*partyTables_, party_->members[static_cast<size_t>(member())], *option);
-				!info.empty())
-				ui::info(l.options[i], info);
+			pointedSkill_ =
+				lessonInfo(*partyTables_, party_->members[static_cast<size_t>(member())], *option, party_->path);
 	}
 	ui::beginText();
 	for (size_t i = 0; i < tiles.size(); i++)
@@ -826,6 +825,8 @@ void LinkScreens::draw(const ScreenContext& c) {
 			drawBuilding(l, hoveredPerson, hoveredOption, {x, y});
 	}
 	ui::beginShapes();
+	if (const std::optional<SkillInfoBox> skill = std::exchange(pointedSkill_, std::nullopt))
+		drawSkillInfo(infoFonts_, *skill);
 	ui::drawInfo(small_);
 	ui::endScreen();
 }

@@ -1,6 +1,7 @@
 #include "character_view.h"
 #include "item_grid_view.h"
 #include "item_info_view.h"
+#include "skill_info_view.h"
 #include "../core/paths.h"
 #include "../render/gl/gl_includes.h"
 #include "../render/ui_draw.h"
@@ -455,7 +456,7 @@ void CharacterView::pointedInfo(const CharacterViewFrame& frame, const Character
 		const SkillsPageLayout page = skillsPage(layout, *frame.partyTables, c);
 		for (const SkillPageRow& row : page.rows)
 			if (row.rect.contains(frame.x, frame.y)) {
-				ui::info(row.rect, skillInfo(*frame.partyTables, c, row.skill));
+				drawSkillInfo(infoFonts_, skillInfoBox(*frame.partyTables, c, row.skill, frame.party->path));
 				return;
 			}
 	}

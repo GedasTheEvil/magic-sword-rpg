@@ -434,6 +434,21 @@ ItemInfoLayout itemInfoLayout(float width, float textH, float signsH, int cellsW
 	return l;
 }
 
+SkillInfoLayout skillInfoLayout(float textH) {
+	static_assert(SKILL_INFO_TEXT_W <= SKILL_INFO_W - 2 * (ITEM_FRAME + ITEM_PAD));
+	constexpr float TITLE_GAP = 0.8f, MARGIN_Y = 1.f; // under the name; the box to the screen's edges
+	constexpr float AROUND = 2 * (ITEM_FRAME + ITEM_PAD) + ITEM_INFO_NAME + TITLE_GAP;
+	const float h = std::min(AROUND + textH, CANVAS_H - SCREEN_BOTTOM - 2 * MARGIN_Y);
+	SkillInfoLayout l;
+	l.page = {(CANVAS_W - SKILL_INFO_W) / 2, (CANVAS_H + SCREEN_BOTTOM - h) / 2, SKILL_INFO_W, h};
+	l.field = l.page.inset(ITEM_FRAME);
+	const Rect& f = l.field;
+	const float x = f.cx() - SKILL_INFO_TEXT_W / 2;
+	l.title = {x, f.y + f.h - ITEM_PAD - ITEM_INFO_NAME, SKILL_INFO_TEXT_W, ITEM_INFO_NAME};
+	l.text = {x, f.y + ITEM_PAD, SKILL_INFO_TEXT_W, h - AROUND};
+	return l;
+}
+
 int talkPersonAt(const TalkLayout& layout, float x, float y) {
 	for (size_t i = 0; i < layout.people.size(); i++)
 		if (layout.people[i].face.contains(x, y) || layout.people[i].label.contains(x, y))

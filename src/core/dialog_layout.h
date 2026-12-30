@@ -201,6 +201,18 @@ struct ItemInfoLayout {
 // The box for lines `textH` high in all, signs' rows `signsH` high (0: none) and a picture of cellsW x cellsH cells.
 [[nodiscard]] ItemInfoLayout itemInfoLayout(float width, float textH, float signsH, int cellsW, int cellsH);
 
+// The skill info box (plan skill-info-box, MM8's): over the middle of the screen, above the party bar, while the right
+// button is held on a skill: the name, under it the lines, in the item info box's fonts. Its height grows with them.
+constexpr float SKILL_INFO_W = ITEM_INFO_W;
+constexpr float SKILL_INFO_TEXT_W = 76.4f; // the lines' width in it
+constexpr float SKILL_INFO_GAP = 2.4f; // the empty line above the ranks and above the bonus
+struct SkillInfoLayout {
+	Rect page, field; // the panel, the field in its frame
+	Rect title, text;
+};
+// For lines `textH` high in all; taller than the space above the party bar: `text` is what they get, set closer.
+[[nodiscard]] SkillInfoLayout skillInfoLayout(float textH);
+
 } // namespace ui
 
 #endif

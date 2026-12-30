@@ -43,15 +43,6 @@ std::vector<Line> linesOf(ItemInfoFonts& fonts, const ItemInfoBox& box, float wi
 	return lines;
 }
 
-void loadFonts(ItemInfoFonts& fonts) {
-	if (fonts.generation == ui::bodyFontGeneration())
-		return;
-	fonts.name.LoadTrueType(ui::DEJAVU_FONT, ui::ITEM_INFO_NAME_FONT, 0.05f);
-	ui::loadBodyFont(fonts.line, ui::ITEM_INFO_LINE_FONT, 0.08f);
-	ui::loadBodyFont(fonts.text, ui::ITEM_INFO_TEXT_FONT, 0.07f);
-	fonts.generation = ui::bodyFontGeneration();
-}
-
 float heightOf(const std::vector<Line>& lines) {
 	float h = 0.f;
 	for (const Line& line : lines)
@@ -60,6 +51,23 @@ float heightOf(const std::vector<Line>& lines) {
 }
 
 } // namespace
+
+void loadInfoFonts(ItemInfoFonts& fonts) {
+	if (fonts.generation == ui::bodyFontGeneration())
+		return;
+	fonts.name.LoadTrueType(ui::DEJAVU_FONT, ui::ITEM_INFO_NAME_FONT, 0.05f);
+	ui::loadBodyFont(fonts.line, ui::ITEM_INFO_LINE_FONT, 0.08f);
+	ui::loadBodyFont(fonts.text, ui::ITEM_INFO_TEXT_FONT, 0.07f);
+	fonts.generation = ui::bodyFontGeneration();
+}
+
+void drawInfoFrame(const Rect& page, const Rect& field) {
+	ui::beginShapes();
+	ui::fillRect({page.x + 0.7f, page.y - 1.f, page.w, page.h}, ui::BLACK, ui::BLACK, 0.45f);
+	ui::panel(page, 1.f);
+	ui::field(field, 1.f);
+	ui::strokeRect(field, ui::palette().rim, 1.f, 1.f);
+}
 
 void drawItemInfo(
 	ItemInfoFonts& fonts,
@@ -72,7 +80,7 @@ void drawItemInfo(
 ) {
 	if (!ui::infoHeld())
 		return;
-	loadFonts(fonts);
+	loadInfoFonts(fonts);
 	const ItemCells cells = pictures.dollCells(row); // the whole picture's
 	const ui::InfoSigns signs = icons.signs(tables, row);
 	const float signsH = ui::signsHeight(signs);
@@ -84,11 +92,7 @@ void drawItemInfo(
 		l = ui::itemInfoLayout(ui::ITEM_INFO_WIDE, heightOf(lines), signsH, cells.w, cells.h);
 	}
 	const ui::Palette& ink = ui::palette();
-	ui::beginShapes();
-	ui::fillRect({l.page.x + 0.7f, l.page.y - 1.f, l.page.w, l.page.h}, ui::BLACK, ui::BLACK, 0.45f);
-	ui::panel(l.page, 1.f);
-	ui::field(l.field, 1.f);
-	ui::strokeRect(l.field, ink.rim, 1.f, 1.f);
+	drawInfoFrame(l.page, l.field);
 	if (const int picture = icons.texture(row); picture != 0)
 		ui::texturedRect(l.picture, picture, broken ? ItemIcons::BROKEN_TINT : ItemIcons::WHOLE);
 	ui::drawSigns(signs, l.signs.x, l.signs.w, l.signs.y + l.signs.h);
