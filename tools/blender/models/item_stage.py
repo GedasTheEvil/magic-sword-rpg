@@ -1,5 +1,5 @@
-"""The stage for an inventory picture rendered from a small model (plan rune-stone-looks; the books of plan
-spell-book-looks to come): an empty scene, materials, soft light from the top left as the item pictures, an
+"""The stage for an inventory picture rendered from a small model (plans rune-stone-looks,
+spell-book-looks): an empty scene, materials, soft light from the top left as the item pictures, an
 orthographic camera on -Y and a Cycles render on a transparent background. The host tool crops and scales the result
 (tools/ui_icons.py `fit`).
 
@@ -55,6 +55,27 @@ def mesh_object(name, verts, faces, mat, smooth=True):
         for p in mesh.polygons:
             p.use_smooth = True
     return obj
+
+
+def node(nodes, kind, **inputs):
+    n = nodes.new(kind)
+    for key, value in inputs.items():
+        n.inputs[key].default_value = value
+    return n
+
+
+def mix(nodes, links, a, b, factor, data_type="RGBA"):
+    """b over a by factor (each a socket or a value). The Mix node's sockets by index: 0 the factor, 2 and 3 the
+    floats, 6 and 7 the colours."""
+    m = nodes.new("ShaderNodeMix")
+    m.data_type = data_type
+    ia, ib, out = (6, 7, 2) if data_type == "RGBA" else (2, 3, 0)
+    for i, value in ((0, factor), (ia, a), (ib, b)):
+        if isinstance(value, bpy.types.NodeSocket):
+            links.new(value, m.inputs[i])
+        else:
+            m.inputs[i].default_value = value
+    return m.outputs[out]
 
 
 def light(name, at, size, energy, mirrored=True):

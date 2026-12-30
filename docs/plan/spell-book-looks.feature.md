@@ -1,6 +1,6 @@
 # Spell book looks: rendered books, richer the higher the rank
 
-Status: draft 2026-12-29, size M, needs nothing first.
+Status: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs nothing first.
 
 ## Idea
 
@@ -46,9 +46,27 @@ The points below without "the user" are the agent's proposals.
 * Docs: design/magic.md (Learning: the looks), modeling.md (the script's row), development.md, where-is-x.
 * Not in it: the prayer book and other readable books, scrolls (plan [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md)), the spellbook screen, the books in the shop interiors.
 
+## Done
+
+* `tools/spell_books.py` paints a cover mask per book (red the symbol, green the tooled lines, blue the symbol blurred),
+  `tools/blender/models/spell_books.py` builds the book (boards, rounded spine, page block) and the rank's binding, the
+  mask painted and pressed into the front cover; the stage is `item_stage.py`'s, `node` and `mix` moved there from
+  `rune_stones.py`. Pose: upright, the spine turned 22 degrees to the camera, seen 22 degrees from above (the top of the
+  page block shows). 24 pictures, `--sheet` writes `tests/out/spell_books.png` (at 128 and 72 pixels, the school's rune
+  stone of the rank beside).
+* The bindings: normal worn leather, the symbol painted in a light tint of the school, a strap with a wooden toggle;
+  expert raised leather bands, silver corners, the symbol inlaid in silver (half metal: full metal greys), a blind frame;
+  master gilt double frame, gilt corners and spine bands, a gilt clasp, gilt page edges; grandmaster a gold frame with
+  six amber bosses (the rune stones' amber), a blind lattice, the symbol in gold relief, two clasps. Spirit: old silver
+  and old gold.
+* Air's leather a darker grey blue, so the silver shows; body's a wine red, apart from fire's orange red.
+* `books.tsv`: the body books were "green" (red leather now), the expert ones "gilt corners" (silver), the master ones
+  "under gilt bands" (tooled in gold, clasped), the normal spirit book's clasp (a strap).
+* `book()` left `spells.py`, which now paints only scrolls and rune sticks among the items.
+
 ## Play-test
 
-* `tests/play/spell-book-looks.txt`: a pack with a normal, an expert and a master book of several schools, rune stones beside. The books
+* `tests/play/spell-book-looks.txt`: a pack with a normal, an expert and a master book of fire, air, spirit and body, rune stones beside. The books
   look solid (spine, pages, metal), and school and rank are told apart at a glance.
 * Right-click a book: the picture in the info box is sharp, the description fits it.
 * `tests/out/spell_books.png`: all 24, the three grandmaster ones the richest.

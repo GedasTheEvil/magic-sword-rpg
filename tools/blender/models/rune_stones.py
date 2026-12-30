@@ -25,6 +25,7 @@ import bpy
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import item_stage  # noqa: E402
+from item_stage import mix, node  # noqa: E402
 
 MASK_HALF = 1.0
 # A school's colour (tools/textures/spells.py SCHOOLS, the fill), sRGB.
@@ -95,27 +96,6 @@ def stone_mesh(rank, mat):
         disp.texture, disp.strength, disp.mid_level = tex, 0.05, 0.5
         obj.modifiers.new("fine", "SUBSURF").levels = 1
     return obj
-
-
-def node(nodes, kind, **inputs):
-    n = nodes.new(kind)
-    for key, value in inputs.items():
-        n.inputs[key].default_value = value
-    return n
-
-
-def mix(nodes, links, a, b, factor, data_type="RGBA"):
-    """b over a by factor (each a socket or a value). The Mix node's sockets by index: 0 the factor, 2 and 3 the
-    floats, 6 and 7 the colours."""
-    m = nodes.new("ShaderNodeMix")
-    m.data_type = data_type
-    ia, ib, out = (6, 7, 2) if data_type == "RGBA" else (2, 3, 0)
-    for i, value in ((0, factor), (ia, a), (ib, b)):
-        if isinstance(value, bpy.types.NodeSocket):
-            links.new(value, m.inputs[i])
-        else:
-            m.inputs[i].default_value = value
-    return m.outputs[out]
 
 
 def veins(nodes, links, coord, scale, width):

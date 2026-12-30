@@ -1,5 +1,5 @@
 """Paint the spells' pictures (plan magic-normal-spells, design.md Magic): an icon per spell, a picture per school,
-the spellbook's parchment page and the inventory pictures of the items that teach spells (one per school and rank).
+the spellbook's parchment page and the inventory pictures of the scrolls and rune sticks (one per school and look).
 
     python3 tools/textures/spells.py [--only icons|schools|book|items] [ID...]
 
@@ -9,13 +9,10 @@ the spellbook's parchment page and the inventory pictures of the items that teac
     media/textures/spells/school_<s>.png    128 x 64 RGBA: a school's framed picture, the grid's first cell; its
                                             middle square on the school's bookmark
     media/textures/spells/book/book.png          1024 x 618 RGB: the spellbook's parchment page, its binding left
-    media/textures/inventory/<picture>.png  128 x 128 RGBA (2 x 2 grid cells, the user): the picture of the books.tsv
-                                            rows that teach a spell: one per school and rank (book_fire_normal;
-                                            design.md Magic), a book in the school's colour, the rank's marks on it
-                                            (the rune stones are rendered: tools/rune_stones.py, plan
-                                            rune-stone-looks);
-                                            scrolls.tsv's (plan spell-scrolls), one per school and look: a scroll
-                                            128 x 64 (2 x 1 cells), a rune stick 64 x 128 (1 x 2)
+    media/textures/inventory/<picture>.png  scrolls.tsv's (plan spell-scrolls), one per school and look: a scroll
+                                            128 x 64 (2 x 1 cells), a rune stick 64 x 128 (1 x 2); the spell books
+                                            and rune stones are rendered (tools/spell_books.py, tools/rune_stones.py;
+                                            plans spell-book-looks, rune-stone-looks)
 
 Reads content/tables/spells.tsv and the item tables. Once written the PNGs are the source: repaint them by hand and
 the game shows them without a rebuild; run this again only to start one over (it overwrites what it writes).
@@ -68,9 +65,6 @@ def read_tsv(path):
             else:
                 rows.append(dict(zip(header, cells + [""] * (len(header) - len(cells)))))
     return rows
-
-
-ITEM_S = 128  # an item's picture: 2 x 2 inventory cells (the user, 2026-12-19)
 
 
 def finish(pic, path, size=S):
@@ -613,30 +607,6 @@ def book_page():
 RANK_MARKS = {"normal": 1, "expert": 2, "master": 3, "grandmaster": 4}
 
 
-def book(school, rank):
-    n = S * SS
-    pic = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    d = ImageDraw.Draw(pic)
-    fill, rim = SCHOOLS[school]
-    d.rectangle([14 * SS, 6 * SS, 56 * SS, 60 * SS], fill=WHITE, outline=(150, 140, 120), width=SS)  # the pages
-    d.rounded_rectangle([8 * SS, 3 * SS, 52 * SS, 59 * SS], radius=3 * SS, fill=rim)  # the cover
-    d.rounded_rectangle([11 * SS, 5 * SS, 50 * SS, 57 * SS], radius=2 * SS, fill=fill)
-    d.rectangle([8 * SS, 3 * SS, 14 * SS, 59 * SS], fill=rim)  # the spine
-    for k in range(RANK_MARKS[rank]):  # the rank: gilt bands on the spine
-        y = (10 + k * 6) * SS
-        d.rectangle([8 * SS, y, 14 * SS, y + 2 * SS], fill=(214, 178, 90))
-    if rank != "normal":  # plan magic-expert: a gilt line round the cover and gilt corners, seen in the grid
-        gold, dark = ((232, 196, 104), (110, 78, 26)) if school != "spirit" else ((150, 96, 34), (84, 50, 14))
-        d.rectangle([17 * SS, 7 * SS, 48 * SS, 55 * SS], outline=gold, width=int(1.5 * SS))
-        for x, y, u, v in ((50, 5, -1, 1), (50, 57, -1, -1), (15, 5, 1, 1), (15, 57, 1, -1)):
-            d.polygon([(x * SS, y * SS), ((x + 10 * u) * SS, y * SS), (x * SS, (y + 10 * v) * SS)], fill=gold, outline=dark)
-    if RANK_MARKS[rank] >= 3:  # plan magic-master-teachers: from master up two gilt bands over the whole cover
-        for y in (11, 47):
-            d.rectangle([8 * SS, y * SS, 52 * SS, (y + 4) * SS], fill=gold, outline=dark, width=SS // 2)
-    school_sign(d, school, 18 * SS, 16 * SS, 28 * SS, WHITE, 3 * SS)
-    return pic
-
-
 MARK_GOLD, MARK_DARK = (236, 198, 96), (112, 76, 22)
 
 
@@ -723,13 +693,6 @@ def main(args):
         print("wrote", os.path.relpath(path, ROOT))
     if only in (None, "items"):
         done = set()
-        for item in read_tsv(os.path.join(TABLES, "items", "books.tsv")):
-            spell = spells.get(item.get("teaches", ""))
-            picture = item.get("picture") or item["id"]
-            if spell is None or picture in done or (wanted and item["id"] not in wanted):
-                continue
-            done.add(picture)
-            finish(book(spell["school"], spell.get("rank") or "normal"), media_paths.placed(os.path.join(ITEMS_OUT, picture + ".png")), ITEM_S)
         for item in read_tsv(os.path.join(TABLES, "items", "scrolls.tsv")):
             picture = item["picture"]
             if picture in done or (wanted and item["id"] not in wanted):

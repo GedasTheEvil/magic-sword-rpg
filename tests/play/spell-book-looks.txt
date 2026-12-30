@@ -1,0 +1,24 @@
+# Play-test of plan spell-book-looks: the rendered spell books in the pack, a normal, an expert and a master book of
+# fire, air, spirit and body, three rune stones beside. The grandmaster books have no item yet:
+# tests/out/spell_books.png (python3 tools/spell_books.py --sheet) shows all 24.
+map pagirys
+at 251.12 290.10
+face 252
+time 11:00
+weather clear
+give 1 book_torchlight
+give 1 book_bursting_flame
+give 1 book_falling_fire
+give 1 book_far_sight
+give 1 book_air_resistance
+give 1 book_crushing_air
+give 1 book_see_life
+give 1 book_lift_curse
+give 1 book_call_back
+give 1 book_first_aid
+give 1 book_body_resistance
+give 1 book_cure_disease
+give 1 rune_torchlight
+give 1 rune_bursting_flame
+give 1 rune_see_life
+character 1
