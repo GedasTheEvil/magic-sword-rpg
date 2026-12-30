@@ -50,10 +50,11 @@ Example, Darius the Fighter (tier 1), sword (orange: Master, Grandmaster; the cl
   where that is simple. Held right button only, over the screen's middle, never over the party bar (docs/ui.md).
 * **Colours**: name `palette().title`, ranks `ink`, Never `inkRed`, Promotion a new `Palette` ink (`inkOrange`), one per
   skin: readable on birch's light linen and wood-iron's dark wood, and clearly apart from the red and the gold.
-* **Bonus** (the user, 2026-12-30): one line, the final sum: item bonuses (they come in a later plan) and the hired help's
-  stack. "Bonus: +5" = `skill(s).level - baseSkill(s).level`, no line at 0, no split by source. Today that is the hired
-  help's (plan hirelings) and the class's (plan tier3-perks). A later item bonus is added in `Character::skill()`, on top
-  of the others, and then shows by itself: say so in the comment there.
+* **Bonus** (the user, 2026-12-30): one line, the final sum, no split by source: class (plan tier3-perks) + hired help
+  (plan hirelings) + items. Items do not stack with each other: of several worn items with a bonus to the same skill only
+  the highest counts. "Bonus: +5" = `skill(s).level - baseSkill(s).level`, no line at 0. No item has a skill bonus yet (a
+  later plan): it goes into `Character::skill()` as that highest one, and then shows by itself. Write the rule in the
+  comment there and in `design/skills.md`.
 * **Teacher's and trainer's tile**: the same box for the selected character, so both places read alike. `lessonInfo`'s
   "Darius: level 4, Normal" goes from it.
 * **What goes**: level and rank (the row shows them), the next level's cost (a click on the row says "Needs 5 skill points"),
@@ -66,8 +67,7 @@ Example, Darius the Fighter (tier 1), sword (orange: Master, Grandmaster; the cl
 * Scenario with shots on both skins: a skill with white, orange and red ranks, one with a bonus, the longest text (mace), a
   trainer's tile.
 
-Agent's choices, open to change: the teacher's tile gets the box too; the class's bonus counts in the bonus line; the
-label is "Grand", as in MM8; no legend for the colours.
+Agent's choices, open to change: the teacher's tile gets the box too; the label is "Grand", as in MM8; no legend for the colours.
 
 ## Play-test
 
