@@ -1,7 +1,0 @@
-# Play-test of plan armsmaster-melee: Darius, grandmaster of Armsmaster, with a sword and a bow, on his Stats page.
-map pagirys
-skill 1 armsmaster grandmaster 10
-skill 1 bow normal 3
-wear 1 sword
-wear 1 bow
-character 1

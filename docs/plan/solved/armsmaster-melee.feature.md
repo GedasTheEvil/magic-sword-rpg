@@ -1,11 +1,11 @@
 # Armsmaster helps melee weapons only
 
-Status: implemented 2026-12-29, waiting for the user's play-test. Was: draft 2026-12-29, size S, needs nothing first.
+Status: solved 2026-12-30 (play-tested by the user). Was: implemented 2026-12-29, waiting for the user's play-test. Was: draft 2026-12-29, size S, needs nothing first.
 
 ## Idea
 
 The user, 2026-12-29: "Armsmaster helps melee weapons only. For balance reasons." Today it helps bows and crossbows as much (plan
-[passive-skills](solved/passive-skills.feature.md)). With the weapon ranges to come, whose bonus adds to the damage, a bow master's two arrows
+[passive-skills](passive-skills.feature.md)). With the weapon ranges to come, whose bonus adds to the damage, a bow master's two arrows
 would leave the melee fighters behind.
 
 ## Plan
