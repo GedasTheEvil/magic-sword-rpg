@@ -1,6 +1,6 @@
 # Mace types: nine maces, from the crude mace to the bulava
 
-Status: draft 2026-12-29, size M, needs [sword-types](solved/sword-types.feature.md) first.
+Status: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs [sword-types](solved/sword-types.feature.md) first.
 
 ## Idea
 
@@ -53,9 +53,22 @@ Damage 1d6, recovery 1.6 (as today), picture 1 x 3 cells, the flail and the hamm
   load. Tests that count on today's numbers change with them (`shops_test`: the club's price of 1 gold).
 * **Docs**: design/items.md (the range), glossary (buzdygan, bulava, flail).
 
+## Implemented (the agent's choices)
+
+* **Rows, shops, dice** as in the table. The club keeps its model and text; the iron mace is `mace` with the new `iron_mace` model,
+  the crude mace the old stone-headed `mace` model. The fort's smith sells the iron mace only, as before.
+* **Models**: `tools/blender/models/maces.py` (seven builders, taken in by items.py as swords.py is). The flanges are half a metal,
+  else they mirror the dark room face on. All pictures 1 x 3, the war hammer and the flail 2 x 3.
+* **Balance** left as planned: crude 3.5 a blow, 2.2 a second; iron mace 7.5, 4.7; bulava 19.5, 12.2 (`tools/weapon_range.py mace`).
+  `tools/fight_sim.py bandit-lair`, the level 9 party of the old bandit-lair play script with Darius on Mace expert 6, 24 tries:
+  crude mace, morning star and bulava 24 won, his bronze sword 22. Rūta and Bruno there carry `mace`: from 1d6+1 to the iron mace's 1d6 +4.
+* **Tests**: `tests/unit/mace_types_test.cpp` (the ladder, one-handed, the start item, the old ids, shops and finds); the club's
+  1-gold price and fee in shops_test and repair_test now on the crude mace. Scenario `tests/scenarios/mace-types.txt`: the pack,
+  the doll beside the shield, Tautvydas's shelf.
+
 ## Play-test
 
-* `tests/play/mace-types.txt`: a master of Mace with a shield and a chest of all nine. Each picture in the grid, on the doll and in its
+* `bin/game --play tests/play/mace-types.txt`: Darius, a master of Mace with a shield, the iron mace in hand and the other eight in his pack. Each picture in the grid, on the doll and in its
   info box; the shield stays on beside each.
 * A new game with a fighter who picks Mace: a crude mace in the pack.
 * The shelves of Tautvydas, Wendel and Kuzma.

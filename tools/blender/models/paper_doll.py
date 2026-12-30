@@ -2673,7 +2673,7 @@ def fit_object(ob, size, centre):
 # of that length), where the fist holds it.
 WEAPONS = {
     "dagger": ("dagger", 0.38, 0.14), "hunting_knife": (None, 0.36, 0.14), "club": ("club", 0.58, 0.14),
-    "mace": ("mace", 0.58, 0.14), "spear": ("spear", 1.8, 0.45), "leitis_spear": ("leitis_spear", 1.8, 0.45), "sword": ("sword", 0.78, 0.09),
+    "mace": ("iron_mace", 0.58, 0.14), "spear": ("spear", 1.8, 0.45), "leitis_spear": ("leitis_spear", 1.8, 0.45), "sword": ("sword", 0.78, 0.09),
     "axe": (None, 0.48, 0.18), "staff": (None, 1.5, 0.6),
     # The swords (plan sword-types); a two-handed one held close under its guard.
     "wooden_sword": ("wooden_sword", 0.72, 0.11), "rusty_sword": ("rusty_sword", 0.71, 0.12), "iron_sword": ("iron_sword", 0.74, 0.11),
@@ -2683,6 +2683,10 @@ WEAPONS = {
     "iron_greatsword": ("iron_greatsword", 1.15, 0.18), "steel_greatsword": ("steel_greatsword", 1.18, 0.19),
     "order_greatsword": ("order_greatsword", 1.18, 0.19), "flame_sword": ("flame_sword", 1.18, 0.19),
     "headsman_sword": ("headsman_sword", 1.1, 0.18), "giants_sword": ("giants_sword", 1.2, 0.22),
+    # The maces (plan mace-types).
+    "crude_mace": ("mace", 0.58, 0.14), "war_hammer": ("war_hammer", 0.58, 0.14), "flail": ("flail", 0.58, 0.16),
+    "morning_star": ("morning_star", 0.58, 0.14), "buzdygan": ("buzdygan", 0.58, 0.14), "knights_mace": ("knights_mace", 0.58, 0.13),
+    "bulava": ("bulava", 0.58, 0.14),
 }
 # A ranged weapon slung upright on the back: its model, its length and its centre (in the unturned stance).
 RANGED = {

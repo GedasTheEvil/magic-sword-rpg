@@ -119,7 +119,7 @@ TEST_CASE("prices: a shop asks the value and pays a share of it; Merchant haggle
 	CHECK(buyPrice(row("sword"), {0}) == 100);
 	CHECK(buyPrice(row("chanterelle"), {0}) == 2);
 	CHECK(salePrice(tables(), smith(), Item{"sword"}, {0}) == 30);
-	CHECK(salePrice(tables(), smith(), Item{"club"}, {0}) == 1); // 5 x 30 %: at least 1 gold
+	CHECK(salePrice(tables(), smith(), Item{"crude_mace"}, {0}) == 1); // 4 x 30 %: at least 1 gold
 	c.skills[static_cast<size_t>(Skill::Merchant)] = {4, Rank::Expert}; // 4 x 2
 	CHECK(haggle(c) == 8);
 	CHECK(priceTerms(c, Tongue::Foreign).haggle == 8); // plan talk-options: the trader's terms
@@ -405,7 +405,7 @@ TEST_CASE("prices without a shared tongue (plan languages): 30 % more to buy, 30
 	CHECK(FOREIGN_MARKUP == 30);
 	CHECK(buyPrice(row("sword"), {0, Tongue::Foreign}) == 130);
 	CHECK(salePrice(tables(), smith(), Item{"sword"}, {0, Tongue::Foreign}) == 21); // 30 x 0.7
-	CHECK(salePrice(tables(), smith(), Item{"club"}, {0, Tongue::Foreign}) == 1); // still at least 1 gold
+	CHECK(salePrice(tables(), smith(), Item{"crude_mace"}, {0, Tongue::Foreign}) == 1); // still at least 1 gold
 	// On top of the haggle: a grandmaster's 70 rises to 91, his 60 falls to 42.
 	CHECK(buyPrice(row("sword"), {MAX_HAGGLE, Tongue::Foreign}) == 91);
 	CHECK(salePrice(tables(), smith(), Item{"sword"}, {MAX_HAGGLE, Tongue::Foreign}) == 42);

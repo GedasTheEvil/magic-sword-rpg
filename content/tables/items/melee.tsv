@@ -12,8 +12,15 @@
 id	name	picture	model	texture	value	treasure	skill	rank	damage	attack	recovery	two_handed	doll_offset	type	description
 dagger	Dagger		dagger		25		dagger		1d4	1	1.2		172 201		Two edges and a point, short enough to hide in a boot. Quick in the hand when a sword is still in its scabbard.
 hunting_knife	Hunting knife				15		dagger		1d3	2	1.1		172 206		One edge, a horn grip and a groove for the blood. It has skinned more hares than it has fought men, but it never misses its place.
-club	Club		club		5		mace		1d4		1.6		172 146		A young oak pulled up with its root, the root left on. The first weapon of all, and it needs no smith.
-mace	Mace		mace		50		mace		1d6+1		1.6		173 146		An iron head on an ash shaft. It asks nothing of an edge, and a mail shirt is little help against it.
+crude_mace	Crude mace		mace		4	0	mace		1d6		1.6		173 146		A river stone bound to a stick with wet straps that shrank as they dried. Every herd boy has made one, and every wolf near the village has met it.
+club	Club		club		15		mace		1d6	2	1.6		172 146		A young oak pulled up with its root, the root left on. The first weapon of all, and it needs no smith.
+mace	Iron mace		iron_mace		50		mace		1d6	4	1.6		173 146		A plain round head of iron on an ash shaft. It asks nothing of an edge, and a mail shirt is little help against it.
+war_hammer	War hammer		war_hammer		160		mace		1d6	6	1.6		141 146		A square face to crack a helm and a spike behind it to open one. Iron strips run down the shaft, so no sword cuts the head off.
+flail	Flail		flail		310		mace		1d6	8	1.6		141 150		An iron ball on a short chain, swung over the rim of a shield to find what hides behind it. The thresher's tool, grown up and gone to war.
+morning_star	Morning star		morning_star		520		mace		1d6	10	1.6		172 146		A ball of iron set all round with spikes and fixed on a stout shaft. The town watch carry it on the night rounds and come home at dawn with it.
+buzdygan	Buzdygan		buzdygan		850		mace		1d6	12	1.6		172 146		Six steel flanges on a steel shaft, and a corded grip. The horsemen of the steppe brought it west, and a captain there carries one to show his rank and to keep it.
+knights_mace	Knight's mace		knights_mace		1400		mace		1d6	14	1.6		173 144		Long flanges pierced with crosses, and a guard for the hand as on a sword. The brothers say it sheds no blood, and the men under their helms say otherwise.
+bulava	Hetman's bulava		bulava		2300		mace		1d6	16	1.6		173 146		A gilded head set with garnets on a shaft bound in silver. When the hetman raises it an army moves, and when he brings it down a man falls.
 spear	Spear		spear		30		spear		1d10		2	yes	172 -3		Ash wood and a leaf of iron. Every free man of the tribes can hold one, so boars, wolves and knights keep their distance.
 leitis_spear	Leitis spear		leitis_spear		700	0	spear	master	2d10	4	1.9		172 -3		A long ash shaft bound in red and a narrow leaf of steel, made to find the gap in a knight's plate. The duke's guards drill with it until the shaft is dark from their hands.
 wooden_sword	Wooden sword		wooden_sword		5	0	sword		3d3		1.8		172 91		Ash, carved with a knife in two evenings, with cord round the grip. Boys and recruits learn on it, and the dents say how fast.

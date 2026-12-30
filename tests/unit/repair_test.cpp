@@ -107,7 +107,7 @@ TEST_CASE("repair-skill: a broken item gives no armour, damage or enchantment") 
 }
 
 TEST_CASE("repair-skill: the difficulty by value; the power per rank, grandmaster mends anything") {
-	CHECK(repairDifficulty(tables(), Item{"club"}) == 1); // 5 gold
+	CHECK(repairDifficulty(tables(), Item{"crude_mace"}) == 1); // 4 gold
 	CHECK(repairDifficulty(tables(), Item{"sword"}) == 4); // 100
 	CHECK(repairDifficulty(tables(), Item{"plate_armour"}) == 10); // 300
 	CHECK(repairPower({}) == 0);
@@ -157,7 +157,7 @@ TEST_CASE("repair-skill: the smith mends weapons and armour, the herb woman ring
 	CHECK(repairFee(tables(), smith, broken("sword"), {}) == 20);
 	CHECK(repairFee(tables(), smith, broken("sword"), {10, Tongue::Shared}) == 18);
 	CHECK(repairFee(tables(), smith, broken("sword"), {0, Tongue::Foreign}) == 26);
-	CHECK(repairFee(tables(), smith, broken("club"), {}) == 1); // at least 1
+	CHECK(repairFee(tables(), smith, broken("crude_mace"), {}) == 1); // at least 1
 
 	Party p = party();
 	p.gold = 30;

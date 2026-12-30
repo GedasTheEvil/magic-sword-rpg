@@ -158,6 +158,7 @@ conventions, steps). New model notes go in the script's docstring, not here.
   `media/textures/mechanisms/<model>[_<colour>].png`; `--review out.png` (textured with `--bake` or `--export`) renders colour line-ups
   (`out.png`, `out_small.png`) and two corridor shots from the game camera (`out_corridor{1,2}.png`); `--only gate`.
 * `tools/blender/models/swords.py` - the other sixteen swords (plan sword-types), built and exported by `items.py`.
+* `tools/blender/models/maces.py` - seven of the nine maces (plan mace-types; the club and the crude mace's stone head are `items.py`'s), built and exported by `items.py`.
 * `tools/blender/models/items.py` - the weapons (club, dagger, short sword (`sword`), mace, spear, self-bow (`bow`), composite bow, crossbows, javelin), the arrow in flight, the potion flask and bottle, the treasure chest and the sixteen amulets
   (`amulet_<type>`, one per `AmuletType`, all its tiers share it: a short cord loop with a gold bail and a pendant in
   the x-z plane facing -Y; strength a fang, armor a bronze scarab, health a carnelian ib heart, poison a gold
