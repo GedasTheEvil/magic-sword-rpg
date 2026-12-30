@@ -7,8 +7,18 @@ Status: draft 2026-12-28, size M, needs nothing first.
 The user, 2026-12-28: an easter egg, people with faces similar to the user's family, under their own first names, in
 any Baltic region. Three Balts: Gediminas (38) and his sons Laurynas (17) and Arnas (12).
 
-Reference: `docs/plan/references/me-and-kids.jpg`. Local only (git-ignored): never commit it, never use it or a crop of
-it as a texture.
+References: `docs/plan/references/family/`. Local only (git-ignored): never commit them, never use them or a crop of
+them as a texture.
+
+| Picture | Shows | Use it for |
+|---|---|---|
+| `me-and-kids.jpg` | all three, front, today; the faces are small (800x533 in all) | the family photo: age, build, heights, hair and beard of all three; the only one of the sons |
+| `profile-2018-2.JPG` | Gediminas, 2018, large and sharp, head turned a little, a smile | his features: eyes, nose, mouth, ear, hair line, where the beard grows |
+| `profile-2018.JPG` | Gediminas, 2018, the man in front (the others are strangers: ignore them), calm | his calm look, jaw and cheeks |
+| `image_2019_05_27T13_00_50_440Z.png` | Gediminas, 2019, head turned and tilted, eyes to the side, overexposed | nose and chin from another angle; not for colours |
+
+The user added the last three on 2026-12-30 ("a bit younger"). Take the shape of the features from them, but the
+age, the fuller face, the shorter hair and the beard from the family photo.
 
 The user, 2026-12-28: "not a cut-out of the pictures, but make the models as close to the face as it's reasonable." So the
 likeness is the point of this plan: modelled faces, recognisable at once, not villagers with the right hair colour.
@@ -16,15 +26,15 @@ likeness is the point of this plan: modelled faces, recognisable at once, not vi
 ## People
 
 Three new `ROSTER` entries in `tools/blender/models/villagers.py` (no `people`: Baltic), `walker=True`, each its own
-model: a shared one would lose the likeness. Starting values, then tune by eye against the photo:
+model: a shared one would lose the likeness. Starting values, then tune by eye against the pictures:
 
-| Id | Place in the photo | age | Build | Face | Hair |
+| Id | Place in the family photo | age | Build | Face | Hair |
 |---|---|---|---|---|---|
-| `gediminas` | middle | 0.6 | broad, heavy, strong shoulders | broad and round, full cheeks, calm look | dark brown, very short, high forehead; short goatee and moustache, stubble on the jaw |
+| `gediminas` | middle | 0.6 | broad, heavy, strong shoulders | broad and round, full cheeks, calm look | dark brown, very short, high forehead; short goatee and thin moustache, stubble on the jaw |
 | `laurynas` | right | 0.32 | tall, slim, the tallest of the three | long and narrow, straight nose, slight smile | dark brown, short, a short fringe; no beard |
 | `arnas` | left | 0.21 | a boy, a head shorter | round, soft cheeks, a smile | light brown to dark blond, short, fringe to one side; no beard |
 
-* Eyes: light, blue-grey; check on the photo.
+* Eyes: light, blue-grey; check on the pictures (Gediminas: `profile-2018-2.JPG`).
 * Clothes: the game's, not the photo's: white linen shirts with the red trim ([design/setting.md](../design/setting.md), Clothing).
 * Heights: Gediminas about 1.80, Laurynas about 1.86, Arnas about 1.52 (guesses from the photo).
 * Portraits: `tools/portraits.py --npcs`. Walkers: `tools/blender/models/villager.py`; model names are generic by its
@@ -41,6 +51,8 @@ model: a shared one would lose the likeness. Starting values, then tune by eye a
   then skin and eye colour. Outline and spacing carry most of a likeness.
 * Compare at each round: a render at the photo's angle and crop beside the photo, in `tmp/` (git-ignored). Measure ratios on
   both (face width to height, eye distance, nose length, mouth width, chin height) instead of judging by eye alone.
+* Gediminas: compare with the family photo and both 2018 pictures each round, each at its own angle: a face that fits only
+  one of them is wrong in depth (nose, brow, chin). The sons have one front view: their depth is a guess, keep it mild.
 * Hair and beard: the nearest MPFB assets; if none gives Gediminas' goatee with short stubble round it, combine a small beard
   asset with painted stubble (design.md, Hair).
 * Expression: the calm look and the two slight smiles belong to the likeness; small mouth targets (`mouth-angles-up`), if
@@ -48,7 +60,7 @@ model: a shared one would lose the likeness. Starting values, then tune by eye a
 * The portrait is where the likeness counts most. The walker takes the same head; raise its `verts` (default 2400) if the
   decimate loses the face.
 * Reasonable: stop when a round no longer brings it visibly closer. No sculpted heads, no new face system.
-* The user judges it: show the three portraits beside the photo before building camp and talk.
+* The user judges it: show the three portraits beside the pictures before building camp and talk.
 
 ## Place
 
@@ -77,11 +89,12 @@ Warm and light, a wink at the maker without breaking the world. Proposal:
 * Unit test (plan family-easter-egg): the three rows load, each has its portrait and a talk that parses, and Pagirys places
   each once.
 * `bin/mapcheck` clean on Pagirys.
-* A shot of the three walkers together, compared with the photo, before the plan is moved.
+* A shot of the three walkers together, compared with the family photo, before the plan is moved.
 * `docs/design.md`: one line under Pagirys, so no later plan builds over the spot.
 
 ## Open
 
+* More pictures of Laurynas and Arnas (larger, one turned to the side) would help their likeness; not blocking.
 * The talk is a proposal: real family jokes from the user would be better.
 
 ## Play-test
