@@ -1,6 +1,6 @@
 # Magic: the grandmaster-rank spells
 
-Status: draft 2026-12-15, size M, prio low, needs [magic-master-teachers](solved/magic-master-teachers.feature.md), [monsters-fight-monsters](solved/monsters-fight-monsters.feature.md), [rune-stone-looks](rune-stone-looks.feature.draft.opus.md), [spell-book-looks](spell-book-looks.feature.draft.opus.md), [rune-stick-looks](rune-stick-looks.feature.draft.opus.md), [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md) first. On hold: grandmaster is a third tier class's and hangs on the path, the user's choice event; the spells below are a proposal.
+Status: draft 2026-12-15, size M, prio low, needs [magic-master-teachers](solved/magic-master-teachers.feature.md), [monsters-fight-monsters](solved/monsters-fight-monsters.feature.md), [rune-stone-looks](rune-stone-looks.feature.md), [spell-book-looks](spell-book-looks.feature.draft.opus.md), [rune-stick-looks](rune-stick-looks.feature.draft.opus.md), [spell-scroll-looks](spell-scroll-looks.feature.draft.opus.md) first. On hold: grandmaster is a third tier class's and hangs on the path, the user's choice event; the spells below are a proposal.
 
 ## Idea
 
@@ -26,7 +26,7 @@ skill audit; not to be implemented before the path exists: nobody could cast the
   items to learn from. This plan adds them (the user, 2026-12-29): **elemental spells from rune stones only, never books; self
   spells from books only, never stones**. It follows the path: the elements' grandmaster is Pagan, the self schools' Christian.
 * Sold (a proposal): the four stones by Skaistė (K), Weight of the World by Visvaldas (M) too; the three books by Ambrosius (R) and
-  Wendel (K). Pictures: `rune_<school>_grandmaster` from [rune-stone-looks](rune-stone-looks.feature.draft.opus.md),
+  Wendel (K). Pictures: `rune_<school>_grandmaster` from [rune-stone-looks](rune-stone-looks.feature.md),
   `book_<school>_grandmaster` from [spell-book-looks](spell-book-looks.feature.draft.opus.md).
 * **Sticks and scrolls** (the user, 2026-12-29: grandmaster spells get them, value about 500 each): a value of 500 for every one, no
   price by mana; only the Light scroll and the Dark rune stick are 1500 (plan [magic-light-dark](magic-light-dark.feature.draft.opus.md)). As the stones and books (the agent's reading): the four elemental spells a rune stick only, the three self

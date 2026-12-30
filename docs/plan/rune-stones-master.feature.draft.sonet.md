@@ -1,6 +1,6 @@
 # Master rune stones: the elemental master spells learned from stones too
 
-Status: draft 2026-12-29, size S, needs [rune-stone-looks](rune-stone-looks.feature.draft.opus.md) first.
+Status: draft 2026-12-29, size S, needs [rune-stone-looks](rune-stone-looks.feature.md) first.
 
 ## Idea
 

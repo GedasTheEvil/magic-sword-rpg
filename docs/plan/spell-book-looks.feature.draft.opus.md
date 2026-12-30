@@ -5,7 +5,7 @@ Status: draft 2026-12-29, size M, needs nothing first.
 ## Idea
 
 The user, 2026-12-29: the spell books "look very flat now"; render them from a book model, as the rune stones (plan
-[rune-stone-looks](rune-stone-looks.feature.draft.opus.md)). Books and stones are both 2 x 2 cells; "a bit of artistic freedom".
+[rune-stone-looks](rune-stone-looks.feature.md)). Books and stones are both 2 x 2 cells; "a bit of artistic freedom".
 
 Today: `book()` in `tools/textures/spells.py` draws a flat cover in the school's colour with a white symbol, gilt corners
 from expert, gilt bands from master. 21 files, `book_<school>_<rank>.png`, 128 x 128: seven schools, normal to master.

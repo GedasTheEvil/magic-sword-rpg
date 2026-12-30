@@ -1,11 +1,11 @@
 # Rune stick looks: rendered sticks, each school its own wood
 
-Status: draft 2026-12-29, size M, needs [rune-stone-looks](rune-stone-looks.feature.draft.opus.md) first.
+Status: draft 2026-12-29, size M, needs [rune-stone-looks](rune-stone-looks.feature.md) first.
 
 ## Idea
 
 The user, 2026-12-29: render the rune sticks in Blender too, as the rune stones (plan
-[rune-stone-looks](rune-stone-looks.feature.draft.opus.md)). Perhaps with the weapons' render tool: see Tool.
+[rune-stone-looks](rune-stone-looks.feature.md)). Perhaps with the weapons' render tool: see Tool.
 
 Today: `rune_stick()` in `tools/textures/spells.py`, a flat branch, 64 x 128 (1 x 2 cells). 11 files: `rune_stick_<school>` for all seven
 schools, `rune_stick_<school>_master` for fire, air, water, earth. An expert stick shows the normal picture.

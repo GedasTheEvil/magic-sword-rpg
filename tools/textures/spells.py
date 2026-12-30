@@ -9,10 +9,11 @@ the spellbook's parchment page and the inventory pictures of the items that teac
     media/textures/spells/school_<s>.png    128 x 64 RGBA: a school's framed picture, the grid's first cell; its
                                             middle square on the school's bookmark
     media/textures/spells/book/book.png          1024 x 618 RGB: the spellbook's parchment page, its binding left
-    media/textures/inventory/<picture>.png  128 x 128 RGBA (2 x 2 grid cells, the user): the picture of the books.tsv and runes.tsv
-                                            rows that teach a spell: one per school and rank (book_fire_normal,
-                                            rune_fire_normal; design.md Magic), a book in the school's colour, a
-                                            grey stone with the school's sign cut in; the rank's marks on it;
+    media/textures/inventory/<picture>.png  128 x 128 RGBA (2 x 2 grid cells, the user): the picture of the books.tsv
+                                            rows that teach a spell: one per school and rank (book_fire_normal;
+                                            design.md Magic), a book in the school's colour, the rank's marks on it
+                                            (the rune stones are rendered: tools/rune_stones.py, plan
+                                            rune-stone-looks);
                                             scrolls.tsv's (plan spell-scrolls), one per school and look: a scroll
                                             128 x 64 (2 x 1 cells), a rune stick 64 x 128 (1 x 2)
 
@@ -636,27 +637,6 @@ def book(school, rank):
     return pic
 
 
-def rune(school, rank):
-    n = S * SS
-    pic = Image.new("RGBA", (n, n), (0, 0, 0, 0))
-    d = ImageDraw.Draw(pic)
-    fill, rim = SCHOOLS[school]
-    stone = [(10, 20), (22, 6), (46, 5), (58, 22), (56, 50), (40, 60), (16, 57), (6, 40)]
-    d.polygon([(x * SS, y * SS) for x, y in stone], fill=(118, 116, 110), outline=(60, 58, 54))
-    d.polygon([(x * SS, y * SS) for x, y in [(14, 22), (24, 10), (44, 9), (52, 22), (34, 20)]], fill=(140, 138, 132))
-    if rank != "normal":  # plan magic-expert: a darker stone, the sign in a ring of silver, seen in the grid
-        d.polygon([(x * SS, y * SS) for x, y in stone], fill=(88, 91, 99), outline=(34, 34, 38))
-        d.polygon([(x * SS, y * SS) for x, y in [(14, 22), (24, 10), (44, 9), (52, 22), (34, 20)]], fill=(112, 116, 125))
-        d.ellipse([9 * SS, 8 * SS, 55 * SS, 54 * SS], outline=(40, 40, 46), width=5 * SS)
-        d.ellipse([10 * SS, 9 * SS, 54 * SS, 53 * SS], outline=(214, 220, 228), width=int(2.5 * SS))
-    school_sign(d, school, 16 * SS, 14 * SS, 32 * SS, rim, 4 * SS)
-    school_sign(d, school, 17 * SS, 15 * SS, 30 * SS, fill, 3 * SS)
-    for k in range(RANK_MARKS[rank]):  # the rank: notches along the bottom
-        x = (22 + k * 7) * SS
-        d.line([(x, 52 * SS), (x + 3 * SS, 56 * SS)], fill=(50, 48, 44), width=2 * SS)
-    return pic
-
-
 MARK_GOLD, MARK_DARK = (236, 198, 96), (112, 76, 22)
 
 
@@ -743,14 +723,13 @@ def main(args):
         print("wrote", os.path.relpath(path, ROOT))
     if only in (None, "items"):
         done = set()
-        for kind, draw in (("books", book), ("runes", rune)):
-            for item in read_tsv(os.path.join(TABLES, "items", kind + ".tsv")):
-                spell = spells.get(item.get("teaches", ""))
-                picture = item.get("picture") or item["id"]
-                if spell is None or picture in done or (wanted and item["id"] not in wanted):
-                    continue
-                done.add(picture)
-                finish(draw(spell["school"], spell.get("rank") or "normal"), media_paths.placed(os.path.join(ITEMS_OUT, picture + ".png")), ITEM_S)
+        for item in read_tsv(os.path.join(TABLES, "items", "books.tsv")):
+            spell = spells.get(item.get("teaches", ""))
+            picture = item.get("picture") or item["id"]
+            if spell is None or picture in done or (wanted and item["id"] not in wanted):
+                continue
+            done.add(picture)
+            finish(book(spell["school"], spell.get("rank") or "normal"), media_paths.placed(os.path.join(ITEMS_OUT, picture + ".png")), ITEM_S)
         for item in read_tsv(os.path.join(TABLES, "items", "scrolls.tsv")):
             picture = item["picture"]
             if picture in done or (wanted and item["id"] not in wanted):

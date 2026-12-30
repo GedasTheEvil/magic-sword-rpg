@@ -1,6 +1,6 @@
 # Rune stone looks by rank: rendered stones, more signs the higher the rank
 
-Status: draft 2026-12-29, size M, needs nothing first.
+Status: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs nothing first.
 
 ## Idea
 
@@ -75,6 +75,17 @@ The points below without "the user" are the agent's proposals.
   user before the pictures are final.
 * Docs: design/magic.md (Learning: the looks), modeling.md (the script's row), development.md, where-is-x.
 * Not in it: the master and grandmaster items, rune sticks (plan [rune-stick-looks](rune-stick-looks.feature.draft.opus.md)), the stones in the shop interiors (`rune_stone` in `interior_props.py`).
+
+## Done
+
+* `tools/rune_stones.py` paints a face mask per stone (red the symbol, green the signs, blue both blurred for the cuts'
+  depth), `tools/blender/models/rune_stones.py` builds the rank's stone (a lens on a seeded outline) and sinks the mask
+  into its face; `tools/blender/models/item_stage.py` is the shared stage (round area lights, the fill not mirrored, so
+  the polished faces stay dark). 20 pictures, `--sheet` writes `tests/out/rune_stones.png` (at 128 and 72 pixels).
+* Signs drawn at 1024 from `runes.py`'s strokes, not the 64-pixel PNGs. Expert signs in chalk, master silver,
+  grandmaster gold; the grandmaster's amber bead in a gold bezel sits at the stone's top.
+* Left as they were: the normal body, spirit and mind descriptions name the grass snake, a bird and the moon, while their
+  pictures show the school's symbol (a figure, a sun, a head) as before.
 
 ## Play-test
 
