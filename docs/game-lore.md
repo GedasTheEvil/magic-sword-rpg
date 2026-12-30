@@ -299,6 +299,8 @@ The user, 2026-12-17 (confirmed, not a proposal).
 * **Their order** (the user, 2026-12-29): about 100 years ago Saturn opened its preparations to them, communication first. They began as a small,
   secretive order and grew again, just as in [the cycles before](#the-lost-people). The fire of Vilkakalnis 35 years ago falls into that growth.
   It took them this long to gather members and supplies and to make the connection with Saturn (the user, 2026-12-30).
+* **No turncoats** (the user, 2026-12-30): none of them ever changes sides or talks to the party; nobody would understand them anyway. They are like addicts: they
+  cannot stop. What the party learns of them it learns from what it finds and sees.
 * **They know nothing of the cycles** (the user, 2026-12-30): their order starts fresh each time. Of the sword they never knew either.
 * **The base and the gate** (the user, 2026-12-30): somewhere in the south-east, built round the communication gate that was opened with Saturn. The gate also
   sends small amounts of supplies to the advance party; the worshippers see that as their gods' power.
@@ -382,7 +384,6 @@ the user about. What was decided stands in the sections above.
 * The cave's place: Vilkakalnis has a stream and no swamp yet. Pick: under the wet ground by the Vilkupis, found when the workers dig a well or a drain.
 * The missing people of Vilkakalnis: Laumkiemis' men found no one to bury (Butrimas' talk), and nobody has an answer to it. The strangers took them
   away as sacrifices (the user, 2026-12-30), as they take the travellers now. Open: how the party learns it. Pick: a tally at the old base, in groups of five.
-* The enemy has no voice: nobody speaks their tongue. Pick: one defector or envoy of theirs who speaks the Olden tongue.
 
 **Contradictions to settle**
 
