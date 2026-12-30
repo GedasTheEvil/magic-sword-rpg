@@ -15,6 +15,9 @@ their worshippers, who are people.
 * Their signs: the black cube, the dark crescent moon (dark red to black, never light), the shape of Saturn.
 * **Looks** (2026-12-30): two hands on the right side, none on the left; horns like the crescent moon, turned so that it is symmetrical; one big foot and one small, both hooved;
   some have wings, not all, the great one for certain.
+* **The face** (the user's own drawing over the agent's sketch, 2026-12-30: `docs/plan/references/saturn-devils.png`, local only, git-ignored): yellow eyes with an upright red
+  slit, slanting black brows, a black moustache and a pointed black beard, the great one's fuller, with ends that stand out at the sides. The mouth is five to seven
+  upright dark red slits side by side, the longest in the middle, a diamond in all.
 * The great one leads the advance party. He is recovering after the travel and still super powerful. He is plan [black-cube](black-cube.feature.draft.opus.md)'s.
 
 ## Plan (the agent's, open to change)
@@ -23,6 +26,7 @@ their worshippers, who are people.
   commands worshippers). Placeholder names.
 * **Looks**, beyond what is decided: the two arms one above the other, the left shoulder smooth; the crescent's points up, dark red to black; dark skin; a limp from the uneven feet, so the
   walk needs clips and a skeleton of its own. The wings are a part of the model that a tier's texture leaves clear, as the nykštukai's gear.
+* The slits of the mouth open one after the other when it casts or strikes, a dull red light behind them; the beard is strands, not a shell, as all hair.
 * Horns and hooves: the Church takes them for the devils of hell, which makes its mistake in the Christian ending easy to understand.
 * **Few and hard**: never more than two in one fight before the cube, each a boss's fight for a party of level 20 and up. No packs.
 * **Marks**: a column `kind` in monsters.tsv (`devil`, `worshipper`) in place of a `demon` column; Light, Ancient magic and the sword read it (plans
@@ -33,7 +37,8 @@ their worshippers, who are people.
 
 ## Open questions (to refine with the user)
 
-* Their looks in detail (which foot is the big one, the face, the skin, the kind of wings): a sketch first, shown to the user before the model is built.
+* Their looks in detail that the user has not spoken of: as in the picture (points of the crescent up, the big foot on the arms' side, bat wings, dark skin) unless they say otherwise; the heights,
+  the agent's: 2.2 m, the great one 3.5 m. Show a first render before the model is finished.
 * Do they talk to the party? The agent's: no, only the great one might, once.
 
 ## Play-test

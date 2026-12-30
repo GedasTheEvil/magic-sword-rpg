@@ -293,6 +293,8 @@ The user, 2026-12-17 (confirmed, not a proposal).
   dark red (blood red) to black, whichever shows on its background, never light. A white or light moon is just the ordinary moon: the Baltic moon signs are that, and stay.
 * **How the devils look** (the user, 2026-12-30): two hands on the right side and none on the left; horns in the shape of the crescent moon, turned so that it is
   symmetrical; one big foot and one small one, both with hooves. Some have wings, not all; the great one has.
+  Yellow eyes with an upright red slit for a pupil, slanting black brows, a black moustache and a pointed black beard; the mouth is no mouth of lips but a row of
+  upright dark red slits, the longest in the middle.
 * **What the devils want** (the user, 2026-12-29): the whole planet. Saturn is a poor place to live, even for devils.
 * **The great one** (the user, 2026-12-29) is no high-ranked being on Saturn, only the leader of the advance party to earth. The Saturnians are short of
   resources and energy, so they cannot send legions: those who come are few. He is **on earth already**, still recovering his power after the travel;
