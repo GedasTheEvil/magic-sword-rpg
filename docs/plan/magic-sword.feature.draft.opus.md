@@ -11,6 +11,8 @@ main bosses. They can be defeated without it: the sword makes it better, it is n
 ## Decided (the user, 2026-12-28)
 
 * The metal is **sky-iron**, forged by the lost people more than 600 years ago, for the same enemy (the user, 2026-12-29).
+* Found (the user, 2026-12-30; details to refine): once the fort is fully restored, repairs uncover a swampy cave; a secret room of the lost people with texts
+  the party can read, to everyone's surprise; the caves cleared, hired workers dig 2 or 3 days and bring up the sword, broken and rusted.
 * The stages: find the sword; bring it back; the master smith restores its metal: from then on it is a sword that
   can be wielded; enchanters of the elements add to its power, one by one (2026-12-29: it is upgraded in stages).
 * It is a **key first**: a dungeon in the south-east land opens only to the power of the sword: it works as the key with 2 elements or more on it.
@@ -52,7 +54,6 @@ Its rank and power (the user, 2026-12-29; more lore than a worked-out plan yet):
 
 ## Open questions (to refine with the user)
 
-* Where the broken sword is found. The dungeon above needs the finished sword, so (the agent's reading) the sword is not in it.
 * What lies in that dungeon. If the main story goes through it, the sword is no longer optional; the agent's proposal: a side dungeon.
 * The proposals above, the sword's name, its dice, whether it is one-handed or two-handed.
 * Not built or drafted yet: the south-east land, the Saturnians and their bosses.

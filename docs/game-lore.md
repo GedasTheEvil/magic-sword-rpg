@@ -196,6 +196,8 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
   from many places, and what the **nykštukai** make of the metal (black wire: the agent's name for it), who trade with them. The party finds the
   clues of the last visit, without a name for whom they belong to.
 * **The nykštukai** hold the village, the fort and the mine: enemies through the whole arc.
+* **How the strangers did it** (the user, 2026-12-30): raids and manipulation, all in secrecy, for the ore the fort had. In the end they put the blame for the
+  fire on the nykštukai, while playing their friends. The nykštukai have not noticed yet that they are being used.
 * **What is left** (plan vilkakalnis-region; names the agent's): the stream Vilkupis, black beams under moss, birches in the houses. Old people in
   Laumkiemis blame the Order, or lightning; nobody saw it. Of the last scouts: a cold fire a year or two old, a buckle of foreign make, and a scroll in an
   unknown tongue that the nykštukai's headman keeps in his hoard.
@@ -285,6 +287,7 @@ The user, 2026-12-17 (confirmed, not a proposal).
   know how low the great one ranks: they think he is a god.
 * **Their order** (the user, 2026-12-29): about 100 years ago Saturn opened its preparations to them, communication first. They began as a small,
   secretive order and grew again, just as in [the cycles before](#the-lost-people). The fire of Vilkakalnis 35 years ago falls into that growth.
+  It took them this long to gather members and supplies and to make the connection with Saturn (the user, 2026-12-30).
 * **The sacrifices** (the user, 2026-12-29) do two things: they make the devils who are here now stronger, and they are the fuel of the link to Saturn that
   brings the next advance party.
 * **Why here** (the user, 2026-12-29): a coincidence. Their plan is not aimed at the Baltic lands or the party; the fort's new owners, and through them the
@@ -312,6 +315,11 @@ The user, 2026-12-28 (confirmed; plan [magic-sword](plan/magic-sword.feature.dra
 magical sword to fight the Saturnians, the devils of Saturn. The [lost people](#the-lost-people) forged it of **sky-iron** more than 600 years ago, the metal the devil worshippers gathered to
 reach Saturn.
 
+* **Where it is found** (the user, 2026-12-30; the details to refine): in a swampy cave, by accident, or by fate, during a quest that seems to have nothing to do
+  with it. It needs the fort fully restored:
+  1. Repairs at the fort uncover a cave. The party looks into it and finds a secret room with traces of the lost people.
+  2. To everyone's surprise they can read the texts there. The sword is not in the room: the texts tell of a treasure and the area where it is hidden.
+  3. The party clears the caves to the end and hires workers to dig. After 2 or 3 days they show what they found: the sword, broken and rusted.
 * **Its restoring**, in stages: the party finds it, brings it back, finds the master smith who restores its metal. From then on it
   can be wielded; enchanters of the elements then add to its power, one by one.
 * **Its power** (the user, 2026-12-29): a rank of its own, above the relics of the gods. Each enchanter who is won over gives it one element: fire,
@@ -320,24 +328,26 @@ reach Saturn.
 * **Everyone's sword:** once it is reforged, every party member who has no skill with swords learns it, whatever their class.
 * **What it is for:** the most powerful sword in the game, best against the main Saturnian bosses. They can be defeated without it.
 
-Open: where it is found, what lies in the dungeon, its name. Proposals (the agent, 2026-12-28): the smith is the nykštukai's on the Pagan path, the
+Open: what lies in the dungeon, its name. Proposals (the agent, 2026-12-28): the smith is the nykštukai's on the Pagan path, the
 Order's armourer on the Christian one; the magicians are the masters the party knows, and the refused side's help too, at a price; the first regions
-hint at the sword in a song or on a stone; the great one's servants hunt for it.
+hint at the lost people in a song or on a stone; the great one's servants hunt for it.
 
 ## Open points of the lore
 
-State of 2026-12-29: the review of the whole lore with the user, stopped half-way. **Nothing here is decided**: the picks are the agent's proposals, to ask
+State of 2026-12-30: the review of the whole lore with the user, not finished. **Nothing here is decided**: the picks are the agent's proposals, to ask
 the user about. What was decided stands in the sections above.
 
 **Saturn and the lost people**
 
-* The first link: the order has had communication for about 100 years, yet [Vilkakalnis](#vilkakalnis) (3) says a weak link, for communication only, opens
-  about when the basic fort is done. Pick: until then faint and rare, from then on strong and at will, since the great one is here.
 * When the great one came. Pick: a few years ago, as the 300 years came round.
 * If the raid does not win them the crater: what next? Pick: a second site in the south-east land, slower and dearer in sacrifices; so the party must go there.
 * The sword: when and how it broke. Pick: in the last battle, 300 years ago.
-* Where it lies, and who remembers. Pick: nobody fully; the Balts have a song, the Order a locked book (Ritterburg's shelf that needs the prior's leave), the
-  Slavs a tale, and only together they tell the place.
+* Why the party can read the texts of the cave. Pick: they are in the Olden tongue, in its own old signs, which nobody has seen written before; even a member
+  without letters can read them, by the old blood.
+* Why the sword lies under the party's own fort. Pick: the lost people kept watch there, where Saturn's stones fall; so it is fate, not chance.
+* The cave's place: Vilkakalnis has a stream and no swamp yet. Pick: under the wet ground by the Vilkupis, found when the workers dig a well or a drain.
+* Who believes that the nykštukai burned Vilkakalnis: in Laumkiemis they blame the Order or lightning. Pick: the false traces lie in the ruins and the
+  nykštukai were invited in after the fire, so whoever comes and looks blames them, the party first of all.
 * Why everyone can wield it once reforged. Pick: the old blood in all the peoples.
 * The dungeon it opens. Pick: the old landing place, locked by the lost people. The sword stays optional, so the great one needs another, harder way in.
 * The enemy has no voice: nobody speaks their tongue. Pick: one defector or envoy of theirs who speaks the Olden tongue.
@@ -349,7 +359,8 @@ the user about. What was decided stands in the sections above.
 * [Undead and demons](#the-devil-worshippers) calls the undead Christian lore, but the bog's dead and the withered fire keepers are Baltic. Pick: the undead
   belong to no faith.
 * Ritterburg has a prior who heads the monks; the plans fort-temple and third-promotions add an archbishop. Who ranks above whom? Pick: the prior alone.
-* The peace with the nykštukai comes after the party killed their headman and mine-master. Pick: a clan that sold to the strangers against their king's will.
+* The peace with the nykštukai comes after the party killed their headman and mine-master. Pick: the party brings them the proof that their
+  friends used them and laid the fire on them; that is the peace quest's heart.
 
 **Threads not tied yet**
 
