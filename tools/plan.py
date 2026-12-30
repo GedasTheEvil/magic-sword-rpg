@@ -512,10 +512,10 @@ def status():
     drafts = [p for p in index.values() if p.stage == "draft"]
     for kind in KINDS:
         rows = sorted(((written(p, born), p) for p in drafts if p.kind_or_default == kind),
-                      key=lambda r: (r[0], r[1].slug))
+                      key=lambda r: (PRIOS.index(r[1].prio()), r[1].slug))
         if not rows:
             continue
-        print(f"\n{kind.capitalize()} drafts ({len(rows)}), oldest first:")
+        print(f"\n{kind.capitalize()} drafts ({len(rows)}), by priority, then name:")
         for day, p in rows:
             prio = "" if p.prio() == "normal" else p.prio()
             note = "  (code names it already)" if p.slug in cited else ""
