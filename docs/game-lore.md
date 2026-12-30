@@ -142,8 +142,8 @@ path choice is the choice of ally, the Christians or the pagans. The side refuse
 The user, 2026-12-17: the party fights one raid in person, the only one seen in the game. The raids after it are told
 by the quest line, not played: while the fort has no ally, its taxes fall to 0, every coin going to fight the
 invaders off-screen. Once the party has an ally (the path chosen), the taxes come back (proposal: the ally's garrison
-holds the fort). The duke Vytenis is away in a far land, so he sends no help; why, the party may learn in the late
-game. The city stays neutral ground on both paths (proposal).
+holds the fort). The duke Vytenis is away in a far land, so he sends no help: he went abroad to
+investigate something in secret and never came back; no one knows what became of him (the user, 2026-12-30). The city stays neutral ground on both paths (proposal).
 
 **The duke's city** (the user, 2026-12-19): **Kernavė**, north of Pagirys along the river road (plan
 [kernave-city](plan/solved/kernave-city.feature.md)). The letter's text: plan
@@ -213,7 +213,8 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
      supplies only: nobody can come through it (the user, 2026-12-29 and 2026-12-30). The devil worshippers grow bold.
   4. More buildings, each with a craftsman to win; travellers go missing, bands show themselves, a black cube lies at the fort.
   5. The raid. What the party saves stays, what falls burns. Why they come (the user, 2026-12-30; before it was the crater's
-     place for the link): they need materials to complete [the giant black cube](#the-devil-worshippers). This is not the only mine they can have, so losing
+     place for the link): they need materials to complete [the giant black cube](#the-devil-worshippers): the black stone
+     itself, and more common ones found in the same place. This is not the only mine they can have, so losing
      here does not stop them.
   6. Envoys of the Order and of the Balts come to the tavern (not from a side whose reputation is below -8). The party visits the lord who
      invited it; the oath before him is the path choice. The Slavs stay neutral: theirs is the weakest army.
@@ -294,6 +295,8 @@ The user, 2026-12-17 (confirmed, not a proposal).
 * **They know nothing of the cycles** (the user, 2026-12-30): their order starts fresh each time. Of the sword they never knew either.
 * **The base and the gate** (the user, 2026-12-30): somewhere in the south-east, built round the communication gate that was opened with Saturn. The gate also
   sends small amounts of supplies to the advance party; the worshippers see that as their gods' power.
+* **Their other mines** (the user, 2026-12-30): Vilkakalnis is not the only one. The party can visit one in the south-east, where missing people have to dig; some of
+  them can be rescued.
 * **The giant black cube** (the user, 2026-12-30): the worshippers build it for the devils, a palace and seat of power, and most of the devils move there. Only
   devils can unlock it. The party destroys the old base and its link with Saturn first; the final quest is in the cube.
 * **The sacrifices** (the user, 2026-12-29) do two things: they make the devils who are here now stronger, and they are the fuel of the link to Saturn that
@@ -353,7 +356,8 @@ follows from [the path](#the-path-and-betrayal):
 * **The Pagan path:** a new cave is made, with records of how to fight the devils and the sword preserved in it, and hidden again for the future. It stays a
   secret, as the lost people kept it.
 * **The Christian path:** the pope is called. The Church declares it a war with hell and the coming of Satan. The records go to the Vatican, to prepare for the next
-  battle in 300 years. The heroes are declared saints after they die.
+  battle in 300 years. The heroes are declared saints after they die. The sword goes to Rome, kept as a relic under a Christian
+  name, "Sword of the archangel" or the like, as pagan names were made Christian in real history.
 
 ## Open points of the lore
 
@@ -363,8 +367,6 @@ the user about. What was decided stands in the sections above.
 **Saturn and the lost people**
 
 * When the great one came. Pick: a few years ago, as the 300 years came round.
-* What material they still want from Vilkakalnis: the sky-iron went out in fourteen loads, all paid. Pick: the black stone itself, whose husk lies in the
-  crater; the metal was for the gate, the stone is for the cube's walls.
 * The sword: when and how it broke. Pick: in the last battle, 300 years ago.
 * Why the party can read the texts of the cave. Pick: they are in the Olden tongue, in its own old signs, which nobody has seen written before; even a member
   without letters can read them, by the old blood.
@@ -373,7 +375,6 @@ the user about. What was decided stands in the sections above.
 * The missing people of Vilkakalnis: Laumkiemis' men found no one to bury (Butrimas' talk), and nobody has an answer to it. The strangers took them
   away as sacrifices (the user, 2026-12-30), as they take the travellers now. Open: how the party learns it. Pick: a tally at the old base, in groups of five.
 * Why everyone can wield it once reforged. Pick: the old blood in all the peoples.
-* The Christian ending: what becomes of the sword. Pick: it goes with the records, as a relic behind a locked door.
 * The enemy has no voice: nobody speaks their tongue. Pick: one defector or envoy of theirs who speaks the Olden tongue.
 
 **Contradictions to settle**
@@ -388,7 +389,8 @@ the user about. What was decided stands in the sections above.
 
 **Threads not tied yet**
 
-* The duke's absence: why, and when he leaves. Pick: he felt something coming, invited the peoples for it, and seeks allies abroad.
+* The duke: when he leaves, who rules Kernavė after him, and whether the party finds a trace. Pick: he leaves before the raid, the steward Daugirdas keeps the
+  city in his name, and his seal lies in the mine in the south-east, with no answer beside it.
 * The Slavs have no part after the errand, though their lands lie towards the devil worshippers'. Pick: Belozersk is hit hardest and is the way south-east.
 * The old people's blame of the Order for the fire of Vilkakalnis: the party could bring both lords the proof before the oath.
 * The Order may take Velnias and the old gods for Saturn's devils ("your gods are devils"), the more so as both sides pay in blood.
