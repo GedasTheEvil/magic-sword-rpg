@@ -66,7 +66,8 @@ The user, 2026-12-28 and 2026-12-29 (confirmed). Also "the old ones".
 
 * **Their enemy:** the devils of Saturn, who come every 300 years. The old ones fought them 600 and 300 years ago, and before that. Now it is time again.
   Each time the devils appeared in a different part of the world (the user, 2026-12-30).
-* **The sword:** they forged [the magic sword](#the-magic-sword) of sky-iron more than 600 years ago, for this same enemy.
+* **The sword:** they made [the magic sword](#the-magic-sword) more than 600 years ago, for this same enemy: a key of the devils, of sky-iron, forged into a
+  sword, with enchantments added (the user, 2026-12-30).
 * **Their end:** they won. In the times of peace they had few children, and to survive they mixed with the local tribes. So they were never destroyed, and
   their blood is in the peoples of today.
 * **What is left** (the agent's reading): the Olden tongue, which no land owns ([Tongues and letters](#tongues-and-letters)), and ancient elemental magic.
@@ -208,8 +209,8 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
      2026-12-28). The steward gives the next quests. Then the old mine under the hill.
      In it (plan vilkakalnis-mine; the agent's): the stone lies as a husk in its crater, chiselled empty; fourteen loads went out, paid with foreign silver and cloth, the last
      one a year or two ago; a small black cube was left on the husk. The nykštukai's city has its gate at the bottom, shut.
-  3. Engineers, the dwelling, the tavern: the basic fort. About then a weak link to Saturn opens, for communication only: nobody
-     can come through it (the user, 2026-12-29). The devil worshippers grow bold. The full link needs the crater (5).
+  3. Engineers, the dwelling, the tavern: the basic fort. About then a weak link to Saturn opens, for communication and small
+     supplies only: nobody can come through it (the user, 2026-12-29 and 2026-12-30). The devil worshippers grow bold. The full link needs the crater (5).
   4. More buildings, each with a craftsman to win; travellers go missing, bands show themselves, a black cube lies at the fort.
   5. The raid. What the party saves stays, what falls burns. Why they come (the user, 2026-12-29): the link needs the crater where the black stone fell, and
      the party has built its fort on top of it. The sky-iron is long gone from there; it is the place they want.
@@ -289,6 +290,11 @@ The user, 2026-12-17 (confirmed, not a proposal).
 * **Their order** (the user, 2026-12-29): about 100 years ago Saturn opened its preparations to them, communication first. They began as a small,
   secretive order and grew again, just as in [the cycles before](#the-lost-people). The fire of Vilkakalnis 35 years ago falls into that growth.
   It took them this long to gather members and supplies and to make the connection with Saturn (the user, 2026-12-30).
+* **They know nothing of the cycles** (the user, 2026-12-30): their order starts fresh each time. Of the sword they never knew either.
+* **The base and the gate** (the user, 2026-12-30): somewhere in the south-east, built round the communication gate that was opened with Saturn. The gate also
+  sends small amounts of supplies to the advance party; the worshippers see that as their gods' power.
+* **The giant black cube** (the user, 2026-12-30): the worshippers build it for the devils, a palace and seat of power, and most of the devils move there. Only
+  devils can unlock it. The party destroys the old base and its link with Saturn first; the final quest is in the cube.
 * **The sacrifices** (the user, 2026-12-29) do two things: they make the devils who are here now stronger, and they are the fuel of the link to Saturn that
   brings the next advance party.
 * **Why here** (the user, 2026-12-29): a coincidence. Their plan is not aimed at the Baltic lands or the party; the fort's new owners, and through them the
@@ -317,8 +323,9 @@ magical sword to fight the Saturnians, the devils of Saturn. The [lost people](#
 reach Saturn.
 
 * **Where it is found** (the user, 2026-12-30; the details to refine): in a swampy cave, by accident, or by fate, during a quest that seems to have nothing to do
-  with it. It needs the fort fully restored:
-  1. Repairs at the fort uncover a cave. The party looks into it and finds a secret room with traces of the lost people.
+  with it. It comes only after the oath, with the fort 100 % complete:
+  1. The workers are done and look for worms in their free time. They find something, and ask the fort's lords for 500 gold to dig: a day or two, and the
+     entrance of a cave is free. The party looks into it and finds a secret room with traces of the lost people.
   2. To everyone's surprise they can read the texts there. The sword is not in the room: the texts tell of a treasure and the area where it is hidden.
   3. The party clears the caves to the end and hires workers to dig. After 2 or 3 days they show what they found: the sword, broken and rusted.
 * **Why there** (the user, 2026-12-30): the lost people hid it in a place where no one would think to look. There was no fort on the hill then.
@@ -326,13 +333,14 @@ reach Saturn.
   can be wielded; enchanters of the elements then add to its power, one by one.
 * **Its power** (the user, 2026-12-29): a rank of its own, above the relics of the gods. Each enchanter who is won over gives it one element: fire,
   air, water, earth, or poison. Two at least make it the key; all five make it whole. Which ones is the party's choice.
-* **A key first:** a dungeon in [the south-east land](#the-south-east-land) opens only to the power of the sword: with two elements or more on it.
+* **A key first:** it opens [the giant black cube](#the-devil-worshippers) in [the south-east land](#the-south-east-land) for the party, for it was made of a
+  devil's key (the user, 2026-12-30); with two elements or more on it.
 * **Everyone's sword:** once it is reforged, every party member who has no skill with swords learns it, whatever their class.
 * **What it is for:** the most powerful sword in the game, best against the main Saturnian bosses. They can be defeated without it.
 
-Open: what lies in the dungeon, its name. Proposals (the agent, 2026-12-28): the smith is the nykštukai's on the Pagan path, the
+Open: its name. Proposals (the agent, 2026-12-28): the smith is the nykštukai's on the Pagan path, the
 Order's armourer on the Christian one; the magicians are the masters the party knows, and the refused side's help too, at a price; the first regions
-hint at the lost people in a song or on a stone; the great one's servants hunt for it.
+hint at the lost people in a song or on a stone.
 
 ## Open points of the lore
 
@@ -342,17 +350,20 @@ the user about. What was decided stands in the sections above.
 **Saturn and the lost people**
 
 * When the great one came. Pick: a few years ago, as the 300 years came round.
-* If the raid does not win them the crater: what next? Pick: a second site in the south-east land, slower and dearer in sacrifices; so the party must go there.
+* If the raid does not win them the crater: what next? Pick: they fall back on the gate in the south-east and hurry the cube on; so the party must go there.
 * The sword: when and how it broke. Pick: in the last battle, 300 years ago.
 * Why the party can read the texts of the cave. Pick: they are in the Olden tongue, in its own old signs, which nobody has seen written before; even a member
   without letters can read them, by the old blood.
 * Why they left texts beside a thing they hid. Pick: hidden from the devils, not from their own: only who has the Olden tongue can read where it lies.
 * The cave's place: Vilkakalnis has a stream and no swamp yet. Pick: under the wet ground by the Vilkupis, found when the workers dig a well or a drain.
-* The missing people of Vilkakalnis: Laumkiemis' men found no one to bury (Butrimas' talk), and nobody has an answer to it. Pick: the strangers took them
-  away as sacrifices, as they take the travellers now; the party sees the likeness late.
+* The missing people of Vilkakalnis: Laumkiemis' men found no one to bury (Butrimas' talk), and nobody has an answer to it. The strangers took them
+  away as sacrifices (the user, 2026-12-30), as they take the travellers now. Open: how the party learns it. Pick: a tally at the old base, in groups of five.
 * Why everyone can wield it once reforged. Pick: the old blood in all the peoples.
-* The dungeon it opens, in the south-east land. Pick: the landing place of an earlier cycle, locked by the lost people; then this cycle's landing was
-  somewhere else, as each is in another part of the world. The sword stays optional, so the great one needs another, harder way in.
+* The final quest is in the cube, which only a devil or the sword unlocks, yet the sword is optional (the user, 2026-12-28). Pick: a devil at the old base
+  carries a key; who has no sword takes that one, after a hard fight.
+* The gate in the south-east and the crater under the fort. Pick: the gate is too weak to let anyone through; the full link needs both, the gate and the
+  crater's place.
+* The fort at 100 %: does it mean the masters too? Pick: every plot built and none burnt; the masters are not asked for.
 * The enemy has no voice: nobody speaks their tongue. Pick: one defector or envoy of theirs who speaks the Olden tongue.
 
 **Contradictions to settle**
