@@ -183,6 +183,7 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 | `fall-damage`, `-down`, `-load` | off the 8 m edge of test-fall: everyone hurt, nobody with Feather Fall; the whole party down and woken; saves on a slope and in the air (plan fall-damage) |
 | `lesson-prices`, `-hated`, `-no-balt`, `-no-balt-bog` | a skill for 450 with Merchant 6, 500 without, a membership for 60; in Kernavė, Hated, a grandmaster pays 275 and another 1650; a party without a Balt finds Baltic's 300 gold in the bat cave and the bog (plan lesson-prices) |
 | `repair-identify-in-use` | in the bog cave Rūta names three rings of new kinds, Darius mends his broken sword, one ring worn, saved and loaded (plan repair-identify-in-use) |
+| `sword-types` | the seventeen swords in the packs, a two-handed one takes the sword and the shield off, the smith's shelf (plan sword-types) |
 
 ### Play scripts
 

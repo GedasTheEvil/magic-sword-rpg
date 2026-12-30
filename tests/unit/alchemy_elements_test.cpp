@@ -210,5 +210,5 @@ TEST_CASE("alchemy-elements: the elements' oils add their damage a hit; the Wast
 	CHECK(coatText(sword.coat, NOW + 100) == "Coated: a hit drains 2 health every 3 s for 30 s, 1 h left");
 	Party p = defaultParty(shipped().party);
 	p.members[0] = c;
-	CHECK(expireCoats(T(), p, NOW + 160) == std::vector<std::string>{"The wasting on Darius's Sword wears off"});
+	CHECK(expireCoats(T(), p, NOW + 160) == std::vector<std::string>{"The wasting on Darius's Bronze sword wears off"});
 }

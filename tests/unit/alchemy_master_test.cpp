@@ -159,7 +159,7 @@ TEST_CASE("alchemy-master: the Tempering oil hardens a weapon, armour or a jewel
 	CHECK(again.text.ends_with(" is hardened already"));
 	Item sword{"sword"};
 	sword.broken = true;
-	CHECK(hardenItem(T(), c, sword, TEMPERING).text == "The Sword is broken: mend it first");
+	CHECK(hardenItem(T(), c, sword, TEMPERING).text == "The Bronze sword is broken: mend it first");
 	CHECK_FALSE(sword.hardened);
 	sword.broken = false;
 	c.conditions.set(static_cast<size_t>(Condition::Unconscious));

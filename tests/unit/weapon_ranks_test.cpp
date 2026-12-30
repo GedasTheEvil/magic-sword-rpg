@@ -168,11 +168,11 @@ TEST_CASE("weapon-armour-ranks: a second weapon in the off hand from the dagger'
 	const float quick = recovery(c);
 	REQUIRE(equip(T(), c, foundItem(T(), "sword"), off) == EquipCheck::Ok);
 	const Attack two = melee(c);
-	CHECK(two.damageMin == one.damageMin + row("sword").damage.min());
-	CHECK(two.damageMax == one.damageMax + row("sword").damage.max());
+	CHECK(two.damageMin == one.damageMin + row("sword").damage.min() + row("sword").attack);
+	CHECK(two.damageMax == one.damageMax + row("sword").damage.max() + row("sword").attack);
 	CHECK(two.bonus() == one.bonus() + row("sword").attack);
 	CHECK(recovery(c) > quick); // the slower one's
-	CHECK(statInfo(T(), P(), c, StatRow::Damage).contains("Sword in the off hand"));
+	CHECK(statInfo(T(), P(), c, StatRow::Damage).contains("Bronze sword in the off hand"));
 	// A shield takes its place, a two-handed weapon both.
 	know(c, Skill::Shield, 1, Rank::Normal);
 	know(c, Skill::Staff, 1, Rank::Normal);

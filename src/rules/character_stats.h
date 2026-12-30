@@ -60,7 +60,8 @@ armourClass(const Tables& tables, const PartyTables& partyTables, const Characte
 // An attack (melee or a bow's shot), its parts and its damage range.
 struct Attack {
 	bool possible = false; // false: no bow (the page shows N/A)
-	int weapon = 0, accuracy = 0, skill = 0; // the weapon's attack bonus, the current accuracy's bonus, its skill level
+	// The weapon's attack bonus (on the damage too, plan sword-types), the current accuracy's bonus, its skill level.
+	int weapon = 0, accuracy = 0, skill = 0;
 	int spells = 0; // Bless's (plan magic-normal-spells) or a potion's
 	int spellDamage = 0; // a potion's on the damage (plan alchemy-master)
 	int armsmaster = 0, armsDamage = 0; // Armsmaster's attack and damage bonus, melee only (plan armsmaster-melee)
@@ -73,12 +74,12 @@ struct Attack {
 	int might = 0; // melee only: the current might's bonus on the damage
 	int damageMin = 0, damageMax = 0; // at least 1
 	// What the damage has on top of the dice.
-	[[nodiscard]] int damageBonus() const { return might + armsDamage + spellDamage + rankDamage; }
+	[[nodiscard]] int damageBonus() const { return weapon + might + armsDamage + spellDamage + rankDamage; }
 	[[nodiscard]] int bonus() const { return weapon + accuracy + skill + spells + armsmaster; }
 };
 // Melee: the main-hand weapon's (and an off-hand weapon's dice and attack bonus too); the fist (1 to 3) without one.
 [[nodiscard]] Attack meleeAttack(const Tables& tables, const PartyTables& partyTables, const Character& c);
-// The ranged weapon's (bow, crossbow): its dice alone, no might (MM7's).
+// The ranged weapon's (bow, crossbow): its dice and attack bonus, no might (MM7's).
 [[nodiscard]] Attack rangedAttack(const Tables& tables, const PartyTables& partyTables, const Character& c);
 
 // --- Experience ---

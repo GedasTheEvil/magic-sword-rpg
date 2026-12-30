@@ -127,19 +127,19 @@ TEST_CASE("attack and damage: the weapon, accuracy, the skill; might on melee, n
 	CHECK(fist.bonus() == 2); // accuracy 17
 	CHECK(fist.damageMin == 1 + 5);
 	CHECK(fist.damageMax == 3 + 5);
-	slot(c, Slot::MainHand) = identified("sword"); // 3d3, sword skill 1
+	slot(c, Slot::MainHand) = identified("sword"); // 3d3 +4, sword skill 1
 	const Attack sword = meleeAttack(T(), P(), c);
 	CHECK(sword.skill == 1);
-	CHECK(sword.bonus() == 3);
-	CHECK(sword.damageMin == 3 + 5);
-	CHECK(sword.damageMax == 9 + 5);
+	CHECK(sword.bonus() == 3 + 4);
+	CHECK(sword.damageMin == 3 + 4 + 5);
+	CHECK(sword.damageMax == 9 + 4 + 5);
 	CHECK_FALSE(rangedAttack(T(), P(), c).possible);
 	slot(c, Slot::Ranged) = identified("composite_bow"); // 2d4, attack 2, no bow skill
 	const Attack shot = rangedAttack(T(), P(), c);
 	CHECK(shot.possible);
 	CHECK(shot.bonus() == 2 + 2);
-	CHECK(shot.damageMin == 2);
-	CHECK(shot.damageMax == 8);
+	CHECK(shot.damageMin == 2 + 2);
+	CHECK(shot.damageMax == 8 + 2);
 	// A weak character's damage never goes below 1.
 	Character egle = defaultParty(P()).members[3]; // might 7: -3
 	CHECK(meleeAttack(T(), P(), egle).damageMin == 1);

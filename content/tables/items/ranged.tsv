@@ -1,7 +1,7 @@
 # Ranged weapons (plan data-tables, design.md Items). One id space over every file in items/. id, name: the row;
 # picture: media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel size, 64 a cell);
 # model: media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the model's; value: gold.
-# skill: bow or crossbow (plan crossbow-skill: a harder hit, a longer recovery); damage: dice; attack: the to-hit bonus; recovery: seconds before the next
+# skill: bow or crossbow (plan crossbow-skill: a harder hit, a longer recovery); damage: dice; attack: the bonus on the hit and on the damage (plan sword-types); recovery: seconds before the next
 # shot (plan monster-combat), less the speed bonus; doll_offset: X Y, its picture's top left on the paper doll's picture
 # (written by tools/paper_doll.py; empty: centred on its slot's place).
 # type (plan item-info-box): the info box's Type where the derived one (the skill, the slot, the kind) is wrong;

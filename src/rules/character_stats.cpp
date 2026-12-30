@@ -371,7 +371,7 @@ std::string stunText(const Attack& a) {
 std::string offHandText(const Tables& tables, const Character& c) {
 	const ItemRow* off = wornRow(tables, c, Slot::OffHand);
 	return off != nullptr && off->kind == ItemKind::Melee
-			   ? std::format("\nWith the dice of the {} in the off hand", off->name)
+			   ? std::format("\nWith the dice and the bonus of the {} in the off hand", off->name)
 			   : std::string();
 }
 } // namespace
@@ -502,8 +502,10 @@ std::string statInfo(
 	case StatRow::Damage: {
 		const Attack a = meleeAttack(tables, partyTables, c);
 		return std::format(
-			"Damage {}: a melee hit's\nThe weapon's dice (the fist 1 - 3), {} from might, {} from Armsmaster{}{}{}{}{}",
+			"Damage {}: a melee hit's\nThe weapon's dice (the fist 1 - 3), {} from the weapon, {} from might, {} from "
+			"Armsmaster{}{}{}{}{}",
 			line.value,
+			signedText(a.weapon),
 			signedText(a.might),
 			signedText(a.armsDamage),
 			partText(a.rankDamage, "the skill's rank"),
@@ -516,8 +518,9 @@ std::string statInfo(
 	case StatRow::ShootDamage:
 		return rangedAttack(tables, partyTables, c).possible
 				   ? std::format(
-						 "Damage {}: a shot's, the weapon's dice (no might){}{}{}",
+						 "Damage {}: a shot's, the weapon's dice (no might){}{}{}{}",
 						 line.value,
+						 partText(rangedAttack(tables, partyTables, c).weapon, "the weapon"),
 						 partText(rangedAttack(tables, partyTables, c).rankDamage, "the skill's rank"),
 						 buffText(tables, strongestBuff(c, SpellEffect::Damage)),
 						 line.tone == StatTone::Down ? "\nHalved: weak" : ""

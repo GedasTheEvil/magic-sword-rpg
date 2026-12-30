@@ -1,10 +1,10 @@
 # Staff types: six staves, from the hazel branch to the amber staff
 
-Status: draft 2026-12-29, size M, needs [sword-types](sword-types.feature.draft.opus.md) first.
+Status: draft 2026-12-29, size M, needs [sword-types](sword-types.feature.md) first.
 
 ## Idea
 
-The user, 2026-12-29: a range of staves as the swords have (plan [sword-types](sword-types.feature.draft.opus.md)), from +0 to +13.
+The user, 2026-12-29: a range of staves as the swords have (plan [sword-types](sword-types.feature.md)), from +0 to +13.
 
 ## Decided (the user)
 
@@ -28,7 +28,7 @@ The agent's, open to change: the names above +0, the steps (3 and 2 by turns, to
 
 ## Plan
 
-* **Damage**: the attack bonus on the damage comes with [sword-types](sword-types.feature.draft.opus.md)
+* **Damage**: the attack bonus on the damage comes with [sword-types](sword-types.feature.md)
   (`Attack::damageBonus()`), so that plan goes first.
 * **Rows** in `items/melee.tsv`, each with a description in our own voice. The id `staff` stays (old saves, shops, scenarios) and goes
   from +0 to +3.

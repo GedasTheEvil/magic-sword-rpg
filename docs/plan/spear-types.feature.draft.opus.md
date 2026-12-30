@@ -1,10 +1,10 @@
 # Spear types: ten spears, pitchforks and tridents among them
 
-Status: draft 2026-12-29, size L, needs [sword-types](sword-types.feature.draft.opus.md) first.
+Status: draft 2026-12-29, size L, needs [sword-types](sword-types.feature.md) first.
 
 ## Idea
 
-The user, 2026-12-29: a range of spears as the swords have (plan [sword-types](sword-types.feature.draft.opus.md)), from a crude one, a sharp rock (or
+The user, 2026-12-29: a range of spears as the swords have (plan [sword-types](sword-types.feature.md)), from a crude one, a sharp rock (or
 obsidian) on a stick, upwards. Tridents and pitchforks are spears too. Names and looks: the agent's choice.
 
 ## Decided (the user)
@@ -37,7 +37,7 @@ Damage 1d10 (the last one 2d10), recovery 2 (Leitis spear 1.9, as today), `two_h
 
 ## Plan
 
-* **Damage**: the attack bonus on the damage comes with [sword-types](sword-types.feature.draft.opus.md)
+* **Damage**: the attack bonus on the damage comes with [sword-types](sword-types.feature.md)
   (`Attack::damageBonus()`), so that plan goes first.
 * **Rows** in `items/melee.tsv`, each with a description in our own voice. The ids `spear` and `leitis_spear` stay (old saves, shops,
   scenarios) with the numbers above; both gain in an old save: fine.

@@ -12,8 +12,8 @@ count, the pointed one's price and stock in the heading; a click buys one into t
 (identified: the keeper says what it is), refused without the gold, the room or the stock. Sell and Identify: the
 selected character's pack (14 x 9, the doll's items stay on); what the shop does not buy (or cannot identify) is dim; a
 click sells it for its price, or identifies it for the fee. 1 to 4 or a click on a party bar portrait picks who trades.
-Escape goes back to the talk. A keeper with a fill price sells food (below). The message line says each trade or why not ("Not enough gold: the Sword costs 100", "No room in Egle's pack
-for the Sword", "Tautvydas does not buy the Healing potion").
+Escape goes back to the talk. A keeper with a fill price sells food (below). The message line says each trade or why not ("Not enough gold: the Bronze sword costs 100", "No room in Egle's pack
+for the Bronze sword", "Tautvydas does not buy the Healing potion").
 
 Prices: a shop asks the item's value and pays 30 % of it (`itemValue`; an unidentified one its base row's value alone,
 halved: [Items](items.md)), at least 1 gold. The trader's Merchant skill haggles: its power (the level times the rank's

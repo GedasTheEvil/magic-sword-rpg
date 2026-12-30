@@ -49,6 +49,17 @@ The pictures are `media/textures/inventory/<id>.png`, 64 pixels a grid cell; the
 the others rendered flat from the item's model by `tools/item_pictures.py` (a placeholder tile where no model exists
 yet).
 
+## Weapon ranges
+
+**Swords** (the user, 2026-12-29; plan sword-types): nine one-handed, +0 to +16 in steps of 2 (3d3, recovery 1.8), and eight
+two-handed, +0 to +21 in steps of 3 (4d5, recovery 2.2; the Sword skill too, no shield and no second weapon beside them).
+They differ in the attack bonus, which counts on the damage too, and in the picture. The Sword skill starts with the wooden one;
+smiths sell up to the steel ones, Wendel the knight's and the Order's; the Curonian, damask and duke's swords and the
+flame-bladed, headsman's and giant's ones are found only. No relics among them (plan relic-weapons).
+**Finds**: a treasure level is a band of values, the top one open: above 700 gold an item's chance falls as its value rises
+(3500 gold: a fifth of a 700 gold one's), for every kind. The training weapons are never found.
+A range's numbers side by side: `tools/weapon_range.py sword`.
+
 ## Leitis gear
 
 **Leitis gear** (plan [leitis-gear](../plan/solved/leitis-gear.feature.md)): the duke's guards' mail coat with the red surcoat,

@@ -2675,6 +2675,14 @@ WEAPONS = {
     "dagger": ("dagger", 0.38, 0.14), "hunting_knife": (None, 0.36, 0.14), "club": ("club", 0.58, 0.14),
     "mace": ("mace", 0.58, 0.14), "spear": ("spear", 1.8, 0.45), "leitis_spear": ("leitis_spear", 1.8, 0.45), "sword": ("sword", 0.78, 0.09),
     "axe": (None, 0.48, 0.18), "staff": (None, 1.5, 0.6),
+    # The swords (plan sword-types); a two-handed one held close under its guard.
+    "wooden_sword": ("wooden_sword", 0.72, 0.11), "rusty_sword": ("rusty_sword", 0.71, 0.12), "iron_sword": ("iron_sword", 0.74, 0.11),
+    "steel_sword": ("steel_sword", 0.765, 0.11), "curonian_sword": ("curonian_sword", 0.72, 0.12), "knights_sword": ("knights_sword", 0.79, 0.12),
+    "damask_sword": ("damask_sword", 0.765, 0.11), "dukes_sword": ("dukes_sword", 0.79, 0.12),
+    "wooden_greatsword": ("wooden_greatsword", 1.13, 0.19), "rusty_greatsword": ("rusty_greatsword", 1.05, 0.19),
+    "iron_greatsword": ("iron_greatsword", 1.15, 0.18), "steel_greatsword": ("steel_greatsword", 1.18, 0.19),
+    "order_greatsword": ("order_greatsword", 1.18, 0.19), "flame_sword": ("flame_sword", 1.18, 0.19),
+    "headsman_sword": ("headsman_sword", 1.1, 0.18), "giants_sword": ("giants_sword", 1.2, 0.22),
 }
 # A ranged weapon slung upright on the back: its model, its length and its centre (in the unturned stance).
 RANGED = {

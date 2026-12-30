@@ -13,7 +13,8 @@ One Blender run makes all models, one all pictures: starting Blender for each we
 A new weapon needs first, else the tool says what is missing and renders nothing:
 
 * its row in content/tables/items/melee.tsv or ranged.tsv, with its `model`;
-* a build_<model> in tools/blender/models/items.py, named in ITEMS and BUILDERS;
+* a build_<model> in tools/blender/models/items.py, named in ITEMS and BUILDERS, or in a range's own script whose BUILDERS,
+  COL and SPECS items.py takes in (swords.py; shared blades, guards and pommels: weapon_parts.py);
 * its line in WEAPONS (in the hand) or RANGED (on the back) of tools/blender/models/paper_doll.py: model, length, grip.
 
 A row without a model is built in paper_doll.py itself (the axe, the staff): a picture only. New files go into the group
@@ -57,13 +58,18 @@ def read_weapons(items_dir=paper_doll.ITEMS):
 
 
 def dict_keys(path, name):
-    """The string keys of the module-level dict `name` of a Blender script (read as text: no Blender here)."""
+    """The string keys of the module-level dict `name` of a Blender script (read as text: no Blender here), with those of
+    another script's it takes in (`**swords.BUILDERS`)."""
     with open(path, encoding="utf-8") as f:
         tree = ast.parse(f.read())
     for node in tree.body:
         if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == name for t in node.targets) \
                 and isinstance(node.value, ast.Dict):
-            return {k.value for k in node.value.keys if isinstance(k, ast.Constant)}
+            keys = {k.value for k in node.value.keys if isinstance(k, ast.Constant)}
+            for key, value in zip(node.value.keys, node.value.values):
+                if key is None and isinstance(value, ast.Attribute) and isinstance(value.value, ast.Name):
+                    keys |= dict_keys(os.path.join(os.path.dirname(path), value.value.id + ".py"), value.attr)
+            return keys
     raise SystemExit(f"{path}: no dict {name}")
 
 

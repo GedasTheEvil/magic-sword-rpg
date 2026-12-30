@@ -87,16 +87,16 @@ TEST_CASE("combat: a blow in reach, a shot with a bow, else nothing") {
 	CHECK(chooseBlow(T(), c, CombatTuning::SHOT_RANGE + 1.f, 1.5f) == Blow::None);
 }
 
-TEST_CASE("combat: damage is the weapon's dice plus the might bonus, a shot's its dice alone") {
+TEST_CASE("combat: damage is the weapon's dice, its bonus and the might bonus, a shot's without might") {
 	Character darius = fitted().members[0]; // might 25 (+5)
-	wear(darius, "sword", Slot::MainHand); // 3d3
+	wear(darius, "sword", Slot::MainHand); // 3d3 +4
 	const int might = meleeAttack(T(), P(), darius).might;
 	REQUIRE(might > 0);
 	Rng rng(3);
 	for (int i = 0; i < 300; i++) {
 		const int d = rollBlowDamage(T(), P(), darius, Blow::Melee, rng);
-		REQUIRE(d >= 3 + might);
-		REQUIRE(d <= 9 + might);
+		REQUIRE(d >= 3 + 4 + might);
+		REQUIRE(d <= 9 + 4 + might);
 	}
 	wear(darius, "bow", Slot::Ranged); // 1d6, no might
 	for (int i = 0; i < 300; i++) {

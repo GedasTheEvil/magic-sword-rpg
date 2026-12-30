@@ -10,7 +10,9 @@ default, a turn mode on Enter. The numbers are table data.
 
 **Hit and damage: MM7's formulas** (the Stats page's): attack = the weapon's bonus + the accuracy bonus + the skill
 level; a hit lands with the chance (5 + 2 x attack) / (5 + 2 x attack + the target's armour class), clamped to about
-5 to 95 %; damage = the weapon's dice + the might bonus (melee). Monsters roll the same: their `attack` against a
+5 to 95 %; damage = the weapon's dice + the weapon's bonus + the might bonus (melee). The one
+attack bonus of a weapon counts on the hit and on the damage, a bow's and an off-hand weapon's too (the user, 2026-12-29; plan
+sword-types). Monsters roll the same: their `attack` against a
 character's armour class, their `damage` dice. No criticals (no luck: no hidden chance). **Monster resistances**
 (plan [monster-resistances](../plan/solved/monster-resistances.feature.md)): a percentage per damage type (physical,
 fire, air, water, earth, poison, body, mind, spirit, light, dark), the share of that damage it ignores, always (no

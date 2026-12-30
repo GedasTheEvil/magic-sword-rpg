@@ -896,7 +896,10 @@ ItemInfoBox itemInfoBox(
 	const ItemRow& item = *row;
 	box.type = itemType(item);
 	if (item.damage.count > 0) {
-		box.lines.push_back("Damage: " + diceText(item.damage));
+		// The attack bonus counts on the damage too (plan sword-types).
+		box.lines.push_back(
+			"Damage: " + diceText(item.damage) + (item.attack != 0 ? std::format(" {:+}", item.attack) : "")
+		);
 		if (item.attack != 0)
 			box.lines.push_back(std::format("Attack: {:+}", item.attack));
 	}

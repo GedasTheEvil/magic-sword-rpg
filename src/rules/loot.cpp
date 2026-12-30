@@ -13,6 +13,26 @@ constexpr std::array<int, MAX_TREASURE_LEVEL - 1> TREASURE_VALUE = {30, 60, 120,
 constexpr std::array<ItemKind, 5> FOUND =
 	{ItemKind::Melee, ItemKind::Ranged, ItemKind::Armour, ItemKind::Jewellery, ItemKind::Potion};
 constexpr ItemKind SCROLLS = ItemKind::Scroll;
+
+// An item's weight among the finds of its kind: above the last value the levels no longer tell the good from the best,
+// so the chance falls as the value rises (plan sword-types: 3500 gold is a fifth as likely as 700).
+int findWeight(const ItemRow& item) {
+	constexpr int EVEN = 1000;
+	return EVEN * TREASURE_VALUE.back() / std::max(item.value, TREASURE_VALUE.back());
+}
+
+const ItemRow& pickFind(const std::vector<const ItemRow*>& items, Rng& rng) {
+	int total = 0;
+	for (const ItemRow* item : items)
+		total += findWeight(*item);
+	int roll = rng.below(total);
+	for (const ItemRow* item : items) {
+		roll -= findWeight(*item);
+		if (roll < 0)
+			return *item;
+	}
+	return *items.back();
+}
 } // namespace
 
 int treasureLevel(const ItemRow& item) {
@@ -45,7 +65,7 @@ std::string rollTreasure(const Tables& tables, int level, Rng& rng) {
 		return {};
 	const ItemKind kind = kinds[static_cast<size_t>(rng.below(static_cast<int>(kinds.size())))];
 	std::erase_if(items, [&](const ItemRow* item) { return item->kind != kind; });
-	const ItemRow& item = *items[static_cast<size_t>(rng.below(static_cast<int>(items.size())))];
+	const ItemRow& item = pickFind(items, rng);
 
 	std::vector<const EnchantmentRow*> enchantments;
 	for (const EnchantmentRow& e : tables.enchantments)

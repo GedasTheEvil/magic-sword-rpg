@@ -2,7 +2,7 @@
 # media/textures/inventory/<picture>.png (default the id; its grid cells from its pixel size, 64 a cell); model:
 # media/models/items/<model>.md3 lying in the world (empty: none yet); texture: default the model's; value: gold. skill:
 # sword, dagger, axe, spear, mace or staff; rank: the skill's rank it needs (default normal: any rank, plan
-# item-skill-ranks); damage: dice; attack: the to-hit bonus; recovery: seconds before the next blow (plan
+# item-skill-ranks); damage: dice; attack: the bonus on the hit and on the damage (plan sword-types); recovery: seconds before the next blow (plan
 # monster-combat), less the speed bonus; two_handed: yes takes the off hand too; doll_offset: X Y, its picture's top
 # left on the paper doll's picture (written by tools/paper_doll.py; empty: centred on its slot's place).
 # type (plan item-info-box): the info box's Type where the derived one (the skill, the slot, the kind) is wrong;
@@ -15,7 +15,23 @@ hunting_knife	Hunting knife				15		dagger		1d3	2	1.1		172 206		One edge, a horn 
 club	Club		club		5		mace		1d4		1.6		172 146		A young oak pulled up with its root, the root left on. The first weapon of all, and it needs no smith.
 mace	Mace		mace		50		mace		1d6+1		1.6		173 146		An iron head on an ash shaft. It asks nothing of an edge, and a mail shirt is little help against it.
 spear	Spear		spear		30		spear		1d10		2	yes	172 -3		Ash wood and a leaf of iron. Every free man of the tribes can hold one, so boars, wolves and knights keep their distance.
-leitis_spear	Leitis spear		leitis_spear		700	0	spear	master	2d10+3	4	1.9		172 -3		A long ash shaft bound in red and a narrow leaf of steel, made to find the gap in a knight's plate. The duke's guards drill with it until the shaft is dark from their hands.
-sword	Sword		sword		100		sword		3d3		1.8		172 78		A straight blade with two edges and a round pommel. It costs as much as six cows, and it is passed from father to son with its own name.
+leitis_spear	Leitis spear		leitis_spear		700	0	spear	master	2d10	4	1.9		172 -3		A long ash shaft bound in red and a narrow leaf of steel, made to find the gap in a knight's plate. The duke's guards drill with it until the shaft is dark from their hands.
+wooden_sword	Wooden sword		wooden_sword		5	0	sword		3d3		1.8		172 91		Ash, carved with a knife in two evenings, with cord round the grip. Boys and recruits learn on it, and the dents say how fast.
+rusty_sword	Rusty old sword		rusty_sword		40		sword		3d3	2	1.8		173 95		A ploughman turned it up in his field and sold it for a hen. The edge is chipped and the grip half gone, but there is still iron under the rust.
+sword	Bronze sword		sword		100		sword		3d3	4	1.8		172 78		An old bronze blade with two edges and a pale pommel, from before the bog iron. It costs as much as six cows, and it is passed from father to son with its own name.
+iron_sword	Iron sword		iron_sword		200		sword		3d3	6	1.8		172 89		Bog iron, folded and hammered until it held. No smith is proud of its looks, and no smith is ashamed of it.
+steel_sword	Steel sword		steel_sword		350		sword		3d3	8	1.8		173 86		Good steel with one groove down the blade to make it lighter. It bends in a shield and comes back straight.
+curonian_sword	Curonian sword		curonian_sword		600		sword		3d3	10	1.8		173 94		The Curonians took such swords over the sea and brought more of them home. The silver in the hilt was somebody's church.
+knights_sword	Knight's sword		knights_sword		900		sword		3d3	12	1.8		173 85		A long cross to guard the hand and a wheel to balance the blade. The knight says his prayers to one end of it and does his work with the other.
+damask_sword	Damask sword		damask_sword		1500		sword		3d3	14	1.8		172 86		The steel runs in waves like a river seen from a hill. It came up the rivers from the far south, and no smith here can say how it was made.
+dukes_sword	Duke's sword		dukes_sword		2500		sword		3d3	16	1.8		172 85		Gold on the hilt, an amber the size of a plum in the pommel, and letters cut down the blade. It was made to be carried before a duke, by a smith who made it sharp all the same.
+wooden_greatsword	Wooden greatsword		wooden_greatsword		15	0	sword		4d5		2.2	yes	173 5		A drill sword of oak, blunt all round and heavier than the real one. Whoever has swung it all morning is glad of steel in the afternoon.
+rusty_greatsword	Rusty greatsword		rusty_greatsword		80		sword		4d5	3	2.2	yes	172 13		The point broke off in something long ago, and nobody has sharpened it since. What is left is still longer than most men's arms.
+iron_greatsword	Iron greatsword		iron_greatsword		200		sword		4d5	6	2.2	yes	172 -1		A broad bar of dark iron with an edge on both sides. It wants two hands and some room, and the neighbours should stand back.
+steel_greatsword	Steel greatsword		steel_greatsword		450		sword		4d5	9	2.2	yes	140 0		A long leather grip, a bright blade, and a ring on each arm of the guard to catch what slides down it. The hired men of the west ask double pay for carrying one.
+order_greatsword	Order's greatsword		order_greatsword		800		sword		4d5	12	2.2	yes	141 0		A white grip, and a black cross on the pommel. The brothers swear on it before a campaign, and count the notches after it.
+flame_sword	Flame-bladed sword		flame_sword		1300		sword		4d5	15	2.2	yes	140 0		The blade is waved like a flame, and a spear shaft that meets it shivers in its owner's hands. The smith asked three times the price and spoiled two before this one.
+headsman_sword	Headsman's sword		headsman_sword		2000		sword		4d5	18	2.2	yes	172 4		Broad, with no point, for it never had to stab anybody. It was made for people who kneel, but it does not insist.
+giants_sword	Giant's sword		giants_sword		3500		sword		4d5	21	2.2	yes	140 -23		Longer than a boy and as broad as a hand, the grip wrapped in fur. The songs say a giant left it stuck in a hill; the man who pulled it out does not say much.
 axe	Axe				60		axe		1d9		2		109 152		A bearded axe for war, thinner than the one for wood. It hooks a shield aside before it falls.
 staff	Staff				20		staff		2d4		2	yes	173 105		Seasoned hazel, as tall as its bearer and shod with iron. A walking stick to the guard at the gate, and something else to a robber.

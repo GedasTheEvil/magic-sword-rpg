@@ -80,6 +80,7 @@ plan_checks+=(
 	tools/run_scenarios_test.sh
 	'python3 -I tools/table_test.py'
 	tools/tmp_size_test.sh
+	'python3 -I tools/weapon_range_test.py'
 	'python3 -I tools/weapon_render_test.py'
 )
 stage plan "./tools/plan.py links; tools/run_checks.sh $(printf '%q ' "${plan_checks[@]}")"

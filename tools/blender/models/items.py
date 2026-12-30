@@ -1,4 +1,4 @@
-"""Procedural items: the weapons (club, dagger, short sword, mace, spear, the bows, the crossbows, javelin), the arrow in
+"""Procedural items: the weapons (the other swords: swords.py; club, dagger, short sword, mace, spear, the bows, the crossbows, javelin), the arrow in
 flight, the potion vessels (the game's potions all use potion_bottle, the empty bottle filled: plan alchemy-base; the flask
 is spare), a joint of meat (raw and cooked textures), the treasure chest and the amulets (one per kind, its tiers share it:
 amulet_strength, ..., amulet_regeneration, amulet_venom, amulet_fire, amulet_crushing, amulet_cleaving, amulet_piercing, amulet_shots, amulet_quick_shots).
@@ -48,10 +48,15 @@ importlib.reload(decor)
 from common import REPO, Builder, cone, ellipsoid, metal, transform, tube  # noqa: E402
 from decor import box, place, prism, revolve, rod, rot, stripes  # noqa: E402
 
+import swords  # noqa: E402  (it reloads weapon_parts)
+
+importlib.reload(swords)
+from weapon_parts import band, diamond, spindle, wrap  # noqa: E402
+
 COLL = "items_new"
 ITEMS = ["club", "dagger", "sword", "mace", "spear", "leitis_spear", "bow", "composite_bow", "crossbow", "steel_crossbow", "javelin", "arrow", 
          "potion_flask", "empty_bottle", "potion_bottle", "meat", "chest"] + ["amulet_" + t for t in ("strength", "armor", "health", "poison", "traps", "blunt", "slash",
-                                                          "pierce", "regeneration", "venom", "fire", "crushing", "cleaving", "piercing", "shots", "quick_shots")]
+                                                          "pierce", "regeneration", "venom", "fire", "crushing", "cleaving", "piercing", "shots", "quick_shots")] + list(swords.BUILDERS)
 # Exported with frames, one shape key each on the baked object: the bows' draw, the chest's opening. Item: (keyword of
 # its builder, frames); the builder's default is the last frame.
 BOW_FRAMES = 8  # the draw, frame 0 at rest
@@ -186,6 +191,7 @@ COL = {
     "meat_dark": (0.38, 0.04, 0.05),
     "fat": (0.86, 0.78, 0.70),
     "bone": (0.86, 0.82, 0.70),
+    **swords.COL,
 }
 
 
@@ -244,33 +250,12 @@ def materials(palette=None):
         "meat": stripes("v", 0.005, [(3, "meat"), (1, "meat_dark")], "LINEAR"),
         "fat": ("solid", "fat"),
         "bone": ("solid", "bone"),
+        **swords.SPECS,
     }
     return {name: common.make_material("item_" + name, spec, pal) for name, spec in specs.items()}
 
 
 # ---------------------------------------------------------------- helpers
-
-
-def diamond(th, a=0.0):
-    """Lozenge cross-section (blades): radius multiplier for a unit ellipse."""
-    return 1.0 / (abs(math.cos(th)) + abs(math.sin(th)))
-
-
-def spindle(keys, n=12, ref=V((0, 1, 0)), shape=None, sub=2, bulge=(0.0, 0.0)):
-    """Tube along Z through (z, rx[, ry]) keys."""
-    return tube([(V((0, 0, k[0])), k[1], k[2] if len(k) > 2 else k[1]) for k in keys], sub=sub, n=n, ref=ref, shape=shape, bulge=bulge)
-
-
-def band(b, mat, z, r, h, n=14):
-    """Short ring around the Z axis (bindings, ferrules)."""
-    b.add(spindle([(z - h / 2, r), (z + h / 2, r)], n=n, sub=1), mat, "root")
-
-
-def wrap(b, mat, z0, z1, r, turns, n=6, steps=10):
-    """Cord or leather strip wound round the Z axis from z0 to z1."""
-    total = int(turns * steps)
-    pts = [V((r * math.cos(2 * math.pi * k / steps), r * math.sin(2 * math.pi * k / steps), z0 + (z1 - z0) * k / total)) for k in range(total + 1)]
-    b.add(tube([(p, 0.0035, 0.0035) for p in pts], sub=1, n=n, ref=V((0, 0, 1))), mat, "root")
 
 
 def gem(b, M, centre, normal, rx, rz, depth, bezel=0.003, bone="root"):
@@ -1078,6 +1063,7 @@ BUILDERS = {
     "amulet_piercing": build_amulet_piercing,
     "amulet_shots": build_amulet_shots,
     "amulet_quick_shots": build_amulet_quick_shots,
+    **swords.BUILDERS,
 }
 
 

@@ -167,14 +167,14 @@ TEST_CASE("buying: the gold, the selected one's grid, the stock; refused without
 
 	const Trade poor = buy(partyTables(), smith(), p, 1, row("sword"), {1, 3}, priceTerms(p.members[1]));
 	CHECK_FALSE(poor.done);
-	CHECK(poor.message == "Not enough gold: the Sword costs 100");
+	CHECK(poor.message == "Not enough gold: the Bronze sword costs 100");
 	CHECK(p.gold == 35);
 
 	p.gold = 1000;
 	CHECK(buy(partyTables(), smith(), p, 1, row("sword"), {1, 3}, priceTerms(p.members[1])).done);
 	CHECK(
 		buy(partyTables(), smith(), p, 1, row("sword"), {1, 3}, priceTerms(p.members[1])).message ==
-		"The Sword is sold out"
+		"The Bronze sword is sold out"
 	);
 	const ShopRow& herbs = *shopOf(partyTables(), "zieda");
 	REQUIRE(buy(partyTables(), herbs, p, 3, row("potion_antidote"), {}, priceTerms(p.members[3])).done);
@@ -198,7 +198,7 @@ TEST_CASE("selling: the item leaves the grid for its price; a kind the shop does
 	REQUIRE(c.inventory.place(Item{"potion_healing"}, 3, 0, {}));
 	const Trade sold = sell(tables(), smith(), p, 2, 0, 2, priceTerms(p.members[2]));
 	CHECK(sold.done);
-	CHECK(sold.message == c.name + " sells the Sword for 30 gold");
+	CHECK(sold.message == c.name + " sells the Bronze sword for 30 gold");
 	CHECK(p.gold == 30);
 	CHECK(c.inventory.at(0, 0) == nullptr);
 	const Trade refused = sell(tables(), smith(), p, 2, 3, 0, priceTerms(p.members[2]));

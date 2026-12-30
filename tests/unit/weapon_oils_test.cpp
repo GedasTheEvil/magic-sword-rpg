@@ -66,7 +66,7 @@ TEST_CASE("weapon-oils: a coat's damage and time by the oil's power; a new coat 
 	Item sword{"sword"};
 	const Coating first = coatWeapon(T(), darius, sword, oil(0), NOW);
 	CHECK(first.done);
-	CHECK(first.text == "Darius coats the Sword with the Poison oil");
+	CHECK(first.text == "Darius coats the Bronze sword with the Poison oil");
 	CHECK(sword.coat == Coat{DamageType::Poison, 2, NOW + 60});
 	CHECK(coatWeapon(T(), darius, sword, oil(10), NOW + 5).done);
 	CHECK(sword.coat == Coat{DamageType::Poison, 4, NOW + 5 + 160}); // not added up
@@ -96,7 +96,7 @@ TEST_CASE("weapon-oils: only a weapon, whole, by one who can; refused, nothing c
 	sword.broken = true;
 	const Coating broken = coatWeapon(T(), darius, sword, oil(4), NOW);
 	CHECK_FALSE(broken.done);
-	CHECK(broken.text == "The Sword is broken: mend it first");
+	CHECK(broken.text == "The Bronze sword is broken: mend it first");
 	sword.broken = false;
 	darius.conditions.set(static_cast<size_t>(Condition::Unconscious));
 	CHECK(coatWeapon(T(), darius, sword, oil(4), NOW).text == "Darius cannot do that now");
@@ -140,7 +140,7 @@ TEST_CASE("weapon-oils: a coat wears off at its time, worn or in the grid, with 
 	dagger.coat = {DamageType::Poison, 3, NOW + 20};
 	REQUIRE(p.members[1].inventory.place(dagger, 0, 0, {}));
 	CHECK(expireCoats(T(), p, NOW + 9.9).empty());
-	CHECK(expireCoats(T(), p, NOW + 10) == std::vector<std::string>{"The poison on Darius's Sword wears off"});
+	CHECK(expireCoats(T(), p, NOW + 10) == std::vector<std::string>{"The poison on Darius's Bronze sword wears off"});
 	CHECK_FALSE(hand(p.members[0]).coat.on());
 	CHECK(p.members[1].inventory.at(0, 0)->item.coat.on());
 	CHECK(expireCoats(T(), p, NOW + 20) == std::vector<std::string>{"The poison on Rūta's Dagger wears off"});

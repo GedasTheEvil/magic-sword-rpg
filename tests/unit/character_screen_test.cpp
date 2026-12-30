@@ -299,7 +299,8 @@ TEST_CASE("drag and drop: within the grid, by the cell it was taken by; refused,
 	const auto [ax, ay] = cellPoint(l, 9, 2);
 	t = dropTarget(l, tables, darius, *held, ax, ay, -1);
 	CHECK(
-		drop(tables, shipped().party, party, 0, *held, t, pictures, testRng, 0.0).text == "No room there for the Sword"
+		drop(tables, shipped().party, party, 0, *held, t, pictures, testRng, 0.0).text ==
+		"No room there for the Bronze sword"
 	);
 	CHECK(darius.inventory.at(5, 1)->item.id == "sword");
 	// Nowhere (off the page): back without a word.
@@ -519,7 +520,7 @@ TEST_CASE("drag and drop: onto a portrait, into that character's grid; no room, 
 	DropTarget t = dropTarget(l, tables, party.members[0], *held, sx, sy, 2); // the portrait wins over the grid
 	CHECK(t.on == DropOn::Portrait);
 	CHECK(t.member == 2);
-	CHECK(drop(tables, pt, party, 0, *held, t, pictures, testRng, 0.0).text == "Sword to Bruno");
+	CHECK(drop(tables, pt, party, 0, *held, t, pictures, testRng, 0.0).text == "Bronze sword to Bruno");
 	CHECK(party.members[0].inventory.items().empty());
 	REQUIRE(party.members[2].inventory.at(1, 0) != nullptr); // the first free cell, beside the dagger
 	CHECK(party.members[2].inventory.at(1, 0)->item.id == "sword");
@@ -636,7 +637,7 @@ TEST_CASE("item-info-box: the type, the numbers, the description, the value and 
 	CHECK(plate.state.empty());
 	CHECK(plate.reading.empty());
 	CHECK(box(Item{"plate_armour"}).lines.back() == "Needs: Heavy armour"); // any rank
-	CHECK(box(Item{"sword"}).lines == Lines{"Damage: 3d3", "Worn on: main hand", "Needs: Sword"});
+	CHECK(box(Item{"sword"}).lines == Lines{"Damage: 3d3 +4", "Attack: +4", "Worn on: main hand", "Needs: Sword"});
 	CHECK(box(Item{"spear"}).lines == Lines{"Damage: 1d10", "Worn on: main hand, two-handed", "Needs: Spear"});
 	CHECK(box(Item{"wool_cloak"}).lines == Lines{"Armour: +1", "Worn on: back"});
 	CHECK(box(Item{"composite_bow"}).lines[1] == "Attack: +2");
@@ -732,7 +733,9 @@ TEST_CASE("the starting items: in the grids at the first free cells; an unknown 
 		return p.item.id == "plate_armour"; // no extras: the skills' items only (the user 2026-12-16)
 	}));
 	REQUIRE(darius.at(0, 0) != nullptr);
-	CHECK(darius.at(0, 0)->item.id == "sword"); // his skills' items first, in the grid, not worn (the user 2026-12-16)
+	CHECK(
+		darius.at(0, 0)->item.id == "wooden_sword"
+	); // his skills' items first, in the grid, not worn (the user 2026-12-16)
 	CHECK(party.members[0].doll[static_cast<size_t>(Slot::MainHand)].id.empty());
 
 	PartyTables bad = pt;
@@ -932,7 +935,7 @@ TEST_CASE("the starting item of each skill (plan skill-starting-items): in the g
 
 	Character c = make({Skill::Staff, Skill::Shield});
 	CHECK(giveSkillItems(tables, pt, MEDIA_DIR, c).empty());
-	for (const char* id : {"sword", "leather_armour", "staff", "round_shield"}) // fixed and picked skills' items
+	for (const char* id : {"wooden_sword", "leather_armour", "staff", "round_shield"}) // fixed and picked skills' items
 		CHECK_MESSAGE(has(c, id), id);
 	CHECK_FALSE(has(c, "mace"));
 	for (const Item& i : c.doll) // the player puts them on (the user 2026-12-16)

@@ -1720,7 +1720,7 @@ TEST_CASE("monster-spells: the shot's own condition, by its chance less the resi
 		c.doll[static_cast<size_t>(Slot::MainHand)] = Item{"sword"};
 	notice(f);
 	castOnce(f);
-	CHECK(says(f.fight.takeEvents(), "Sword breaks!"));
+	CHECK(says(f.fight.takeEvents(), "Bronze sword breaks!"));
 }
 
 TEST_CASE("monster-spells: the ball follows the party; what stands in the way stops it") {

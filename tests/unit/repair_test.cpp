@@ -133,14 +133,14 @@ TEST_CASE("repair-skill: the party's best conscious repairer mends, or the refus
 	CHECK(bestRepairer(p) == 2);
 	CHECK(
 		repairByParty(tables(), partyTables(), p, sword) ==
-		"The Sword needs Repair 4: best is " + p.members[2].name + " with 3"
+		"The Bronze sword needs Repair 4: best is " + p.members[2].name + " with 3"
 	);
 	CHECK(sword.broken);
 	p.members[1].skills[static_cast<size_t>(Skill::Repair)] = {5, Rank::Normal};
 	p.members[1].conditions.set(static_cast<size_t>(Condition::Unconscious));
 	CHECK(bestRepairer(p) == 2); // the unconscious one does not
 	p.members[1].conditions.reset();
-	CHECK(repairByParty(tables(), partyTables(), p, sword) == p.members[1].name + " mends the Sword");
+	CHECK(repairByParty(tables(), partyTables(), p, sword) == p.members[1].name + " mends the Bronze sword");
 	CHECK_FALSE(sword.broken);
 	CHECK(repairByParty(tables(), partyTables(), p, sword).empty()); // whole: nothing to say
 }
@@ -172,7 +172,7 @@ TEST_CASE("repair-skill: the smith mends weapons and armour, the herb woman ring
 	c.inventory.at(0, 0)->item.broken = true;
 	t = repairFor(tables(), smith, p, 0, 0, 0, {});
 	CHECK_FALSE(t.done); // 10 gold left, 20 asked
-	CHECK(t.message == "Not enough gold: mending the Sword costs 20");
+	CHECK(t.message == "Not enough gold: mending the Bronze sword costs 20");
 }
 
 TEST_CASE("repair-skill: a broken item sells for a quarter; `!` in an item cell is broken") {
