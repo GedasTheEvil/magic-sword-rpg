@@ -1,4 +1,4 @@
-# Unit tests alone before a release: the run of the solved scenarios goes
+# The run of the solved scenarios every tenth minor version only, unit tests before the others
 
 Status: draft 2026-12-30, size L, needs nothing first.
 
@@ -12,7 +12,10 @@ No behaviour of the game may change.
 
 ## Decided (the user, 2026-12-30)
 
-* Unit tests alone are enough before a tag: no solved scenario has to pass.
+* The run is mandatory every tenth minor version only: 0.70.0, 0.80.0, ..., and at each new PROUD (1.0.0). Any other tag, 0.63.0 or 0.71.1, needs
+  the unit tests alone.
+* A tenth version may be jumped over (0.69.0, then 0.71.0 because 0.70.0 never lost its `-dev`): then the next tag runs them (the agent's
+  reading: a run is due when no tag since the last multiple of ten had one).
 * Solved scenarios may be deleted, from a list the user approves.
 
 ## Measured (2026-12-30, 16 cores, another release run beside it: the seconds are rough, the shares good enough)
@@ -30,14 +33,16 @@ No behaviour of the game may change.
   shots at a release.
 * What the runs found: 35 of 232, then 15 of 285 failed, all scripts out of date; then 1 of 340 (region-monster-reset, not looked into). The run
   for 0.63.0 found **a real fault** the unit tests, `make check` and a play-test had missed: plan
-  [guards-fight-alone](guards-fight-alone.bug.draft.opus.md), by leitis-guards-fight and medvegalis-fort-life, both of solved plans. So cut with
+  [guards-fight-alone](guards-fight-alone.bug.draft.opus.md), by five scripts of solved plans. So cut with
   care: the unit test comes before the deletion.
 
 ## Plan
 
-1. **The gate goes**: a tag needs `make check` and the push's own checks (tidy-push, the kept scenarios of plans not solved yet), nothing more. Change
-   AGENTS.md (Version), docs/plans.md (Solved), docs/testing.md (Release run), and what `tools/plan.py solve` prints beside the tag command.
-   `tools/release_scenarios.sh` stays as a tool to run by hand, or goes with step 3 if hardly any scripts are left.
+1. **The gate by version**: a function in `tools/plan.py` says whether a version's tag is due for the run, from the version and the last tag: due
+   when PROUD, or DEFAULT divided by ten, is higher than in the last tag (0.69.0 to 0.71.0 is due, 0.70.0 to 0.70.1 is not). `solve` prints
+   the run beside the tag command only then, else one line with the next version that needs it. Test it in `tools/plan_test.py`.
+   AGENTS.md (Version), docs/plans.md (Solved) and docs/testing.md (Release run) say the same.
+   `tools/release_scenarios.sh` stays as it is, also to run by hand.
 2. **Unit tests for what only a scenario checks.** Go through the solved scripts with `expect` lines; most rules have a unit test already. For the gaps: write it. Where the
    rule sits in `src/game/` (no unit test reaches it), move the decision to `src/rules/` first. guards-fight-alone was exactly that: a rule
    in `src/game/exploration.cpp`, seen by two scenarios and by no unit test.
@@ -46,13 +51,14 @@ No behaviour of the game may change.
 4. docs/plans.md, Solved: a plan's scenarios are deleted when it is solved, once their checks are unit tests; none is parked but one
    whose picture is worth a later look.
 
-Not part of this: the push still runs the kept scenarios. If those get too slow, the ways found here, best first: a disk cache of decoded
+Not part of this: the push still runs the kept scenarios. If those, or the run every tenth version, get too slow, the ways found here, best first: a disk cache of decoded
 textures (about 35 % of a load at most; it may help the player's loading too), the longest script first, batches of one map in one game (danger: state
 leaking from script to script; the proof is `result.txt` equal to the run alone).
 
 ## Risk
 
-A fault in `src/game/` that no unit test reaches is found later, in play. Step 2 is the answer to it, so it comes before step 3's
+A fault in `src/game/` that no unit test reaches is found up to ten versions later, or in play, and more scripts will be out of date
+at once. Step 2 is the answer to it, so it comes before step 3's
 deletions.
 
 ## How others do it
@@ -69,4 +75,4 @@ Web search 2026-12-30, summaries only, mostly vendors' blogs:
 
 ## Fixed when
 
-No document or tool asks for the release run before a tag; every rule checked by a deleted script has a unit test; the approved scripts are gone.
+`plan.py solve` and the documents ask for the run at every tenth minor version only; every rule checked by a deleted script has a unit test; the approved scripts are gone.
