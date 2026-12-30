@@ -296,6 +296,7 @@ The user, 2026-12-17 (confirmed, not a proposal).
   Yellow eyes with an upright red slit for a pupil, slanting black brows, a black moustache and a pointed black beard; the mouth is no mouth of lips but a row of
   upright dark red slits, the longest in the middle. Beard, moustache and some loose hair stand out at the sides.
 * **Their voice** (the user, 2026-12-30): that mouth cannot make human speech. It hums through the slits, several tones at once; the worshippers take it for holy song.
+  The great one alone speaks, once: in the Olden tongue, words bent out of the hum.
 * **What the devils want** (the user, 2026-12-29): the whole planet. Saturn is a poor place to live, even for devils.
 * **The great one** (the user, 2026-12-29) is no high-ranked being on Saturn, only the leader of the advance party to earth. The Saturnians are short of
   resources and energy, so they cannot send legions: those who come are few. He is **on earth already**, still recovering his power after the travel;
@@ -311,7 +312,7 @@ The user, 2026-12-17 (confirmed, not a proposal).
 * **The base and the gate** (the user, 2026-12-30): somewhere in the south-east, built round the communication gate that was opened with Saturn. The gate also
   sends small amounts of supplies to the advance party; the worshippers see that as their gods' power.
 * **Their other mines** (the user, 2026-12-30): Vilkakalnis is not the only one. The party can visit one in the south-east, where missing people have to dig; some of
-  them can be rescued.
+  them can be rescued. It is a side quest.
 * **The giant black cube** (the user, 2026-12-30): the worshippers build it for the devils, a palace and seat of power, and most of the devils move there. Only
   devils can unlock it. The party destroys the old base and its link with Saturn first; the final quest is in the cube.
 * **The sacrifices** (the user, 2026-12-29) do two things: they make the devils who are here now stronger, and they are the fuel of the link to Saturn that
@@ -334,6 +335,8 @@ somewhere like the Middle East of the real world: deserts and steppes, rivers an
 spiders, baboons and sand worms are its natural animals, not monsters of the Baltic lands. The party travels there
 later in the game, not at the beginning. Its people and culture are our own, not ancient Egypt under new names: no
 pharaohs, pyramids, mummies or animal-headed gods.
+
+Not all of its people serve Saturn: ordinary people live there too, an oasis village among them, and they fear the order (the user, 2026-12-30).
 
 ## The magic sword
 
@@ -383,7 +386,7 @@ The whole line as decided up to 2026-12-30; each step's section above has the de
 ## The endings
 
 The user, 2026-12-30 (confirmed). The great one's landing is beaten, but the cycle is not broken: the devils come again in 300 years. How the world is made ready for it
-follows from [the path](#the-path-and-betrayal):
+follows from [the path](#the-path-and-betrayal). After the ending the game can be played on.
 
 * **The Pagan path:** a new cave is made, with records of how to fight the devils and the sword preserved in it, and hidden again for the future. It stays a
   secret, as the lost people kept it.
@@ -402,10 +405,6 @@ the user about. What was decided stands in the sections above.
 * Why the party can read the texts of the cave. Pick: they are in the Olden tongue, in its own old signs, which nobody has seen written before; even a member
   without letters can read them, by the old blood.
 * Why they left texts beside a thing they hid. Pick: hidden from the devils, not from their own: only who has the Olden tongue can read where it lies.
-* Do ordinary people live in the south-east too, beside the worshippers? Pick: yes, an oasis village that fears the order.
-* Does the great one speak? Pick: once, in the Olden tongue, words bent out of the hum.
-* Is the mine with the captives a side quest? Pick: yes.
-* Can the game be played on after the ending? Pick: yes.
 * The cave's place: Vilkakalnis has a stream and no swamp yet. Pick: under the wet ground by the Vilkupis, found when the workers dig a well or a drain.
 * The missing people of Vilkakalnis: Laumkiemis' men found no one to bury (Butrimas' talk), and nobody has an answer to it. The strangers took them
   away as sacrifices (the user, 2026-12-30), as they take the travellers now. Open: how the party learns it. Pick: a tally at the old base, in groups of five.

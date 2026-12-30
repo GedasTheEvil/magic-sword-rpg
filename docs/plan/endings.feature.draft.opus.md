@@ -11,6 +11,7 @@ The user, 2026-12-30; lore: [game-lore.md](../game-lore.md#the-endings). The gre
 * **Pagan path**: a new cave is made, with records of how to fight the devils and the sword preserved in it, and hidden again for the future. It stays a secret.
 * **Christian path**: the pope is called, through the archbishop of Ritterburg. The Church declares it a war with hell and the coming of Satan. The records go to the Vatican, to prepare for the
   next battle in 300 years. The sword goes to Rome as a relic, "Sword of the archangel" or the like. The heroes are declared saints after they die.
+* After the ending the game can be played on.
 * The duke never comes back; Daugirdas still rules "until the duke returns".
 
 ## Plan (the agent's, open to change)
@@ -29,7 +30,6 @@ The user, 2026-12-30; lore: [game-lore.md](../game-lore.md#the-endings). The gre
 
 ## Open questions (to refine with the user)
 
-* Does the game go on after the ending? The agent's: yes.
 * "Rome" in the game's text in place of "Vatican"? In the 13th century the popes lived in the Lateran.
 
 ## Play-test

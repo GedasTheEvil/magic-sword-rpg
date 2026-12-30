@@ -14,6 +14,7 @@ mine, the old base and the cube stand (plans [saturn-mine](saturn-mine.feature.d
 * Its animals: cobras, scorpions, camel spiders, baboons, sand worms (the models are there, on no map but the test region).
 * The way leads **through Belozersk**, whose people have gone missing the most. The Slavs are neutral between the faiths, not against the devil worshippers.
 * Not reached at the beginning.
+* Ordinary people live there too, not only worshippers: an oasis village that fears the order (2026-12-30).
 
 ## Plan (the agent's, open to change)
 
@@ -30,7 +31,6 @@ mine, the old base and the cube stand (plans [saturn-mine](saturn-mine.feature.d
 
 ## Open questions (to refine with the user)
 
-* Does an ordinary people live there beside the worshippers, as the oasis village says? The lore calls the whole people foreign and foes of all.
 * The names of the land, the river and the village.
 
 ## Play-test

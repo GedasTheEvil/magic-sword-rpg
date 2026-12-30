@@ -42,7 +42,6 @@ their worshippers, who are people.
 
 * Their looks in detail that the user has not spoken of: as in the picture (points of the crescent up, the big foot on the arms' side, bat wings, dark skin) unless they say otherwise; the heights,
   the agent's: 2.2 m, the great one 3.5 m. Show a first render before the model is finished.
-* Do they talk to the party? The agent's: no, only the great one might, once.
 
 ## Play-test
 
