@@ -1,6 +1,6 @@
 # Anybody of a town attacked fights alone, and it costs no reputation
 
-Status: draft 2026-12-30, size S, needs nothing first.
+Status: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-30, size S, needs nothing first.
 
 Version 2 of this draft (2026-12-30): not the guards only, as the slug says, but every person who walks outside. Found by the run of the
 solved scenarios for 0.63.0, whose version is on `main`, not tagged.
@@ -55,4 +55,4 @@ whether that shows in play; leave it unless it is wrong.
 
 * Q at a villager: everybody turns on the party, the message tells of the reputation, the Stats page shows it.
 * The same before Kernavė's castle gate (a second start, `guards-fight-alone.kernave.txt`): all the Leitis come.
-* Kiaunė before the lair south of Medvėgalis: he alone fights, the reputation stays.
+* Kiaunė before the lair south of Medvėgalis (a third start, `guards-fight-alone.kiaune.txt`): he alone fights, the reputation stays.

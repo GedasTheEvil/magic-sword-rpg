@@ -377,3 +377,21 @@ TEST_CASE("reputation: it saves and loads with its donations; an old save is Neu
 	for (const auto& [id, q] : back->party.quests)
 		CHECK(q.faction.empty());
 }
+
+TEST_CASE("guards-fight-alone: of all the people only the bandits' go-between fights alone when attacked") {
+	const Tables& t = shipped().tables;
+	for (const NpcRow& npc : t.npcs)
+		CHECK_MESSAGE(isOutlaw(t, npc) == (npc.id == "kiaune"), npc.id);
+	// The guards and the plain villager are hostile once they fight, as an outlaw is: the temper does not tell.
+	for (const char* id : {"villager", "baltic_guard", "leitis_guard", "order_guard", "slav_guard"}) {
+		const MonsterRow* row = t.monster(id);
+		REQUIRE_MESSAGE(row != nullptr, id);
+		CHECK_MESSAGE(row->temper == Temper::Hostile, id);
+		CHECK_MESSAGE(!row->outlaw, id);
+	}
+	for (const MonsterRow& row : t.monsters)
+		CHECK_MESSAGE(
+			row.outlaw == (row.family == "bandit" || row.family == "bandit_leader" || row.family == "thief"),
+			row.id
+		);
+}

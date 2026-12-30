@@ -1,0 +1,9 @@
+# Play-test of plan guards-fight-alone: Laumkiemis' street, a villager ahead by the well; Darius has a bow. Q: everybody
+# turns on the party, the message line and the Stats page tell of the reputation.
+map pagirys
+at 222 289
+face 180
+time 10:00
+weather clear
+skill 1 bow normal
+wear 1 bow

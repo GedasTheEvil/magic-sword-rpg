@@ -605,12 +605,3 @@ Bugs:
 Features:
 
 * `region-borders`: Land past a region's edge: no cliff, the travel prompt comes sooner
-
-## 0.63.0 (2026-12-30)
-
-Features:
-
-* `armsmaster-melee`: Armsmaster helps melee weapons only
-* `bandit-lair`: The bandit lair near Medvėgalis: the ransomed daughter
-* `fort-buildings`: The fort's buildings: plots, common craftsmen, prosperity and taxes
-* `sword-types`: Sword types: nine swords, eight two-handed swords

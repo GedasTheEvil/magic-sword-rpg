@@ -2,6 +2,8 @@
 
 #include "../world/game_time.h"
 #include "../world/calendar_row.h"
+#include "../world/monster_row.h"
+#include "../world/people_row.h"
 #include "../world/tables.h"
 #include <algorithm>
 #include <array>
@@ -54,6 +56,11 @@ std::string reputationText(const Tables& tables, const Party& party, std::string
 
 int reputationPrice(const Party& party, std::string_view faction) {
 	return std::clamp(reputation(party, faction), -MAX_REPUTATION_PRICE, MAX_REPUTATION_PRICE);
+}
+
+bool isOutlaw(const Tables& tables, const NpcRow& walker) {
+	const MonsterRow* fights = tables.monster(walker.fights);
+	return fights != nullptr && fights->outlaw;
 }
 
 int donationPoints(int donations) {

@@ -94,7 +94,7 @@ villagers too. `timid` (the animals) starts no fight, strikes back while at half
 (the monsters.tsv row their npcs.tsv `fights` names, default `villager`, with each one's name, model and size; a guard
 is a `baltic_guard`, a Leitis at the duke's castle a `leitis_guard`, far above the first levels: plan
 [leitis-guards](../plan/solved/leitis-guards.feature.md); a man-at-arms of the Order an `order_guard`, a little below a Leitis), all hostile; the map remembers it, saved
-(they come back hostile), their corpses as any monster's. One who `fights` as a hostile monster (the go-between Kiaunė as a bandit, plan bandit-lair) turns
+(they come back hostile), their corpses as any monster's. One who `fights` as an outlaw (`outlaw` in monsters.tsv: the go-between Kiaunė as a bandit, plans bandit-lair, guards-fight-alone) turns
 alone, and it costs no reputation. A villager is a monster: its right-click shows
 the monster info (plan monster-info), no tooltip of its own.
 

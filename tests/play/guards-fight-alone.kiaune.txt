@@ -1,0 +1,9 @@
+# Play-test of plan guards-fight-alone: before the bandit lair south of Medvėgalis, Kiaunė ahead; Darius has a bow. Q: he
+# alone fights, the reputation stays.
+map medvegalis
+at 356 470
+face 90
+time 10:00
+weather clear
+skill 1 bow normal
+wear 1 bow

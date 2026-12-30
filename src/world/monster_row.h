@@ -117,6 +117,7 @@ struct MonsterRow {
 	float wander = 0.f; // metres round its place it wanders; 0 stays
 	bool undead = false; // the walking dead (plan magic-normal-spells: Turn Undead)
 	bool animal = false; // a beast: not hunted in a sacred forest (plan reputation)
+	bool outlaw = false; // a walker who fights as it has nobody to stand by him (plan guards-fight-alone)
 	AnimalVoice voice;
 	std::vector<std::string> enemies; // the families it attacks where it sees them (plan monsters-fight-monsters)
 	std::vector<std::string> hunts; // the families it hunts, only while the party sees it (plan wolves-hunt-deer)

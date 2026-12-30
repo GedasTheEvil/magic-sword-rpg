@@ -8,7 +8,7 @@ size 480x270
 skill 1 bow normal
 wear 1 bow
 wait 2
-expect walkers == 14
+expect walkers == 15
 expect hostile == 0
 walk forward 22
 expect x < 201

@@ -33,7 +33,7 @@ No behaviour of the game may change.
   shots at a release.
 * What the runs found: 35 of 232, then 15 of 285 failed, all scripts out of date; then 1 of 340 (region-monster-reset, not looked into). The run
   for 0.63.0 found **a real fault** the unit tests, `make check` and a play-test had missed: plan
-  [guards-fight-alone](guards-fight-alone.bug.draft.opus.md), by five scripts of solved plans. So cut with
+  [guards-fight-alone](guards-fight-alone.bug.md), by five scripts of solved plans. So cut with
   care: the unit test comes before the deletion.
 
 ## Plan

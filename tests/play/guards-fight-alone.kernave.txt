@@ -1,0 +1,8 @@
+# Play-test of plan guards-fight-alone: at Kernavė's castle gate, a Leitis ahead; Darius has a bow. Q: all of them come.
+map kernave
+at 235 236
+face 45
+time 10:00
+weather clear
+skill 1 bow normal
+wear 1 bow

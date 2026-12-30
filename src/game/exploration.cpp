@@ -669,8 +669,7 @@ void Exploration::attackKey() {
 	std::string worse; // plan reputation: one incident, all of them turn at once
 	if (const int walker = p_.villagers.inView(partySpot(), p_.game.cam.yawDeg, distance);
 		walker >= 0 && distance < p_.fight.state().targetDistance(fightParty())) {
-		if (const MonsterRow* own = p_.tables.monster(p_.villagers.walker(walker).row->fights);
-			own != nullptr && own->temper == Temper::Hostile) { // an outlaw (plan bandit-lair): nobody stands by him
+		if (isOutlaw(p_.tables, *p_.villagers.walker(walker).row)) { // plan bandit-lair: nobody stands by him
 			target = p_.fight.join(p_.tables, p_.villagers.leaveAlone(walker), walker, false);
 		} else {
 			target = p_.fight.join(p_.tables, p_.villagers.leave(), walker);

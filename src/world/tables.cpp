@@ -104,7 +104,7 @@ constexpr TsvColumn MONSTER_COLUMNS[] = {
 	{"shot_type"},		 {"shot_name"},	  {"shot_inflicts"}, {"shot_break"},	{"treasure"},
 	{"voice"},			 {"verb"},		  {"enemies"},		 {"walk"},			{"carries"},
 	{"hunts"},			 {"stronger"},	  {"weaker"},		 {"keep"},			{"missile"},
-	{"shout"},
+	{"shout"},			 {"outlaw"},
 };
 
 constexpr TsvColumn MONSTER_HOUR_COLUMNS[] = {{"id", true}, {"sight"}, {"attack"}, {"damage"}};
@@ -756,6 +756,7 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		m.wander = r.number("wander", 0.f, 200.f, 0.f);
 		m.undead = r.flag("undead");
 		m.animal = r.flag("animal"); // plan reputation
+		m.outlaw = r.flag("outlaw");
 		m.pack = r.flag("pack"); // plan wolves
 		m.shy = r.number("shy", 0.f, 50.f, 0.f);
 		m.breaks = r.integer("break", 0, 100, 0);
