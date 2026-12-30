@@ -6,7 +6,8 @@ Status: draft 2026-12-26, size L, needs [path-envoys](path-envoys.feature.draft.
 
 The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](../game-lore.md#vilkakalnis)). The shut gate at the bottom of the mine opens after the oath, in two ways:
 
-* **Pagan path**: the chief (Skirmantas, the agent's reading) offers to send the nykštukai an offer of peace. After a quest they are neutral everywhere, and the
+* **Pagan path**: the chief (Skirmantas, the agent's reading) offers to send the nykštukai an offer of peace. The quest (the user, 2026-12-30): **proof** that the
+  strangers they took for friends used them, and **gifts of apology**, gold, food and furs, for those the party killed. After it they are neutral everywhere, and the
   party goes to their underground city as a delegation: people, shops, quests, and the smith who works sky-iron.
 * **Christian path**: the Order breaks the gate. **Complete extermination.** Loot and gold alone: no smith, no wares, no helpers (kills pay their
   experience as every kill does). Told as it is, not softened.

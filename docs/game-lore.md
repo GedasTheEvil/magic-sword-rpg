@@ -225,7 +225,8 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
      Neutral between the faiths, not against the devil worshippers: the way to the south-east leads through Belozersk, whose people have gone missing the most
      (the user, 2026-12-30).
   7. The oath brings a few soldiers, the taxes, and the path's own building quests.
-* **The nykštukai after the oath:** on the Pagan path the chief offers them peace; after a quest they are neutral and their underground city receives the
+* **The nykštukai after the oath:** on the Pagan path the chief offers them peace. The party, who killed many of them, brings proof that their
+  friends, the strangers, used them, and gifts of apology: gold, food and furs (the user, 2026-12-30). After that quest they are neutral and their underground city receives the
   party as a delegation. On the Christian path the Order breaks its gate: complete extermination, for loot and gold alone.
 
 Plans, in order: [map-stages](plan/solved/map-stages.feature.md), [nykstukai](plan/solved/nykstukai.feature.md),
@@ -387,8 +388,6 @@ the user about. What was decided stands in the sections above.
 
 * [Undead and demons](#the-devil-worshippers) calls the undead Christian lore, but the bog's dead and the withered fire keepers are Baltic. Pick: the undead
   belong to no faith.
-* The peace with the nykštukai comes after the party killed their headman and mine-master. Pick: the party brings them the proof that their
-  friends used them and left them with the blame for the fort; that is the peace quest's heart.
 
 **Threads not tied yet**
 
