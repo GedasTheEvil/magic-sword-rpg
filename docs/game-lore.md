@@ -67,7 +67,7 @@ The user, 2026-12-28 and 2026-12-29 (confirmed). Also "the old ones".
 * **Their enemy:** the devils of Saturn, who come every 300 years. The old ones fought them 600 and 300 years ago, and before that. Now it is time again.
   Each time the devils appeared in a different part of the world (the user, 2026-12-30).
 * **The sword:** they made [the magic sword](#the-magic-sword) more than 600 years ago, for this same enemy: a key of the devils, of sky-iron, forged into a
-  sword, with enchantments added (the user, 2026-12-30).
+  sword, with enchantments added (the user, 2026-12-30). It broke in the last battle, 300 years ago, and the time in the dirt rusted it (the user, 2026-12-30).
 * **Their end:** they won. In the times of peace they had few children, and to survive they mixed with the local tribes. So they were never destroyed, and
   their blood is in the peoples of today.
 * **What is left** (the agent's reading): the Olden tongue, which no land owns ([Tongues and letters](#tongues-and-letters)), and ancient elemental magic.
@@ -226,7 +226,8 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
      (the user, 2026-12-30).
   7. The oath brings a few soldiers, the taxes, and the path's own building quests.
 * **The nykštukai after the oath:** on the Pagan path the chief offers them peace. The party, who killed many of them, brings proof that their
-  friends, the strangers, used them, and gifts of apology: gold, food and furs (the user, 2026-12-30). After that quest they are neutral and their underground city receives the
+  friends, the strangers, used them, and gifts of apology: gold, food and furs. The proof is the other half of the notched tally stick from the mine, found on the raiders: the two
+  halves fit (the user, 2026-12-30). After that quest they are neutral and their underground city receives the
   party as a delegation. On the Christian path the Order breaks its gate: complete extermination, for loot and gold alone.
 
 Plans, in order: [map-stages](plan/solved/map-stages.feature.md), [nykstukai](plan/solved/nykstukai.feature.md),
@@ -317,8 +318,8 @@ The user, 2026-12-17 (confirmed, not a proposal).
 * **In the story:** nothing of them at the beginning (the first region does not mention them, the user 2026-12-17);
   the party meets them later, fights them in the midgame, and the devils themselves are the late game's focus.
 
-**Undead and demons** (the user, 2026-12-20): the undead (the bog dead, ghosts, skeletons, zombies, vampires) are
-Christian lore, the demons are the devil worshippers'. Both are the special targets of Light magic, which affects them
+**Undead and demons** (the user, 2026-12-20): the undead (the bog dead, ghosts, skeletons, zombies, vampires)
+belong to no faith (2026-12-30; before: Christian lore), the demons are the devil worshippers'. Both are the special targets of Light magic, which affects them
 above all other creatures. The [old gods' school](#beliefs-and-magic) does additional damage to the devils and their worshippers, not to the undead (the user, 2026-12-29).
 
 ## The south-east land
@@ -377,7 +378,6 @@ the user about. What was decided stands in the sections above.
 **Saturn and the lost people**
 
 * When the great one came. Pick: a few years ago, as the 300 years came round.
-* The sword: when and how it broke. Pick: in the last battle, 300 years ago.
 * Why the party can read the texts of the cave. Pick: they are in the Olden tongue, in its own old signs, which nobody has seen written before; even a member
   without letters can read them, by the old blood.
 * Why they left texts beside a thing they hid. Pick: hidden from the devils, not from their own: only who has the Olden tongue can read where it lies.
@@ -385,12 +385,7 @@ the user about. What was decided stands in the sections above.
 * The missing people of Vilkakalnis: Laumkiemis' men found no one to bury (Butrimas' talk), and nobody has an answer to it. The strangers took them
   away as sacrifices (the user, 2026-12-30), as they take the travellers now. Open: how the party learns it. Pick: a tally at the old base, in groups of five.
 
-**Contradictions to settle**
-
-* [Undead and demons](#the-devil-worshippers) calls the undead Christian lore, but the bog's dead and the withered fire keepers are Baltic. Pick: the undead
-  belong to no faith.
-
-**Threads not tied yet**
+**Threads for optional quests** (the user, 2026-12-30: they stay in the lore, a place for them will be found in optional quests)
 
 * The old people's blame of the Order for the fire of Vilkakalnis: the party could bring both lords the proof before the oath.
 * The Order may take Velnias and the old gods for Saturn's devils ("your gods are devils"), the more so as both sides pay in blood.
