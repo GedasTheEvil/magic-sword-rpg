@@ -143,7 +143,9 @@ The user, 2026-12-17: the party fights one raid in person, the only one seen in 
 by the quest line, not played: while the fort has no ally, its taxes fall to 0, every coin going to fight the
 invaders off-screen. Once the party has an ally (the path chosen), the taxes come back (proposal: the ally's garrison
 holds the fort). The duke Vytenis is away in a far land, so he sends no help: he went abroad to
-investigate something in secret and never came back; no one knows what became of him (the user, 2026-12-30). The city stays neutral ground on both paths (proposal).
+investigate something in secret and never came back; no one knows what became of him, and the party never finds a trace. He leaves
+between the basic fort and the raid. His steward Daugirdas rules Kernavė "until the duke returns". The Leitis split: some go with a Pagan party, some stay and
+guard the city (all the user, 2026-12-30). The city stays neutral ground on both paths (proposal).
 
 **The duke's city** (the user, 2026-12-19): **Kernavė**, north of Pagirys along the river road (plan
 [kernave-city](plan/solved/kernave-city.feature.md)). The letter's text: plan
@@ -218,6 +220,8 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
      here does not stop them.
   6. Envoys of the Order and of the Balts come to the tavern (not from a side whose reputation is below -8). The party visits the lord who
      invited it; the oath before him is the path choice. The Slavs stay neutral: theirs is the weakest army.
+     Neutral between the faiths, not against the devil worshippers: the way to the south-east leads through Belozersk, whose people have gone missing the most
+     (the user, 2026-12-30).
   7. The oath brings a few soldiers, the taxes, and the path's own building quests.
 * **The nykštukai after the oath:** on the Pagan path the chief offers them peace; after a quest they are neutral and their underground city receives the
   party as a delegation. On the Christian path the Order breaks its gate: complete extermination, for loot and gold alone.
@@ -379,8 +383,6 @@ the user about. What was decided stands in the sections above.
 
 **Contradictions to settle**
 
-* The Leitis are the duke's warriors, but also the Pagan path's third tier and garrison, while the duke is neutral and sends no help. Pick: an old Baltic
-  brotherhood; some serve the duke, others Skirmantas.
 * [Undead and demons](#the-devil-worshippers) calls the undead Christian lore, but the bog's dead and the withered fire keepers are Baltic. Pick: the undead
   belong to no faith.
 * Ritterburg has a prior who heads the monks; the plans fort-temple and third-promotions add an archbishop. Who ranks above whom? Pick: the prior alone.
@@ -389,9 +391,6 @@ the user about. What was decided stands in the sections above.
 
 **Threads not tied yet**
 
-* The duke: when he leaves, who rules Kernavė after him, and whether the party finds a trace. Pick: he leaves before the raid, the steward Daugirdas keeps the
-  city in his name, and his seal lies in the mine in the south-east, with no answer beside it.
-* The Slavs have no part after the errand, though their lands lie towards the devil worshippers'. Pick: Belozersk is hit hardest and is the way south-east.
 * The old people's blame of the Order for the fire of Vilkakalnis: the party could bring both lords the proof before the oath.
 * The Order may take Velnias and the old gods for Saturn's devils ("your gods are devils"), the more so as both sides pay in blood.
 * The people once given to the bog: the pagans' dark side, which no one speaks of. Almantas could have to answer for it.
