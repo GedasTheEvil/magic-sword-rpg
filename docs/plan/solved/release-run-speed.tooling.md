@@ -1,11 +1,11 @@
 # The run of the solved scenarios every tenth minor version only, unit tests before the others
 
-Status: draft 2026-12-30, size L, needs nothing first.
+Status: solved 2026-12-30. Was: draft 2026-12-30, size L, needs nothing first.
 
 ## Problem
 
 The user, 2026-12-30: the run before a release tag (`tools/release_scenarios.sh`, plan
-[solved-scenarios](solved/solved-scenarios.tooling.md)) takes too long. It grows with every solved plan: 232 scripts on 2026-12-26,
+[solved-scenarios](solved-scenarios.tooling.md)) takes too long. It grows with every solved plan: 232 scripts on 2026-12-26,
 over 350 now. The user named the ways to look at: batching, optimizing, removing the less important ones.
 
 No behaviour of the game may change.
@@ -33,7 +33,7 @@ No behaviour of the game may change.
   shots at a release.
 * What the runs found: 35 of 232, then 15 of 285 failed, all scripts out of date; then 1 of 340 (region-monster-reset, not looked into). The run
   for 0.63.0 found **a real fault** the unit tests, `make check` and a play-test had missed: plan
-  [guards-fight-alone](guards-fight-alone.bug.md), by five scripts of solved plans. So cut with
+  [guards-fight-alone](../guards-fight-alone.bug.md), by five scripts of solved plans. So cut with
   care: the unit test comes before the deletion.
 
 ## Plan
@@ -61,7 +61,7 @@ leaking from script to script; the proof is `result.txt` equal to the run alone)
   game can check, 19 a thin path (a screen opened, a talk). The other 66 have no `expect`.
 * Closed by unit tests: 27 of the gaps. For that five decisions moved out of `src/game/`: `walkerAttacked` (reputation.h),
   `TrapState::chestUse`, `openCoachOn` (links.h), `dealTerms` (talk_options.h), `quickAsks` (magic.h). The other gaps keep their script.
-* Step 3 waits for the user: 308 scripts to delete, 43 to keep.
+* Step 3: 308 scripts deleted (the user, 2026-12-30), 43 kept.
 
 ## Risk
 

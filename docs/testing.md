@@ -89,7 +89,7 @@ last line `PASS n/m`) and the shots (`NAME.png`).
 
 In a run the user's own keys and mouse are ignored, the game is silent and starts in the game with the default party
 (unless `party create`). `tests/scenarios/` holds the kept scenarios; `tests/scenarios/solved/` the parked ones of
-solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips them, `make test SCENARIO=...` runs one.
+solved plans that only the running game can check ([plans.md](plans.md#solved)): `make test` skips them, `make test SCENARIO=...` runs one.
 
 ### Release run
 
@@ -97,7 +97,7 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 `tests/scenarios/solved/*.txt` (or the ones named) with `SCENARIO_TIMEOUT=300`, and ends with each failed script and its
 first `FAIL` line. It is run before the first tag of every ten minor versions (0.70.0, 0.80.0, ...; 0.71.0 when 0.70.0 was never tagged) and
 of a new PROUD, not at the other tags and not at a push (plan release-run-speed): `tools/plan.py solve` prints it beside
-the tag command when it is due. About 23 minutes for 351 scripts, twice that on a busy machine, so as a job:
+the tag command when it is due. 43 scripts, about 8 minutes on a busy machine (2026-12-30), so as a job:
 
 ```
 tools/job.sh start solved -- tools/release_scenarios.sh
@@ -111,80 +111,30 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 |---|---|
 | `smoke` | the test region loads and draws, the party walks and turns, a key opens a screen |
 | `go`, `go-chest` | `go`: round a house to its door, to a villager on his walk, to a point; through the bat cave to its chest and out by its exit (plan scenario-goto) |
-| `monthly-bounties`, `monthly-bounties-paid` | the elder's bounty offered, taken, in the log; met, "Bounty" in its info box, killed, paid once, the sum on the Awards page (plan monthly-bounties) |
 | `map-stages` | a region's plots, one in each state; the scaffold is a building after a rest, its door opens (plan map-stages) |
 | `magic-normal-spells` | Eglė's quick spell Fire Bolt at the rushing rats (mana spent, the bolt burns one); Bruno's book and Bless |
-| `magic-expert` | an expert's Thunderbolt at the rats, the expert spells in the spellbook, expert books and stones in the grid (plan magic-expert) |
-| `alchemy-grey` | a master brews the grey potion and its two, drinks both; health and mana come back over a rest, a save between (plan alchemy-grey) |
 | `water-walk` | Out over Belozersk's white lake under Water Walk, saved and loaded there; its end puts the party back on the shore (plan water-walk) |
-| `magic-expert-effects` | Bursting Flame, Circle of Flames and Icy Breath at the rats, the fire page (plan magic-expert-effects) |
-| `magic-master`, `-unseen`, `-home` | Falling Fire, Burning Cloak and Crushing Air at the wolves; Unseen up to the old bear, an arrow ends it; Way Home out of the fire proving grounds with a cook, a follower and a quest, and on (plan magic-master) |
-| `magic-master-self` | Call Back raises the dead fighter, Ward of the Flesh, Great Dread turns the wolves (plan magic-master-self) |
-| `magic-master-teachers`, `-christian`, `-none`, `-other`, `-books` | Tarvydas makes a pagan party's Eglė a master of fire, she reads Sea of Flames; Father Gerold a Christian Bruno of spirit and mind; the refusals with no path and on the other one; a pagan party buys a master's book at Wendel's (plan magic-master-teachers) |
-| `monster-conditions` | the old bear stunned, frightened off and back, calmed home, killed (plan monster-conditions) |
+| `magic-master-home` | Way Home refused with enemies near, then out of the fire proving grounds with a cook, a follower and a quest, and on (plan magic-master) |
 | `spell-scrolls` | Darius, no magic: a Fire Bolt scroll refused (no letters), a rune stick aimed, dropped with Escape, aimed again and cast with Q (plan spell-scrolls) |
-| `training-hall` | Gedgaudas trains the selected character's next level for gold, up to 10; refuses without the experience (plan training-hall) |
-| `training-tent`, `-elder` | from the hill fort's gate to Gedgaudas' tent and in, two levels trained; the elder's house has Vaidotas alone, who says where he is (plan training-tent) |
-| `archer-practice` | the hill fort's archer shoots at his target, the arrows stick in it (plan archer-practice) |
-| `animals-fight-back` | a cow in Pagirys' pen struck lightly butts the party, below half its health it runs (plan animals-fight-back) |
-| `bull` | the bull of test-animals beside the party: calm, a click refused; struck, he butts (plan bull) |
-| `nykstukai` | the three nykštukai of the test region come at the party of level 10 and fight; killed, they leave corpses, experience and gold (plan nykstukai) |
-| `bandits-thieves` | the bandits of test-outlaws shout, come and strike, the archer shoots from afar; killed, they leave gold and have taken none (plan bandits-thieves) |
-| `vilkakalnis-region`, `-climb`, `-hoard`, `-camp`, `-locked`, `-village-fight`, `-fort-fight` | from Pagirys to Vilkakalnis and back, 5 days; the way from the village up to the fort's gate walked; the hoard and its scroll; the camp's buckle; no road before the steward has his tent; a party of level 9 drives off two diggers of the village, kills the headman and his fighter in the hall (plan vilkakalnis-region) |
-| `fort-steward`, `-joins`, `-road`, `-land`, `-rest` | the steward in the duke's hall and the tent at Saulius'; the tent shown, he joins; the road refused without the tent, then taken; the way up asked for on arrival, paid, the tent put up by the old fire pit, the village's quest, the steward inside the tent; a rest by the tent with enemies near (plan fort-steward) |
-| `vilkakalnis-mine`, `-gate`, `-steward` | the plank door in the hill's foot, in and out; the emptied mine from its mouth by the clues, the hoard and the crater to the shut gate; the steward in his tent pays for the mine and takes the four clues (plan vilkakalnis-mine) |
-| `bandit-camp`, `-cave`, `-brooch` | the camp's watchman and the plank door, in and out; the emptied cave: the stores' chest, the leader's trapped one, the brooch; Butvilė asks for it and pays (plan bandit-camp) |
-| `bandit-lair`, `-short`, `-home`, `-door`, `-cell` | the go-between takes the sealed chest and 2000 gold, Jogailė follows; with 1999 he waits; she comes home, the chest is paid out; the plank door in and out, the go-between attacked turns nobody else; the emptied lair's rooms, she is freed from the cell (plan bandit-lair) |
-| `fort-church`, `-mason`, `-master`, `-site`, `-stands`, `-cleric` | Dietmar's 1000 gold, the plain carpenter joins in Kernavė; Eckart hired in his cottage, empty then; the master for the party's own 1000; on the knoll the work begun, the scaffold; the church after the last night, its inside; Bruno made a Cleric (plan fort-church) |
-| `fort-buildings`, `-cook`, `-dwelling`, `-village`, `-pull` | the steward's page: the tavern and the dwelling ordered, the tent beside its plot; Mingailė won for 500 gold; the dwelling: taxes, the storage chest, a night; a whole fort with its keepers and guards; a smithy pulled down (plan fort-buildings) |
-| `forest-wildlife` | the herd at Pagirys' forest edge: the stag shot at comes with its antlers, the hinds run (plan forest-wildlife) |
+| `vilkakalnis-region-village-fight`, `-fort-fight` | a party of level 9 drives off two diggers of the village, kills the headman and his fighter in the hall (plan vilkakalnis-region) |
+| `fort-steward-road`, `-land`, `-rest` | the road refused without the steward's tent, then taken; the way up asked for on arrival, paid, the tent put up by the old fire pit, the village's quest; a rest by the tent with enemies near (plan fort-steward) |
+| `fort-buildings` | the steward's page: the tavern and the dwelling ordered, the tent beside its plot and the party before it (plan fort-buildings) |
 | `wolves-hunt-deer` | Pagirys' north-eastern pack runs at the deer while the party looks on, the hunt ends, the party is left alone (plan wolves-hunt-deer) |
-| `monsters-fight-monsters` | wolves and rats on test-foes fight each other, the party is left alone (plan monsters-fight-monsters) |
-| `village-guards` | a guard of Laumkiemis shot at: he shoots back, then comes nearer (plan village-guards) |
 | `region-monster-reset` | Pagirys two years after the first visit: a plant picked and animals killed are back after the way to Kernavė and back (plan region-monster-reset) |
 | `coach` | the coach from Laumkiemis' stable to Kernavė's: 30 gold, a day, no food; the next day's to Medvėgalis refused to a short purse (plan coach) |
-| `coach-medvegalis` | Kernavė's two rides: to Medvėgalis 2 days for 40 gold, and back (plan coach-medvegalis) |
-| `coach-schedules` | Kernavė's one tile of the day: Ritterburg, after a night's rest Medvėgalis, and the ride there (plan coach-schedules) |
 | `kernave-north-wall` | Kernavė's north gate: its guard answers (plan kernave-north-wall) |
-| `medvegalis-fort-life` | Medvėgalis' bailey: out of its new gate, up the ledge road and back; a warrior talks, one shot at: they all turn (plan medvegalis-fort-life) |
 | `order-town`, `-coach`, `-gate` | Ritterburg: Kernavė's north road and the travel prompt (7 days), the arrival and back; the coach there and back; the main street (plan order-town) |
-| `ritterburg-quarters` | a merchant's house on Ritterburg's square answers the knock (plan ritterburg-quarters) |
-| `laumkiemis-yard`, `-elder` | Laumkiemis: the herb woman's quest given and paid; up the road from the start and in at the elder's, the granary quest taken (plan laumkiemis-yard) |
-| `promotion-quests-fighter`, `-hunter`, `-sorcerer`, `-herbalist`, `-bell`, `-bear` | Sieghard makes a Champion, Tikhon two Trackers; Girstautas in Kernavė's temple takes the Proof of fire for a quarter, "(1 of 4)" in the log; Milda takes two lots at once; the broken bell picked up into a pack; the old bear comes, strikes and dies (plan promotion-quests) |
-| `alchemy-master`, `alchemy-master-promotion` | a master brews the Potion of the falcon and the Tempering oil, hardens a sword once, not twice; saved and loaded; Milda's four lots make the Herbalist an Alchemist |
-| `order-shops` | Ritterburg's armoury: the crossbow lesson tile and a crossbow bought (plan order-shops) |
-| `mail-armour-item` | a mail hauberk refused without the skill, then worn; Kuzma's Medium armour lesson tile (plan mail-armour-item) |
-| `light-path-resistances` | a Paladin's Stats page with Mind, Spirit and Dark, a Vaidila's without, the same after a load (plan light-path-resistances) |
-| `coach-schedules-none` | Laumkiemis' stable on a day with no coach: no tile, "No coach leaves today." (plan coach-schedules) |
-| `bog-cave` | through the door in the bog's hummock into the bog cave and out again (plan bog-cave) |
-| `dukes-errand`, `-lord`, `-deed` | the duke's one tile gives three letters and 300 gold, kept by a save; Konrad takes his letter and answers; the three answers for the deed (plan dukes-errand) |
-| `errand-gifts`, `-fire` | Skirmantas keeps his answer back and gives his pot, kept by a save; Vaidotas fills it with embers (plan errand-gifts) |
-| `fire-proving-grounds`, `-bowls`, `-save`, `-door` | Eglė's Fire Bolt burns the dry roots and the party walks through; three characters light the three bowls, the stone door rises; saved and loaded meanwhile, it opens all the same; in from Pagirys and out (plan fire-proving-grounds) |
-| `dungeon-chests` | the bat cave's chest opened: gold and an item taken, its lid up, the same after a load (plan dungeon-chests) |
-| `chest-screen`, `-save`, `-drag` | the leader's chest: its inside, the gold, one item, Exit, only the rest there again, Space; left things saved and loaded; dragged onto a portrait, moved, a full pack, one let go of on Escape (plan chest-screen) |
-| `traps-secret-doors`, `-blind`, `-plate`, `-hollow`, `-cell` | a chest's needle disarmed, and not told of without the skills; a floor plate walked round and stepped on; two secret doors, perceived and not; saved and loaded (plan traps-secret-doors) |
-| `creatures-fences` | a horse in Kernavė's paddock hit, chased to the fence and pressed there stays inside (plan creatures-fences) |
-| `wolves` | by Kernavė's north forest one wolf sees the party, the whole pack comes and bites, then dies (plan wolves) |
-| `monster-spells` | the bog ghost's spell in the info box, its breath flying and landing; saved and loaded (plan monster-spells) |
-| `monster-loot` | the bog's dead killed and looted: gold and items (plan monster-loot) |
-| `leitis-guards`, `leitis-guards-talk`, `leitis-guards-fight` | the Leitis at the duke's castle gate; one talks; one shot at comes with his spear (plan leitis-guards) |
-| `crossbow-skill`, `crossbow-skill-create` | a Warden with a crossbow on the doll, crossbow +5 on the Skills page, a shot; the creation's picks (plan crossbow-skill) |
-| `fort-guards`, `fort-guards-talk` | the hill fort's tent, target and archer; he talks (plan fort-guards) |
-| `party-conditions` | Žieda cures the party for 30 gold (plan party-conditions) |
-| `church-temple` | Kernavė's temple heals the party (one dead) and takes a donation, 50 gold each (plan church-temple) |
-| `pagan-chief`, `-talk`, `-foreign`, `-grove`, `-rasa`, `-sanctuary` | Medvėgalis' chief in his hall, understood with Baltic only; the grove, its fire keeper and the krivis (plan pagan-chief) |
-| `slavic-shops`, `-tavern`, `-smith`, `-church` | Belozersk's stores (a fox fur sold to the party, a sale), food and a bed, the forge, the church heals and takes a donation (plan slavic-shops) |
-| `slavic-kremlin`, `-corner`, `-yard`, `-walk`, `-door`, `-bank` | the kremlin on its test map: from the road, a corner, the yard; through the gate, up to the terem's door; the bank keeps the party out (plan slavic-kremlin) |
-| `reputation`, `-hated`, `-grove` | a villager attacked: Unfriendly, on the Stats page; Kernavė's people attack a party the duke hates; a sacred grove named on entering (plan reputation) |
-| `tavern-food-days` | Rimgailė fills the food up to 7 days for the missing days; greyed when full; after a rest the eaten day alone (plan tavern-food-days) |
+| `fire-proving-grounds` | Eglė's Fire Bolt burns the dry roots and the party walks through (plan fire-proving-grounds) |
+| `traps-secret-doors`, `-plate` | a chest's needle disarmed by the first use, the chest opened by the next; a floor plate walked round and stepped on; saved and loaded (plan traps-secret-doors) |
+| `slavic-shops` | Belozersk's stores: a fox fur sold to the party, a sale (plan slavic-shops) |
+| `reputation`, `-hated` | a villager attacked: Unfriendly, on the Stats page; Kernavė's people attack a party the duke hates (plan reputation) |
 | `coach-walk` | on foot to Kernavė short of food: 5 days and 5 food, the food gone, the party weak (plan coach) |
 | `free-look-screen-turn` | free look: the mouse leaves the view alone under the inventory and the spellbook; Tab with the book open keeps the pointer (plan free-look-screen-turn) |
 | `free-look-load-pointer` | a save made in free look loaded from the fixed camera captures the mouse, and the other way lets it go (plan free-look-load-pointer) |
 | `house-text-overflow` | Anselm's long greeting stays in its field; the wheel over it scrolls, clamped, over the tiles pages them, a topic starts at the top (plan house-text-overflow) |
 | `fall-damage`, `-down`, `-load` | off the 8 m edge of test-fall: everyone hurt, nobody with Feather Fall; the whole party down and woken; saves on a slope and in the air (plan fall-damage) |
-| `lesson-prices`, `-hated`, `-no-balt`, `-no-balt-bog` | a skill for 450 with Merchant 6, 500 without, a membership for 60; in Kernavė, Hated, a grandmaster pays 275 and another 1650; a party without a Balt finds Baltic's 300 gold in the bat cave and the bog (plan lesson-prices) |
+| `lesson-prices-hated` | in Kernavė, Hated, a grandmaster pays 275 and another 1650 (plan lesson-prices) |
 | `repair-identify-in-use` | in the bog cave Rūta names three rings of new kinds, Darius mends his broken sword, one ring worn, saved and loaded (plan repair-identify-in-use) |
-| `sword-types` | the seventeen swords in the packs, a two-handed one takes the sword and the shield off, the smith's shelf (plan sword-types) |
 
 ### Play scripts
 

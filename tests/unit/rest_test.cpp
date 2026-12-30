@@ -189,7 +189,7 @@ TEST_CASE("calendar: the rest screen's layout: the sky square, the text right of
 	}
 }
 
-// The parked scenarios' checks (tests/scenarios/solved/calendar*.txt): a run on the clock.
+// Plan calendar: a run on the clock.
 TEST_CASE("calendar: a rest from 20:00 runs 8 hours to 4:00 the next day, eats its food once, then heals") {
 	Party p = hurtParty();
 	p.food = 3;

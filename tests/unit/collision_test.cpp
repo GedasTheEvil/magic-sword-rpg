@@ -239,7 +239,7 @@ TEST_CASE("collision: the box column") {
 	}
 }
 
-// Plan village-buildings (its scenarios' checks, parked in tests/scenarios/solved/): the real decor rows placed at
+// Plan village-buildings: the real decor rows placed at
 // (32, 30) on flat ground, not turned (their fronts face south, +z); the party walks north at them from the south.
 namespace {
 
