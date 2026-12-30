@@ -1,8 +1,0 @@
-# Plan hud-spellbook-rendered: the party bar's spellbook button, a book and a rune stone, beside food and gold.
-map pagirys
-at 230 262
-face 90
-time 12:30
-weather clear
-food 12
-gold 1250

@@ -1,16 +1,16 @@
 # HUD spellbook button: a book and a rune stone, rendered in 3D
 
-Status: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-30, size S, needs [spell-book-looks](solved/spell-book-looks.feature.md), [rune-stone-looks](solved/rune-stone-looks.feature.md) first.
+Status: solved 2026-12-30 (play-tested by the user). Was: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-30, size S, needs [spell-book-looks](spell-book-looks.feature.md), [rune-stone-looks](rune-stone-looks.feature.md) first.
 
 ## Idea
 
 The user, 2026-12-30: the party bar's spellbook icon (`media/textures/ui/wood-iron/spellbook.png`) is to be rendered from a
-3D model. "Possible option": a rune stone and a spell book, from the models of [spell-book-looks](solved/spell-book-looks.feature.md)
-and [rune-stone-looks](solved/rune-stone-looks.feature.md), as spells come from both.
+3D model. "Possible option": a rune stone and a spell book, from the models of [spell-book-looks](spell-book-looks.feature.md)
+and [rune-stone-looks](rune-stone-looks.feature.md), as spells come from both.
 
 Today: a flat 64 x 64 drawing per skin (`spellbook()` and `iron_spellbook()` in `tools/textures/ui.py`), loaded unfiltered
 by `PartyHud::load`, drawn by `PartyHud::spellbookButton` above the letter "C". The food and gold counts beside it are
-already rendered (plan [hud-icons-rendered](solved/hud-icons-rendered.feature.md)): the same way here.
+already rendered (plan [hud-icons-rendered](hud-icons-rendered.feature.md)): the same way here.
 
 ## Plan
 
