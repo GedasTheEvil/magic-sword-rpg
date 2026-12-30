@@ -1,8 +1,7 @@
 #!/usr/bin/env bash
-# The release run (plan solved-scenarios): every solved scenario, tests/scenarios/solved/*.txt, before a release tag (a
-# version without "-dev"), as `tools/plan.py solve` says beside the tag command. They run neither in `make check` nor at
-# a push, so this is where a script that rotted is seen. About 43 minutes for 232 scripts on a shared, busy machine,
-# so start it as a job:
+# The release run (plan solved-scenarios): every solved scenario, tests/scenarios/solved/*.txt, before the tag of every
+# tenth minor version (plan release-run-speed), as `tools/plan.py solve` says beside the tag command. They run neither
+# in `make check` nor at a push, so this is where a script that rotted is seen. It is long, so start it as a job:
 #
 #   tools/job.sh start solved -- tools/release_scenarios.sh
 #   tools/job.sh wait solved 3600       (with run_in_background; the failed ones are at the end of its log)

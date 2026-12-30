@@ -95,8 +95,9 @@ solved plans that need a shot ([plans.md](plans.md#solved)): `make test` skips t
 
 `tools/release_scenarios.sh [scenario.txt ...]` (plan solved-scenarios) builds, then runs every
 `tests/scenarios/solved/*.txt` (or the ones named) with `SCENARIO_TIMEOUT=300`, and ends with each failed script and its
-first `FAIL` line. It is run before a release tag (a version without `-dev`), not at a push:
-`tools/plan.py solve` prints it beside the tag command. About 43 minutes for 232 scripts on a busy machine, so as a job:
+first `FAIL` line. It is run before the first tag of every ten minor versions (0.70.0, 0.80.0, ...; 0.71.0 when 0.70.0 was never tagged) and
+of a new PROUD, not at the other tags and not at a push (plan release-run-speed): `tools/plan.py solve` prints it beside
+the tag command when it is due. About 23 minutes for 351 scripts, twice that on a busy machine, so as a job:
 
 ```
 tools/job.sh start solved -- tools/release_scenarios.sh

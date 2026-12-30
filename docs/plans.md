@@ -132,8 +132,8 @@ Once the user confirms an implemented plan is solved (tested / verified): `tools
 * drops `.version`'s `-dev` once no plan waits; the number went up at `move <slug> implemented`, which adds the `-dev`
   ([AGENTS.md](../AGENTS.md#version));
 * prints the commit message, and the tag command when the version changed without `-dev`, with the release run of the
-  solved scenarios beside it: `tools/release_scenarios.sh` must pass before the tag
-  ([testing.md](testing.md#release-run)).
+  solved scenarios beside it when this tag needs one (every tenth minor version, a new PROUD):
+  `tools/release_scenarios.sh` must pass before that tag ([testing.md](testing.md#release-run)).
 * on that tag-worthy version, appends its section to [release-notes.md](release-notes.md): the feature and bug plans
   implemented or solved since the last tag, not listed yet (tooling left out), as `` `slug`: title ``, never linked (the
   release zip ships the notes, not the plans). It lands in the commit the tag goes on.

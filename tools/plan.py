@@ -795,6 +795,24 @@ def release_tags():
     return sorted((t for t in tags if version_key(t) >= FIRST_RELEASE), key=version_key)
 
 
+def release_decade(version):
+    """What the release run counts: PROUD and the tens of DEFAULT (0.63.1 -> (0, 6))."""
+    proud, default, _ = version_key(version)
+    return proud, default // 10
+
+
+def release_run_due(version, last_tag):
+    """Whether a version's tag needs the release run of the solved scenarios (plan release-run-speed): the first tag of
+    each ten DEFAULTs and of each PROUD, also when the tenth itself was never tagged (0.69.0, then 0.71.0)."""
+    return last_tag is None or release_decade(version) > release_decade(last_tag)
+
+
+def next_release_run(version):
+    """The version whose tag needs the next release run, when PROUD does not go up first."""
+    proud, tens = release_decade(version)
+    return f"{proud}.{(tens + 1) * 10}.0"
+
+
 def released_between(base, head=None):
     """Slugs of the plans that became implemented or solved after the commit base, up to head (default: the index and
     work tree, so the plans a solve just moved count). Early tags went on the implementing commit, later ones on the
@@ -988,8 +1006,13 @@ def solve(args):
         msg += f" Version {new}."
     print(f"\nCommit message:\n  {msg}")
     if new and new != old and not new.endswith("-dev"):
-        print("\nBefore the tag, the release run of the solved scenarios (about 45 minutes, must pass):\n"
-              "  tools/job.sh start solved -- tools/release_scenarios.sh")
+        earlier = [t for t in release_tags() if version_key(t) < version_key(new)]
+        if release_run_due(new, earlier[-1] if earlier else None):
+            print("\nBefore the tag, the release run of the solved scenarios (must pass):\n"
+                  "  tools/job.sh start solved -- tools/release_scenarios.sh")
+        else:
+            print(f"\nNo release run of the solved scenarios for this tag: the next is for {next_release_run(new)}"
+                  " (or a new PROUD).")
         print(f"\nTag the commit: git tag -a {new} -m {new}; push it with main: git push origin main {new}"
               f" (with {rel(RELEASE_NOTES)})")
     return code

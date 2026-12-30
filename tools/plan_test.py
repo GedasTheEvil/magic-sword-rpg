@@ -29,6 +29,16 @@ class Names(unittest.TestCase):
         self.assertIsNone(plan.parse_name("a-b.draft.md"))
         self.assertIsNone(plan.parse_name("BOARD.md"))
 
+    def test_release_run_every_tenth_minor_version(self):  # plan release-run-speed
+        for version, last, due in (
+                ("0.63.0", "0.62.0", False), ("0.70.0", "0.69.0", True), ("0.71.0", "0.69.3", True),
+                ("0.70.1", "0.70.0", False), ("0.79.0", "0.71.0", False), ("0.80.0", "0.70.0", True),
+                ("1.0.0", "0.75.0", True), ("1.1.0", "1.0.0", False), ("0.1.0", None, True)):
+            self.assertEqual(plan.release_run_due(version, last), due, (version, last))
+        self.assertEqual(plan.next_release_run("0.63.0"), "0.70.0")
+        self.assertEqual(plan.next_release_run("0.70.0"), "0.80.0")
+        self.assertEqual(plan.next_release_run("1.0.0"), "1.10.0")
+
     def test_verdict(self):
         v = plan.parse_verdict("ok a\n✗ b: too slow; no b: no sound\n✓ c")
         self.assertEqual(v, {"a": (True, []), "b": (False, ["too slow", "no sound"]), "c": (True, [])})
@@ -161,7 +171,7 @@ class Repo(unittest.TestCase):
         self.assertEqual(self.read(".version"), "1.2.4\n")  # a bug: SHAME + 1, nothing waits: no -dev
         self.assertIn("Version 1.2.4.", out)
         self.assertIn("git tag -a 1.2.4", out)
-        self.assertIn("tools/release_scenarios.sh", out)  # plan solved-scenarios: run before the tag
+        self.assertIn("tools/release_scenarios.sh", out)  # plan solved-scenarios: no tag yet, so a run
         self.run_tool("lint")
         (self.root / ".version").write_text("1.2.4-dev\n")
         self.assertIn("no plan waits", self.run_tool("lint", code=1))
@@ -217,6 +227,8 @@ class Repo(unittest.TestCase):
         self.assertNotIn("## 1.3", self.read("docs/release-notes.md"))  # -dev stays: no section
         out = self.run_tool("verdict", "ok fix-x")
         self.assertIn("docs/release-notes.md: section 1.3.0", out)
+        self.assertNotIn("release_scenarios", out)  # plan release-run-speed: 1.2.3 had its run
+        self.assertIn("the next is for 1.10.0", out)
         notes = self.read("docs/release-notes.md")
         section = notes.split("## 1.3.0 (")[1]
         self.assertIn("Features:\n\n* `feat-y`: Y\n", section)
