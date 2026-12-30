@@ -1,6 +1,6 @@
 # Anybody of a town attacked fights alone, and it costs no reputation
 
-Status: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-30, size S, needs nothing first.
+Status: solved 2026-12-30 (play-tested by the user). Was: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-30, size S, needs nothing first.
 
 Version 2 of this draft (2026-12-30): not the guards only, as the slug says, but every person who walks outside. Found by the run of the
 solved scenarios for 0.63.0, whose version is on `main`, not tagged.
@@ -21,7 +21,7 @@ Each fails every time (`tools/run_scenarios.sh tests/scenarios/solved/NAME.txt`)
 
 All walkers of the map turn hostile, the map remembers it, the reputation with its faction falls by 20
 (`REPUTATION_ATTACK`; plans village-walkers, village-guards, leitis-guards, reputation). Only an outlaw, Kiaunė before the bandit lair, fights alone at
-no cost (plan [bandit-lair](solved/bandit-lair.feature.md)).
+no cost (plan [bandit-lair](bandit-lair.feature.md)).
 
 ## Actual
 
