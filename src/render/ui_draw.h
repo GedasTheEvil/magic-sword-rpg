@@ -179,9 +179,6 @@ inline constexpr const char* DEFAULT_SKIN = "wood-iron"; // the user's pick at t
 inline constexpr const char* BASE_SKIN = "birch";
 // Before the first draw (bin/game --ui-skin NAME).
 void setSkin(const std::string& name);
-// The skin's <name>.png, else birch's. ownSkinPicture: the skin's own, else "" (no fallback).
-[[nodiscard]] std::string ownSkinPicture(const std::string& name);
-[[nodiscard]] std::string skinPicture(const std::string& name);
 void releaseTextures();
 // The picture tiled over r, `tile` canvas units a side, anchored to the canvas origin so neighbours continue it.
 void tiled(const Rect& r, int textureId, float tile, Color tint, float alpha);

@@ -1,7 +1,9 @@
 """The UI's icons as small models (plan talk-tile-icons): a gold coin and a sealed scroll, the party bar's
-food and gold (plan hud-icons-rendered), rendered to pictures by tools/ui_icons.py. Not game models: nothing is exported (no .glb, no .md3).
+food and gold (plan hud-icons-rendered), its spellbook button (plan hud-spellbook-rendered), rendered to pictures by tools/ui_icons.py. Not game models: nothing is exported (no .glb, no .md3).
 
     CLI:  blender -b --python tools/blender/models/ui_icons.py -- OUT_DIR [--only coin,quest] [--size 512]
+          [--masks DIR]: the spellbook's book and stone (plan hud-spellbook-rendered), their masks painted by
+          tools/ui_icons.py (spell_books.py, rune_stones.py)
           writes OUT_DIR/<icon>.png, transparent background (tools/ui_icons.py runs it, crops and scales)
     MCP:  p = ".../tools/blender/models/ui_icons.py"; g = {"__file__": p, "__name__": "ui_icons"}
           exec(open(p).read(), g); g["build"]("coin")
@@ -19,6 +21,8 @@ import sys
 
 import bpy
 from mathutils import Vector as V
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # spell_books, rune_stones (the spellbook)
 
 COLL = "ui_icons"
 ELEVATION = math.radians(20)  # the camera's look down
@@ -272,6 +276,20 @@ def quest():
     turned([sheet, core, band, seal], (0, -38, 34))
 
 
+def spellbook():
+    """The party bar's spellbook button: a spell book standing behind, a rune stone leaning on it in front at its lower
+    right, as spells come from both. Which ones: the masks tools/ui_icons.py painted (book_*.png, rune_*.png)."""
+    import item_stage
+    import rune_stones
+    import spell_books
+    item_stage.clear()  # their collection
+    book, rune = (next(n[:-4] for n in sorted(os.listdir(MASKS)) if n.startswith(k)) for k in ("book_", "rune_"))
+    spell_books.book(book, MASKS)
+    stone = rune_stones.stone(rune, MASKS)
+    stone.scale = (0.55,) * 3
+    stone.location = (0.8, -0.4, -0.4)
+
+
 # ---------------------------------------------------------------- the gold in a chest (plan chest-screen)
 
 
@@ -296,7 +314,8 @@ HEAPS = {  # name: (what builds it, the camera's width, its look down in degrees
     "gold_hoard": (lambda: pile(7, [(64, 6.0), (48, 5.0), (34, 4.0), (22, 3.0), (12, 2.0), (5, 1.0)], 1.35, 30), 22.0, 50),
 }
 
-ICONS = {"coin": coin, "quest": quest, "food": food, "gold": gold}
+ICONS = {"coin": coin, "quest": quest, "food": food, "gold": gold, "spellbook": spellbook}
+MASKS = ""  # --masks: the cover's and the face's masks of the spellbook's book and stone
 
 
 # ---------------------------------------------------------------- the picture
@@ -352,7 +371,9 @@ def render(path, size, width=4.0, elevation=ELEVATION):
 
 
 def main(argv):
+    global MASKS
     out = argv[0]
+    MASKS = argv[argv.index("--masks") + 1] if "--masks" in argv else ""
     size = int(argv[argv.index("--size") + 1]) if "--size" in argv else 512
     names = argv[argv.index("--only") + 1].split(",") if "--only" in argv else list(ICONS)
     for name in names:

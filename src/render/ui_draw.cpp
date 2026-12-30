@@ -178,6 +178,19 @@ std::array<std::optional<bool>, PICTURES> gOwn;
 std::string gSkin = DEFAULT_SKIN;
 const Palette* gPalette = &paletteOf(DEFAULT_SKIN);
 
+// The skin's <name>.png, else "" (no fallback).
+std::string ownSkinPicture(const std::string& name) {
+	std::string own = std::string(MEDIA_DIR "textures/ui/") + gSkin + "/" + name + ".png";
+	return std::filesystem::exists(own) ? own : std::string();
+}
+
+// The skin's <name>.png, else birch's.
+std::string skinPicture(const std::string& name) {
+	if (std::string own = ownSkinPicture(name); !own.empty())
+		return own;
+	return std::string(MEDIA_DIR "textures/ui/") + BASE_SKIN + "/" + name + ".png";
+}
+
 int picture(Picture p) {
 	std::unique_ptr<Texture>& t = gPictures[static_cast<size_t>(p)];
 	if (!t) {
@@ -203,17 +216,6 @@ void setSkin(const std::string& name) {
 	gSkin = name;
 	gPalette = &paletteOf(name);
 	releaseTextures();
-}
-
-std::string ownSkinPicture(const std::string& name) {
-	std::string own = std::string(MEDIA_DIR "textures/ui/") + gSkin + "/" + name + ".png";
-	return std::filesystem::exists(own) ? own : std::string();
-}
-
-std::string skinPicture(const std::string& name) {
-	if (std::string own = ownSkinPicture(name); !own.empty())
-		return own;
-	return std::string(MEDIA_DIR "textures/ui/") + BASE_SKIN + "/" + name + ".png";
 }
 
 bool gridPicture(const Rect& r) {

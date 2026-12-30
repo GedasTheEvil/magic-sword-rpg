@@ -24,6 +24,9 @@ MARGIN = 3
 INVENTORY = os.path.join(ROOT, "media", "textures", "inventory", "misc")
 # Pixels, 64 a grid cell (ITEM_CELL_PIXELS, src/world/item_row.h).
 HEAPS = {"gold_few": (64, 64), "gold_heap": (128, 64), "gold_hoard": (192, 128)}
+# The party bar's spellbook button (plan hud-spellbook-rendered): this book and this stone (tools/spell_books.py,
+# tools/rune_stones.py), two schools far apart in colour, neither red (the button turns red while the book is open).
+SPELLBOOK = ("book_water_master", "rune_spirit_master")
 
 
 def fit(image, width, height):
@@ -37,16 +40,29 @@ def fit(image, width, height):
     return canvas
 
 
+def masks(folder):
+    """The spellbook's book and stone (SPELLBOOK): their masks, painted as for their inventory pictures."""
+    import rune_stones
+    import spell_books
+    os.makedirs(folder)
+    for name, tool in zip(SPELLBOOK, (spell_books, rune_stones)):
+        _, school, rank = name.split("_")
+        tool.mask(school, rank).save(os.path.join(folder, name + ".png"))
+
+
 def main(names):
     os.makedirs(OUT, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         only = ["--only", ",".join(names)] if names else []
-        subprocess.run([RENDER, "-b", "--factory-startup", "--python-exit-code", "1", "--python", SCRIPT, "--", tmp, *only],
-                       check=True, stdout=subprocess.DEVNULL)
-        for name in sorted(os.listdir(tmp)):
+        out, mask_dir = os.path.join(tmp, "out"), os.path.join(tmp, "masks")
+        os.makedirs(out)
+        masks(mask_dir)
+        subprocess.run([RENDER, "-b", "--factory-startup", "--python-exit-code", "1", "--python", SCRIPT, "--", out, *only,
+                        "--masks", mask_dir], check=True, stdout=subprocess.DEVNULL)
+        for name in sorted(os.listdir(out)):
             size = HEAPS.get(name.removesuffix(".png"))
             path = os.path.join(INVENTORY if size else OUT, name)
-            fit(Image.open(os.path.join(tmp, name)).convert("RGBA"), *(size or (SIZE, SIZE))).save(path)
+            fit(Image.open(os.path.join(out, name)).convert("RGBA"), *(size or (SIZE, SIZE))).save(path)
             print(f"wrote {os.path.relpath(path, ROOT)}")
     return 0
 

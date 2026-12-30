@@ -1,6 +1,6 @@
 # HUD spellbook button: a book and a rune stone, rendered in 3D
 
-Status: draft 2026-12-30, size S, needs [spell-book-looks](solved/spell-book-looks.feature.md), [rune-stone-looks](solved/rune-stone-looks.feature.md) first.
+Status: implemented 2026-12-30, waiting for the user's play-test. Was: draft 2026-12-30, size S, needs [spell-book-looks](solved/spell-book-looks.feature.md), [rune-stone-looks](solved/rune-stone-looks.feature.md) first.
 
 ## Idea
 
@@ -36,6 +36,18 @@ The points below are the agent's proposals, the book and stone pair aside.
 * Show the user the picture before it is final.
 * Docs: ui.md (skins, icons), where-is-x (the party bar's row).
 * Not in it: the spellbook screen, its bookmarks, the books and stones of the inventory.
+
+## Done (2026-12-30)
+
+* As planned, with two choices of the agent: the stone is spirit's master stone (its gold sun on near-black reads best
+  beside the blue water book; earth's brown symbol on the black stone was lost at 720p), and it stands a little larger
+  (0.55 of its own size, about 0.6 of the book's height), out past the cover's lower right corner, so that it hides only
+  the cover's corner, never the drop or the waves. Which book and stone: `SPELLBOOK` in `tools/ui_icons.py`.
+* `spell_books.py` and `rune_stones.py` split `build` (a clear scene) from `book` and `stone` (added to the scene).
+  `ui::skinPicture` and `ownSkinPicture` are private to `ui_draw.cpp` now.
+* Tried: windows of 504 to 1404 pixels high (a scenario keeps the UI scale at 100 %, so 720p and 1080p at 70, 100 and
+  130 % as their heights), skins wood-iron and birch, the button plain, hovered and open. At the smallest the stone is a
+  dark round with a gold star, the book plain.
 
 ## Play-test
 

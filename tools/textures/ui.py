@@ -1,13 +1,13 @@
 """Paint the first version of the UI's pictures (plan party-ui, docs/ui.md): per skin the panel (the party bar's and
-the screens' ground), the field (tiles, tooltips, labels), the band (the trim along the bar's top) and the spellbook
-button's icon; the condition icons, shared by every skin. The portraits: tools/portraits.py (plan portraits).
+the screens' ground), the field (tiles, tooltips, labels), the band (the trim along the bar's top); the condition
+icons, shared by every skin. The portraits: tools/portraits.py (plan portraits).
 
     python3 tools/textures/ui.py [--skin birch|wood-iron|all] [--only name,name]
 
 Skins (bin/game --ui-skin NAME; a file a skin lacks comes from birch):
     birch      birch bark, linen, a red-and-white woven ornament band (the complete set)
     wood-iron  dark oak planks, dark stained wood fields, the inventory grid of granite setts, an iron band with
-               rivets, an iron-bound book; the default (plan dark-character-screen)
+               rivets; the default (plan dark-character-screen)
 
 Once written, the PNGs are the source: repaint them by hand (any editor) and the game shows them without a rebuild.
 Run this again only to start one over (--only bark,conditions ...); it overwrites what it writes.
@@ -20,7 +20,6 @@ Run this again only to start one over (--only bark,conditions ...); it overwrite
                                             without it (birch) draws its tiles on the field
     media/textures/ui/<skin>/stone-red.png  the same, red granite: the primary button (TileStyle::Red)
     media/textures/ui/<skin>/band.png       128 x 32, tiles along its length; its height fills the band
-    media/textures/ui/<skin>/spellbook.png  64 x 64 RGBA: the button's icon
     media/textures/ui/<skin>/chest.png      1040 x 736: an open chest's inside (plan chest-screen), 64 px a cell of the grid
                                             on its floor (src/rules/chest_screen.h)
     media/textures/ui/conditions.png   64 x 64 a cell, RGBA, one row in CONDITION_NAMES' order (good: empty)
@@ -128,18 +127,6 @@ def ornament():
         for dx, dy in ((0, 0), (-3, 0), (3, 0), (0, -3), (0, 3)):
             diamond(d, bx + dx, cy + dy, 1.5, WHITE)
     save(pic, skin_path("birch", "band"))
-
-
-def spellbook():
-    s = 64
-    pic = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(pic)
-    d.rectangle([14, 8, 52, 56], fill=WHITE)  # the pages' edge
-    d.rectangle([12, 6, 48, 56], fill=RED, outline=RED_DARK, width=2)
-    d.rectangle([12, 6, 17, 56], fill=(92, 59, 33))  # the spine
-    diamond(d, 32, 31, 10, WHITE)
-    diamond(d, 32, 31, 5, RED)
-    save(pic, skin_path("birch", "spellbook"))
 
 
 def conditions():
@@ -294,21 +281,6 @@ def red_granite():  # Baltic red granite: the primary button
     granite((112, 52, 42), 61, "stone-red")
 
 
-def iron_spellbook():
-    s = 64
-    pic = Image.new("RGBA", (s, s), (0, 0, 0, 0))
-    d = ImageDraw.Draw(pic)
-    d.rectangle([14, 8, 52, 56], fill=(226, 214, 186))  # the pages' edge
-    d.rectangle([12, 6, 48, 56], fill=(92, 50, 28), outline=(40, 22, 12), width=2)  # leather
-    d.rectangle([12, 6, 17, 56], fill=(60, 32, 18))  # the spine
-    iron, dark = (120, 122, 128), (44, 44, 48)
-    for x0, y0, sx, sy in ((48, 6, -1, 1), (48, 56, -1, -1), (17, 6, 1, 1), (17, 56, 1, -1)):  # corner fittings
-        d.polygon([(x0, y0), (x0 + 10 * sx, y0), (x0, y0 + 10 * sy)], fill=iron, outline=dark)
-    d.rectangle([24, 24, 42, 38], fill=iron, outline=dark, width=2)  # the clasp plate
-    d.ellipse([30, 28, 36, 34], fill=dark)
-    save(pic, skin_path("wood-iron", "spellbook"))
-
-
 # The inside of an open chest (plan chest-screen), seen from above its front: the floor under the grid of things, the
 # walls leaning in to it, the rim, the lid open behind. The sizes: src/rules/chest_screen.h.
 CHEST_W, CHEST_H, CHEST_FLOOR = 1040, 736, (72, 120, 72 + 14 * 64, 120 + 9 * 64)
@@ -427,7 +399,7 @@ def birch_chest():
 
 
 SKINS = {
-    "birch": {"panel": bark, "field": linen, "band": ornament, "spellbook": spellbook, "chest": birch_chest},
+    "birch": {"panel": bark, "field": linen, "band": ornament, "chest": birch_chest},
     "wood-iron": {
         "panel": oak_planks,
         "field": stained_wood,
@@ -435,7 +407,6 @@ SKINS = {
         "stone": grey_granite,
         "stone-red": red_granite,
         "band": iron_band,
-        "spellbook": iron_spellbook,
         "chest": oak_chest,
     },
 }

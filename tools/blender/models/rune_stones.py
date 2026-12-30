@@ -217,13 +217,19 @@ def inset(stone_obj, rank):
 
 def build(name, mask_dir):
     """The stone `rune_<school>_<rank>` alone in the scene."""
-    _, school, rank = name.split("_")
     item_stage.clear()
-    stone = stone_mesh(rank, stone_material(rank, school, os.path.join(mask_dir, name + ".png")))
+    return stone(name, mask_dir)
+
+
+def stone(name, mask_dir):
+    """The stone `rune_<school>_<rank>` added to the scene (also the party bar's spellbook icon, tools/blender/models/
+    ui_icons.py), posed."""
+    _, school, rank = name.split("_")
+    obj = stone_mesh(rank, stone_material(rank, school, os.path.join(mask_dir, name + ".png")))
     if rank == "grandmaster":
-        inset(stone, rank)
-    stone.rotation_euler = (math.radians(-10), 0, math.radians(14))  # leaning back a little, its right side away
-    return stone
+        inset(obj, rank)
+    obj.rotation_euler = (math.radians(-10), 0, math.radians(14))  # leaning back a little, its right side away
+    return obj
 
 
 def main(argv):

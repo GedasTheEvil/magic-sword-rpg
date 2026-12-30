@@ -24,7 +24,7 @@ dark oak panels framed in iron with rivets, dark stained wood fields with light 
   (`media/fonts/`, `ui::DEJAVU_FONT`), for titles too.
 * **Pictures, not code**: a skin is a directory `media/textures/ui/<skin>/` with `panel.png` (the bar's and the
   screens' ground, `ui::PANEL_TILE` canvas units a side), `field.png` (tiles, info boxes, labels: dark text goes on it;
-  `FIELD_TILE`), `band.png` (the trim, its height the band's), `spellbook.png` (the button's icon), `chest.png` (an open chest's inside) and, optional,
+  `FIELD_TILE`), `band.png` (the trim, its height the band's), `chest.png` (an open chest's inside) and, optional,
   `grid.png` (the inventory grid, one picture, 64 px a cell; without it the field with lines), `stone.png` and
   `stone-red.png` (optional: the tiles cut as granite blocks with chamfered edges, `STONE_TILE`; without them the
   tiles are the field, the red one painted). Skins: `wood-iron`
@@ -155,7 +155,9 @@ Their icons (plan [talk-tile-icons](plan/solved/talk-tile-icons.feature.md); whi
 at the tile's left (`ui::iconWell`, `TALK_ICON` high, a little over a capital letter), the title centred in the rest; in
 full colour on every skin, a greyed tile's (`TileStyle::Disabled`, its text `inkDim`) in grey; a price the purse is short
 of in `inkRed`. The pictures: `media/textures/ui/icons/<name>.png`, one file an icon (`coin`, `quest`; `food` and `gold` for
-the party bar's counts, plan [hud-icons-rendered](plan/solved/hud-icons-rendered.feature.md)), 128 x 128,
+the party bar's counts, plan [hud-icons-rendered](plan/solved/hud-icons-rendered.feature.md); `spellbook` its spellbook
+button's, a book and a rune stone, plan [hud-spellbook-rendered](plan/hud-spellbook-rendered.feature.md): which book and stone,
+`SPELLBOOK` in `tools/ui_icons.py`), 128 x 128,
 shared by the skins, loaded by `IconTextures`; `python3 tools/ui_icons.py [NAME...]` renders them from the models in
 `tools/blender/models/ui_icons.py` (a new icon: a function there). Later icons go there too.
 

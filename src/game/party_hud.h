@@ -97,10 +97,11 @@ class PartyHud {
   private:
 	Font title_, heading_, body_, small_;
 	int fontGeneration_ = -1;
-	// Its pictures (tools/textures/ui.py painted the first ones), loaded at the first draw: the button's book, the
-	// condition icons (a row in CONDITION_NAMES' order); the portraits by portrait and expression at their first use.
-	Texture spellbookIcon_, conditionIcons_;
-	IconTextures countIcons_{MEDIA_DIR "textures/ui/icons"}; // food, gold (plan hud-icons-rendered)
+	// Its pictures (tools/textures/ui.py painted the first ones), loaded at the first draw: the condition icons (a row
+	// in CONDITION_NAMES' order); the portraits by portrait and expression at their first use.
+	Texture conditionIcons_;
+	// food, gold (plan hud-icons-rendered), the spellbook button's (plan hud-spellbook-rendered)
+	IconTextures barIcons_{MEDIA_DIR "textures/ui/icons"};
 	IconTextures potionIcons_{MEDIA_DIR "textures/inventory"}; // a potion's buff (plan alchemy-elements)
 	IconTextures spellIcons_{SPELL_ICONS_DIR}; // the buffs' (plan magic-normal-spells)
 	PortraitPictures portraits_;

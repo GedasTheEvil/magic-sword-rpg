@@ -140,8 +140,6 @@ void MinimapView::follow(const IndoorMap& map, const Tables& tables, float x, fl
 
 void PartyHud::load() {
 	loaded_ = true;
-	spellbookIcon_.LoadPNG(ui::skinPicture("spellbook").c_str(), TexFilter::Flat);
-	spellbookIcon_.ClampToEdge();
 	conditionIcons_.LoadPNG(MEDIA_DIR "textures/ui/conditions.png", TexFilter::Flat);
 	conditionIcons_.ClampToEdge();
 }
@@ -313,7 +311,11 @@ void PartyHud::spellbookButton(const ui::PartyBarLayout& layout, const PartyHudF
 	const Rect r =
 		ui::tile(layout.spellbook, frame.spellbook ? ui::TileStyle::Red : ui::TileStyle::Linen, hovered, false);
 	const float side = std::min(r.w * 0.85f, r.h * 0.6f);
-	ui::texturedRect({r.cx() - side / 2, r.y + r.h * 0.32f, side, side}, spellbookIcon_.ID(), {1.f, 1.f, 1.f});
+	ui::texturedRect(
+		{r.cx() - side / 2, r.y + r.h * 0.32f, side, side},
+		barIcons_.texture("spellbook"),
+		{1.f, 1.f, 1.f}
+	);
 	ui::beginText();
 	ui::textCentered(body_, r.cx(), r.y + r.h * 0.08f, "C", frame.spellbook ? ui::ORNAMENT_WHITE : ui::palette().ink);
 	ui::beginShapes();
@@ -426,7 +428,7 @@ void PartyHud::counts(const ui::PartyBarLayout& layout, const PartyHudFrame& fra
 		const Rect& r = rows[i];
 		ui::field(r, 1.f);
 		ui::strokeRect(r, ui::WOOD, 1.f, 1.5f);
-		ui::texturedRect({r.x + 0.2f, r.y, r.h, r.h}, countIcons_.texture(icons[i]), {1.f, 1.f, 1.f});
+		ui::texturedRect({r.x + 0.2f, r.y, r.h, r.h}, barIcons_.texture(icons[i]), {1.f, 1.f, 1.f});
 	}
 	ui::beginText();
 	for (int i = 0; i < 2; i++) {

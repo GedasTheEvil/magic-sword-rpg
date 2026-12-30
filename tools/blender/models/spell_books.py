@@ -264,8 +264,15 @@ def treasure(school):
 
 def build(name, mask_dir):
     """The book `book_<school>_<rank>` alone in the scene, under an empty that poses it."""
-    _, school, rank = name.split("_")
     item_stage.clear()
+    return book(name, mask_dir)
+
+
+def book(name, mask_dir):
+    """The book `book_<school>_<rank>` added to the scene (also the party bar's spellbook icon, tools/blender/models/
+    ui_icons.py), under an empty that poses it."""
+    _, school, rank = name.split("_")
+    before = set(item_stage.collection().objects)
     hide = LEATHER[school][0]
     leather = leather_material(school, rank, os.path.join(mask_dir, name + ".png"))
     x0, x1, y, z = -W / 2, W / 2, T / 2, H / 2
@@ -291,7 +298,7 @@ def build(name, mask_dir):
     pose = bpy.data.objects.new("pose", None)
     item_stage.collection().objects.link(pose)
     for o in list(item_stage.collection().objects):
-        if o is not pose and o.parent is None:
+        if o is not pose and o.parent is None and o not in before:
             o.parent = pose
     pose.rotation_euler = (0, 0, math.radians(22))  # upright, the spine turned to the camera; seen from above
     return pose
