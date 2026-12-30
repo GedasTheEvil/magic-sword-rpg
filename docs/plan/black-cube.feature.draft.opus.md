@@ -24,6 +24,7 @@ The user, 2026-12-30; lore: [game-lore.md](../game-lore.md#the-devil-worshippers
 * **The black cubes** small ones on stands, as those of Vilkakalnis: they show the places of their other mines. The world is larger than what the party saw.
 * **The great one**: two stages. First on his seat, still recovering, he draws on his last worshippers, who give themselves gladly; stopped or not, then he stands up. When the sword is
   drawn he knows it: the only time a devil is afraid.
+* His mouth is not made for human speech (plan [saturnians](saturnians.feature.draft.opus.md)): what he says is a hum bent into words, and sounds terribly wrong.
 * He speaks once, in the Olden tongue, which he learned from the lost people's side of the war (the agent's). What he says shows his rank: he fears those at home more than the party.
 * **Balance** by `tools/fight_sim.py`: level 24 to 26, won with other weapons than the sword too; the sword with 0, 2 and 5 elements in mind. A lost fight: the usual, back to the last rest.
 * The end: plan [endings](endings.feature.draft.opus.md).

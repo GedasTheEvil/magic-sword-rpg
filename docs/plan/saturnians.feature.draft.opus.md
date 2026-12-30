@@ -16,7 +16,7 @@ their worshippers, who are people.
 * **Looks** (2026-12-30): two hands on the right side, none on the left; horns like the crescent moon, turned so that it is symmetrical; one big foot and one small, both hooved;
   some have wings, not all, the great one for certain.
 * **The face** (the user's own drawing over the agent's sketch, 2026-12-30: `docs/plan/references/saturn-devils.png`, local only, git-ignored): yellow eyes with an upright red
-  slit, slanting black brows, a black moustache and a pointed black beard, the great one's fuller, with ends that stand out at the sides. The mouth is five to seven
+  slit, slanting black brows, a black moustache and a pointed black beard, the great one's fuller; ends of beard and moustache and some loose hair stand out at the sides (no ears). The mouth is five to seven
   upright dark red slits side by side, the longest in the middle, a diamond in all.
 * The great one leads the advance party. He is recovering after the travel and still super powerful. He is plan [black-cube](black-cube.feature.draft.opus.md)'s.
 
@@ -32,7 +32,8 @@ their worshippers, who are people.
 * **Marks**: a column `kind` in monsters.tsv (`devil`, `worshipper`) in place of a `demon` column; Light, Ancient magic and the sword read it (plans
   [magic-light-dark](magic-light-dark.feature.draft.opus.md), [magic-sword](magic-sword.feature.draft.opus.md)). Whichever plan comes first builds it.
 * **Fed by sacrifice**: a devil near an altar where captives still live has a bonus to health and damage; the captives freed or the altar broken, it is gone. The info box shows it.
-* Resistances: poison, mind and dark cold high; fire and light low. Sounds of their own; they do not speak.
+* Resistances: poison, mind and dark cold high; fire and light low. Their voice (the user, 2026-12-30): a hum through the slits, several tones at once, no human speech; the
+  worshippers take it for holy song. Calm, alarmed, striking and dying each a hum of its own.
 * `tools/fight_sim.py` with parties of level 20 to 25, with the sword and without it as a weapon. Tests: `kind`, the bonus on and off. Docs: design.md (Monsters), glossary.md.
 
 ## Open questions (to refine with the user)
