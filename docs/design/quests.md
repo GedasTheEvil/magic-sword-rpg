@@ -108,7 +108,7 @@ in the last chest of [the bandit camp](places.md#the-bandit-camp) (200 gold, 800
 
 ## The ransom
 
-Plan [bandit-lair](../plan/bandit-lair.feature.md) (the user, 2026-12-28; the names and texts the agent's). Bandits hold Jogailė, the daughter of
+Plan [bandit-lair](../plan/solved/bandit-lair.feature.md) (the user, 2026-12-28; the names and texts the agent's). Bandits hold Jogailė, the daughter of
 Medvėgalis' trader Rimtautas, for 6000 gold; he has 4000, in a sealed chest he gives the party (a quest item, not sold, not opened). Two ways, both 4000 experience and +5
 with the Balts, paid once when she is home:
 * **Pay:** the go-between Kiaunė before [the lair](places.md#the-bandit-lair) takes the chest and 2000 gold of the party's own (`ransom_paid`); she follows the party.
@@ -159,7 +159,7 @@ numbers are the agent's). Mantrimas, a dry, proud townsman, stands in the duke's
 * "What was carried out": the four clues of the mine, which he keeps: he says what he makes of each and does not guess who bought. 400 gold, 2500 experience. This one done is "the mine
   is done" for the raid.
 
-* "The engineers", "The dwelling", then a quest for each building ordered, to find its keeper (plan [fort-buildings](../plan/fort-buildings.feature.md)):
+* "The engineers", "The dwelling", then a quest for each building ordered, to find its keeper (plan [fort-buildings](../plan/solved/fort-buildings.feature.md)):
   1000 to 2500 experience, no gold. All of it: [fort.md](fort.md).
 
 A place cleared before it is asked for is paid at once. A follower offers a map's quest only on that map.

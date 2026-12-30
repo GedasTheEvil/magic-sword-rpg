@@ -1,10 +1,10 @@
 # Axe types: nine axes, eight two-handed axes, halberds and poleaxes among them
 
-Status: draft 2026-12-29, size L, needs [sword-types](sword-types.feature.md) first.
+Status: draft 2026-12-29, size L, needs [sword-types](solved/sword-types.feature.md) first.
 
 ## Idea
 
-The user, 2026-12-29: a range of axes as the swords have (plan [sword-types](sword-types.feature.md)), from a crude, rusty axe used for
+The user, 2026-12-29: a range of axes as the swords have (plan [sword-types](solved/sword-types.feature.md)), from a crude, rusty axe used for
 chopping wood upwards. Halberds and poleaxes, two-handed, are axes too. Names and looks: the agent's choice.
 
 ## Decided (the user)
@@ -49,7 +49,7 @@ Two-handed: `two_handed` yes, damage 2d10, recovery 2.4, 2 cells wide, 6 to 9 hi
 
 Can be done in two steps, one-handed first; both belong to this plan.
 
-* **Damage**: the attack bonus on the damage comes with [sword-types](sword-types.feature.md)
+* **Damage**: the attack bonus on the damage comes with [sword-types](solved/sword-types.feature.md)
   (`Attack::damageBonus()`), so that plan goes first.
 * **Rows** in `items/melee.tsv`, each with a description in our own voice. The id `axe` stays (old saves, shops, scenarios): it
   becomes "Bearded axe", attack 4. An axe in an old save gains +4: fine.

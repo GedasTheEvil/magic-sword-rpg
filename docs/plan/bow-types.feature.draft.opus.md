@@ -1,10 +1,10 @@
 # Bow types: six bows, from the practice bow to the Foreign longbow
 
-Status: draft 2026-12-29, size M, needs [sword-types](sword-types.feature.md) first.
+Status: draft 2026-12-29, size M, needs [sword-types](solved/sword-types.feature.md) first.
 
 ## Idea
 
-The user, 2026-12-29: a range of bows as the swords have (plan [sword-types](sword-types.feature.md)), from +0 to +10.
+The user, 2026-12-29: a range of bows as the swords have (plan [sword-types](solved/sword-types.feature.md)), from +0 to +10.
 
 ## Decided (the user)
 
@@ -27,7 +27,7 @@ today, the longbow 1 x 7.
 
 ## Plan
 
-* **Damage**: the attack bonus on the damage comes with [sword-types](sword-types.feature.md)
+* **Damage**: the attack bonus on the damage comes with [sword-types](solved/sword-types.feature.md)
   (`Attack::damageBonus()`, shots included), so that plan goes first.
 * **Rows** in `items/ranged.tsv`, each with a description in our own voice. The ids `bow` and `composite_bow` stay (old saves, shops, scenarios)
   with the numbers above; both gain +4 in an old save: fine.

@@ -124,6 +124,15 @@ TEST_CASE("sword-types: a master's off hand takes any sword but a two-handed one
 		CHECK_FALSE(offHandWeapon(c, *item));
 }
 
+TEST_CASE("sword-types: a two-handed sword takes off the sword and the shield") {
+	const Character c = darius(Rank::Master, "sword", "round_shield");
+	const int hand = static_cast<int>(Slot::MainHand), off = static_cast<int>(Slot::OffHand);
+	for (const ItemRow* item : swords(true)) {
+		CAPTURE(item->id);
+		CHECK(inTheWay(T(), c, *item, hand) == std::vector<int>{hand, off});
+	}
+}
+
 TEST_CASE("sword-types: the training swords are never found; above 700 gold the dearer the rarer") {
 	MonsterRow rich;
 	rich.treasurePercent = 100;

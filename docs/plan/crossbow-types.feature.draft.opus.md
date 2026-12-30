@@ -1,10 +1,10 @@
 # Crossbow types: eight crossbows, from the practice crossbow to the grand arbalest
 
-Status: draft 2026-12-29, size M, needs [sword-types](sword-types.feature.md) first.
+Status: draft 2026-12-29, size M, needs [sword-types](solved/sword-types.feature.md) first.
 
 ## Idea
 
-The user, 2026-12-29: a range of crossbows as the swords have (plan [sword-types](sword-types.feature.md)), from +0 to +14.
+The user, 2026-12-29: a range of crossbows as the swords have (plan [sword-types](solved/sword-types.feature.md)), from +0 to +14.
 
 ## Decided (the user)
 
@@ -29,7 +29,7 @@ today, the last two up to 4 x 5.
 
 ## Plan
 
-* **Damage**: the attack bonus on the damage comes with [sword-types](sword-types.feature.md)
+* **Damage**: the attack bonus on the damage comes with [sword-types](solved/sword-types.feature.md)
   (`Attack::damageBonus()`, shots included), so that plan goes first.
 * **Rows** in `items/ranged.tsv`, each with a description in our own voice. The ids `crossbow` and `steel_crossbow` stay (old saves, shops,
   scenarios) with the numbers above; both gain in an old save (+4, +6): fine.

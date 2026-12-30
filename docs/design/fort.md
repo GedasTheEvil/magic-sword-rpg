@@ -3,7 +3,7 @@
 Part of the [design](../design.md): the party's fort at Vilkakalnis: its buildings and prices, the keepers, prosperity and taxes,
 the steward's page, the storage chest.
 
-Plan [fort-buildings](../plan/fort-buildings.feature.md); the user, 2026-12-26 and 2026-12-28: home base and management in one. The
+Plan [fort-buildings](../plan/solved/fort-buildings.feature.md); the user, 2026-12-26 and 2026-12-28: home base and management in one. The
 words, the people picked and the numbers not marked as the user's are the agent's, open to change. The place and its plots:
 [places.md](places.md#vilkakalnis); the story: [game-lore.md](../game-lore.md#vilkakalnis); how a plot's building stands: [places.md](places.md#plots-and-stages).
 

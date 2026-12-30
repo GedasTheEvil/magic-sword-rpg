@@ -232,7 +232,7 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
 
 Plans, in order: [map-stages](plan/solved/map-stages.feature.md), [nykstukai](plan/solved/nykstukai.feature.md),
 [vilkakalnis-region](plan/solved/vilkakalnis-region.feature.md), [fort-steward](plan/solved/fort-steward.feature.md),
-[vilkakalnis-mine](plan/solved/vilkakalnis-mine.feature.md), [fort-buildings](plan/fort-buildings.feature.md),
+[vilkakalnis-mine](plan/solved/vilkakalnis-mine.feature.md), [fort-buildings](plan/solved/fort-buildings.feature.md),
 [fort-masters](plan/fort-masters.feature.draft.opus.md), [saturn-signs](plan/saturn-signs.feature.draft.opus.md),
 [fort-raid](plan/fort-raid.feature.draft.opus.md), [path-envoys](plan/path-envoys.feature.draft.opus.md),
 [nykstukai-city](plan/nykstukai-city.feature.draft.opus.md).

@@ -43,7 +43,7 @@ leader's den east, and a tight way round from the sleepers to the den.
 
 ## The bandit lair
 
-**The bandit lair** near Medvėgalis (the user, 2026-12-28: a ransomed daughter, for a party of level 9 to 10; plan [bandit-lair](../plan/bandit-lair.feature.md); the place, layout and
+**The bandit lair** near Medvėgalis (the user, 2026-12-28: a ransomed daughter, for a party of level 9 to 10; plan [bandit-lair](../plan/solved/bandit-lair.feature.md); the place, layout and
 numbers the agent's, open to change), the largest of the five: in the southern woods, on a shelf in a knoll's west side, 50 m south of the sorcerer's house, a
 trodden path from the back of his barn. The go-between Kiaunė sits there by a fire, nobody hostile; behind him the plank door
 (`content/maps/dungeons/bandit-lair/`): the mouth, the hall round its fire, the sleepers north with a tight way on to a nook, the pens with stolen cows and the

@@ -1,6 +1,6 @@
 # The duke leaves: Daugirdas rules until he returns
 
-Status: draft 2026-12-30, size M, needs [fort-buildings](fort-buildings.feature.md) first.
+Status: draft 2026-12-30, size M, needs [fort-buildings](solved/fort-buildings.feature.md) first.
 
 ## Idea
 

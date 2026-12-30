@@ -1,10 +1,10 @@
 # Mace types: nine maces, from the crude mace to the bulava
 
-Status: draft 2026-12-29, size M, needs [sword-types](sword-types.feature.md) first.
+Status: draft 2026-12-29, size M, needs [sword-types](solved/sword-types.feature.md) first.
 
 ## Idea
 
-The user, 2026-12-29: a range of maces as the swords have (plan [sword-types](sword-types.feature.md)), from a "rock on a stick" (the crude mace)
+The user, 2026-12-29: a range of maces as the swords have (plan [sword-types](solved/sword-types.feature.md)), from a "rock on a stick" (the crude mace)
 to hammers, flails, morning stars and buzdygans.
 
 ## Decided (the user)
@@ -33,7 +33,7 @@ Damage 1d6, recovery 1.6 (as today), picture 1 x 3 cells, the flail and the hamm
 
 ## Plan
 
-* **Damage**: the attack bonus on the damage comes with [sword-types](sword-types.feature.md)
+* **Damage**: the attack bonus on the damage comes with [sword-types](solved/sword-types.feature.md)
   (`Attack::damageBonus()`), so that plan goes first.
 * **Rows** in `items/melee.tsv`, each with a description in our own voice. The ids `mace` and `club` stay (old saves, shops, scenarios) with the
   numbers above. The mace's dice go from 1d6+1 to 1d6, for the bonus is damage now; the club's from 1d4 to 1d6.
