@@ -416,6 +416,9 @@ the user about. What was decided stands in the sections above.
 * The people once given to the bog: the pagans' dark side, which no one speaks of. Almantas could have to answer for it.
 * The moon in the sky dark red for a night when the link grows strong, as a first sign.
 * Saulius' ledger (plan den-of-thieves) has "one name more than he likes": the strangers' buyer in Kernavė.
+* Themes for talk and texts (the agent's, 2026-12-30): the pagans pay with their own blood, a little and willingly, the worshippers with other people's; Pagans, Order and
+  Slavs fight distant kin, for the lost people's blood is in all of them, and nobody knows it; the safest place to hide the sword became the worst one, a stone, a fort and
+  the devils on top of it; the cave's texts prove that the worshippers' "gods" have lost before.
 * No use yet: vilkolakis (Vilkakalnis is "wolf hill"), kaukai, aitvaras, the fern flower.
 
 ## Reagents
