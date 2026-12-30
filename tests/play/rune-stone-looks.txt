@@ -1,6 +1,6 @@
 # Play-test of plan rune-stone-looks: the rendered rune stones in the pack, a normal and an expert stone of each school
 # that has them, a fire and an air spell book and two rune sticks beside. The master and grandmaster stones have no
-# item yet: tests/out/rune_stones.png (python3 tools/rune_stones.py --sheet) shows all 20.
+# item yet: tests/out/rune_stones.png (python3 tools/rune_stones.py --sheet) shows all 25.
 map pagirys
 at 251.12 290.10
 face 252

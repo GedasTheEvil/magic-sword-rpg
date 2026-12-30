@@ -18,19 +18,20 @@ Today: flat drawings by `rune()` in `tools/textures/spells.py`, `rune_<school>_<
 all seven schools; expert for fire, air, water, earth, body (the same outline, darker, a silver ring). No master or
 grandmaster stone exists.
 
-## Which stones exist (the user, 2026-12-29)
+## Which stones exist (the user, 2026-12-30)
 
-Master and grandmaster stones become items, for the elements only: elemental grandmaster spells come from stones alone, self
-grandmaster spells from books alone. Self schools keep no stones from expert up, Cure Poison aside. So 20 pictures:
+Rune stones: the elements up to grandmaster, the self schools up to master; books: the elements up to master, the self
+schools up to grandmaster. (The first version of this plan, 2026-12-29, had the self schools without stones from expert
+up, Cure Poison aside: a line of 2026-12-15 kept on by mistake, not the user's rule.) So 25 pictures:
 
 | Rank | Schools | Items |
 |---|---|---|
 | normal | all seven | there |
-| expert | fire, air, water, earth, body | there |
-| master | fire, air, water, earth | plan [rune-stones-master](rune-stones-master.feature.draft.sonet.md) |
+| expert | all seven | elements and Cure Poison there; the other self ones plan [rune-stones-self-expert](rune-stones-self-expert.feature.draft.sonet.md) |
+| master | all seven | plan [rune-stones-master](rune-stones-master.feature.draft.sonet.md) |
 | grandmaster | fire, air, water, earth | plan [magic-grandmaster](magic-grandmaster.feature.draft.opus.md) |
 
-All 20 are rendered and shipped here, so the item plans only name them.
+All 25 are rendered and shipped here, so the item plans only name them.
 
 ## Plan
 
@@ -63,7 +64,9 @@ The points below without "the user" are the agent's proposals.
   | air | bird | winds_cross | sky_fork |
   | water | rain_straight | rain_hill | time_waves |
   | earth | land_crossed | grain | tree |
-  | body | snake | - | - |
+  | body | snake | grass | - |
+  | spirit | bird | star | - |
+  | mind | odd_eye | time_knot | - |
 
   The info box's sign line (`signs` in `runes.tsv`) stays the spell's own.
 * **Readable in the grid**: check at the size the inventory draws, not only at 128 pixels. If three signs blur, make them bigger and
@@ -71,7 +74,7 @@ The points below without "the user" are the agent's proposals.
 * **Old marks go**: the silver ring and the rank's notches. The expert stones' descriptions in `runes.tsv` say "in a ring of
   silver": rewrite them to the new look.
 * Remove `rune()` from `spells.py` so `--only items` cannot paint over the renders; keep `rune_stick` and the books.
-* Sheet: `tests/out/rune_stones.png`, the 20 stones by school and rank, at 128 pixels and at the grid's size. Show it to the
+* Sheet: `tests/out/rune_stones.png`, the 25 stones by school and rank, at 128 pixels and at the grid's size. Show it to the
   user before the pictures are final.
 * Docs: design/magic.md (Learning: the looks), modeling.md (the script's row), development.md, where-is-x.
 * Not in it: the master and grandmaster items, rune sticks (plan [rune-stick-looks](rune-stick-looks.feature.draft.opus.md)), the stones in the shop interiors (`rune_stone` in `interior_props.py`).
@@ -81,7 +84,7 @@ The points below without "the user" are the agent's proposals.
 * `tools/rune_stones.py` paints a face mask per stone (red the symbol, green the signs, blue both blurred for the cuts'
   depth), `tools/blender/models/rune_stones.py` builds the rank's stone (a lens on a seeded outline) and sinks the mask
   into its face; `tools/blender/models/item_stage.py` is the shared stage (round area lights, the fill not mirrored, so
-  the polished faces stay dark). 20 pictures, `--sheet` writes `tests/out/rune_stones.png` (at 128 and 72 pixels).
+  the polished faces stay dark). 25 pictures, `--sheet` writes `tests/out/rune_stones.png` (at 128 and 72 pixels).
 * Signs drawn at 1024 from `runes.py`'s strokes, not the 64-pixel PNGs. Expert signs in chalk, master silver,
   grandmaster gold; the grandmaster's amber bead in a gold bezel sits at the stone's top.
 * Left as they were: the normal body, spirit and mind descriptions name the grass snake, a bird and the moon, while their

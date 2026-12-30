@@ -1,7 +1,7 @@
 """The rune stones' inventory pictures (plan rune-stone-looks, design/magic.md Learning), rendered from the stones of
 tools/blender/models/rune_stones.py.
 
-    python3 tools/rune_stones.py [NAME...]           renders them (all 20, or the NAMEs: rune_fire_expert, ...)
+    python3 tools/rune_stones.py [NAME...]           renders them (all 25, or the NAMEs: rune_fire_expert, ...)
     python3 tools/rune_stones.py --sheet [NAME...]   the sheet alone, or after rendering the NAMEs
 
 One look per school and rank: the school's symbol (the spellbook's, tools/textures/spells.py `school_sign`) large in
@@ -40,11 +40,12 @@ SIGNS = {
     "air": ("bird", "winds_cross", "sky_fork"),
     "water": ("rain_straight", "rain_hill", "time_waves"),
     "earth": ("land_crossed", "grain", "tree"),
-    "body": ("snake",),
-    "spirit": (),
-    "mind": (),
+    "body": ("snake", "grass"),
+    "spirit": ("bird", "star"),
+    "mind": ("odd_eye", "time_knot"),
 }
-# The stones there are (design/magic.md): every school normal; the elements and body expert; the elements from master up.
+# The stones there are (the user, 2026-12-30; design/magic.md): the elements up to grandmaster, the self schools up to
+# master (their grandmaster spells come from books only).
 STONES = [(school, rank) for school in SIGNS for rank in RANKS[:len(SIGNS[school]) + 1]]
 # A rank's face, in fractions of the mask (y down): the symbol's middle and size, the signs' middles and size.
 LAYOUTS = {

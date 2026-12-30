@@ -87,7 +87,7 @@ change): learned and cast by an expert of the school and above.
   one less, counted for each character alone. The haste's weakness still comes.
 * Great Dread leaves out beasts, guards and villagers that mean no harm.
 * Left out of MM's list on purpose: the great leap (a dungeon's way must stay the checker's) and recharging wands (none).
-* Rune stones, up to expert: fire, air, earth, water and Cure Poison; each has a rune stick too. Books and scrolls: all. A
+* Rune stones, up to expert: fire, air, earth, water and Cure Poison (built so far; the rule: [Where spells come from](#where-spells-come-from)); each has a rune stick too. Books and scrolls: all. A
   master's book, under gilt bands, is sold by Ambrosius in Ritterburg and, for a party that would rather not go to the Order, by
   the merchant Wendel in Kernavė, one of each a week, whatever the party's path (the agent's choice); no shop has Soften
   Stone's and Clear Mind's while nothing turns to stone or insane. A book costs 40
@@ -100,11 +100,12 @@ change): learned and cast by an expert of the school and above.
 
 The user, 2026-12-15: spells are learned from two sources. The Christian towns sell spell books (letters and a tongue to read
 them). The Baltic magic shops sell **rune stones** (rune lore to read them) for fire, air, water and earth at normal and
-expert rank, for the normal spells of spirit, mind and body (the user, 2026-12-20) and for Cure Poison (an expert spell). Mind,
-spirit and body from expert rank up (Cure Poison aside) come only from the Christian books; the master spells of
-the elements from books and stones, the self schools' from books only. **Grandmaster: the elements from rune stones only, never books;
-the self schools from books only, never stones** (the user, 2026-12-29, instead of books only from master up). Not built yet: the
-master stones (plan [rune-stones-master](../plan/rune-stones-master.feature.draft.sonet.md)) and the grandmaster rank (plan
+expert rank, for the normal spells of spirit, mind and body (the user, 2026-12-20) and for Cure Poison (an expert spell).
+**Rune stones: the elements up to grandmaster, the self schools up to master. Books: the elements up to master, the self
+schools up to grandmaster** (the user, 2026-12-30; this replaces "the self schools from expert up only from books", a line
+of 2026-12-15 kept on by mistake). Not built yet: the self schools' expert stones besides Cure Poison (plan
+[rune-stones-self-expert](../plan/rune-stones-self-expert.feature.draft.sonet.md)), the master stones (plan
+[rune-stones-master](../plan/rune-stones-master.feature.draft.sonet.md)) and the grandmaster rank (plan
 [magic-grandmaster](../plan/magic-grandmaster.feature.draft.opus.md)). Grandmaster ranks and Light / Dark follow the party's path
 ([The path](party.md#the-path)).
 
@@ -119,8 +120,7 @@ rank and every school. A book's or stone's picture never tells its spell (its na
 colour, the rank in the stone and in the signs cut below the symbol, fixed per school (never per spell): normal a rough
 grey river stone, the symbol alone; expert dark slate ground smooth, one sign in chalk; master polished dark stone with
 pale veins, two signs in silver; grandmaster near-black, mirror polished, amber veins and an amber inset in gold, three
-signs in gold. Stones exist for every school at normal, the elements and body at expert, the elements at master and
-grandmaster (20 pictures, `tools/rune_stones.py`). Each school a class starts with brings its first spell's book or stone in the grid. Its reader needs its
+signs in gold. Pictures for every school up to master, the elements at grandmaster too (25, `tools/rune_stones.py`). Each school a class starts with brings its first spell's book or stone in the grid. Its reader needs its
 letters and tongue, or rune lore ([Knowledge](skills.md#knowledge); plan letters-runes).
 
 ## The spellbook
