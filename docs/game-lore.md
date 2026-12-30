@@ -197,8 +197,8 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
   from many places, and what the **nykštukai** make of the metal (black wire: the agent's name for it), who trade with them. The party finds the
   clues of the last visit, without a name for whom they belong to.
 * **The nykštukai** hold the village, the fort and the mine: enemies through the whole arc.
-* **How the strangers did it** (the user, 2026-12-30): raids and manipulation, all in secrecy, for the ore the fort had. In the end they put the blame for the
-  fire on the nykštukai, while playing their friends. The nykštukai have not noticed yet that they are being used.
+* **How the strangers did it** (the user, 2026-12-30): raids and manipulation, all in secrecy, for the ore the fort had. In the end the nykštukai
+  get the blame for taking over the fort, never for the missing people, while the strangers play their friends. The nykštukai have not noticed yet that they are being used.
 * **What is left** (plan vilkakalnis-region; names the agent's): the stream Vilkupis, black beams under moss, birches in the houses. Old people in
   Laumkiemis blame the Order, or lightning; nobody saw it. Of the last scouts: a cold fire a year or two old, a buckle of foreign make, and a scroll in an
   unknown tongue that the nykštukai's headman keeps in his hoard.
@@ -348,8 +348,8 @@ the user about. What was decided stands in the sections above.
   without letters can read them, by the old blood.
 * Why they left texts beside a thing they hid. Pick: hidden from the devils, not from their own: only who has the Olden tongue can read where it lies.
 * The cave's place: Vilkakalnis has a stream and no swamp yet. Pick: under the wet ground by the Vilkupis, found when the workers dig a well or a drain.
-* Who believes that the nykštukai burned Vilkakalnis: in Laumkiemis they blame the Order or lightning. Pick: the false traces lie in the ruins and the
-  nykštukai were invited in after the fire, so whoever comes and looks blames them, the party first of all.
+* The missing people of Vilkakalnis: Laumkiemis' men found no one to bury (Butrimas' talk), and nobody has an answer to it. Pick: the strangers took them
+  away as sacrifices, as they take the travellers now; the party sees the likeness late.
 * Why everyone can wield it once reforged. Pick: the old blood in all the peoples.
 * The dungeon it opens, in the south-east land. Pick: the landing place of an earlier cycle, locked by the lost people; then this cycle's landing was
   somewhere else, as each is in another part of the world. The sword stays optional, so the great one needs another, harder way in.
@@ -363,7 +363,7 @@ the user about. What was decided stands in the sections above.
   belong to no faith.
 * Ritterburg has a prior who heads the monks; the plans fort-temple and third-promotions add an archbishop. Who ranks above whom? Pick: the prior alone.
 * The peace with the nykštukai comes after the party killed their headman and mine-master. Pick: the party brings them the proof that their
-  friends used them and laid the fire on them; that is the peace quest's heart.
+  friends used them and left them with the blame for the fort; that is the peace quest's heart.
 
 **Threads not tied yet**
 
