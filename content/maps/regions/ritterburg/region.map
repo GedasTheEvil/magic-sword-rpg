@@ -1472,3 +1472,8 @@ monster stag 65 478
 monster deer 69 481 count 4 radius 4
 monster fox 475 441
 monster fox 133 167
+
+# Plan saturn-signs: once the basic fort stands, a band of devil worshippers in the forest west of the south road (Ortlieb's
+# mules were found by a ford on it: Kunigunde's talk).
+monster worshipper 220 450 wander 6 id saturn_band from basic_fort
+monster worshipper_archer 226 444 count 2 radius 3 wander 4 id saturn_band_archer from basic_fort

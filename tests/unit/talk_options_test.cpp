@@ -266,14 +266,19 @@ TEST_CASE("building-screen: the words show by themselves for a refusal and for w
 	std::ranges::sort(first);
 	CHECK(
 		first == std::vector<std::string>{
+					 "aldona",
 					 "dailius",
 					 "daugirdas",
 					 "eckart",
 					 "jogaile",
 					 "konrad",
+					 "kunigunde",
+					 "lyubava",
 					 "mantrimas",
 					 "mstislav",
+					 "rimgaile",
 					 "rimtautas",
+					 "ringaile",
 					 "skirmantas",
 					 "vytenis"
 				 }

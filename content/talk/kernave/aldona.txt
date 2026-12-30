@@ -1,5 +1,9 @@
 # Aldona, the innkeeper of Kernavė's Baltic district (plan kernave-shops).
 greeting
+needs turn:basic_fort
+In with you, and shut the door, and bar it. I never barred it in twenty years. Now I do, and so does everybody in the street.
+
+greeting
 In with you, and shut the door after. There is soup, there is rye bread, and there is beer if you can pay for it.
 
 topic guests The guests
@@ -9,6 +13,13 @@ out I hear more tongues at my table in a week than my mother heard in her life.
 topic beds Beds
 The loft is full to the rafters with people who came for the duke's letter. One room
 I keep back, for those who pay ahead.
+
+# Plan saturn-signs: the first sign, from the basic fort on.
+topic missing The missing
+needs turn:basic_fort
+Jomantas, the tanner's boy, took a load of hides to Medvėgalis a month ago. Two days on foot, and he knows the way blindfold. The
+tanner went after him and found the road, and the hides on it, and no boy. The Slavs have it worse: from Belozersk nobody comes
+alone any more, and some do not come at all.
 
 # design.md Party, Skills: a tavern teaches disarm traps.
 learn disarm_traps

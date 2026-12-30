@@ -8,6 +8,7 @@
 #include "hirelings.h"
 #include "quests.h"
 #include "shops.h"
+#include "turns.h"
 #include "../core/utf8.h"
 #include "../world/tsv.h"
 #include "award_row.h"
@@ -50,6 +51,10 @@ const KnowledgeRow* PartyTables::knowledgeRow(std::string_view id) const {
 const QuestRow* PartyTables::quest(std::string_view id) const {
 	const auto it = std::ranges::find(quests, id, &QuestRow::id);
 	return it == quests.end() ? nullptr : &*it;
+}
+
+bool PartyTables::questOrTurn(std::string_view id) const {
+	return quest(id) != nullptr || std::ranges::contains(turns, id, &TurnRow::id);
 }
 
 const FortRow* PartyTables::fortRow(std::string_view building) const {
@@ -806,6 +811,7 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 	load("hirelings.tsv", [&](std::string_view t, MapErrors& e) { tables.hirelings = parseHirelings(t, e); });
 	load("fort.tsv", [&](std::string_view t, MapErrors& e) { tables.fort = parseFort(t, e); }); // plan fort-buildings
 	load("bounties.tsv", [&](std::string_view t, MapErrors& e) { tables.bounties = parseBounties(t, e); });
+	load("turns.tsv", [&](std::string_view t, MapErrors& e) { tables.turns = parseTurns(t, e); }); // plan saturn-signs
 	if (errors.size() != before)
 		return std::nullopt;
 	for (CreationChoice& choice : tables.defaultParty) // the sex is the portrait's
@@ -866,6 +872,9 @@ std::optional<PartyTables> loadPartyTables(const std::string& dir, std::vector<s
 		}
 	}
 	keep(errors, questErrors);
+	MapErrors turnErrors(dir + "/turns.tsv"); // plan saturn-signs
+	checkTurns(tables, turnErrors);
+	keep(errors, turnErrors);
 	MapErrors partyErrors(dir + "/party_default.tsv");
 	for (const CreationChoice& choice : tables.defaultParty)
 		for (const std::string& e : creationErrors(tables, choice))

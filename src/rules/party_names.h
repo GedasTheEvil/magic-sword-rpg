@@ -73,5 +73,6 @@ struct ShopRow; // shop_row.h
 struct FortRow;
 struct HirelingRow;
 struct BountyRow; // bounty_row.h
+struct TurnRow; // turns.h
 
 #endif

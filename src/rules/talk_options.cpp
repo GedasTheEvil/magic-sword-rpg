@@ -578,7 +578,7 @@ void checkTalkNeeds(
 						);
 					continue;
 				}
-				if (item ? tables.item(n.id) != nullptr : partyTables.quest(n.id) != nullptr)
+				if (item ? tables.item(n.id) != nullptr : partyTables.questOrTurn(n.id))
 					continue;
 				errors.push_back(
 					std::format(

@@ -1491,3 +1491,9 @@ monster fox 137 475
 monster fox 215 43
 # Hinds just out of sight of the pack (plan wolves-hunt-deer): wandering brings them together.
 monster deer 453 51 count 3 radius 3 wander 7
+
+# Plan saturn-signs: once the basic fort stands, the salt carter's cart burnt by the east road (Zhiroslav of Belozersk, in the
+# taverns' talk), and a band of devil worshippers in the forest south of it.
+decor cart_burnt 478 281 yaw 75 from basic_fort
+monster worshipper 420 430 count 2 radius 3 wander 6 id saturn_band from basic_fort
+monster worshipper_priest 426 436 wander 3 id saturn_band_priest from basic_fort

@@ -49,7 +49,7 @@ std::optional<Stays> parseStays(std::string_view words) {
 	return s;
 }
 
-// One gate of a `needs` line: `quest:ID`, `quest:ID:done`, `item:ID`; none: not one of them.
+// One gate of a `needs` line: `quest:ID`, `quest:ID:done`, `turn:ID`, `item:ID`; none: not one of them.
 std::optional<TalkNeed> parseNeed(std::string_view word, int line) {
 	const size_t colon = word.find(':');
 	if (colon == std::string_view::npos)
@@ -63,7 +63,9 @@ std::optional<TalkNeed> parseNeed(std::string_view word, int line) {
 			need.kind = TalkNeed::Kind::QuestDone;
 			id.remove_suffix(std::string_view(":done").size());
 		}
-	} else if (kind == "follower") // plan hirelings
+	} else if (kind == "turn") // plan saturn-signs: a story turn reached, as a quest done
+		need.kind = TalkNeed::Kind::QuestDone;
+	else if (kind == "follower") // plan hirelings
 		need.kind = TalkNeed::Kind::Follower;
 	else if (kind == "away") // plan fort-church
 		need.kind = TalkNeed::Kind::Away;
@@ -244,7 +246,10 @@ class Reader {
 	std::vector<TalkNeed> gatesOf(int number, const std::string& keyword, std::string_view gates) {
 		std::vector<TalkNeed> out;
 		if (gates.empty())
-			errors.add(number, "'" + keyword + " GATE...': quest:ID, quest:ID:done, item:ID, follower:ID or away:ID");
+			errors.add(
+				number,
+				"'" + keyword + " GATE...': quest:ID, quest:ID:done, turn:ID, item:ID, follower:ID or away:ID"
+			);
 		while (!gates.empty()) {
 			const size_t space = gates.find_first_of(" \t");
 			const std::string_view word = gates.substr(0, space);
@@ -254,7 +259,8 @@ class Reader {
 			else
 				errors.add(
 					number,
-					keyword + " '" + std::string(word) + "': quest:ID, quest:ID:done, item:ID, follower:ID or away:ID"
+					keyword + " '" + std::string(word) +
+						"': quest:ID, quest:ID:done, turn:ID, item:ID, follower:ID or away:ID"
 				);
 		}
 		return out;

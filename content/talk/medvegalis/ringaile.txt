@@ -1,5 +1,9 @@
 # Ringailė, who keeps Medvėgalis' tavern (plan pagan-shops).
 greeting
+needs turn:basic_fort
+Sit where there is room. And do not walk back through the forest after dark, whatever you are paid for it.
+
+greeting
 Sit where there is room. Barley soup today, smoked eel if the fishers were lucky, and no hurry about either.
 
 topic town Medvėgalis
@@ -9,6 +13,13 @@ on the fire.
 topic chief The chief
 He will not have a church within a day's ride, nor a Christian at his hearth without cause. He drinks our beer and
 says little.
+
+# Plan saturn-signs: the first sign, from the basic fort on.
+topic singing The singing
+needs turn:basic_fort
+The charcoal burners heard it from the bog, three nights running: a hum with no words in it, many throats and not one of them in
+tune. The fourth night one of them went to look. His sons found the fire still burning and his axe by it. The chief sent men; they
+found tracks of boots that no one here makes.
 
 # design.md Party, Skills: a tavern teaches disarm traps.
 learn disarm_traps

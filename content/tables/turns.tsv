@@ -1,0 +1,7 @@
+# Story turns (plan saturn-signs, design/quests.md; src/rules/turns.h): a point of the story that several quests done make,
+# named once here. Reached, it counts as a quest done for good: a map line's `from`/`until`, a talk gate `turn:ID`, a quest's
+# `needs`, an edge's or a coach's `needs` name it as they name a quest. needs: quests.tsv ids or turns above, all done. No
+# message and no scene: the world changes on the party's next arrival.
+turn	needs	text
+basic_fort	fort_dwelling fort_tavern	The basic fort stands: the dwelling and the tavern with its cook. The devil worshippers' weak link to Saturn opens; travellers go missing, their bands show themselves (plan saturn-signs). The duke leaves (plan duke-leaves).
+fort_cube	basic_fort fort_mine_trade fort_guardhouse	The fort has its guard, and the mine's trade is known: the steward finds a black cube on the party's own ground, the worshippers' signs beside it. The raid follows (plan fort-raid).

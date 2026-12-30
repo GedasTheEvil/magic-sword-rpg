@@ -1,5 +1,9 @@
 # Lyubava, the tavern keeper (plan slavic-shops). She speaks only Slavic.
 greeting
+needs turn:basic_fort
+Sit, sit. Eat, at least. Half my benches are empty, and the half that are full talk of nothing but who has not come back.
+
+greeting
 Sit, sit, there is cabbage soup and black bread, and kvass for those who behave. Beds are by the stove.
 
 topic guests The guests
@@ -12,6 +16,18 @@ much.
 topic knives Boatmen's knives
 Boatmen settle things quickly and with short blades. I have taken away enough of those to know every way they are
 held. Low, and never where he is looking.
+
+# Plan saturn-signs: the first sign, from the basic fort on. The missing are met again in plan saturn-mine.
+topic missing Who has not come back
+needs turn:basic_fort
+Zhiroslav took a cart of salt west to Kernavė, as he does every spring. He never came there, and his horse came home alone with
+the harness cut. And Gorislava, the potter's widow, went to her sister in Kernavė with a basket of pots. The sister came here
+asking for her. Nobody leaves this town alone any more. Two of ours, and the boatmen say there are more down the river.
+
+topic singing The singing
+needs turn:basic_fort
+The fishers who were out on the lake the night Gorislava went say they heard singing from the shore. No words, they say, only
+one long sound, many voices, and none of them in tune. They rowed home and did not go out again.
 
 # design.md Party, Skills: a tavern teaches disarm traps.
 learn disarm_traps

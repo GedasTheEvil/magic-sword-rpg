@@ -126,6 +126,12 @@ bandit_archer	Bandit archer	bandit	2	bandit	bandit_archer	2.24		thrower	45	6	11	
 bandit_captain	Bandit captain	bandit	3	bandit	bandit_captain	2.42		thrower	130	18	17	3d6	3.1	480												hostile	reckless	20	1.8	15d10		4														60% 3				hits		0.8							I served one lord. Never again!|Nobody walks here without paying me!	yes
 # The leader of the bandit camp (plan bandit-camp): the bandit's looks, darker (tools/textures/bandit_leader.py); no captain, a family of his own.
 bandit_leader	Bandit leader	bandit_leader	1	bandit	bandit_leader	2.34		thrower	75	10	11	2d6	2.9	220												hostile	reckless	18	1.7	12d10		4														40% 2				hits		0.8							Who let them in?|You came to me? Good, that saves a walk!	yes
+# The devil worshippers (plan saturn-signs; game-lore.md, The devil worshippers): people, not monsters, for a party of level 9 to 12;
+# one model (tools/blender/models/outlaws.py), the tier by its texture. Fanatics: they never flee, their minds are hard to move,
+# they are at their best at night; no words, only their hum. Of no land and no faction: killing them moves no reputation.
+worshipper	Devil worshipper	worshipper	1	worshipper	worshipper	2.16		thrower	85	14	15	2d8+2	3.0	340								50				hostile	reckless	20	1.7	8d10		4														30% 3				hits		0.8			night					
+worshipper_archer	Devil worshipper archer	worshipper	2	worshipper	worshipper_archer	2.16		thrower	70	11	15	1d10	3.2	390								50				hostile	reckless	26	1.7	8d10		4								3d4+2	24					35% 3				hits		0.8			night		10			
+worshipper_priest	Devil worshipper priest	worshipper	3	worshipper	worshipper_priest	2.22		thrower	95	12	13	2d6	2.9	520								50			50	hostile	reckless	22	1.7	12d10		4								3d6+2	16	dark	Dark moon			60% 3				hits		0.8			night		8			
 thief	Thief	thief	1	thief		1.7		thrower	32	8	10	1d6+1	4.2	95												hostile	coward	18	1.6	3d10		4														15% 1				stabs		0.8							They have seen us! Quick!|Strangers! Knives out!	yes
 thief_cutthroat	Cutthroat	thief	2	thief	thief_cutthroat	1.7		thrower	55	11	13	2d4	4.2	190												hostile	wary	18	1.7	7d10		4							poisoned 25%							25% 2				stabs		0.8							One scratch is enough.|Nobody leaves here to tell of it.	yes
 thief_master	Master thief	thief	3	thief	thief_master	1.76		thrower	95	15	16	2d6+1	3.9	420												hostile	wary	20	1.7	12d10		4								2d6	14					60% 3				stabs		0.8						dagger	You should have knocked.|Such fine things you carry!	yes

@@ -52,6 +52,7 @@ struct PartyTables {
 	std::vector<HirelingRow> hirelings; // hirelings.tsv's order (plan hirelings)
 	std::vector<FortRow> fort; // fort.tsv's order (plan fort-buildings)
 	std::vector<BountyRow> bounties; // bounties.tsv's order (plan monthly-bounties)
+	std::vector<TurnRow> turns; // turns.tsv's order (plan saturn-signs)
 
 	// In party_tables.cpp: the rows are whole there.
 	PartyTables();
@@ -69,6 +70,8 @@ struct PartyTables {
 	[[nodiscard]] const AwardRow* award(std::string_view id) const;
 	[[nodiscard]] const KnowledgeRow* knowledgeRow(std::string_view id) const;
 	[[nodiscard]] const QuestRow* quest(std::string_view id) const;
+	// A quest or a story turn (plan saturn-signs): what a `from`, an `until`, a `needs` or a talk's gate may name.
+	[[nodiscard]] bool questOrTurn(std::string_view id) const;
 	[[nodiscard]] const FortRow* fortRow(std::string_view building) const;
 	[[nodiscard]] const HirelingRow* hireling(std::string_view id) const;
 };

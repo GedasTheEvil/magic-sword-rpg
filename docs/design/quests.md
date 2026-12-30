@@ -30,6 +30,23 @@ tile once the quest is given. `needs QUEST...`: the giver shows no tile until al
 needs is an error). `advance N`: that much gold to the purse when the quest is taken, once ("New quest: ... (50 gold in
 advance)").
 
+## Story turns
+
+**Story turns** (plan [saturn-signs](../plan/saturn-signs.feature.md), 2026-12-30; the agent's): a point of the story that several quests done make,
+named once in `content/tables/turns.tsv` (its quests, or turns above it). Reached, it counts as a quest done, for good and saved with the quests: a map line's
+`from`/`until`, a talk gate `turn:ID` (or `quest:ID:done`), a quest's `needs`, an edge's or a coach's `needs` name it as a quest. Never in the log, no
+message, no scene: the world changes on the party's next arrival. It is reached as the last of its quests is rewarded, and as a save loads (an older save
+past it).
+
+* `basic_fort`: the dwelling and the tavern with its cook. The link to Saturn opens: the taverns talk of the missing, a burnt cart lies on Kernavė's east
+  road, a band of devil worshippers stands in each of the five regions, away from Laumkiemis ([game-lore.md](../game-lore.md#vilkakalnis), step 3). The duke
+  leaves then (plan [duke-leaves](../plan/duke-leaves.feature.draft.opus.md)).
+* `fort_cube`: and the guard's captain won, the mine's trade known. The steward finds a black cube on a stone in the fort's yard, the crescent and Saturn
+  painted beside it; the raid follows (plan [fort-raid](../plan/fort-raid.feature.draft.opus.md)).
+* The missing, named in the taverns (to be met again in plan [saturn-mine](../plan/saturn-mine.feature.draft.opus.md)): Zhiroslav, a salt carter of Belozersk
+  (the burnt cart is his), and Gorislava, a potter's widow of Belozersk (Lyubava); Jomantas, a tanner's boy of Kernavė (Aldona); Ortlieb, a wine carter
+  on the south road (Kunigunde). Ringailė tells of the singing with no words by the bog, Rimgailė of a frightened pedlar, Mingailė of the salt carters.
+
 ## The month's bounties
 
 Plan [monthly-bounties](../plan/solved/monthly-bounties.feature.md) (the user's idea; the numbers are the agent's, open to change).

@@ -202,6 +202,23 @@ test map test-outlaws; their lairs are plans of their own, the first [the bandit
 Its **leader** (`bandit_leader`, plan [bandit-camp](../plan/solved/bandit-camp.feature.md)) is no captain, a family of his own: the bandit's model and club, a black fur and beard, 75 hit points, never
 flees, 12d10 gold, 40 % of level 2.
 
+## The devil worshippers
+
+**The devil worshippers** (plan [saturn-signs](../plan/saturn-signs.feature.md), 2026-12-30; the numbers and looks the agent's, open to change; who they
+are: [game-lore.md](../game-lore.md#the-devil-worshippers)): people, not monsters, for a party of level 9 to 12. Fanatics: none of them flees, their
+minds are hard to move (mind 50 %), they are at their best at night. Of no land and no faction: killing them moves no reputation. No words, no talk
+screen, no shout: the first to see the party hums, many tones at once and none in tune, their copy of their gods' voice.
+
+| | Level | Looks | Fights | Gold, item |
+|---|---|---|---|---|
+| devil worshipper | 9 | black hood close round the face, charcoal coat, dark red sash and crescent on the breast, a blade bent as the moon | comes near | 8d10, 30 % of level 3 |
+| worshipper archer | 10 | ash-grey hood and cowl, black jerkin with the red crescent, bow, black quiver | shoots from 24 m, keeps away, an axe when caught | 8d10, 35 % of level 3 |
+| worshipper priest | 11 | tall peaked hood, long black cloak over a blood-red coat, Saturn on the breast, a rod with a black cube in iron claws | casts Dark moon (dark, 3d6+2) from 16 m; dark 50 % | 12d10, 60 % of level 3 |
+
+One model (`outlaws.py`, family `worshipper`), the gear picked by the texture; the priest's spell plays the archer's clip. Their bands stand in the
+five regions from the basic fort on ([quests.md](quests.md#story-turns)), on the test map test-outlaws too. The old gods' school's extra damage to
+them (game-lore.md) is not built yet.
+
 ## People and items
 
 NPCs and villagers are MPFB humans like the party's (`doll_body.py` presets).

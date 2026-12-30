@@ -1,4 +1,5 @@
 #include "save_game.h"
+#include "turns.h"
 #include "inventory.h"
 #include "../world/item_row.h"
 #include "../world/monster_row.h"
@@ -552,7 +553,7 @@ class Reader {
 			int given = 0, met = 0, done = 0;
 			if (!num(2, given) || !num(3, met) || !num(4, done))
 				return bad();
-			if (t_.partyTables.quest(at(1)) == nullptr) {
+			if (!t_.partyTables.questOrTurn(at(1))) {
 				warn(std::format("unknown quest '{}' dropped", at(1)));
 				return true;
 			}
@@ -1035,5 +1036,6 @@ std::unique_ptr<GameState> readSave(
 	if (!reader.members())
 		return nullptr;
 	game->selected = keepSelection(tables.partyTables, game->party, game->selected);
+	reachTurns(tables.partyTables, game->party); // plan saturn-signs: an older save past a turn
 	return game;
 }

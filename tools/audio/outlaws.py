@@ -1,5 +1,6 @@
-"""Synthesize the voices of the bandits and the thieves (plan bandits-thieves): <model>_wake.wav (the first of them that sees
-the party: a bandit's "hey", a thief's whistle), _att and _die, played by src/game/fight.cpp.
+"""Synthesize the voices of the bandits and the thieves (plan bandits-thieves) and of the devil worshippers (plan
+saturn-signs): <model>_wake.wav (the first of them that sees the party: a bandit's "hey", a thief's whistle, the worshippers'
+hum with no words, many throats and none in tune), _att and _die, played by src/game/fight.cpp.
 
     python3 tools/audio/outlaws.py [out_dir]      (default: media/sounds/monsters/people/)
 
@@ -65,10 +66,34 @@ def thief_die():
     return x
 
 
+HUM = [(260, 1.0), (520, 0.25), (2400, 0.05)]  # a shut mouth: "mmm"
+
+
+def worshipper_wake():
+    """Their hum, a copy of their gods' (game-lore.md, The devil worshippers): voices a little out of tune with each other."""
+    voices = [throat(1.6, f, f * 1.01, HUM, 0.1) for f in (108, 115, 161, 169, 227)]
+    return shaped(sum(voices) / 3, 0.25, 1.1, 0.25)
+
+
+def worshipper_att():
+    x = shaped(throat(0.36, 150, 120, [(300, 1.0), (900, 0.5), (2400, 0.15)], 0.3), 0.01, 0.12, 0.07)
+    a.place(x, a.rustle(0.22, 800, 3800, 5), 0.1, 0.035)
+    return x
+
+
+def worshipper_die():
+    """The hum, breaking off."""
+    x = sum(throat(1.2, f, f * 0.55, HUM, 0.4) for f in (120, 168))
+    x = shaped(x / 2, 0.02, 0.35, 0.25)
+    a.place(x, a.thud(0.45, 60, 0.12), 0.8, 0.16)
+    return x
+
+
 def main():
     out_dir = sys.argv[1] if len(sys.argv) > 1 else OUT
     os.makedirs(out_dir, exist_ok=True)
-    for seed, make in enumerate((bandit_wake, bandit_att, bandit_die, thief_wake, thief_att, thief_die), 41):
+    for seed, make in enumerate((bandit_wake, bandit_att, bandit_die, thief_wake, thief_att, thief_die, worshipper_wake,
+                                 worshipper_att, worshipper_die), 41):
         a.rng = np.random.default_rng(seed)
         x = a.finish(make(), -18)
         with wave.open(os.path.join(out_dir, make.__name__ + ".wav"), "wb") as w:

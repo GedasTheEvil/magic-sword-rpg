@@ -1,5 +1,9 @@
 # Kunigunde, the innkeeper of Ritterburg (plan order-shops). She speaks Germanic and the Olden tongue.
 greeting
+needs turn:basic_fort
+Boots on the mat. And if you came by the south road, tell me what you saw on it: I pay in soup for news these days.
+
+greeting
 Boots on the mat, blades where I can see them. There is pea soup, black bread and a bed with most of its straw.
 
 topic guests Her guests
@@ -12,6 +16,13 @@ Upstairs, in a row, aired once a week. I bar the door at the bell, so come in be
 topic locks Locks
 Guests lose keys, and some lock a box out of spite with a needle in it. In thirty years I have opened them all, and
 I still have ten fingers.
+
+# Plan saturn-signs: the first sign, from the basic fort on.
+topic missing The south road
+needs turn:basic_fort
+Ortlieb brings me wine twice a year, from the south, over Kernavė. He was due at Easter. His mules were found by a ford, still
+loaded, and the wine not even touched. A carter who leaves his wine is a dead carter, the garrison says, and they ride the road
+in fours now.
 
 # design.md Party, Skills: a tavern teaches disarm traps.
 learn disarm_traps

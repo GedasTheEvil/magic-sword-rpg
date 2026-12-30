@@ -29,7 +29,8 @@
 //                          rank-trainers; src/rules/rank_trainers.h); master of an elemental or a self school goes on
 //                          with the teacher's path, `trains fire master pagan` (christian or pagan; plan path-choice)
 //   needs GATE...          right under a greeting or a topic line, before its text (plan talk-options): it shows
-//                          only while every gate holds; `quest:ID` (given), `quest:ID:done` (rewarded), `item:ID` (a
+//                          only while every gate holds; `quest:ID` (given), `quest:ID:done` (rewarded), `turn:ID` (a
+//                          story turn reached, plan saturn-signs: src/rules/turns.h), `item:ID` (a
 //                          member carries it), `follower:ID` (person ID follows the party; plan hirelings), `away:ID`
 //                          (they follow it, are hired, or stay where they were left; plan fort-church). Evaluated and
 //                          checked in src/rules/talk_options.h.

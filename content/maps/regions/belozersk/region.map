@@ -1341,3 +1341,9 @@ monster deer 131 66 count 4 radius 4
 monster stag 179 439
 monster deer 183 442 count 2 radius 4
 monster fox 475 475
+
+# Plan saturn-signs: once the basic fort stands, a band of devil worshippers in the forest south of the west road, the way
+# Zhiroslav and Gorislava went (Lyubava's talk).
+monster worshipper 45 400 wander 6 id saturn_band from basic_fort
+monster worshipper_archer 52 392 wander 4 id saturn_band_archer from basic_fort
+monster worshipper_priest 40 408 wander 3 id saturn_band_priest from basic_fort

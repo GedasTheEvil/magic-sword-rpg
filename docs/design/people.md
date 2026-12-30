@@ -13,7 +13,7 @@ nobody inside: the granary) and `npcs.tsv` (id, name, role, the right-click's in
 and a walker's model, texture, height, facing and pace). What a person says: `content/talk/<talk>.txt`, plain lines:
 `greeting`, `line` (a pool, one at random: the nameless villagers share one file) and `topic ID TITLE`, each followed
 by its text; quests and shops add their tiles there. A `needs` line right under a greeting or a topic gates it (plan
-talk-options): `needs quest:ID` (given), `quest:ID:done` (rewarded), `item:ID` (a member carries it), `follower:ID` (the person follows the party); a gated greeting
+talk-options): `needs quest:ID` (given), `quest:ID:done` (rewarded), `turn:ID` (a story turn reached, plan saturn-signs), `item:ID` (a member carries it), `follower:ID` (the person follows the party); a gated greeting
 replaces the plain one while it holds (the first that holds). `admit GATE...` lines (plan kernave-duke) put a person
 behind a door keeper: they show on their building's screen only while every gate of one `admit` line holds (the duke
 Vytenis: `admit item:invitation_letter`, `admit quest:answer_call:done`; his steward Daugirdas, alone on the screen

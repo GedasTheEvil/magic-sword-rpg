@@ -1762,7 +1762,7 @@ TEST_CASE("monster-spells: no shipped spell fells a healthy character of level 9
 			casters++;
 			CHECK(m.shot.count * m.shot.sides + m.shot.bonus < weakest);
 		}
-	CHECK(casters == 7);
+	CHECK(casters == 8); // plan saturn-signs: the worshipper priest
 }
 
 // --- The expert spells with a new effect (plan magic-expert-effects) ---

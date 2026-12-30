@@ -1,4 +1,5 @@
 #include "party_script.h"
+#include "turns.h"
 #include "awards.h"
 #include "character_screen.h"
 #include "fort.h"
@@ -164,6 +165,7 @@ void PartyScript::grantAwards(
 		else
 			grant(tables, party, c.member, c.words[1]);
 	}
+	reachTurns(tables, party); // plan saturn-signs: the quests done make their turns
 }
 
 void PartyScript::giveSkills(const PartyTables& tables, Party& party) const {

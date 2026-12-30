@@ -67,6 +67,7 @@ The village props (plan village-props):
   peonies, marigolds, lilies and rue. Boxes: the bed, 0.6 m high (jumped over, not walked through).
 * cart, cart_hay: a two-wheeled farm cart, ladder sides, its shafts forward (+z) resting on the ground (the cart tips
   forward on its axle); cart_hay loaded with hay. Boxes: the bed and wheels, the shafts low.
+* cart_burnt (plan saturn-signs): the broken cart burnt black, salt in its bed.
 * cart_broken, bell_broken (plan promotion-quests): the cart with a wheel off, down on that side; a cracked bronze church
   bell on its side, 0.8 m across the mouth.
 * coach, coach_bow (plan town-horses): the coaches' covered wagon, 3.4 m long, its level shafts 4.15 m out of its middle
@@ -220,12 +221,12 @@ from trees import colour_ramp, fresh, lumpy, multiply, noise_ramp, normal_z, rev
 COLL = "village_new"
 MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder", "smithy", "tavern", "granary",
           "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
-          "flower_bed_long", "cart", "cart_hay", "cart_broken", "coach", "coach_bow", "bell_broken", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
+          "flower_bed_long", "cart", "cart_hay", "cart_broken", "cart_burnt", "coach", "coach_bow", "bell_broken", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
           "duke_hall", "cave_door", "cellar_door", "timber_frame_house", "izba", "wooden_church", "guild_water", "guild_earth", "guild_body",
           "guild_spirit", "guild_mind", "oak_temple", "guard_tent", "archery_target", "chief_hall", "pirtis", "banya",
           "grove_temple", "training_tent", "practice_post"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
-            "cart": 512, "cart_hay": 512, "cart_broken": 512, "bell_broken": 512, "barrel": 512, "barrel_stack": 512,
+            "cart": 512, "cart_hay": 512, "cart_broken": 512, "cart_burnt": 512, "bell_broken": 512, "barrel": 512, "barrel_stack": 512,
             "cellar_door": 512, "guard_tent": 512, "archery_target": 512, "practice_post": 512,
             "pirtis": 2048, "banya": 2048, "grove_temple": 2048}  # default 1024
 # Thin parts that would get less than a texel across (glazing bars, hinges): their tag's scale in the unwrap.
@@ -316,6 +317,9 @@ COL = {
     "tarred": (0.135, 0.080, 0.045),
     "tarred_dark": (0.05, 0.030, 0.018),
     "tarred_pale": (0.21, 0.135, 0.08),
+    "charred": (0.05, 0.045, 0.04),  # plan saturn-signs: the burnt cart
+    "charred_dark": (0.012, 0.011, 0.01),
+    "charred_pale": (0.14, 0.125, 0.11),
     "smoked": (0.185, 0.135, 0.095),
     "smoked_dark": (0.07, 0.05, 0.035),
     "smoked_pale": (0.30, 0.235, 0.175),
@@ -654,6 +658,7 @@ def materials():
                                                              "wort", "heather", "gold", "paint_violet")})
     # The pirtis (plan pirtis): logs dark from smoke, dried leaves, field stones.
     M.update({"smoked_" + a: wood_material(a, "smoked") for a in "xyz"})
+    M.update({"charred_" + a: wood_material(a, "charred") for a in "xyz"})
     M.update({"smoked_planks_" + a: planks_material(a, "smoked", "smoked_planks") for a in "xy"})
     M["honey_planks_x"] = planks_material("x", "honey", "honey_planks")
     M["wood_dark"] = flat_material("oak_twig", "timber_pale", 0.3)
@@ -1700,10 +1705,16 @@ def build_coach_bow(b, M):
     coach(b, M, True)
 
 
-def build_cart_broken(b, M):
+def build_cart_broken(b, M, salt=False):
     """The cart with its right wheel off: down on that side, one shaft snapped short; the wheel flat on the ground beside
     it, a spoke or two gone (plan promotion-quests: the bell's cart)."""
     cart(b, M, False, broken=True)
+    if salt:  # its load, before it tips with the bed
+        rnd = random.Random(7)
+        for k in range(14):
+            at = V((rnd.uniform(-0.35, 0.35), rnd.uniform(-0.8, 1.0), 0.9 + rnd.uniform(0.0, 0.1)))
+            b.add(ellipsoid(at, (rnd.uniform(0.08, 0.15), rnd.uniform(0.08, 0.15), rnd.uniform(0.05, 0.08)), n=8, rings=4),
+                  M["lime"], "root", "salt")
     low = lambda a: min((Matrix.Rotation(a, 3, "Y") @ (p - V((-0.78, 0, 0)))).z for p in b.verts if p.x > 0)  # noqa: E731
     angle = 0.0
     while low(angle) > 0.0 and angle < 0.9:
@@ -1720,6 +1731,12 @@ def build_cart_broken(b, M):
         t = 2 * math.pi * (i + 0.5) / 10
         d = V((math.cos(t), math.sin(t), 0.1 * math.sin(t)))
         b.add(log(tuple(c + d * 0.08), tuple(c + d * (rim - 0.03)), 0.022, n=5), M["wood_x"], "root", "spoke")
+
+
+def build_cart_burnt(b, M):
+    """Plan saturn-signs: the salt carter's cart, broken and burnt to charcoal by the road, lumps of salt still in its bed."""
+    build_cart_broken(b, dict(M, wood_x=M["charred_x"], wood_y=M["charred_y"], wood_z=M["charred_z"], planks_x=M["charred_x"],
+                              planks_y=M["charred_y"], iron=M["iron"]), salt=True)
 
 
 def build_bell_broken(b, M):
@@ -3645,6 +3662,7 @@ BUILDERS = {
     "cart": build_cart,
     "cart_hay": build_cart_hay,
     "cart_broken": build_cart_broken,
+    "cart_burnt": build_cart_burnt,
     "coach": build_coach,
     "coach_bow": build_coach_bow,
     "bell_broken": build_bell_broken,

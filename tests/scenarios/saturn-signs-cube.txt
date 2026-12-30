@@ -1,0 +1,27 @@
+# Plan saturn-signs: the cube in the fort's yard.
+map vilkakalnis
+at 367 194.5
+face 0
+quest answer_call done
+quest dukes_errand done
+quest steward_roof done
+quest fort_way done
+quest fort_tent done
+quest fort_village done
+quest fort_mine done
+quest fort_mine_trade done
+quest fort_engineers done
+quest fort_dwelling done
+quest fort_tavern done
+quest fort_guardhouse done
+cleared fort_
+cleared village_
+plot dwelling fort_dwelling built
+plot village_west fort_tavern built
+plot fort_south fort_guardhouse built
+keeper burkhard
+time 11:00
+weather clear
+look -25
+wait 2
+shot cube

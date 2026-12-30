@@ -24,7 +24,7 @@ mine, the old base and the cube stand (plans [saturn-mine](saturn-mine.feature.d
   hills, the base in a dry valley, the cube seen from far away as a black edge on the horizon.
 * **The oasis village**: not all of this people serve Saturn. Herders and traders who fear the order, speak their own tongue and a little Olden; an inn, a trader, a healer's
   tent, a well. They tell what they see, never what the order thinks.
-* `faction` none: no reputation there. The desert animals wander by day; the worshippers' bands (plan [saturn-signs](saturn-signs.feature.draft.opus.md)) on the roads.
+* `faction` none: no reputation there. The desert animals wander by day; the worshippers' bands (plan [saturn-signs](saturn-signs.feature.md)) on the roads.
 * New: sand and dry grass surfaces, palms, mud-brick houses, tents, camels as decor or timid animals; a climate without snow or rain (weather by region).
 * For a party of level 20 and above. The animals' rows are to be tuned for it.
 * `bin/mapcheck` clean. Tests: the road shut and open, the region loads, the weather. Docs: design.md (Setting, Places, Monsters), game-lore.md, glossary.md.

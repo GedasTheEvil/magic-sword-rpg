@@ -4,6 +4,11 @@
 admit quest:dukes_errand
 steward
 
+# Plan saturn-signs: the second sign. He found it at dawn, on the party's own ground.
+greeting
+needs turn:fort_cube
+You are back. Good. Come out with me before you take your boots off: there is something in the yard that I did not put there.
+
 greeting
 needs quest:fort_tavern:done quest:fort_dwelling:done
 Good evening. I say good evening because I have been to supper. The books are open, the ink is wet, and nobody has burned anything down.
@@ -87,6 +92,12 @@ topic cube The small black cube
 needs quest:fort_tent:done item:black_cube
 Is it a weight? It has no mark. A toy? Nobody would give it to a child. I have turned it over six times, and I only know that it has six
 sides. Take your hand off my table with it, please.
+
+topic black_cube The cube in the yard
+needs turn:fort_cube
+I found it at first light, on a flat stone in the middle of the yard, where nobody had set a stone. A black cube, the size of a man's head, and
+the same as the small one from the mine, all sides alike. Painted on the stone beside it: a moon, dark red, and a ball with a ring
+round it. The watch saw nobody, and the gate was barred. I have not touched it. I have counted everything else twice.
 
 topic burkhard The engineers
 needs quest:fort_engineers:done

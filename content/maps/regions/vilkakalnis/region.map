@@ -229,6 +229,10 @@ monster fox 70 424
 monster wolf 474 52 count 3 radius 4 wander 8
 monster wolf_grey 470 58 wander 8
 
+# Plan saturn-signs: the second sign, found by the steward once the fort has its guard and the mine's trade is known (turn
+# fort_cube): a black cube on a stone in the middle of the yard, the devil worshippers' signs painted beside it.
+decor cube_stone 366 190 yaw 20 from fort_cube
+
 # ---- the guard, once the captain has his guardhouse (plan fort-buildings): two at the gate, one in the village
 walker fort_guard 389.5 186 yaw 300 from fort_guardhouse
 walker fort_guard 387 191.5 yaw 300 from fort_guardhouse

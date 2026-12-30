@@ -1,5 +1,9 @@
 # Mingailė in the tavern of the fort (plan fort-buildings).
 greeting
+needs turn:basic_fort
+Sit down. You are early: the carters from Belozersk were due yesterday, and they always come before you.
+
+greeting
 Sit down, it is hot. If you do not know what is in it, it is good for you.
 
 topic guests The guests
@@ -12,6 +16,13 @@ my apron full.
 
 topic steward The steward
 He comes to check that everything is in order. Every evening, at supper time.
+
+# Plan saturn-signs: the first sign, from the basic fort on.
+topic carters The carters
+needs turn:basic_fort
+The salt comes from Belozersk, and the salt carters have stopped coming. One came, a week late, with two men walking beside him
+with spears. He said a cart burns by the road east of Kernavė, and nobody has taken the salt off it, because nobody will stop
+there.
 
 # design.md Party, Skills: a tavern teaches disarm traps.
 learn disarm_traps

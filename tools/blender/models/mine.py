@@ -9,6 +9,8 @@ metres, origin on the floor at the middle, the front to -Y (+z in the game's fra
 * draw_bench: a wire-smith's bench, 2.2 m: the iron plate with its row of holes, a rod going in thick and coming out as black
   wire, the drum that pulls it, finished coils against the legs. Its top is 0.62 m high.
 * sky_stone: what is left of the stone that fell: a scorched husk, chiselled hollow from one side, its top cut flat at 0.6 m.
+* cube_stone (plan saturn-signs): a flat stone in the fort's yard, a black cube on it, the devil worshippers' crescent and
+  Saturn painted beside it in blood red.
 * black_wire, black_cube, tally_loads: the quest items as they lie (quest.tsv `lies`). --export also renders their inventory
   pictures (media/textures/inventory/quest/).
 """
@@ -56,6 +58,7 @@ def materials():
         "husk": pg.material("mn_husk", (0.018, 0.018, 0.021), (0.055, 0.053, 0.056), (0.15, 0.14, 0.135), 7.0),
         "fresh": pg.material("mn_fresh", (0.13, 0.135, 0.15), (0.21, 0.215, 0.235), (0.32, 0.325, 0.345), 16.0),
         "cube": pg.material("mn_cube", (0.008, 0.008, 0.009), (0.016, 0.016, 0.018), (0.028, 0.028, 0.031), 30.0),
+        "blood": pg.material("mn_blood", (0.10, 0.008, 0.01), (0.17, 0.02, 0.022), (0.22, 0.04, 0.035), 40.0),
     }
 
 
@@ -239,6 +242,45 @@ def build_black_cube(b, M):
     b.add(block(-h, h, -h, h, 0, CUBE, 0.002), M["cube"], "root", "cube")
 
 
+def flat_band(outer, inner, z):
+    """A strip on the stone's top between two outlines of as many points, `z` its height."""
+    verts = [V((x, y, z)) for x, y in outer] + [V((x, y, z)) for x, y in inner]
+    n = len(outer)
+    faces = [(k, k + 1, n + k + 1, n + k) for k in range(n - 1)]
+    return verts, faces, [[(0.0, 0.0), (1.0, 0.0), (1.0, 1.0), (0.0, 1.0)] for _ in faces]
+
+
+def build_cube_stone(b, M):
+    """Plan saturn-signs: what the steward found in the fort's yard. A flat field stone, on it a black cube the size of a man's
+    head, the same as the small one of the mine; painted on the stone in blood red, their signs: the crescent, horns up, and
+    Saturn in its ring."""
+    top = 0.24
+    b.add(block(-0.75, 0.75, -0.5, 0.5, 0.0, top, 0.07), M["granite"], "root", "stone")
+    b.add(block(-0.125, 0.125, -0.25, 0.0, top, top + 0.25, 0.004), M["cube"], "root", "cube")
+    z, n = top + 0.002, 15
+    span, size, cx, cy = math.radians(125), 0.2, -0.42, 0.18
+    outer, inner = [], []
+    for k in range(n + 1):
+        a = span * (2 * k / n - 1)
+        w = 0.42 * size * math.cos(a / span * math.pi / 2) ** 0.8
+        outer.append((cx + size * math.sin(a), cy + size * math.cos(a)))
+        inner.append((cx + (size - w) * math.sin(a), cy + (size - w) * math.cos(a)))
+    b.add(flat_band(outer, inner, z), M["blood"], "root", "sign")
+    c, r = (0.42, 0.18), 0.07
+    disc = [(c[0] + r * math.cos(2 * math.pi * k / 16), c[1] + r * math.sin(2 * math.pi * k / 16)) for k in range(17)]
+    b.add(flat_band(disc, [c] * 17, z), M["blood"], "root", "sign")
+    tilt = math.radians(20)
+
+    def ring(rx, ry):
+        pts = []
+        for k in range(25):
+            t = 2 * math.pi * k / 24
+            x, y = rx * math.cos(t), ry * math.sin(t)
+            pts.append((c[0] + x * math.cos(tilt) - y * math.sin(tilt), c[1] + x * math.sin(tilt) + y * math.cos(tilt)))
+        return pts
+    b.add(flat_band(ring(0.19, 0.06), ring(0.15, 0.04), z + 0.001), M["blood"], "root", "sign")
+
+
 def build_tally_loads(b, M):
     long, n = 0.52, 14
     b.add(block(-0.030, 0.030, -long / 2, long / 2, 0.0, 0.026, 0.006), M["stick"], "root", "stick")
@@ -253,10 +295,10 @@ def build_tally_loads(b, M):
 
 
 pg.COLL = "mine_new"
-pg.MODELS = ["city_gate", "draw_bench", "sky_stone", "black_wire", "black_cube", "tally_loads"]
+pg.MODELS = ["city_gate", "draw_bench", "sky_stone", "black_wire", "black_cube", "tally_loads", "cube_stone"]
 pg.BUILDERS = {name: globals()["build_" + name] for name in pg.MODELS}
-pg.TEX_SIZE = {"city_gate": 1024, "black_cube": 64, "black_wire": 256, "tally_loads": 256}
-pg.AO = {"city_gate": 0.5, "draw_bench": 0.2, "sky_stone": 0.4, "black_wire": 0.02, "black_cube": 0.02, "tally_loads": 0.01}
+pg.TEX_SIZE = {"city_gate": 1024, "black_cube": 64, "black_wire": 256, "tally_loads": 256, "cube_stone": 512}
+pg.AO = {"city_gate": 0.5, "draw_bench": 0.2, "sky_stone": 0.4, "black_wire": 0.02, "black_cube": 0.02, "tally_loads": 0.01, "cube_stone": 0.1}
 pg.materials = materials
 
 

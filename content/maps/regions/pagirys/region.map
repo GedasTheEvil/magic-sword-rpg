@@ -1760,3 +1760,7 @@ decor stump 367.6 356.4 yaw 40
 decor stump 370.6 357.6 yaw 200
 decor rock_tall 384.6 355 yaw 30
 monster bandit 370.5 361 yaw 90 id camp_watch once
+
+# Plan saturn-signs: once the basic fort stands, a band of devil worshippers in the forest by the road north, away from Laumkiemis.
+monster worshipper 232 60 count 2 radius 3 wander 6 id saturn_band from basic_fort
+monster worshipper_archer 241 67 wander 4 id saturn_band_archer from basic_fort

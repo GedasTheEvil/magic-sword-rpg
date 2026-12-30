@@ -30,3 +30,8 @@ monster bandit_captain 44 48 yaw 180 wander 0
 monster thief 84 48 yaw 180 wander 0
 monster thief_cutthroat 88 48 yaw 180 wander 0
 monster thief_master 92 48 yaw 180 wander 0
+
+# The devil worshippers (plan saturn-signs) in the middle, further north: the moon blade, the bow, the priest with his rod.
+monster worshipper 60 24 yaw 180 wander 0
+monster worshipper_archer 64 21 yaw 180 wander 0
+monster worshipper_priest 68 24 yaw 180 wander 0

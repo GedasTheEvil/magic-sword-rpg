@@ -1,4 +1,5 @@
 #include "quests.h"
+#include "turns.h"
 #include "fort_row.h"
 #include "../core/paths.h"
 #include "awards.h"
@@ -329,6 +330,7 @@ std::string reward(
 ) {
 	QuestProgress& done = party.quests[quest.id];
 	done.done = true;
+	reachTurns(partyTables, party); // plan saturn-signs
 	party.gold += quest.gold - quest.pays;
 	leave(party, quest.goal.npc); // plan bandit-lair: brought home
 	giveAll(partyTables, party, experience);
@@ -560,7 +562,7 @@ void checkQuests(
 			if (tables.monster(m) == nullptr)
 				e.add(q.line, "goal: no monster '" + m + "' in monsters.tsv");
 		for (const std::string& need : q.needs)
-			if (partyTables.quest(need) == nullptr)
+			if (!partyTables.questOrTurn(need))
 				e.add(q.line, "needs: no quest '" + need + "' in quests.tsv");
 		for (const auto& [faction, by] : q.reputation)
 			if (tables.faction(faction) == nullptr)
@@ -599,20 +601,20 @@ void checkEdgeQuests(
 ) {
 	MapErrors e(dir + "/region.map");
 	for (const RegionEdge& edge : region.text.edges)
-		if (!edge.needs.empty() && partyTables.quest(edge.needs) == nullptr)
+		if (!edge.needs.empty() && !partyTables.questOrTurn(edge.needs))
 			e.add(edge.line, "edge: needs: no quest '" + edge.needs + "' in quests.tsv");
 	for (const RegionEdge& edge : region.text.edges) // plan fort-steward
-		if (!edge.until.empty() && partyTables.quest(edge.until) == nullptr)
+		if (!edge.until.empty() && !partyTables.questOrTurn(edge.until))
 			e.add(edge.line, "edge: until: no quest '" + edge.until + "' in quests.tsv");
 	for (const PlacedPlot& p : region.text.plots)
-		if (!p.camp.empty() && partyTables.quest(p.campFrom) == nullptr)
+		if (!p.camp.empty() && !partyTables.questOrTurn(p.campFrom))
 			e.add(p.line, "plot " + p.id + ": from: no quest '" + p.campFrom + "' in quests.tsv");
 	const HeaderValue& hostile = region.text.header.hostile; // plan food-as-days
-	if (!hostile.value.empty() && partyTables.quest(hostile.value) == nullptr)
+	if (!hostile.value.empty() && !partyTables.questOrTurn(hostile.value))
 		e.add(hostile.line, "hostile: until: no quest '" + hostile.value + "' in quests.tsv");
 	for (const auto& [line, gate] : region.text.gates) // plan map-stages
 		for (const std::string& quest : {gate.from, gate.until})
-			if (!quest.empty() && partyTables.quest(quest) == nullptr)
+			if (!quest.empty() && !partyTables.questOrTurn(quest))
 				e.add(line, "from/until: no quest '" + quest + "' in quests.tsv");
 	MapErrors goals("quests.tsv");
 	for (const QuestRow& q : partyTables.quests) { // plan fort-church
@@ -636,7 +638,7 @@ void checkChestQuests(
 ) {
 	MapErrors e(dir + "/indoor.map");
 	for (const PlacedChest& c : map.chests)
-		if (!c.from.empty() && partyTables.quest(c.from) == nullptr)
+		if (!c.from.empty() && !partyTables.questOrTurn(c.from))
 			e.add(c.line, "chest " + c.id + ": from: no quest '" + c.from + "' in quests.tsv");
 	errors.insert(errors.end(), e.all().begin(), e.all().end());
 }
@@ -650,7 +652,7 @@ void checkCoachQuests(
 	MapErrors e(tablesDir + "/buildings.tsv");
 	for (const BuildingRow& b : tables.buildings)
 		for (const CoachRoute& c : b.coaches)
-			if (!c.needs.empty() && partyTables.quest(c.needs) == nullptr)
+			if (!c.needs.empty() && !partyTables.questOrTurn(c.needs))
 				e.add(b.line, "coach: needs: no quest '" + c.needs + "' in quests.tsv");
 	errors.insert(errors.end(), e.all().begin(), e.all().end());
 }

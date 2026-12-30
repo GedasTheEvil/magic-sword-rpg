@@ -1,8 +1,8 @@
-"""The outlaws (plan bandits-thieves): two families of three men without a lord, each family one skinned model. villager.py's
-MPFB body, dressed, baked and posed by nykstukai.py's `build` (its KIND: one mesh with the gear of all three tiers, a
-tier's texture leaves the others' gear clear).
+"""The outlaws (plan bandits-thieves): two families of three men without a lord, and the devil worshippers (plan
+saturn-signs); each family one skinned model. villager.py's MPFB body, dressed, baked and posed by nykstukai.py's `build`
+(its KIND: one mesh with the gear of all three tiers, a tier's texture leaves the others' gear clear).
 
-    CLI:  tools/render.sh -b --python tools/blender/models/outlaws.py -- --export [--family bandit|thief] [--only TIER]
+    CLI:  tools/render.sh -b --python tools/blender/models/outlaws.py -- --export [--family bandit|thief|worshipper] [--only TIER]
               [--samples N] [--size PX]   (--only: one texture; the UVs come out anew, so all three after a change of the mesh)
           OUTLAW=thief NYK=cutthroat tools/render.sh -b --python tools/blender/render_sheet.py --
               tools/blender/models/outlaws.py OUT "walk@180:0,4,8" "att@120:0,5,8,11"   (review; no bake; yaw 180 is the front)
@@ -16,6 +16,12 @@ thief (thief.glb): lean, bent low, quick; the blade held low.
   thief     thief.png: a dun hood, a patched grey tunic, a pouch, a knife.
   cutthroat thief_cutthroat.png: charcoal, a black hood and a cloth over the face, vials on a strap, a long green-wet knife.
   master    thief_master.png: a wide felt hat, a long blue cloak, a strap of knives, more of them in the left hand.
+
+worshipper (worshipper.glb; plan saturn-signs): foreigners from the south and the east, lean, dark; their dark moon on the breast.
+  worshipper worshipper.png: a black hood close round the face, a charcoal coat, a dark red sash and moon, a blade bent as the moon.
+  archer     worshipper_archer.png: an ash-grey hood and cowl, a black jerkin with the moon, a bow, a black quiver, an axe at the belt.
+  priest     worshipper_priest.png: a tall peaked hood, a long black cloak over a blood-red coat, Saturn on the breast, a rod with
+             a black cube in iron claws. His spell is the archer's clip: the left hand thrust out, the right drawn back and let go.
 
 Joints: villager.KEEP_BONES, villager.AXE_BONE (the archer's axe) and CAPE_BONE (a cape, one stiff sheet hung at the neck).
 
@@ -608,6 +614,148 @@ THIEF_MACROS = dict(gender=1.0, age=0.42, muscle=0.55, weight=0.36, targets={
     "cheek/l-cheek-bones-incr": 0.6, "cheek/r-cheek-bones-incr": 0.6})
 
 
+# ---------------------------------------------------------------- the devil worshippers (plan saturn-signs)
+
+
+def on_front(surf, x, z, grow):
+    """The point of the body's front at (x, z), `grow` metres out of it."""
+    hit = surf.bvh.ray_cast(V((x, -1.0, z)), V((0, 1, 0)))
+    co, normal = hit[0], hit[1]
+    return co + normal * grow, normal
+
+
+def crescent(name, surf, x, z, size, grow, mat, n=14):
+    """Their dark moon on the chest: a crescent, its horns up, laid on the body's front."""
+    span = math.radians(125)
+    verts, faces = [], []
+    for k in range(n + 1):
+        a = span * (2 * k / n - 1)
+        width = 0.42 * size * math.cos(a / span * math.pi / 2) ** 0.8
+        for r in (size, size - width):
+            at, normal = on_front(surf, x + r * math.sin(a), z - r * math.cos(a) + size * 0.25, grow)
+            verts += [at, at + normal * 0.004]
+    for k in range(n):
+        i = 4 * k
+        faces += [(i, i + 4, i + 6, i + 2), (i + 1, i + 3, i + 7, i + 5), (i, i + 1, i + 5, i + 4), (i + 2, i + 6, i + 7, i + 3)]
+    ob = ny.mesh_object(name, verts, faces, [mat])
+    for f in ob.data.polygons:
+        f.use_smooth = False
+    return ob
+
+
+def saturn(name, at, r, mat):
+    """The shape of Saturn: a ball in its ring, tilted, `at` its middle."""
+    p = pd.Parts()
+    p.ellipsoid(at, (r, r * 0.8, r), seg=10)
+    ring, n = [], 18
+    tilt = Matrix.Rotation(math.radians(-24), 3, "Y") @ Matrix.Rotation(math.radians(80), 3, "X")
+    verts, faces = [], []
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        for rr in (r * 1.35, r * 2.1):
+            verts.append(V(at) + tilt @ V((rr * math.cos(a), rr * math.sin(a), 0)))
+    for k in range(n):
+        m = (k + 1) % n
+        faces.append((2 * k, 2 * k + 1, 2 * m + 1, 2 * m))
+    ring = ny.mesh_object(name + "_ring", verts, faces, [mat])
+    pd.thicken(ring, 0.004)
+    return [p.obj(name, mat), ring]
+
+
+def moon_blade(steel, grip, brass):
+    """A long blade bent as the crescent, its edge on the outer side."""
+    p = pd.Parts()
+    p.limb((0, 0, -0.08), (0, 0, 0.07), 0.016, 0.015, seg=6, ends=False)
+    q = pd.Parts()
+    q.box((0, 0, 0.075), (0.11, 0.026, 0.02))
+    q.ellipsoid((0, 0, -0.09), (0.026, 0.02, 0.026), seg=8)
+    line = []
+    for k in range(9):
+        t = k / 8
+        bend = 0.16 * math.sin(math.pi * 0.9 * t)
+        w = 0.024 + 0.018 * math.sin(math.pi * t) - 0.04 * pd.smoothstep(0.8, 1.0, t)
+        line.append((0.085 + 0.66 * t, -0.012 - bend, max(0.001, w) - bend))
+    return [p.obj("moon_grip", grip), q.obj("moon_hilt", brass, smooth=False), blade("moon_blade", line, steel)]
+
+
+def cube_rod(wood, cube, iron):
+    """The priest's rod: a black cube on its top in iron claws."""
+    p = pd.Parts()
+    p.limb((0, 0, -0.45), (0, 0, 0.62), 0.017, 0.014, seg=7, ends=False)
+    q = pd.Parts()
+    q.box((0, 0, 0.72), (0.1, 0.1, 0.1))
+    c = pd.Parts()
+    for k in range(4):
+        a = math.pi / 4 + k * math.pi / 2
+        d = V((math.cos(a), math.sin(a), 0))
+        c.limb(V((0, 0, 0.6)) + d * 0.012, V((0, 0, 0.69)) + d * 0.078, 0.007, 0.005, seg=4, ends=False)
+    return [p.obj("rod", wood), q.obj("rod_cube", cube, smooth=False), c.obj("rod_claws", iron, smooth=False)]
+
+
+def worshipper_gear(src, skull, eye, waist, poser):
+    J = pd.J
+    kit, m = Kit(WORSHIPPERS), metals()
+    surf = bd.Surface(src)
+    chest_z = J["neck"].z - 0.17
+    blood = ny.flat("moon_red", ("#5a0d10", "#320608", "#6e1418"), 20.0)
+    black_moon = ny.flat("moon_black", ("#1a1416", "#0a0708", "#2a2224"), 20.0)
+    cube = ny.flat("cube_black", ("#0e0e10", "#050506", "#1c1c20"), 40.0)
+    # The fighter: a black hood close round the face, the dark red moon on his breast.
+    soot = ny.flat("hood_soot", ("#2c2a2e", "#18171a", "#3a383d"), 8.0)
+    kit.give("worshipper", hood("hood", skull, eye, 0.018, soot, 0.03), "head")
+    kit.give("worshipper", mantle("cowl", src, 0.12, 0.04, soot))
+    kit.give("worshipper", crescent("moon", surf, 0.0, chest_z, 0.095, 0.05, blood))
+    # The archer: an ash-grey hood and cowl, the moon in black; a bow, a quiver, an axe at the belt.
+    ash = ny.flat("hood_ash", ("#6a6460", "#47423f", "#7e7874"), 8.0)
+    kit.give("archer", hood("hood_ash", skull, eye, 0.026, ash, 0.06), "head")
+    kit.give("archer", mantle("cowl_ash", src, 0.2, 0.05, ash))
+    kit.give("archer", strap("quiver_strap", src, waist, m.black, 0.024, 0.055)[0])
+    kit.give("archer", quiver(src, m.black, m.dark_wood, ny.flat("feather_black", ("#2a2628", "#141213"), 30.0)), "spine02")
+    kit.give("archer", crescent("moon_archer", surf, 0.06, chest_z + 0.02, 0.06, 0.056, blood))
+    # The priest: a tall peaked hood, a long black cloak, Saturn on his breast, the cube on his rod.
+    cloth = ny.flat("cloak_black", ("#1e1a22", "#0f0d12", "#2c2732"), 6.0)
+    kit.give("priest", hood("hood_tall", skull, eye, 0.03, cloth, 0.16), "head")
+    kit.give("priest", cape("cloak", src, J["l_an"].z + 0.06, 112, 0.22, cloth), CAPE_BONE)
+    kit.give("priest", mantle("cloak_collar", src, 0.16, 0.06, cloth))
+    at, normal = on_front(surf, 0.0, chest_z - 0.02, 0.07)
+    kit.give("priest", saturn("saturn", at, 0.026, blood))
+    kit.give("priest", crescent("moon_hem", surf, 0.0, waist - 0.12, 0.05, 0.075, black_moon))
+    # In the hands.
+    poser.put(swagger())
+    kit.hold(poser, "worshipper", "R", moon_blade(m.steel, m.black, m.iron))
+    kit.hold(poser, "priest", "R", cube_rod(m.dark_wood, cube, m.iron))
+    kit.hold(poser, "archer", "L", bow(m.dark_wood, m.cord))
+    axe = ny.axe(m.dark_wood, m.iron, m.steel)
+    wide, _, cy = girth(src, waist)
+    belt = (Matrix.Translation(V((-wide - 0.075, cy, waist - 0.12))) @ Matrix.Rotation(math.radians(6), 4, "Y")
+            @ Matrix.Rotation(math.radians(90), 4, "Z") @ Matrix.Translation(V((0, 0, -0.32))) @ Matrix.Scale(0.85, 4))
+    rest = poser.rig.data.bones[vg.AXE_BONE].matrix_local
+    wrist = poser.rig.pose.bones["wrist.R"].matrix
+    poser.in_hand = wrist.inverted() @ poser.grip("R") @ Matrix.Scale(0.85, 4) @ belt.inverted() @ rest
+    for o in axe:
+        o.data.transform(belt)
+    kit.give("archer", axe, vg.AXE_BONE)
+    vg.reset(poser.rig)
+    return kit.out, kit.rigid
+
+
+WORSHIPPERS = {
+    "worshipper": dict(texture="worshipper", tunic=("#2e2a30", "#1b191d", "#3d3940"), trousers=("#3a2e28", "#241c18"),
+                       boots=("#2a2220", "#161210"), belt=("#5e1216", "#3a0a0d"), beard="#1a1412", soot=0.05),
+    "archer": dict(texture="worshipper_archer", tunic=("#4a4440", "#312d2a", "#5c5550"), trousers=("#2e2a28", "#1c1a18"),
+                   boots=("#2a2220", "#161210"), belt=("#5e1216", "#3a0a0d"), beard="#1a1412", soot=0.04,
+                   chest=lambda: ny.flat("jerkin_black", ("#2a2426", "#161213", "#383234"), 8.0),
+                   bare=("cortu_short_messy_hair",)),
+    "priest": dict(texture="worshipper_priest", tunic=("#3c0e14", "#24070b", "#4e161c"), trousers=("#221c20", "#141014"),
+                   boots=("#1e1818", "#100c0c"), belt=("#0e0e10", "#050506"), beard="#0f0c0b", soot=0.0,
+                   bare=("cortu_short_messy_hair",)),
+}
+WORSHIPPER_FACE = dict(skin="#b88560", hair="#151110", eye="#3a2a20", hair_style="none", brow=1.25, age=0.45)
+WORSHIPPER_MACROS = dict(gender=1.0, age=0.5, muscle=0.62, weight=0.42, lines=0.5, targets={
+    "nose/nose-scale-vert-incr": 0.5, "nose/nose-point-down": 0.5, "head/head-triangular": 0.3,
+    "cheek/l-cheek-bones-incr": 0.7, "cheek/r-cheek-bones-incr": 0.7})
+
+
 # ---------------------------------------------------------------- build
 
 
@@ -656,6 +804,11 @@ FAMILIES = {
         gear=thief_gear, cards=cards_of(("elvs_scruffy_beard1",), 0.8),
         clips=clips(12, 7, 11), tall=1.74, feet_in=0.8, walk_reach=0.25, run_reach=0.46, lines=0.0,
         poses=dict(walk=thief_walk, run=thief_run, idle=thief_idle, att=thief_att, die=die, att_ranged=fling(prowl))),
+    "worshipper": family(
+        "worshipper", WORSHIPPERS, face=WORSHIPPER_FACE, macros=WORSHIPPER_MACROS, clothes=clothes(0.06),
+        gear=worshipper_gear, cards=cards_of(("elvs_scruffy_beard1", "cortu_short_messy_hair"), 1.2),
+        clips=clips(13, 8, 13), tall=1.78, feet_in=0.8, walk_reach=0.25, run_reach=0.44, lines=0.5,
+        poses=dict(walk=bandit_walk, run=bandit_run, idle=bandit_idle, att=bandit_att, die=die, att_ranged=draw_bow(swagger))),
 }
 
 
@@ -669,7 +822,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--export", action="store_true")
     ap.add_argument("--family", choices=FAMILIES)
-    ap.add_argument("--only", choices=[*BANDITS, *THIEVES])
+    ap.add_argument("--only", choices=[*BANDITS, *THIEVES, *WORSHIPPERS])
     ap.add_argument("--samples", type=int, default=24)
     ap.add_argument("--size", type=int, default=1024)
     args = ap.parse_args(argv)

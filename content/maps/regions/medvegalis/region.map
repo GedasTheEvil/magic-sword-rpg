@@ -1617,3 +1617,8 @@ decor stump 346.92 466.4 yaw 200
 decor rock_tall 364.8 464.6 yaw 30
 decor rock_flat 365.4 476 yaw 80
 walker kiaune 349.6 469.4 yaw 70
+
+# Plan saturn-signs: once the basic fort stands, a band of devil worshippers in the forest south of the bog, where the charcoal
+# burners heard the singing (Ringailė's talk).
+monster worshipper 210 470 count 2 radius 3 wander 6 id saturn_band from basic_fort
+monster worshipper_priest 216 476 wander 3 id saturn_band_priest from basic_fort
