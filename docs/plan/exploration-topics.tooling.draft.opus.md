@@ -1,6 +1,6 @@
 # Exploration by topic: the fort's plots, magic and turn mode out of it, the talk screens wired in one place
 
-Status: draft 2026-12-30, size M, needs nothing first.
+Status: draft 2026-12-30, size M, prio high, needs nothing first.
 
 From the architecture review of 2026-12-30 (the code and the 51 drafts). The architecture holds: `make layers` rules, no include cycle between the
 libraries, no item, quest or monster id wired into the code but a handful of constants. Most drafts are content (rows, maps, models) and need no
