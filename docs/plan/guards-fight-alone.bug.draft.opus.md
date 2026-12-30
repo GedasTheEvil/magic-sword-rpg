@@ -2,7 +2,7 @@
 
 Status: draft 2026-12-30, size S, needs nothing first.
 
-Found by the release run for 0.63.0 (2026-12-30), which it blocks: the version is on `main`, not tagged.
+Found by the release run for 0.63.0 (2026-12-30), whose version is on `main`, not tagged.
 
 ## Repro
 
