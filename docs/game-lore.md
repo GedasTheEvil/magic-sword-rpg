@@ -336,7 +336,8 @@ reach Saturn.
 * **A key first:** it opens [the giant black cube](#the-devil-worshippers) in [the south-east land](#the-south-east-land) for the party, for it was made of a
   devil's key (the user, 2026-12-30); with two elements or more on it.
 * **Everyone's sword:** once it is reforged, every party member who has no skill with swords learns it, whatever their class.
-* **What it is for:** the most powerful sword in the game, best against the main Saturnian bosses. They can be defeated without it.
+* **What it is for:** the most powerful sword in the game, best against the main Saturnian bosses. As a weapon it is optional: the party can
+  fight them with others. As the key it is not: the cube opens to nothing else the party can have (the user, 2026-12-30).
 
 Open: its name. Proposals (the agent, 2026-12-28): the smith is the nykštukai's on the Pagan path, the
 Order's armourer on the Christian one; the magicians are the masters the party knows, and the refused side's help too, at a price; the first regions
@@ -359,11 +360,9 @@ the user about. What was decided stands in the sections above.
 * The missing people of Vilkakalnis: Laumkiemis' men found no one to bury (Butrimas' talk), and nobody has an answer to it. The strangers took them
   away as sacrifices (the user, 2026-12-30), as they take the travellers now. Open: how the party learns it. Pick: a tally at the old base, in groups of five.
 * Why everyone can wield it once reforged. Pick: the old blood in all the peoples.
-* The final quest is in the cube, which only a devil or the sword unlocks, yet the sword is optional (the user, 2026-12-28). Pick: a devil at the old base
-  carries a key; who has no sword takes that one, after a hard fight.
 * The gate in the south-east and the crater under the fort. Pick: the gate is too weak to let anyone through; the full link needs both, the gate and the
   crater's place.
-* The fort at 100 %: does it mean the masters too? Pick: every plot built and none burnt; the masters are not asked for.
+* The fort at 100 %: does it mean the masters too? The main story needs it now, as the sword is the key. Pick: every plot built and none burnt; the masters are not asked for.
 * The enemy has no voice: nobody speaks their tongue. Pick: one defector or envoy of theirs who speaks the Olden tongue.
 
 **Contradictions to settle**

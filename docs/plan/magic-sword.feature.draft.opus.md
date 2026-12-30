@@ -6,7 +6,8 @@ Status: draft 2026-12-28, size L, needs nothing first. On hold: the late game (t
 
 The user, 2026-12-28; lore: [game-lore.md](../game-lore.md#the-magic-sword). Towards the end of the game the party finds a broken magical sword, has
 it restored in stages, and wields it against the Saturnians (the devils of Saturn). It is the most powerful sword in the game, made for their
-main bosses. They can be defeated without it: the sword makes it better, it is never required for them.
+main bosses. As a **weapon** it is optional: they can be defeated with others. As the **key** it is required: nothing else opens the cube for the party (the user,
+2026-12-30), so its quest up to 2 elements is part of the main story.
 
 ## Decided (the user, 2026-12-28)
 
@@ -28,8 +29,8 @@ Its rank and power (the user, 2026-12-29; more lore than a worked-out plan yet):
 * It is of a **special rank of its own**, not a relic (plan [relic-weapons](relic-weapons.feature.draft.opus.md)): none of the relics' rules, chances or prices
   hold for it.
 * Once restored: **+50 attack bonus** (to the damage too, as every weapon's), against +20 to +30 of the relics.
-* **+20 of each element** that an enchanter puts on it: fire, air, water, earth, and poison as the fifth. Each is an optional quest of its own
-  enchanter. **At least 2 for the key, at most 5.** Each is 20 flat damage of its type on every hit.
+* **+20 of each element** that an enchanter puts on it: fire, air, water, earth, and poison as the fifth. Each is a quest of its own
+  enchanter, any 2 of them needed, the rest optional. **At least 2 for the key, at most 5.** Each is 20 flat damage of its type on every hit.
 
 ## Plan
 
@@ -41,7 +42,7 @@ Its rank and power (the user, 2026-12-29; more lore than a worked-out plan yet):
 * The elements: 20 flat damage of the type on every hit, each cut by the monster's resistance to that type alone. The ones done are saved with
   the game, and the info box lists them. The restored sword is wielded without any (+50 alone); each can be added at any time after. With all five that is +50 and 100 a hit: the last bosses' health is set with 0, 2 and 5 in mind.
 * The locked way: a door that asks for the sword with 2 elements or more in the party's packs or hands; else a line says what is missing.
-* Balance the bosses for a party without the sword.
+* Balance the bosses for a party that carries the sword as the key but fights with other weapons.
 * Tests: each stage; the skill for a class without it, and unchanged for one with it; the door without the sword, with 0, 1 and 2 elements; each element's damage and resistance; the bonus against a
   Saturnian and not against others; an old save. Docs: design.md (Quests, Items, Party), game-lore.md, glossary.md.
 
@@ -58,8 +59,6 @@ Its rank and power (the user, 2026-12-29; more lore than a worked-out plan yet):
 
 ## Open questions (to refine with the user)
 
-* The final quest is in the cube, so the sword would no longer be optional, against the rule in Idea. The agent's proposal: a devil at the old base carries a key;
-  who has no sword takes that one, after a hard fight.
 * The proposals above, the sword's name, its dice, whether it is one-handed or two-handed.
 * Not built or drafted yet: the south-east land, the Saturnians and their bosses.
 
