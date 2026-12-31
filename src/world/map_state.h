@@ -88,5 +88,7 @@ void enterExplored(MapState& state, const Region& region);
 void enterExplored(MapState& state, const IndoorMap& map);
 // The explored grid of `map`; null before its first visit.
 [[nodiscard]] const ExploredGrid* exploredGrid(const MapStates& maps, const std::string& map);
+// What was built on the plots of `map` (plan exploration-topics); none when the party has not been there.
+[[nodiscard]] const PlotWorks& plotWorks(const MapStates& maps, const std::string& map);
 
 #endif

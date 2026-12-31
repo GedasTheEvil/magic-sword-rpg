@@ -41,3 +41,9 @@ const ExploredGrid* exploredGrid(const MapStates& maps, const std::string& map) 
 	const auto it = maps.find(map);
 	return it == maps.end() || !it->second.explored ? nullptr : &*it->second.explored;
 }
+
+const PlotWorks& plotWorks(const MapStates& maps, const std::string& map) {
+	static const PlotWorks NONE;
+	const auto it = maps.find(map);
+	return it == maps.end() ? NONE : it->second.plots;
+}

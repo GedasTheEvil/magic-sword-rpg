@@ -8,6 +8,7 @@
 #include "../world/calendar.h"
 #include "../world/game_time.h"
 #include "../world/map_stages.h"
+#include "../world/map_state.h"
 #include "../world/people_row.h"
 #include "../world/plot_row.h"
 #include "../world/tables.h"
@@ -45,11 +46,7 @@ std::string comes(const FortRow& row, const Party& party) {
 	return row.keepers.size() > 1 && party.path == Path::Dark ? row.keepers[1] : row.keepers[0];
 }
 
-const PlotWorks& fortWorks(const MapStates& maps) {
-	static const PlotWorks NONE;
-	const auto it = maps.find(FORT_MAP);
-	return it == maps.end() ? NONE : it->second.plots;
-}
+const PlotWorks& fortWorks(const MapStates& maps) { return plotWorks(maps, FORT_MAP); }
 
 } // namespace
 

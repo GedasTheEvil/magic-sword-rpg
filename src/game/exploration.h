@@ -11,6 +11,7 @@
 #include "chest_view.h"
 #include "storage_view.h"
 #include "fight.h"
+#include "fort_plots.h"
 #include "key_actions.h"
 #include "link_screens.h"
 #include "map_view.h"
@@ -124,15 +125,8 @@ class Exploration {
 	static const std::array<ReachTarget, REACH_TARGETS>& reachTargets();
 	// The use key: the first kind with a thing in reach, else a switch or a mover. False: none in reach.
 	bool use();
-	// Plan fort-steward: the quest whose tent the party can put up where it stands (campToRaise); its use: put up, the
-	// map staged anew, then its giver speaks.
-	[[nodiscard]] const QuestRow* campHere() const;
-	void putUpCamp();
-	// Plan fort-church: the quest whose building craftsmen can raise by the party (siteHere); its use: the work begun,
-	// the map staged anew. The buildings that stand by now: their quests met, their craftsmen home; what to say of it.
-	[[nodiscard]] const QuestRow* buildingSite() const;
-	void beginBuilding();
-	std::vector<std::string> finishBuildings();
+	// A use of the fort's plots (a tent put up, a building begun): said, the map staged anew from the next frame on.
+	void plotsDid(const FortPlots::Done& done);
 	// A follower with a quest for this map speaks up (followerQuest), once nothing chases the party and no screen is
 	// open; so does the one whose tent was just put up.
 	void followersSpeak();
@@ -140,8 +134,6 @@ class Exploration {
 	[[nodiscard]] Scenario::GoTaken useTakes() const;
 	[[nodiscard]] std::optional<BountyPlace> bountyPlace(Rng& rng) const; // plan monthly-bounties
 	void pickPlant(int spot); // plan foraging: into the selected one's grid, or the next one's with room
-	[[nodiscard]] FortDesk fortDesk(); // plan fort-buildings: the plots here, if this is the fort's land
-	void plotChanged(const std::string& plot); // an order, a pulling down: it stands so once the talk is over
 	void openChest(int chest); // plans dungeon-chests, chest-screen: its screen, or why there is none
 	void disarm(int trap); // plan traps-secret-doors
 	std::string spring(int trap); // it goes off, said on the message line
@@ -232,6 +224,7 @@ class Exploration {
 	Parts p_;
 	ActionSounds actions_; // plan action-sounds; before the screens that play it
 	CharacterScreen character_;
+	FortPlots plots_; // plans fort-steward, fort-church, fort-buildings
 	// A spell waiting for its target (plan magic-normal-spells): a monster's click or a portrait's.
 	struct Aim {
 		const SpellRow* spell = nullptr;
@@ -247,7 +240,6 @@ class Exploration {
 	ScreenStack screens_;
 	ScreenContext context_; // this frame's, for the events
 	bool timePassed_ = false; // out of the party's sight, not looked at yet (restage)
-	const QuestRow* raised_ = nullptr; // the tent put up just now: its giver has to speak yet (plan fort-steward)
 	std::optional<Trip> trip_; // a door's or the travel prompt's, taken before the next move (plan map-links)
 	EdgeWatch edgeWatch_;
 	const SacredForest* sacredNear_ = nullptr; // the one the party is in (plan reputation): its name shows on entering

@@ -108,15 +108,16 @@ const std::array<ReachTarget, REACH_TARGETS>& Exploration::reachTargets() {
 		},
 		{
 			.kind = ReachKind::Camp, // plan fort-steward
-			.inReach = [](const Exploration& e) { return e.campHere() != nullptr ? 0 : -1; },
-			.use = [](Exploration& e, int) { e.putUpCamp(); },
+			.inReach = [](const Exploration& e) { return e.plots_.campHere() != nullptr ? 0 : -1; },
+			.use = [](Exploration& e, int) { e.plotsDid(e.plots_.putUpCamp()); },
 			.hint = [](const Exploration&, int) { return std::string(CAMP_HINT); },
 		},
 		{
 			.kind = ReachKind::Site, // plan fort-church
-			.inReach = [](const Exploration& e) { return e.buildingSite() != nullptr ? 0 : -1; },
-			.use = [](Exploration& e, int) { e.beginBuilding(); },
-			.hint = [](const Exploration& e, int) { return siteHint(e.p_.tables, e.p_.game.party, *e.buildingSite()); },
+			.inReach = [](const Exploration& e) { return e.plots_.buildingSite() != nullptr ? 0 : -1; },
+			.use = [](Exploration& e, int) { e.plotsDid(e.plots_.beginBuilding()); },
+			.hint = [](const Exploration& e,
+					   int) { return siteHint(e.p_.tables, e.p_.game.party, *e.plots_.buildingSite()); },
 		},
 		{
 			.kind = ReachKind::Switch, // plan map-movers

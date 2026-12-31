@@ -133,6 +133,7 @@ Exploration::Exploration(const Parts& parts)
 		  [this](int wanted) { select(wanted); },
 		  [this](int member, const ItemRow& scroll) { readScroll(member, scroll); }
 	  ),
+	  plots_(parts.tables, parts.partyTables, parts.game, parts.world),
 	  spellbook_(
 		  parts.tables,
 		  parts.partyTables,
@@ -166,12 +167,13 @@ Exploration::Exploration(const Parts& parts)
 				timePassed_ = true;
 			},
 		.bountyPlace = [this](Rng& rng) { return bountyPlace(rng); },
-		.craftsman =
-			[this](const std::string& building) { // plan map-stages
-				return craftsmanOf(p_.game.maps[mapName(p_.game.mapDir)].plots, building);
+		.craftsman = [this](const std::string& building) { return plots_.craftsman(building); }, // plan map-stages
+		.fortDesk = [this] { return plots_.fortDesk(); }, // plan fort-buildings
+		.plotChanged =
+			[this](const std::string& plot) {
+				timePassed_ = true;
+				plots_.plotChanged(plot);
 			},
-		.fortDesk = [this] { return fortDesk(); }, // plan fort-buildings
-		.plotChanged = [this](const std::string& plot) { plotChanged(plot); },
 		.openStorage = [this] { storage_.open(); },
 	});
 	screens_.add(menu_);
@@ -187,7 +189,7 @@ Exploration::Exploration(const Parts& parts)
 	// As the window has it, not as the loaded game wants it (plan free-look-load-pointer): the first update then sets
 	// it.
 	pointerHeld_ = SDL_GetWindowRelativeMouseMode(p_.window.window);
-	finishBuildings(); // a script's start; a saved game has said it
+	plots_.finishBuildings(); // a script's start; a saved game has said it
 	last_ = now_ = GameClock::now();
 }
 
@@ -322,92 +324,17 @@ Scenario::GoTaken Exploration::useTakes() const {
 	return {};
 }
 
-const QuestRow* Exploration::campHere() const {
-	const Outdoors* out = outdoors();
-	if (out == nullptr)
-		return nullptr;
-	const GameState& g = p_.game;
-	const std::string map = mapName(g.mapDir);
-	static const PlotWorks NONE;
-	const auto state = g.maps.find(map);
-	const PlotWorks& works = state != g.maps.end() ? state->second.plots : NONE;
-	return campToRaise(p_.partyTables, g.party, out->region.text, works, map, g.cam.body.x, g.cam.body.z);
-}
-
-void Exploration::putUpCamp() {
-	const QuestRow* quest = campHere();
-	if (quest == nullptr)
-		return;
-	GameState& g = p_.game;
-	const auto cells = [](const ItemRow& item) { return itemCellsOf(item, MEDIA_DIR); };
-	ui::message(raiseCamp(p_.tables, p_.partyTables, g.party, g.selected, *quest, cells).message);
-	raised_ = quest;
-	timePassed_ = true; // the tent stands from the next frame on
-}
-
-const QuestRow* Exploration::buildingSite() const {
-	const Outdoors* out = outdoors();
-	if (out == nullptr)
-		return nullptr;
-	const GameState& g = p_.game;
-	static const PlotWorks NONE;
-	const auto state = g.maps.find(mapName(g.mapDir));
-	const PlotWorks& works = state != g.maps.end() ? state->second.plots : NONE;
-	const Body& body = g.cam.body;
-	return siteHere(p_.tables, p_.partyTables, g.party, out->region.text, works, body.x, body.z, g.time.day());
-}
-
-void Exploration::beginBuilding() {
-	const QuestRow* quest = buildingSite();
-	if (quest == nullptr)
-		return;
-	GameState& g = p_.game;
-	const Body& body = g.cam.body;
-	const RegionText& text = outdoors()->region.text;
-	PlotWorks& works = g.maps[mapName(g.mapDir)].plots;
-	const SiteWork work = startBuilding(p_.tables, g.party, text, works, *quest, body.x, body.z, g.time.day());
-	ui::message(work.message);
-	timePassed_ = timePassed_ || work.begun; // the scaffold stands from the next frame on
-}
-
-std::vector<std::string> Exploration::finishBuildings() {
-	GameState& g = p_.game;
-	std::vector<std::string> said = buildingsDone(p_.tables, p_.partyTables, g.party, g.maps, g.time.day());
-	for (std::string& fort : settleFort(p_.tables, p_.partyTables, g.party, g.maps, g.time.day()))
-		said.push_back(std::move(fort)); // plan fort-buildings
-	return said;
-}
-
-FortDesk Exploration::fortDesk() {
-	const Outdoors* out = outdoors();
-	GameState& g = p_.game;
-	if (out == nullptr || mapName(g.mapDir) != FORT_MAP)
-		return {};
-	return {&out->region.text, &g.maps[FORT_MAP].plots, g.time.day(), {}};
-}
-
-void Exploration::plotChanged(const std::string& plot) {
-	timePassed_ = true;
-	const Region& region = outdoors()->region;
-	Body& body = p_.game.cam.body;
-	const PlacedPlot* under = plotAt(region.text, body.x, body.z, BodyTuning::RADIUS * 2.f);
-	if (under == nullptr || under->id != plot || !under->aside)
-		return;
-	// The tent the party was in goes beside its plot: out before it, not under the scaffold.
-	constexpr float BEFORE_TENT = 4.f; // metres from the tent's middle
-	PlacedPlot beside = *under;
-	std::tie(beside.x, beside.z) = *under->aside;
-	const PlanPoint at = plotFront(beside, BEFORE_TENT);
-	body.x = at.x;
-	body.z = at.z;
-	body.feet = region.heightAt(at.x, at.z);
+void Exploration::plotsDid(const FortPlots::Done& done) {
+	if (!done.message.empty())
+		ui::message(done.message);
+	timePassed_ = timePassed_ || done.restage;
 }
 
 void Exploration::followersSpeak() {
 	GameState& g = p_.game;
 	if (screens_.top() != nullptr || g.downFor >= 0.f || trip_ || p_.fight.state().hostile() > 0)
 		return;
-	const QuestRow* quest = std::exchange(raised_, nullptr);
+	const QuestRow* quest = plots_.takeRaised();
 	if (quest == nullptr)
 		quest = followerQuest(p_.partyTables, g.party, mapName(g.mapDir));
 	if (quest == nullptr)
@@ -1194,7 +1121,7 @@ bool Exploration::restage() {
 	timePassed_ = false;
 	const StageTime time = stageTimeOf(g.party, g.time);
 	if (!StagesStale(*p_.world, g.maps, time)) {
-		say(finishBuildings()); // one on another map
+		say(plots_.finishBuildings()); // one on another map
 		return true;
 	}
 	bool quit = false;
@@ -1204,7 +1131,7 @@ bool Exploration::restage() {
 	for (const std::string& e : p_.errors)
 		LOG_ERROR("stages", e);
 	p_.errors.clear();
-	say(finishBuildings());
+	say(plots_.finishBuildings());
 	return !quit;
 }
 
@@ -1235,7 +1162,7 @@ bool Exploration::takeTrip(const Trip& trip) {
 		const std::string place = mapTitle(g.mapDir);
 		const std::string hate = hated(g.party, g.faction) ? ". The people here hate the party" : "";
 		std::string message = (way.empty() ? place : place + ": " + way) + hate;
-		for (const std::string& built : finishBuildings()) // plan fort-church
+		for (const std::string& built : plots_.finishBuildings()) // plan fort-church
 			message += ". " + built;
 		ui::message(message);
 		if (g.waking)
