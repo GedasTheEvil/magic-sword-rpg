@@ -27,7 +27,7 @@ Points marked (assumed) are the agent's reading, not the user's word.
 |---|---|---|
 | red | living monsters that `threatens` (`world/monsters.h`): hostile, or on the party just now | normal |
 | light green | the other living monsters (calm animals, those fighting for the party), and all walkers | normal (assumed) |
-| yellow | unlooted corpses | expert, as today |
+| yellow | unlooted corpses | normal (the user; expert today) |
 | blue | items on the ground: lying ones (`ForageSpot::lying`), and plants to forage (assumed) while `canForage(party)` | expert |
 | light blue | armed traps, and chests not `empty` (`ChestState`) | master (traps: grandmaster today) |
 | white | shut secret doors | grandmaster, as today |
@@ -47,9 +47,10 @@ Points marked (assumed) are the agent's reading, not the user's word.
   check shots outdoors by a lake and in a dungeon.
 * Draw order, the last on top: items, corpses, traps and chests, secret doors, friendly, enemies.
 * The choice of the dot (monster, rank: red, green, yellow, none) goes to a GL-free function in `src/rules/` or
-  `src/world/`, with unit tests: hostile, calm, an animal fighting back, one fighting for the party, a corpse at normal
-  and at expert, a looted corpse; an item, a plant without Foraging, a picked one; a trap armed and spent; a chest shut,
-  half emptied, empty, trapped (one dot); each at the rank below its own and at its own.
+  `src/world/`, with unit tests: hostile, calm, an animal fighting back, one fighting for the party, a corpse at normal,
+  a looted corpse; an item, a plant without Foraging, a picked one; a trap armed and spent; a chest shut,
+  half emptied, empty, trapped (one dot); those from expert up
+  each at the rank below its own and at its own.
 * Docs: `design/magic.md` (As built, the minimap line), `design/maps.md` (Far Sight at grandmaster: traps now at master), the comments in `fight.h` and `party_hud.*`. The text in
   `spells.tsv` ("more by rank") stays true.
 * Plan [minimap-zoom](minimap-zoom.feature.draft.opus.md) touches the same dots (how far they show); neither needs the other.
@@ -58,7 +59,7 @@ Points marked (assumed) are the agent's reading, not the user's word.
 
 * Cast Far Sight in Laumkiemis: the villagers in the street and the hens are light green; by the
   granary the giant rats are red, the small ones (`temper` peaceful) green until attacked.
-* Kill a rat (Air magic at expert): its body is a yellow dot until looted.
+* Kill a rat (Air magic at normal is enough): its body is a yellow dot until looted.
 * Expert, with a herbalist: the plants are blue, gone once picked.
 * Master, in a dungeon with traps and chests: both light blue; a chest emptied or a trap disarmed loses its dot.
 * Grandmaster: the secret doors white, as before.
