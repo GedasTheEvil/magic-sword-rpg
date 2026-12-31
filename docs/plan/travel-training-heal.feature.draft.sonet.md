@@ -7,6 +7,8 @@ Status: draft 2026-12-31, size S, needs nothing first.
 The user, 2026-12-31: travelling and training heal the whole party, because they rest during the nights of travel.
 Travelling cures weakness when there is enough food, but no other condition.
 
+The same day: training takes time, at least 24 hours for levels below 15, 2 days from 15 to below 30, 3 days beyond.
+
 ## Today
 
 * `makeJourney` (`src/rules/travel.cpp`): passes the days, takes the food or the fare; short of food everyone who eats
@@ -37,9 +39,19 @@ Points marked (assumed) are the agent's reading, not the user's word.
   days at once, so a poisoned character just healed would drop to 1 health. The road's drain must come before the heal,
   as in a rest: run it up to the arrival first (`drainedTo` moves with it), then heal. Test it through that order.
 * `makeJourney` with 0 days (a door, a waking, Way Home) heals nobody. A refused training heals nobody.
-* Training still passes no time (assumed): the heal comes with each level paid for.
+* Training takes days by the character's level before it, as the price does (assumed): 1 to 14 one day (24 hours), 15 to 29
+  two, 30 and up three (30 itself: assumed). A rule `trainingDays(level)` in `training.*`.
+* Each level of each character takes its own days, one after the other: four characters a level each below 15 are 4 days
+  (assumed). It eats no food (assumed).
+* The time goes the way of the steam bath and the rented room: `TalkAct::minutes` from the Train case in
+  `talk_options.cpp`; the caller passes it on the clock. A refused training passes none.
+* The same trap as on the road: the caller passes the minutes after `trainLevel` has healed, so the drain of those days
+  would undo the heal. Heal after the days and their drain.
+* Whole days end at the same hour, so the hall is still open. Check what else days do while a talk is open: bounties
+  lapse, buffs end, the coach's weekday changes, fort buildings finish, the calendar moves on.
+* The tile and `trainText` say the days: "Train to level 3 for 100, 1 day" (wording assumed; it must fit the tile).
 * Texts: the travel prompt and the arrival line stay as they are; `trainText` adds that the party is rested (assumed).
-* Unit tests (`travel_test.cpp`, `training_test.cpp`, `rest_test.cpp`): each row of the table; dead, stoned, diseased,
+* Unit tests (`travel_test.cpp`, `training_test.cpp`, `rest_test.cpp`): each row of the table; the days at levels 1, 14, 15, 29, 30; dead, stoned, diseased,
   poisoned, afraid, unconscious; 0 days; a refused training. `training_test.cpp` expects a wound to stay
   (`healthMax - 3`): change it to the new rule.
 * Docs: `design/travel.md` (Walking and the coach), `design/party.md` (Levels at a training hall; Conditions, the cures),
@@ -52,3 +64,4 @@ Points marked (assumed) are the agent's reading, not the user's word.
 * The same with too little food: full health, everyone weak.
 * By coach with no food: full health, nobody weak.
 * Train one level at Gedgaudas' tent with the others hurt: the whole party has full health; a weak one stays weak.
+  The date is one day later; a character of level 15 to 29 takes 2 days, from 30 on 3 (Hartwig in Kernavė up to level 20).
