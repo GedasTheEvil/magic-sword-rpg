@@ -100,3 +100,12 @@ Can be done in two steps, one-handed first; both belong to this plan.
   onto Darius's doll takes off the axe and the shield.
 * A new game with a fighter who picks Axe: a rusty wood axe in the pack.
 * The smiths' shelves at Laumkiemis (Tautvydas, before Darius: Space), Kernavė (Kęstas) and Belozersk (Kuzma).
+
+## Play-test feedback
+
+### Round 1 (2026-12-31)
+
+- [x] Axe position on paper doll seems shifted by one cell to the right, and it's floating. This seems true for all axes
+  Fixed: `paper_doll.py`'s `weapon_objects` centred a model on its bounding box, so a head reaching out to one side (an axe's
+  bit) pushed the haft out of the fist. It now keeps the model's own x, the haft's axis. The pictures of the axes, and of the
+  spear (its pennant), the rusty sword, the war hammer and the flail, which had the same fault in smaller measure, rendered again.

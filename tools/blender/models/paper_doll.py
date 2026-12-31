@@ -2723,7 +2723,8 @@ def built_weapon(item, length):
 
 
 def weapon_objects(model, length, item):
-    """The weapon upright, its lowest point at the origin, `length` tall: one joined parent object."""
+    """The weapon upright, its lowest point at the origin, `length` tall: one joined parent object. A model's grip stands on
+    its own Z axis (items.py), wherever its head reaches out to (an axe's bit, a flail's ball): x stays, y is centred."""
     if model:
         ob = import_item(model)
         bpy.context.view_layer.update()
@@ -2731,7 +2732,7 @@ def weapon_objects(model, length, item):
         lo = V((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
         hi = V((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
         k = length / (hi.z - lo.z)
-        ob.data.transform(Matrix.Diagonal(V((k, k, k))).to_4x4() @ Matrix.Translation(-V(((lo.x + hi.x) / 2, (lo.y + hi.y) / 2, lo.z))))
+        ob.data.transform(Matrix.Diagonal(V((k, k, k))).to_4x4() @ Matrix.Translation(-V((0, (lo.y + hi.y) / 2, lo.z))))
         return [ob]
     return built_weapon(item, length)
 
