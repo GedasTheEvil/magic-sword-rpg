@@ -2672,7 +2672,7 @@ def fit_object(ob, size, centre):
 # real so it keeps MM's cells: a sword 1 x 4, the staff 1 x 8; the spear the grid's full 9 rows) and its grip's height above its lowest point (a fraction
 # of that length), where the fist holds it.
 WEAPONS = {
-    "dagger": ("dagger", 0.38, 0.14), "hunting_knife": (None, 0.36, 0.14), "club": ("club", 0.58, 0.14),
+    "dagger": ("dagger", 0.38, 0.14), "hunting_knife": ("hunting_knife", 0.36, 0.15), "club": ("club", 0.58, 0.14),
     "mace": ("iron_mace", 0.58, 0.14), "spear": ("spear", 1.8, 0.45), "leitis_spear": ("leitis_spear", 1.8, 0.45), "sword": ("sword", 0.78, 0.09),
     "axe": (None, 0.48, 0.18), "staff": (None, 1.5, 0.6),
     # The swords (plan sword-types); a two-handed one held close under its guard.
@@ -2687,6 +2687,9 @@ WEAPONS = {
     "crude_mace": ("mace", 0.58, 0.14), "war_hammer": ("war_hammer", 0.58, 0.14), "flail": ("flail", 0.58, 0.16),
     "morning_star": ("morning_star", 0.58, 0.14), "buzdygan": ("buzdygan", 0.58, 0.14), "knights_mace": ("knights_mace", 0.58, 0.13),
     "bulava": ("bulava", 0.58, 0.14),
+    # The daggers (plan dagger-types).
+    "kitchen_knife": ("kitchen_knife", 0.34, 0.16), "long_knife": ("long_knife", 0.52, 0.14), "misericord": ("misericord", 0.38, 0.17),
+    "rondel_dagger": ("rondel_dagger", 0.38, 0.15), "damask_dagger": ("damask_dagger", 0.38, 0.15),
 }
 # A ranged weapon slung upright on the back: its model, its length and its centre (in the unturned stance).
 RANGED = {
@@ -2698,7 +2701,6 @@ RANGED = {
 def built_weapon(item, length):
     wood = material("haft", srgb(110, 72, 38), rough=0.6, stripes=("Z", 30.0, 0.35), bump=0.2)
     iron = steel("blade_steel", (0.62, 0.63, 0.66, 1), 0.25)
-    grip = leather_dark()
     objs = []
     if item == "staff":
         p = Parts()
@@ -2727,22 +2729,6 @@ def built_weapon(item, length):
             bm.faces.new((front[i], front[j], back[j], back[i]))
         p.box((0.0, 0, top), (0.05, 0.04, 0.1))
         objs.append(p.obj(item + "_head", iron, smooth=False))
-    else:  # hunting knife
-        p = Parts()
-        p.limb((0, 0, 0.0), (0, 0, 0.11), 0.014, 0.016, seg=12)
-        objs.append(p.obj(item, grip))
-        p = Parts()
-        bm = p.bm
-        prof = [(-0.016, 0.12), (0.016, 0.12), (0.014, 0.3), (-0.004, length), (-0.016, 0.22)]
-        front = [bm.verts.new((x, -0.003, z)) for x, z in prof]
-        back = [bm.verts.new((x, 0.003, z)) for x, z in prof]
-        bm.faces.new(front[::-1])
-        bm.faces.new(back)
-        for i in range(len(prof)):
-            j = (i + 1) % len(prof)
-            bm.faces.new((front[i], front[j], back[j], back[i]))
-        p.box((0, 0, 0.115), (0.07, 0.02, 0.014))
-        objs.append(p.obj(item + "_blade", iron, smooth=False))
     return objs
 
 

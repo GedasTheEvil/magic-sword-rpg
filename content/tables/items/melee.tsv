@@ -10,8 +10,13 @@
 # treasure (plan monster-loot): the treasure level a corpse carries it at, 0 never (the duke's gift is not found on a
 # drowned man); empty: by its value (src/rules/loot.h).
 id	name	picture	model	texture	value	treasure	skill	rank	damage	attack	recovery	two_handed	doll_offset	type	description
-dagger	Dagger		dagger		25		dagger		1d4	1	1.2		172 201		Two edges and a point, short enough to hide in a boot. Quick in the hand when a sword is still in its scabbard.
-hunting_knife	Hunting knife				15		dagger		1d3	2	1.1		172 206		One edge, a horn grip and a groove for the blood. It has skinned more hares than it has fought men, but it never misses its place.
+kitchen_knife	Kitchen knife		kitchen_knife		3	0	dagger		1d4		1.2		173 208		A thin blade the whetstone has worn hollow, in a wooden handle split and bound again. It cut the bread at home for years before anyone asked it to fight.
+hunting_knife	Hunting knife		hunting_knife		15		dagger		1d4	2	1.2		172 205		One edge, a horn grip and a groove for the blood. It has skinned more hares than it has fought men, but it never misses its place.
+dagger	Dagger		dagger		40		dagger		1d4	4	1.2		172 201		Two edges and a point, short enough to hide in a boot. Quick in the hand when a sword is still in its scabbard.
+long_knife	Long knife		long_knife		130		dagger		1d4	6	1.2		173 153		One straight edge as long as a forearm and a clipped point, on a bone grip cut with rings. Too long for the table and too short for a sword, so the raftsmen carry it for both.
+misericord	Misericord		misericord		280		dagger		1d4	8	1.2		173 205		A slim spike of three edges behind a disc of a guard, made to go where the plates meet. Its name is the mercy it gives a knight lying in the mud.
+rondel_dagger	Rondel dagger		rondel_dagger		520		dagger		1d4	10	1.2		173 203		A round plate above the hand and one below it, and a stiff bright blade between. Held point down, it comes over the top of a shield like a hammer.
+damask_dagger	Damask dagger		damask_dagger		1100		dagger		1d4	12	1.2		173 203		Waves run through the steel like water over sand, and a garnet sits in the silver hilt. A gift from the far south that went from hand to hand, never by sale.
 crude_mace	Crude mace		mace		4	0	mace		1d6		1.6		173 146		A river stone bound to a stick with wet straps that shrank as they dried. Every herd boy has made one, and every wolf near the village has met it.
 club	Club		club		15		mace		1d6	2	1.6		172 146		A young oak pulled up with its root, the root left on. The first weapon of all, and it needs no smith.
 mace	Iron mace		iron_mace		50		mace		1d6	4	1.6		173 146		A plain round head of iron on an ash shaft. It asks nothing of an edge, and a mail shirt is little help against it.

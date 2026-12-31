@@ -1,6 +1,6 @@
 # Dagger types: seven daggers, from the kitchen knife to the damask dagger
 
-Status: draft 2026-12-29, size M, needs [sword-types](solved/sword-types.feature.md) first.
+Status: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs [sword-types](solved/sword-types.feature.md) first.
 
 ## Idea
 
@@ -48,9 +48,23 @@ the long knife 1 x 3.
   `dagger` and `hunting_knife` load. Tests that count on today's numbers change with them.
 * **Docs**: design/items.md (the range), glossary (misericord, rondel dagger).
 
+## Implemented (the agent's choices)
+
+* **Rows, shops, dice** as in the table: all 1d4, recovery 1.2. Kęstas and Kuzma sell two long knives, Wendel two misericords and one
+  rondel dagger. The dagger's value 25 becomes 40 (treasure level 2); price tests on it (shops_test, talk_options_test) follow.
+* **Models**: `tools/blender/models/daggers.py` (six builders, taken in by items.py as maces.py is); the hunting knife's old branch in
+  `paper_doll.py`'s `built_weapon` is gone. The knives are one-edged (`one_edged`: the spine straight, the long knife's clipped);
+  the misericord a three-sided spike; the rondel's plates leant to the camera so they show round. All pictures 1 x 2, the long knife 1 x 3.
+* **Balance** left as planned (`tools/weapon_range.py dagger`): kitchen knife 2.5 a blow, 2.1 a second; dagger 6.5, 5.4; damask 14.5,
+  12.1, a pair 24.2. `tools/fight_sim.py bandit-lair`, the level 9 party of the old bandit-lair play script with Darius on Dagger expert 6,
+  24 tries: kitchen knife and shield 23 won, a pair of kitchen knives, dagger, misericord, damask dagger and a damask pair 24; the
+  captain's fight 11 s with the kitchen knife, 5 s with the damask pair.
+* **Tests**: `tests/unit/dagger_types_test.cpp` (the ladder, the start item, the old ids, an expert's off hand, shops and finds);
+  scenario `dagger-types`: the pack and a damask dagger in the off hand.
+
 ## Play-test
 
-* `tests/play/dagger-types.txt`: an expert of Dagger with a chest of all seven. Each picture in the grid, on the doll and in its info box; a
+* `bin/game --play tests/play/dagger-types.txt`: Darius, an expert of Dagger, the dagger in hand and the other six in his pack. Each picture in the grid, on the doll and in its info box; a
   second one goes to the off hand.
 * A new game with a fighter who picks Dagger: a kitchen knife in the pack.
 * The shelves of Tautvydas, Wendel and Kuzma.

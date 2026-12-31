@@ -531,12 +531,12 @@ TEST_CASE("languages: the deal's terms: the keeper's tongue and the reputation w
 	REQUIRE(dagger != nullptr);
 	const auto asks = [&] { return buyPrice(*dagger, dealTerms(smith, p, 0)); };
 	CHECK(dealTerms(smith, p, 0).tongue == Tongue::Shared);
-	CHECK(asks() == 25);
+	CHECK(asks() == 40);
 	for (Character& c : p.members)
 		std::erase(c.awards, "baltic");
 	CHECK(dealTerms(smith, p, 0).tongue == Tongue::Foreign);
-	CHECK(asks() == 32);
+	CHECK(asks() == 52);
 	p.standing["baltic"].points = -25;
 	CHECK(dealTerms(smith, p, 0).reputation == -25);
-	CHECK(asks() > 32);
+	CHECK(asks() > 52);
 }

@@ -36,7 +36,7 @@ MonsterRow carrier(int percent, int level) {
 } // namespace
 
 TEST_CASE("monster-loot: an item's treasure level: by its value, its own column, never for a key or a rune stone") {
-	CHECK(treasureLevel(*T().item("dagger")) == 1);
+	CHECK(treasureLevel(*T().item("hunting_knife")) == 1);
 	CHECK(treasureLevel(*T().item("axe")) == 2);
 	CHECK(treasureLevel(*T().item("sword")) == 3);
 	CHECK(treasureLevel(*T().item("plate_armour")) == 4);

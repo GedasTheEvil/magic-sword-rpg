@@ -61,6 +61,11 @@ mace (a stone on a stick, the Mace skill's start), club, iron mace, war hammer, 
 hetman's bulava. Smiths sell up to the iron mace, Kęstas, Kuzma and Wendel the war hammer, Wendel the flail, Kęstas and Wendel
 the morning star, Kuzma the buzdygan; the knight's mace and the bulava are found only. A flail or a hammer has no rule of its
 own: the Mace skill brings the armour piercing and the stun. Their pictures are 1 x 3, the hammer and the flail 2 x 3.
+**Daggers** (the user, 2026-12-29; plan dagger-types): seven, +0 to +12 in steps of 2 (1d4, recovery 1.2): the kitchen knife
+(the Dagger skill's start), hunting knife, dagger, long knife, misericord, rondel dagger and damask dagger. The traders and smiths
+sell the hunting knife and the dagger, Kęstas and Kuzma the long knife, Wendel the misericord and the rondel dagger; the damask
+dagger is found only. Two in the hands of an expert do as much a second as two duke's swords of a master. Their pictures are
+1 x 2, the long knife 1 x 3.
 **Finds**: a treasure level is a band of values, the top one open: above 700 gold an item's chance falls as its value rises
 (3500 gold: a fifth of a 700 gold one's), for every kind. The training weapons are never found.
 A range's numbers side by side: `tools/weapon_range.py sword`.

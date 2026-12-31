@@ -161,14 +161,14 @@ TEST_CASE("the shelf: the wares left in the stock's order, none overlapping, a s
 TEST_CASE("buying: the gold, the selected one's grid, the stock; refused without gold, room or stock") {
 	Party p = party(60);
 	CHECK(buy(partyTables(), smith(), p, 1, row("dagger"), {1, 3}, priceTerms(p.members[1])).done);
-	CHECK(p.gold == 35);
+	CHECK(p.gold == 20);
 	CHECK(p.members[1].inventory.items().size() == 1);
 	CHECK(stockLeft(p, smith(), "dagger") == 3);
 
 	const Trade poor = buy(partyTables(), smith(), p, 1, row("sword"), {1, 3}, priceTerms(p.members[1]));
 	CHECK_FALSE(poor.done);
 	CHECK(poor.message == "Not enough gold: the Bronze sword costs 100");
-	CHECK(p.gold == 35);
+	CHECK(p.gold == 20);
 
 	p.gold = 1000;
 	CHECK(buy(partyTables(), smith(), p, 1, row("sword"), {1, 3}, priceTerms(p.members[1])).done);
