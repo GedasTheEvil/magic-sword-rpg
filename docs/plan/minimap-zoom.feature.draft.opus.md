@@ -25,15 +25,17 @@ Points marked (assumed) are the agent's reading, not the user's word.
 * `MINIMAP_METRES` and `MINIMAP_CELLS` (`party_hud.cpp`) become the step's: more cells on the wider steps so roads stay
   visible (say 64 and 96), a new sample on a change of step (`MinimapView::fresh`).
 * No free scouting (assumed): past the 48 m square, cells the party has not seen (`ExploredGrid::seenAt`) stay blank, and
-  their decor dots. Far Sight's dots have no radius of their own today, the minimap's edge cuts them: keep them to the
-  48 m square, or zooming out makes the spell stronger.
+  their decor dots.
+* Far Sight's dots follow the full zoom (the user, 2026-12-31: the spell is useless today, it does not show far): monsters,
+  corpses, traps and secret doors show across the whole shown square at every step, on blank unseen land too. The dots
+  have no radius in code today, only the minimap's edge cuts them: add none.
 * The step rules GL-free (`world/minimap.*` or `rules/`), with unit tests: steps and their ends, the gate, the blank unseen
-  cells, the dots' limit. Layout test: no overlap at each aspect ratio and UI scale.
+  cells, a dot far off shown at the wide step. Layout test: no overlap at each aspect ratio and UI scale.
 * The glass's picture: a new icon in `tools/blender/models/ui_icons.py`, rendered by `tools/ui_icons.py`.
-* Docs: ui.md (party bar), the Where is X row of the party bar, glossary if a term is new.
+* Docs: `design/maps.md` ("in its radius": now the shown square), ui.md (party bar), the Where is X row of the party bar, glossary if a term is new.
 
 ## Play-test
 
 * A party with cartography: [-] (click and key) shows more land, [+] brings it back; land not yet seen is blank.
 * A party without it: the buttons are disabled, the right button on them says why.
-* With Far Sight on, zoomed out: no monster dots beyond what the closest step shows.
+* With Far Sight on, zoomed out: the dots of monsters far off show, on land not yet seen too.
