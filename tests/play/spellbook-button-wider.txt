@@ -1,0 +1,7 @@
+# Play-test of plan spellbook-button-wider: a hired helper beside the party, the wider spellbook button in the bar.
+map medvegalis
+at 391 216
+face 5
+time 10:00
+weather clear
+hire mingaile

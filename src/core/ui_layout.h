@@ -123,10 +123,11 @@ class InfoHold {
 
 // ---- the party bar (plan party-ui) ----
 // The HUD over the 3D view, on the square canvas (hudCanvasW x hudCanvasH, beginSquareCanvas) whose width follows the
-// window: one framed bar across the bottom; in it, kept together and centred, the four portraits (each with its health
-// and mana bars and its condition icon), the spellbook button, the compass over the minimap, then the clock (plan
-// time-of-day: its dial over the time, the food and gold counts above, plan hud-food-gold). A window too narrow for
-// them shrinks the bar as a whole. The message line sits above the bar.
+// window: one framed bar across the bottom; in it, kept together and centred (moved right where the hired help needs
+// the room, plan spellbook-button-wider), the four portraits (each with its health and mana bars and its condition
+// icon), the spellbook button, the compass over the minimap, then the clock (plan time-of-day: its dial over the time,
+// the food and gold counts above, plan hud-food-gold). A window too narrow for them shrinks the bar as a whole. The
+// message line sits above the bar.
 constexpr float PARTY_BAR_H = 21.f; // at scale 1
 constexpr float PARTY_BAR_BAND = 2.f; // the ornament band along its top edge
 constexpr int PARTY_SLOTS = 4;

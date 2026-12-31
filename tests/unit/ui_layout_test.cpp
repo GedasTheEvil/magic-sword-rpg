@@ -206,10 +206,16 @@ TEST_CASE("the party bar: every part on the canvas, none over another, the portr
 		CHECK(l.food.within(l.bar));
 		CHECK(l.gold.within(l.bar));
 		CHECK(l.dial.h > 0.f);
-		// The group stays together, centred: the portraits keep their size on a wide window.
-		CHECK(l.slots[0].slot.x - l.bar.x == doctest::Approx(l.bar.x + l.bar.w - (l.dial.x + l.dial.w)));
+		// The group stays together, centred, or moved right just enough for the hired help (plan
+		// spellbook-button-wider): the portraits keep their size on a wide window.
+		const float left = l.slots[0].slot.x - l.bar.x, right = l.bar.x + l.bar.w - (l.dial.x + l.dial.w);
+		if (left != doctest::Approx(right)) {
+			CHECK(left > right);
+			CHECK_FALSE(l.hiredAbove);
+			CHECK(l.hired[1].x == doctest::Approx(l.hired[0].w * 0.15f)); // the outer column at the bar's edge
+		}
 		if (win.w * 3 >= win.h * 4)
-			CHECK(l.scale == 1.f);
+			CHECK(l.scale > 0.99f); // 4:3: the group is a hair wider than the canvas
 		for (int i = 0; i < ui::PARTY_SLOTS; i++) {
 			const Rect& r = l.slots[i].slot;
 			CHECK(ui::portraitAt(l, r.cx(), r.cy()) == i);
@@ -392,4 +398,12 @@ TEST_CASE("the hired help's portraits: in the canvas, off the bar's other parts,
 	});
 	CHECK_FALSE(ui::partyBar(ui::hudCanvasW(1280, 720)).hiredAbove);
 	CHECK(ui::partyBar(ui::hudCanvasW(1024, 768)).hiredAbove);
+}
+
+TEST_CASE("the spellbook button: twice as wide as it was (plan spellbook-button-wider)") {
+	atEachScale([](int /*scale*/, const Window& win) {
+		const ui::PartyBarLayout l = ui::partyBar(ui::hudCanvasW(win.w, win.h));
+		CHECK(l.spellbook.w == doctest::Approx(16.f * l.scale));
+		CHECK(l.spellbook.h == doctest::Approx(l.slots[0].slot.h));
+	});
 }

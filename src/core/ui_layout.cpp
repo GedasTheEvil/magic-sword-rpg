@@ -131,7 +131,7 @@ constexpr float SLOT_GAP = 1.f;
 constexpr float FACE = 15.5f; // the portrait's side
 constexpr float BAR_W = 1.4f; // a health or mana bar's width
 constexpr float ICON = 4.f;
-constexpr float BUTTON_W = 8.f;
+constexpr float BUTTON_W = 16.f;
 constexpr float MAP_SIDE = 13.f;
 constexpr float COMPASS_H = 3.f;
 constexpr float CLOCK_W = 14.f, DIAL_GAP = 0.5f; // the right column: the counts, the sundial
@@ -147,7 +147,12 @@ PartyBarLayout partyBar(float canvasW) {
 	PartyBarLayout l;
 	l.scale = std::min(1.f, canvasW / GROUP_W);
 	const float s = l.scale;
-	const float x0 = (canvasW - GROUP_W * s) / 2;
+	// Centred; moved right where only that lets the hired help's columns stand left of it and the window has the room.
+	const float side = HIRED * s, gap = BAR_PAD * s;
+	const float hiredW = HIRED_COLUMNS * (side + gap);
+	float x0 = (canvasW - GROUP_W * s) / 2;
+	if (x0 < hiredW && canvasW - GROUP_W * s >= hiredW)
+		x0 = hiredW;
 	auto at = [&](float x, float y, float w, float h) { return Rect{x0 + x * s, y * s, w * s, h * s}; };
 	l.bar = {0.f, 0.f, canvasW, PARTY_BAR_H * s};
 	l.band = {0.f, (PARTY_BAR_H - PARTY_BAR_BAND) * s, canvasW, PARTY_BAR_BAND * s};
@@ -174,9 +179,8 @@ PartyBarLayout partyBar(float canvasW) {
 	const float messageW = std::min(MESSAGE_MAX_W, canvasW);
 	l.message = {(canvasW - messageW) / 2, l.bar.h + MESSAGE_GAP, messageW, MESSAGE_H};
 	// The hired help, the first nearest the party.
-	const float side = HIRED * s, gap = BAR_PAD * s;
 	const float room = x0 + gap; // left of the first portrait
-	l.hiredAbove = room < HIRED_COLUMNS * (side + gap) + gap;
+	l.hiredAbove = x0 < hiredW;
 	for (int i = 0; i < HIRED_SLOTS; i++) {
 		const float step = static_cast<float>(i % HIRED_COLUMNS) * (side + gap);
 		const int row = i / HIRED_COLUMNS + (l.hiredAbove ? 0 : -1); // -1: in the bar

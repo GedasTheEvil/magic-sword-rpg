@@ -15,7 +15,7 @@ Points marked (assumed) are the agent's reading, not the user's word.
   [-] tile under it. New rects in `PartyBarLayout` (`src/core/ui_layout.*`), drawn in `PartyHud`, clicked in
   `Exploration` beside `layout.dial`; the free-look click guard near `layout.spellbook.contains` too.
 * Trap: a wider group pushes the hired help above the bar at 16:9 (`hiredAbove`, `ui_layout_test.cpp`). Plan
-  spellbook-button-wider has the same trap and the fix (move the group right); whichever comes first does it.
+  spellbook-button-wider moves the group right for it (`partyBar`); check the new width still leaves room.
 * Keys, besides the clicks (assumed): `=`/`+` and keypad + zoom in, `-` and keypad - zoom out: `Action::MinimapIn`,
   `MinimapOut` in `src/game/key_actions.h`. All four are free today.
 * Steps (assumed): 48 m across (today's, the closest and the start), 96 m, 192 m. The tile of a step that is not there is
