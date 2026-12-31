@@ -12,26 +12,28 @@ spell books and rune stones have (plans [spell-book-looks](solved/spell-book-loo
 
 * Sizes from 2 x 2 cells (small) to 3 x 7 (large).
 * Armour class from +2 (a small wooden practice shield) to +22 (the best large one).
+* Prices from 40 gold (the practice shield) to about 3300 (the Leitis shield); those between shifted up to fit (the agent's).
+* The Leitis shield is the +22 one, rank master, not to be had yet; +22 stays (the user, 2026-12-31, on the whole table: "looks fine").
 * No big paper-doll calculations: see Pictures.
 
 ## The shields
 
-The agent's, open to change: names between the ends, looks, steps (2, as the one-handed weapons), sizes between, values, shops. The size never
+The agent's, seen and accepted by the user: names between the ends, looks, steps (2, as the one-handed weapons), sizes between, values, shops. The size never
 shrinks as the armour class rises.
 
 | Armour | id | Name | Look | Cells | Value | Found |
 |---|---|---|---|---|---|---|
-| 2 | `practice_shield` | Practice shield | round, three raw planks and a cross batten, sword nicks, no metal | 2 x 2 | 10 | start; treasure 0 |
-| 4 | `round_shield` | Round shield | today's: blue with ochre rays, iron boss, now small | 2 x 2 | 40 | today's shops, level 2 |
-| 6 | `banded_shield` | Banded shield | a bigger round one, red and black quarters, iron rim and bands | 3 x 3 | 90 | village and town smiths, level 3 |
-| 8 | `riders_shield` | Rider's shield | a small Baltic pavise: near square, a ridge down its middle, ochre hide | 3 x 4 | 170 | Kęstas, Kuzma, level 4 |
-| 10 | `heater_shield` | Heater shield | flat top, pointed foot, two plain fields of white and black | 3 x 4 | 290 | Wendel, Reinhold, level 4 |
-| 12 | `almond_shield` | Almond shield | round top, long point, red with a pale sun | 3 x 5 | 480 | Kuzma (1), level 5 |
-| 14 | `steel_shield` | Steel shield | a heater all of bright steel, fluted, brass rivets | 3 x 5 | 750 | Reinhold (1), level 6 |
-| 16 | `order_shield` | Order's shield | tall, white, the Order's dark mark, a black iron rim | 3 x 6 | 1100 | loot, level 6 |
-| 18 | `boyars_shield` | Boyar's shield | a long almond, dark red leather, silver beasts, a gilt boss | 3 x 6 | 1600 | loot, level 6 |
-| 20 | `oak_pavise` | Bog-oak pavise | near black oak, a broad ridge, iron straps, amber studs | 3 x 7 | 2300 | loot, level 6 |
-| 22 | `leitis_shield` | Leitis shield | today's design, taller: brown leather, red lozenge with the duke's sign | 3 x 7 | 3000 | never; treasure 0, rank master |
+| 2 | `practice_shield` | Practice shield | round, three raw planks and a cross batten, sword nicks, no metal | 2 x 2 | 40 | start; treasure 0 |
+| 4 | `round_shield` | Round shield | today's: blue with ochre rays, iron boss, now small | 2 x 2 | 80 | today's shops, level 3 |
+| 6 | `banded_shield` | Banded shield | a bigger round one, red and black quarters, iron rim and bands | 3 x 3 | 150 | village and town smiths, level 4 |
+| 8 | `riders_shield` | Rider's shield | a small Baltic pavise: near square, a ridge down its middle, ochre hide | 3 x 4 | 250 | Kęstas, Kuzma, level 4 |
+| 10 | `heater_shield` | Heater shield | flat top, pointed foot, two plain fields of white and black | 3 x 4 | 390 | Wendel, Reinhold, level 5 |
+| 12 | `almond_shield` | Almond shield | round top, long point, red with a pale sun | 3 x 5 | 590 | Kuzma (1), level 5 |
+| 14 | `steel_shield` | Steel shield | a heater all of bright steel, fluted, brass rivets | 3 x 5 | 880 | Reinhold (1), level 6 |
+| 16 | `order_shield` | Order's shield | tall, white, the Order's dark mark, a black iron rim | 3 x 6 | 1250 | loot, level 6 |
+| 18 | `boyars_shield` | Boyar's shield | a long almond, dark red leather, silver beasts, a gilt boss | 3 x 6 | 1800 | loot, level 6 |
+| 20 | `oak_pavise` | Bog-oak pavise | near black oak, a broad ridge, iron straps, amber studs | 3 x 7 | 2500 | loot, level 6 |
+| 22 | `leitis_shield` | Leitis shield | today's design, taller: brown leather, red lozenge with the duke's sign | 3 x 7 | 3300 | never; treasure 0, rank master |
 
 ## Plan
 
