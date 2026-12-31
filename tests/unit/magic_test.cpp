@@ -972,3 +972,11 @@ TEST_CASE("magic-master-self: the quick key asks first for Way Home and Call Bac
 	CHECK_FALSE(quickAsks(spell("heal")));
 	CHECK_FALSE(quickAsks(spell("fire_bolt")));
 }
+
+TEST_CASE("exploration-topics: the quick spell's caster is the selected one if ready, else the first ready one") {
+	CHECK(quickCaster(2, {true, true, true, true}) == 2);
+	CHECK(quickCaster(2, {false, true, false, true}) == 1); // in party order, not the one after the selected
+	CHECK(quickCaster(0, {false, false, false, true}) == 3);
+	CHECK(quickCaster(-1, {false, false, true, false}) == 2); // nobody selected
+	CHECK(quickCaster(1, {false, false, false, false}) == -1);
+}

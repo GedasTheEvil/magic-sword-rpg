@@ -121,6 +121,9 @@ struct SpellInfoBox {
 [[nodiscard]] SpellInfoBox spellInfoBox(const PartyTables& partyTables, const SpellRow& spell);
 // Whether the quick key asks before it casts: where to (Way Home), whom (Call Back, never its caster).
 [[nodiscard]] bool quickAsks(const SpellRow& spell);
+// Who casts the quick spell (Z, as Q attacks; plan exploration-topics): the selected one if it is ready (able to act,
+// not recovering), else the first ready one in party order; -1: none.
+[[nodiscard]] int quickCaster(int selected, const std::array<bool, PARTY_SIZE>& ready);
 // The schools the character knows (magic skills above level 0), in skill order: the spellbook's tabs.
 [[nodiscard]] std::vector<Skill> knownSchools(const PartyTables& partyTables, const Character& c);
 // The spellbook's slots of `school`: its spells in the table's order (at most SPELLBOOK_SLOTS), known or not.

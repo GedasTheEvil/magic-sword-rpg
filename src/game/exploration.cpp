@@ -124,14 +124,26 @@ void StoreMap(GameState& game, const World& world) {
 }
 
 Exploration::Exploration(const Parts& parts)
-	: p_(parts), actions_(parts.options.sound),
+	: p_(parts), actions_(parts.options.sound), casting_(
+													parts.tables,
+													parts.partyTables,
+													parts.game,
+													parts.fight,
+													actions_,
+													parts.links,
+													{
+														.party = [this] { return fightParty(); },
+														.mayAct = [this] { return turnAllowsAction(); },
+														.travel = [this](const Trip& trip) { trip_ = trip; },
+													}
+												),
 	  character_(
 		  parts.tables,
 		  parts.partyTables,
 		  parts.game,
 		  actions_,
 		  [this](int wanted) { select(wanted); },
-		  [this](int member, const ItemRow& scroll) { readScroll(member, scroll); }
+		  [this](int member, const ItemRow& scroll) { casting_.readScroll(member, scroll); }
 	  ),
 	  plots_(parts.tables, parts.partyTables, parts.game, parts.world),
 	  spellbook_(
@@ -140,7 +152,7 @@ Exploration::Exploration(const Parts& parts)
 		  parts.game,
 		  actions_,
 		  [this](int wanted) { select(wanted); },
-		  [this](const SpellRow& spell) { pickSpell(spell); }
+		  [this](const SpellRow& spell) { casting_.pickSpell(spell); }
 	  ),
 	  chest_(
 		  parts.tables,
@@ -544,13 +556,14 @@ void Exploration::drawMonsterInfo(int w, int h) {
 void Exploration::clickView(float mx, float my) {
 	const ViewRay ray = rayAt(mx, my);
 	const int i = p_.fight.state().pick(ray);
-	if (aim_ && aim_->spell->target == SpellTarget::Monster) { // plan magic-normal-spells: the aimed spell
+	if (casting_.aimed() != nullptr &&
+		casting_.aimed()->target == SpellTarget::Monster) { // plan magic-normal-spells: the aimed spell
 		if (i >= 0 && !p_.fight.state().isCorpse(i))
-			aimAt(i, -1);
+			casting_.aimAt(i, -1);
 		else if (const int mark = p_.fight.state().pickMark(fightParty(), ray); mark >= 0)
-			aimAt(-1, -1, mark);
+			casting_.aimAt(-1, -1, mark);
 		else
-			ui::message(aim_->spell->name + ": click a monster (Escape: no spell)");
+			ui::message(casting_.aimed()->name + ": click a monster (Escape: no spell)");
 		return;
 	}
 	const bool living = i >= 0 && !p_.fight.state().isCorpse(i);
@@ -624,133 +637,6 @@ void Exploration::turnHated() {
 	ui::message("The people here hate the party: they attack");
 }
 
-// --- Magic (plan magic-normal-spells) ---
-
-bool Exploration::castSpell(
-	int member,
-	const SpellRow& spell,
-	int monster,
-	int character,
-	const ItemRow* scroll,
-	int mark
-) {
-	if (p_.game.downFor >= 0.f || !turnAllowsAction())
-		return false;
-	const bool cast = p_.fight.cast(fightParty(), member, spell, monster, character, GameClock::now(), scroll, mark);
-	if (!cast)
-		actions_.play({ActionEvent::Kind::CastRefused}); // the fight's message says why
-	return cast;
-}
-
-void Exploration::pickSpell(const SpellRow& spell) {
-	GameState& g = p_.game;
-	if (g.selected < 0)
-		return;
-	const Character& c = g.party.members[static_cast<size_t>(g.selected)];
-	const CastCheck check = canCast(p_.partyTables, c, spell, p_.fight.state().recovering(g.selected) > 0.f);
-	if (check != CastCheck::Ok) {
-		ui::message(castRefusal(c, spell, check));
-		actions_.play({ActionEvent::Kind::CastRefused});
-		return;
-	}
-	startSpell(g.selected, spell, schoolSkill(c, spell.school).rank, nullptr);
-}
-
-void Exploration::readScroll(int member, const ItemRow& scroll) {
-	const SpellRow* spell = p_.tables.spell(scroll.casts);
-	if (spell == nullptr)
-		return;
-	const Character& c = p_.game.party.members[static_cast<size_t>(member)];
-	const CastCheck check = canCastScroll(p_.partyTables, c, scroll, p_.fight.state().recovering(member) > 0.f);
-	if (check != CastCheck::Ok) {
-		ui::message(scrollRefusal(p_.partyTables, c, scroll, *spell, check));
-		actions_.play({ActionEvent::Kind::CastRefused});
-		return;
-	}
-	startSpell(member, *spell, scroll.castRank, &scroll);
-}
-
-void Exploration::startSpell(int member, const SpellRow& spell, Rank rank, const ItemRow* scroll) {
-	aim_.reset();
-	if (spell.effect == SpellEffect::WayHome)
-		askHome(member, spell, scroll);
-	else if (spell.target == SpellTarget::Monster) {
-		aim_ = Aim{&spell, member, scroll};
-		ui::message(spell.name + ": click a monster, Q the closest (Escape: no spell)");
-	} else if (spell.target == SpellTarget::Character && !wholeParty(spell, rank)) {
-		aim_ = Aim{&spell, member, scroll};
-		ui::message(spell.name + ": on whom? A portrait or 1 to 4 (Escape: no spell)");
-	} else
-		castSpell(member, spell, -1, -1, scroll);
-}
-
-void Exploration::askHome(int member, const SpellRow& spell, const ItemRow* scroll) {
-	GameState& g = p_.game;
-	std::string why = p_.fight.state().placeRefusal(fightParty(), spell);
-	std::vector<HomeTown> towns = homeTowns(p_.tables, g.maps, g.mapDir, [&g](const std::string& quest) {
-		return questDone(g.party, quest);
-	});
-	if (why.empty() && towns.empty())
-		why = spell.name + ": the party has been to no town yet";
-	if (!why.empty()) {
-		ui::message(why);
-		actions_.play({ActionEvent::Kind::CastRefused});
-		return;
-	}
-	std::vector<std::string> places;
-	places.reserve(towns.size());
-	for (const HomeTown& t : towns)
-		places.push_back(t.place);
-	p_.links.askWhich(
-		spell.name,
-		"To the coach stop of which town?",
-		std::move(places),
-		"Stay",
-		[this, member, &spell, scroll, towns = std::move(towns)](int town) {
-			if (castSpell(member, spell, -1, -1, scroll) && p_.fight.state().takeHomeward()) // not a cursed one's
-				trip_ = towns[static_cast<size_t>(town)].trip;
-		}
-	);
-}
-
-void Exploration::aimAt(int monster, int character, int mark) {
-	if (!aim_)
-		return;
-	const Aim aim = *aim_;
-	aim_.reset();
-	castSpell(aim.caster, *aim.spell, monster, character, aim.scroll, mark);
-}
-
-void Exploration::quickSpell() {
-	GameState& g = p_.game;
-	const FightState& fight = p_.fight.state();
-	// The selected one if it is ready, else the next ready one in party order (as Q): its quick spell.
-	const auto ready = [&](int i) {
-		return i >= 0 && fight.recovering(i) <= 0.f &&
-			   ableToFight(p_.partyTables, g.party.members[static_cast<size_t>(i)]);
-	};
-	int actor = ready(g.selected) ? g.selected : -1;
-	for (int i = 0; i < PARTY_SIZE && actor < 0; i++)
-		if (ready(i))
-			actor = i;
-	if (actor < 0)
-		return;
-	const Character& c = g.party.members[static_cast<size_t>(actor)];
-	const SpellRow* spell = p_.tables.spell(c.quickSpell);
-	if (spell == nullptr) {
-		ui::message(c.name + " has no quick spell: set one in the spellbook (C)");
-		return;
-	}
-	// It asks first: where to (plan magic-master), whom (magic-master-self: never the caster).
-	if (quickAsks(*spell)) {
-		g.selected = actor;
-		pickSpell(*spell);
-		return;
-	}
-	// A character spell on the caster itself; a monster spell at the closest in view.
-	castSpell(actor, *spell, -1, actor);
-}
-
 // The fixed camera mode's click: a portrait selects (the selected one's opens its screen), the bar's buttons, else the
 // view.
 void Exploration::leftClick(const SDL_Event& event) {
@@ -767,14 +653,14 @@ void Exploration::leftClick(const SDL_Event& event) {
 										   : p_.links.openTalk(*who);
 		else
 			ui::message(askHireling(p_.tables, p_.partyTables, g.party, slot, g.time.day(), g.time.minutes, g.brewRng));
-	} else if (aim_ && aim_->spell->target == SpellTarget::Character && portrait >= 0)
-		aimAt(-1, portrait); // plan magic-normal-spells
+	} else if (casting_.aimed() != nullptr && casting_.aimed()->target == SpellTarget::Character && portrait >= 0)
+		casting_.aimAt(-1, portrait); // plan magic-normal-spells
 	else if (const int slot = portrait; slot >= 0 && slot == p_.game.selected)
 		character_.open(slot); // the selected one's portrait: its screen
 	else if (slot >= 0)
 		select(slot);
 	else if (layout.spellbook.contains(x, y)) {
-		aim_.reset();
+		casting_.dropAim();
 		spellbook_.open();
 	} else if (layout.dial.contains(x, y) && p_.game.downFor < 0.f)
 		p_.rest.open(); // the sundial (plan calendar)
@@ -909,19 +795,19 @@ void Exploration::act(Action action) {
 	GameState& g = p_.game;
 	const bool exploring = screens_.top() == nullptr; // no screen open
 	const bool up = g.downFor < 0.f; // the party is not down
-	const bool aimCharacter = aim_ && aim_->spell->target == SpellTarget::Character;
+	const bool aimCharacter = casting_.aimed() != nullptr && casting_.aimed()->target == SpellTarget::Character;
 	if (const int member = memberOf(action); member >= 0) {
 		if (aimCharacter)
-			aimAt(-1, member); // plan magic-normal-spells: the aimed spell's target
+			casting_.aimAt(-1, member); // plan magic-normal-spells: the aimed spell's target
 		else
 			select(member);
 		return;
 	}
 	switch (action) {
 	case Action::Menu:
-		if (aim_) { // plan magic-normal-spells: the aimed spell dropped
-			ui::message(aim_->spell->name + ": not cast");
-			aim_.reset();
+		if (casting_.aimed() != nullptr) { // plan magic-normal-spells: the aimed spell dropped
+			ui::message(casting_.aimed()->name + ": not cast");
+			casting_.dropAim();
 		} else { // no screen open: the main menu over the paused game (plan main-menu)
 			ui::releaseInfo();
 			infoMonster_ = infoWalker_ = -1;
@@ -930,14 +816,14 @@ void Exploration::act(Action action) {
 		}
 		break;
 	case Action::Attack:
-		if (exploring && aim_ && !aimCharacter)
-			aimAt(-1, -1); // the closest in view
+		if (exploring && casting_.aimed() != nullptr && !aimCharacter)
+			casting_.aimAt(-1, -1); // the closest in view
 		else if (exploring && up)
 			attackKey();
 		break;
 	case Action::QuickSpell:
 		if (exploring && up)
-			quickSpell(); // plan magic-normal-spells
+			casting_.quickSpell(); // plan magic-normal-spells
 		break;
 	case Action::Rest:
 		if (exploring && up)
@@ -976,7 +862,7 @@ void Exploration::actMore(Action action, bool exploring) {
 		const bool wasOpen = spellbook_.isOpen();
 		character_.close();
 		spellbook_.close();
-		aim_.reset();
+		casting_.dropAim();
 		if (!wasOpen)
 			spellbook_.open();
 		break;

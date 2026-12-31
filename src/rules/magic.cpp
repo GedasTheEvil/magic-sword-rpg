@@ -769,6 +769,13 @@ bool quickAsks(const SpellRow& spell) {
 	return spell.effect == SpellEffect::WayHome || spell.effect == SpellEffect::Raise;
 }
 
+int quickCaster(int selected, const std::array<bool, PARTY_SIZE>& ready) {
+	if (selected >= 0 && selected < PARTY_SIZE && ready[static_cast<size_t>(selected)])
+		return selected;
+	const auto first = std::ranges::find(ready, true);
+	return first == ready.end() ? -1 : static_cast<int>(first - ready.begin());
+}
+
 std::vector<Skill> knownSchools(const PartyTables& partyTables, const Character& c) {
 	std::vector<Skill> out;
 	for (int s = static_cast<int>(Skill::Fire); s < static_cast<int>(Skill::Fire) + MAGIC_SCHOOLS; s++) {
