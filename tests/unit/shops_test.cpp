@@ -146,16 +146,16 @@ TEST_CASE("the shelf: the wares left in the stock's order, none overlapping, a s
 	Party p = party(0);
 	const auto cells = [](const ItemRow&) { return ItemCells{2, 3}; };
 	std::vector<Ware> wares = shelf(tables(), smith(), p, cells);
-	REQUIRE(wares.size() == smith().stock.size()); // 19 wares of 2 x 3 on a 16 x 9 shelf: 8 x 3 places
-	CHECK(wares[0].row->id == "dagger");
-	CHECK(wares[0].left == 4);
+	REQUIRE(wares.size() == smith().stock.size()); // 20 wares of 2 x 3 on a 16 x 9 shelf: 8 x 3 places
+	CHECK(wares[0].row->id == "pitchfork"); // the long ones first (plan spear-types)
+	CHECK(wares[0].left == 2);
 	CHECK((wares[1].x == 2 && wares[1].y == 0));
 	CHECK((wares[8].x == 0 && wares[8].y == 3));
 	CHECK(wareAt(wares, 3, 2) == &wares[1]);
 	CHECK(wareAt(wares, 15, 8) == nullptr);
-	p.bought["smith"]["dagger"] = 4;
+	p.bought["smith"]["pitchfork"] = 2;
 	wares = shelf(tables(), smith(), p, cells);
-	CHECK(wares[0].row->id == "hunting_knife");
+	CHECK(wares[0].row->id == "spear");
 }
 
 TEST_CASE("buying: the gold, the selected one's grid, the stock; refused without gold, room or stock") {

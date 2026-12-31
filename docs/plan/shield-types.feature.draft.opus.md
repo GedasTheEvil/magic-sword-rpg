@@ -40,7 +40,7 @@ shrinks as the armour class rises.
 * **Rows** in `items/armour.tsv` (`off_hand`, `shield`), each with a description in our own voice. The ids `round_shield` and `leitis_shield` stay
   (old saves, shops, scenarios). No rank needed but for the Leitis shield, as the weapon ranges.
 * **The Leitis shield** is the best of its kind short of relics (design/items.md, Leitis gear; `leitis_gear_test.cpp` checks it), so it goes from
-  +9 to +22 and tops the range, as the Leitis spear does in [spear-types](spear-types.feature.draft.opus.md).
+  +9 to +22 and tops the range, as the Leitis spear does in [spear-types](spear-types.feature.md).
 * **Start**: `skills.tsv` `start_item` of shield becomes `practice_shield`: +2 against today's +4.
 * **Script**: `tools/blender/models/shields.py` (the looks) and `tools/shields.py [--sheet] [NAME...]`, built as `spell_books.py` of both folders:
   the stage of `item_stage.py`, one Blender run for the batch, `fit` of `ui_icons.py` into the row's cells. One helper for a board from

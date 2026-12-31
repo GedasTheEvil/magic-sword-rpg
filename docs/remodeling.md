@@ -160,6 +160,8 @@ conventions, steps). New model notes go in the script's docstring, not here.
 * `tools/blender/models/swords.py` - the other sixteen swords (plan sword-types), built and exported by `items.py`.
 * `tools/blender/models/maces.py` - seven of the nine maces (plan mace-types; the club and the crude mace's stone head are `items.py`'s), built and exported by `items.py`.
 * `tools/blender/models/axes.py` - the seventeen axes (plan axe-types; the bearded `axe` too, once built in `paper_doll.py`), built and exported by `items.py`.
+* `tools/blender/models/staves.py` - the six staves (plan staff-types; the iron-shod `staff` too, once built in `paper_doll.py`), built and exported by `items.py`.
+* `tools/blender/models/spears.py` - eight of the ten spears (plan spear-types; `spear` and `leitis_spear` are `items.py`'s), built and exported by `items.py`.
 * `tools/blender/models/daggers.py` - six of the seven daggers (plan dagger-types; the bronze `dagger` is `items.py`'s), built and exported by `items.py`.
 * `tools/blender/models/items.py` - the weapons (club, dagger, short sword (`sword`), mace, spear, self-bow (`bow`), composite bow, crossbows, javelin), the arrow in flight, the potion flask and bottle, the treasure chest and the sixteen amulets
   (`amulet_<type>`, one per `AmuletType`, all its tiers share it: a short cord loop with a gold bail and a pendant in

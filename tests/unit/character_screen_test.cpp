@@ -638,7 +638,10 @@ TEST_CASE("item-info-box: the type, the numbers, the description, the value and 
 	CHECK(plate.reading.empty());
 	CHECK(box(Item{"plate_armour"}).lines.back() == "Needs: Heavy armour"); // any rank
 	CHECK(box(Item{"sword"}).lines == Lines{"Damage: 3d3 +4", "Attack: +4", "Worn on: main hand", "Needs: Sword"});
-	CHECK(box(Item{"spear"}).lines == Lines{"Damage: 1d10", "Worn on: main hand, two-handed", "Needs: Spear"});
+	CHECK(
+		box(Item{"spear"}).lines ==
+		Lines{"Damage: 1d10 +4", "Attack: +4", "Worn on: main hand, two-handed", "Needs: Spear"}
+	);
 	CHECK(box(Item{"wool_cloak"}).lines == Lines{"Armour: +1", "Worn on: back"});
 	CHECK(box(Item{"composite_bow"}).lines[1] == "Attack: +2");
 
@@ -925,7 +928,8 @@ TEST_CASE("the starting item of each skill (plan skill-starting-items): in the g
 
 	Character c = make({Skill::Staff, Skill::Shield});
 	CHECK(giveSkillItems(tables, pt, MEDIA_DIR, c).empty());
-	for (const char* id : {"wooden_sword", "leather_armour", "staff", "round_shield"}) // fixed and picked skills' items
+	for (const char* id :
+		 {"wooden_sword", "leather_armour", "hazel_branch", "round_shield"}) // fixed and picked skills' items
 		CHECK_MESSAGE(has(c, id), id);
 	CHECK_FALSE(has(c, "mace"));
 	for (const Item& i : c.doll) // the player puts them on (the user 2026-12-16)
@@ -951,7 +955,7 @@ TEST_CASE("the starting item of each skill (plan skill-starting-items): in the g
 	REQUIRE(problems.size() == 1);
 	CHECK(problems[0].starts_with("skills.tsv:"));
 	CHECK(problems[0].find("start_item: no item 'no_such_thing'") != std::string::npos);
-	CHECK(has(c, "spear"));
+	CHECK(has(c, "flint_spear"));
 	for (int i = 0; i < GRID_WIDTH * GRID_HEIGHT; i++) {
 		const auto at = c.inventory.freeCell(cellsOf("spear"));
 		if (at)

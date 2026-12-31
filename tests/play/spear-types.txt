@@ -1,0 +1,30 @@
+# Play-test of plan spear-types: Darius, a master of Spear with the steel spear and a shield, before Tautvydas's smithy
+# in Laumkiemis. In his pack and in Rūta's the other nine spears; Bruno, an expert, holds the war fork in both hands.
+# 5000 gold for the shelves.
+map pagirys
+at 251.12 290.10
+face 252
+time 11:00
+weather clear
+gold 5000
+class 1 fighter_champion 12
+skill 1 spear master 8
+skill 1 shield normal 4
+skill 1 heavy_armour expert 5
+skill 1 bow normal 3
+wear 1 steel_spear
+wear 1 round_shield
+wear 1 leather_boots
+wear 1 bow
+give 1 flint_spear
+give 1 pitchfork
+give 1 spear
+give 1 boar_spear
+give 2 fishing_trident
+give 2 knights_lance
+give 2 war_fork
+give 2 winged_spear
+give 2 leitis_spear
+skill 3 spear expert 4
+wear 3 war_fork
+character 1

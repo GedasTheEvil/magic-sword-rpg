@@ -83,10 +83,11 @@ TEST_CASE("kernave-shops: a town's shelves, more and a step better than Laumkiem
 	const ShopRow& village = shop("tautvydas");
 	CHECK(stockValue(town) > 2 * stockValue(village));
 	// Everything the village smith forges but the hunting knife, which the market house sells, and the cheapest swords
-	// and axes (plans sword-types, axe-types), which a town's smith does not touch.
+	// and axes, the pitchfork and the fishing trident (plans sword-types, axe-types, spear-types), which a town's smith
+	// does not touch.
 	for (const auto& [id, n] : village.stock) {
 		if (id == "rusty_sword" || id == "wooden_greatsword" || id == "rusty_greatsword" || id == "carpenters_axe" ||
-			id == "felling_axe")
+			id == "felling_axe" || id == "pitchfork" || id == "fishing_trident")
 			continue;
 		CAPTURE(id);
 		const auto has = [&](const ShopRow& s) {

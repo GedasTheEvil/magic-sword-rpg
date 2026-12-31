@@ -2668,13 +2668,12 @@ def fit_object(ob, size, centre):
 
 
 # A held weapon, upright in the right fist, blade up, its flat side to the camera (MM's way; its picture tight, MM's
-# cells): its model (media/models/items/<model>.md3; none: built here), its length on the doll (metres; shorter than
+# cells): its model (media/models/items/<model>.md3), its length on the doll (metres; shorter than
 # real so it keeps MM's cells: a sword 1 x 4, the staff 1 x 8; the spear the grid's full 9 rows) and its grip's height above its lowest point (a fraction
 # of that length), where the fist holds it.
 WEAPONS = {
     "dagger": ("dagger", 0.38, 0.14), "hunting_knife": ("hunting_knife", 0.36, 0.15), "club": ("club", 0.58, 0.14),
     "mace": ("iron_mace", 0.58, 0.14), "spear": ("spear", 1.8, 0.45), "leitis_spear": ("leitis_spear", 1.8, 0.45), "sword": ("sword", 0.78, 0.09),
-    "staff": (None, 1.5, 0.6),
     # The swords (plan sword-types); a two-handed one held close under its guard.
     "wooden_sword": ("wooden_sword", 0.72, 0.11), "rusty_sword": ("rusty_sword", 0.71, 0.12), "iron_sword": ("iron_sword", 0.74, 0.11),
     "steel_sword": ("steel_sword", 0.765, 0.11), "curonian_sword": ("curonian_sword", 0.72, 0.12), "knights_sword": ("knights_sword", 0.79, 0.12),
@@ -2697,6 +2696,13 @@ WEAPONS = {
     "felling_axe": ("felling_axe", 1.15, 0.35), "long_axe": ("long_axe", 1.77, 0.45), "bardiche": ("bardiche", 1.76, 0.45),
     "halberd": ("halberd", 1.79, 0.45), "poleaxe": ("poleaxe", 1.68, 0.44), "order_halberd": ("order_halberd", 1.79, 0.45),
     "princes_poleaxe": ("princes_poleaxe", 1.68, 0.44), "oak_feller": ("oak_feller", 1.34, 0.36),
+    # The staves (plan staff-types).
+    "hazel_branch": ("hazel_branch", 1.5, 0.6), "staff": ("staff", 1.5, 0.6), "pilgrims_staff": ("pilgrims_staff", 1.5, 0.6),
+    "ironbound_staff": ("ironbound_staff", 1.5, 0.6), "krivule": ("krivule", 1.5, 0.6), "amber_staff": ("amber_staff", 1.5, 0.6),
+    # The spears (plan spear-types).
+    "flint_spear": ("flint_spear", 1.8, 0.45), "pitchfork": ("pitchfork", 1.8, 0.45), "boar_spear": ("boar_spear", 1.8, 0.45),
+    "fishing_trident": ("fishing_trident", 1.8, 0.45), "steel_spear": ("steel_spear", 1.8, 0.45),
+    "knights_lance": ("knights_lance", 1.8, 0.45), "war_fork": ("war_fork", 1.8, 0.45), "winged_spear": ("winged_spear", 1.8, 0.45),
 }
 # A ranged weapon slung upright on the back: its model, its length and its centre (in the unturned stance).
 RANGED = {
@@ -2705,36 +2711,17 @@ RANGED = {
 }
 
 
-def built_weapon(item, length):
-    wood = material("haft", srgb(110, 72, 38), rough=0.6, stripes=("Z", 30.0, 0.35), bump=0.2)
-    iron = steel("blade_steel", (0.62, 0.63, 0.66, 1), 0.25)
-    objs = []
-    if item == "staff":
-        p = Parts()
-        p.limb((0, 0, 0.03), (0, 0, length - 0.06), 0.017, 0.02, seg=12)
-        for z in (0.33 * length, 0.62 * length, 0.8 * length):
-            p.ellipsoid((0.006, 0, z), (0.024, 0.022, 0.03))
-        p.ellipsoid((0, 0, length - 0.06), (0.034, 0.034, 0.06))
-        objs.append(solid(p, item, wood, voxel=0.003, smooth=2))
-        p = Parts()
-        p.limb((0, 0, 0.0), (0, 0, 0.07), 0.02, 0.02, seg=12)
-        objs.append(p.obj(item + "_shoe", iron))
-    return objs
-
-
 def weapon_objects(model, length, item):
     """The weapon upright, its lowest point at the origin, `length` tall: one joined parent object. A model's grip stands on
     its own Z axis (items.py), wherever its head reaches out to (an axe's bit, a flail's ball): x stays, y is centred."""
-    if model:
-        ob = import_item(model)
-        bpy.context.view_layer.update()
-        pts = [V(c) for c in ob.bound_box]
-        lo = V((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
-        hi = V((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
-        k = length / (hi.z - lo.z)
-        ob.data.transform(Matrix.Diagonal(V((k, k, k))).to_4x4() @ Matrix.Translation(-V((0, (lo.y + hi.y) / 2, lo.z))))
-        return [ob]
-    return built_weapon(item, length)
+    ob = import_item(model)
+    bpy.context.view_layer.update()
+    pts = [V(c) for c in ob.bound_box]
+    lo = V((min(p.x for p in pts), min(p.y for p in pts), min(p.z for p in pts)))
+    hi = V((max(p.x for p in pts), max(p.y for p in pts), max(p.z for p in pts)))
+    k = length / (hi.z - lo.z)
+    ob.data.transform(Matrix.Diagonal(V((k, k, k))).to_4x4() @ Matrix.Translation(-V((0, (lo.y + hi.y) / 2, lo.z))))
+    return [ob]
 
 
 # The right fist's hole (J["r_fist"]) as `init_bodies` measures it, so that weapons alone render without the bodies, whose

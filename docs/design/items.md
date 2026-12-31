@@ -36,7 +36,7 @@ overrides it (a key, a letter). An unidentified item shows no description and `V
 cells from its pixel size) and on the paper doll. A worn item is modelled on the doll's one base body and rendered
 there (`tools/paper_doll.py`): its picture is its doll layer cropped to whole cells, its row's `doll_offset` that
 picture's top left on the doll's picture; an item without one is centred on its slot's place. Weapons stand upright
-in the hand, blade up, their pictures tight in MM's cells (a dagger 1 x 2, a sword 1 x 4, a staff 1 x 5, a spear the
+in the hand, blade up, their pictures tight in MM's cells (a dagger 1 x 2, a sword 1 x 4, a staff 1 x 8, a spear the
 grid's 9 rows): long ones are shorter on the doll than in the world. A helm, boots, gloves, a belt and a cloak
 need no skill (MM's way); body armour and shields do. Slots: main hand (a two-handed weapon
 takes the off hand too), off hand, ranged (its own slot: everyone shoots and swings without a swap), head, body,
@@ -70,10 +70,22 @@ dagger is found only. Two in the hands of an expert do as much a second as two d
 wood axe (the Axe skill's start), carpenter's axe, bearded axe (`axe`), war axe, steel axe, Semigallian axe, rider's axe, boyar's
 axe and voivode's axe; eight two-handed, +0 to +21 in steps of 3 (2d10, recovery 2.4): the felling axe, long axe, bardiche,
 halberd, poleaxe, Order's halberd, prince's poleaxe and oak-feller. Halberds and poleaxes are axes: the Axe skill, its ranks and
-teachers. The village smiths sell the carpenter's, bearded and felling axes (Gailius the long axe too), Kęstas and Kuzma the
+teachers. The village smiths sell the carpenter's, bearded and felling axes, Kęstas and Kuzma the
 bearded, war and steel axes and the long axe, Kęstas the halberd, Kuzma the rider's axe, the bardiche and the poleaxe; the
 Semigallian, boyar's and voivode's axes, the Order's halberd, the prince's poleaxe and the oak-feller are found only, the rusty
 and the felling axe never. Their pictures are 1 or 2 x 3, the two-handed 2 x 6 to 2 x 9.
+**Staves** (the user, 2026-12-29; plan staff-types): six, all two-handed, +0, 3, 5, 8, 10 and 13 (2d4, recovery 2): the hazel
+branch (the Staff skill's start), staff (iron-shod), pilgrim's staff, iron-bound staff, krivūlė and amber staff. A staff gives no
+spell points nor power of its own (the enchantments do). The village smiths and Kęstas sell the staff, Kęstas and Wendel the
+pilgrim's staff, Kęstas and Gailius the iron-bound staff, Gailius the krivūlė; the amber staff is found only, the branch never.
+Their pictures are 1 x 8, the krivūlė 2 x 8.
+**Spears** (the user, 2026-12-29; plan spear-types): ten, +0 to +18 in steps of 2 (1d10, recovery 2; the Leitis spear 2d10,
+1.9): the flint spear (the Spear skill's start), pitchfork, spear, boar spear, fishing trident, steel spear, knight's lance,
+war fork, winged spear and Leitis spear. Forks and tridents are spears: the Spear skill, its ranks and teachers; all are
+two-handed until a master holds them in one hand, a shield in the other. Tautvydas sells the pitchfork, the smiths the spear,
+Gailius and Kuzma the boar spear, Kuzma the fishing trident and the war fork, Kęstas the steel spear, Wendel the knight's
+lance; the winged spear is found only, the flint and the Leitis spear never. Their pictures are 1 x 9, the pitchfork, the
+trident and the war fork 2 x 9. A smith's long wares stand first on his shelf, so that it fills one page.
 **Finds**: a treasure level is a band of values, the top one open: above 700 gold an item's chance falls as its value rises
 (3500 gold: a fifth of a 700 gold one's), for every kind. The training weapons are never found.
 A range's numbers side by side: `tools/weapon_range.py sword`.
@@ -82,7 +94,8 @@ A range's numbers side by side: `tools/weapon_range.py sword`.
 
 **Leitis gear** (plan [leitis-gear](../plan/solved/leitis-gear.feature.md)): the duke's guards' mail coat with the red surcoat,
 pavise, conical helm and long spear, the best of their kind short of relics, for anyone with the skill at master (the helm
-needs none). The spear is one-handed, so that it goes with the shield. Nobody sells or drops them yet.
+needs none). The spear, the top of the spears (+18, plan spear-types), is held in one hand by a master, as every spear,
+so that it goes with the shield. Nobody sells or drops them yet.
 
 ## Enchantments
 

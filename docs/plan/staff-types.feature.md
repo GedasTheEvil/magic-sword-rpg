@@ -1,6 +1,6 @@
 # Staff types: six staves, from the hazel branch to the amber staff
 
-Status: draft 2026-12-29, size M, needs [sword-types](solved/sword-types.feature.md) first.
+Status: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs [sword-types](solved/sword-types.feature.md) first.
 
 ## Idea
 
@@ -49,9 +49,27 @@ The agent's, open to change: the names above +0, the steps (3 and 2 by turns, to
   count on today's numbers change with them.
 * **Docs**: design/items.md (the range), glossary (krivūlė).
 
+## Implemented (the agent's choices)
+
+* **Rows** as in the table, each with its own description; 2d4, recovery 2, all two-handed. The id `staff` stays, now +3 at 25
+  gold (was +0, 20), and has a model of its own.
+* **Shops**: the staff with the village smiths and Kęstas, the pilgrim's staff with Kęstas (2) and Wendel (2), the iron-bound
+  staff with Kęstas and Gailius (1 each), the krivūlė with Gailius (1). Gailius's and Tautvydas's shelves hold their long
+  wares first (tallest first), or they spill onto a second page (staff_types_test checks the pages); Gailius no longer sells the
+  long axe (Kęstas and Kuzma do) to make room.
+* **Models**: `tools/blender/models/staves.py` (six builders, taken in by items.py); `paper_doll.py`'s `built_weapon` is gone,
+  every weapon has a model now. Heads: twigs and two leaves, a knob, a turned knob with a loop and a tin scallop, iron bands and
+  studs at both ends, a crook with carved signs and ribbons, silver roots round the amber.
+* **Pictures**: 1 x 8, the krivūlė 2 x 8; its crook bends out, away from the face.
+* **Balance** left as planned (`tools/weapon_range.py staff`): a blow branch 5, staff 8, amber 18. `tools/fight_sim.py
+  bandit-lair`, the level 9 party of the old bandit-lair play script with Darius on Staff expert 6 and no shield, 24 tries:
+  hazel branch 20 won (the captain's fight 13 s), staff 23 (8 s), amber staff 23 (6 s).
+* **Tests**: `tests/unit/staff_types_test.cpp` (the ladder, the start item, the old id, a staff over a dagger and a shield, the
+  shelves, finds and sales); scenario `staff-types`: the pack, the krivūlė and the amber staff on the doll.
+
 ## Play-test
 
-* `tests/play/staff-types.txt`: a master of Staff with a chest of all six. Each picture in the grid, on the doll and in its info box; each
+* `bin/game --play tests/play/staff-types.txt`: Eglė, a master of Staff with a dagger and a shield, the six staves in her pack. Each picture in the grid, on the doll and in its info box; each
   takes off the shield.
 * A new game with a character who picks Staff: a hazel branch in the pack.
 * The shelves of Tautvydas, Kęstas and Gailius.

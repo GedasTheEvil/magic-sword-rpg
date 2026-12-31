@@ -1,6 +1,6 @@
 # Spear types: ten spears, pitchforks and tridents among them
 
-Status: draft 2026-12-29, size L, needs [sword-types](solved/sword-types.feature.md) first.
+Status: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size L, needs [sword-types](solved/sword-types.feature.md) first.
 
 ## Idea
 
@@ -61,9 +61,31 @@ Damage 1d10 (the last one 2d10), recovery 2 (Leitis spear 1.9, as today), `two_h
   save's `spear` and `leitis_spear` load. Tests that count on today's spears change with them.
 * **Docs**: design/items.md (the range, the Leitis gear), glossary (flint spear, war fork, trident).
 
+## Implemented (the agent's choices)
+
+* **Rows** as in the table, each with its own description; 1d10, recovery 2, all two-handed. The ids stay: `spear` now +4 (was
+  +0) and `leitis_spear` +18 at 2000 gold (was +4, 700), 2d10, 1.9, master's rank, `two_handed` yes like the rest (a master holds
+  any spear in one hand).
+* **Shops**: Tautvydas the pitchfork, the smiths the spear, Gailius and Kuzma the boar spear (2), Kuzma the fishing trident and
+  the war fork (1 each), Kęstas the steel spear (1), Wendel the knight's lance (1). Tautvydas does not sell the trident: with it
+  his shelf spills onto a second page. The village smiths' and Kuzma's shelves hold their long wares first (tallest first) so they
+  fit their pages (spear_types_test checks them).
+* **Models**: `tools/blender/models/spears.py` (eight builders, taken in by items.py; shaft, socket, butt, langets, tines, barbs
+  shared there). Heads: a chipped flint lashed with sinew into a crooked stick, two tines (one bent), a broad leaf over a
+  crossbar, three barbed tines with tarred cord and a float, a long head on langets, a slim point over a vamplate on a
+  white-and-black shaft, two long tines with a side hook, a pattern-welded head with wings over silver bands.
+* **Pictures**: 1 x 9, the pitchfork, the trident and the war fork 2 x 9.
+* **Balance** left as planned (`tools/weapon_range.py spear`): a blow flint 5.5, spear 9.5, winged 21.5, Leitis 29.
+  `tools/fight_sim.py bandit-lair`, the level 9 party of the old bandit-lair play script with Darius on Spear expert 6 and no
+  shield, 24 tries: flint spear 23 won (the captain's fight 7 s), steel spear and winged spear 24 (5 s).
+* **Tests**: `tests/unit/spear_types_test.cpp` (the ladder, the start item, the old ids, an expert's spear over a shield, a
+  master's beside it, the shelves, finds and sales); scenario `spear-types`: the packs, a master's trident with a shield and an
+  expert's war fork on the doll.
+
 ## Play-test
 
-* `tests/play/spear-types.txt`: a master of Spear with a shield and a chest of all ten. Each picture in the grid, on the doll and in
+* `bin/game --play tests/play/spear-types.txt`: Darius, a master of Spear with the steel spear and a shield; the other nine in his
+  pack and Rūta's, Bruno an expert with the war fork. Each picture in the grid, on the doll and in
   its info box; the shield stays on beside a trident.
 * A new game with a fighter who picks Spear: a flint spear in the pack.
 * The smiths' shelves at Laumkiemis, Medvėgalis and Belozersk.

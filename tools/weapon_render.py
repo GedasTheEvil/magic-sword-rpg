@@ -14,10 +14,10 @@ A new weapon needs first, else the tool says what is missing and renders nothing
 
 * its row in content/tables/items/melee.tsv or ranged.tsv, with its `model`;
 * a build_<model> in tools/blender/models/items.py, named in ITEMS and BUILDERS, or in a range's own script whose BUILDERS,
-  COL and SPECS items.py takes in (swords.py, axes.py; shared blades, guards and pommels: weapon_parts.py);
+  COL and SPECS items.py takes in (swords.py, axes.py, staves.py, spears.py; shared blades, guards and pommels: weapon_parts.py);
 * its line in WEAPONS (in the hand) or RANGED (on the back) of tools/blender/models/paper_doll.py: model, length, grip.
 
-A row without a model is built in paper_doll.py itself (the staff): a picture only. New files go into the group
+Every row has a model. New files go into the group
 folder `weapons`; the row's doll_offset is written. Look at the sheet after each run. Armour, shields and all else worn
 is fitted to the bodies: tools/paper_doll.py.
 """

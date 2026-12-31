@@ -1,0 +1,22 @@
+# Plan staff-types: the staves in the pack, the krivūlė and the amber staff on the doll.
+map pagirys
+at 251.12 290.10
+face 252
+time 11:00
+weather clear
+class 4 sorcerer_elementalist 12
+skill 4 staff master 8
+wear 4 krivule
+give 4 hazel_branch
+give 4 staff
+give 4 pilgrims_staff
+give 4 ironbound_staff
+give 4 amber_staff
+skill 2 staff normal 2
+wear 2 amber_staff
+character 4
+wait 500ms
+shot pack
+key 2
+wait 500ms
+shot amber_staff
