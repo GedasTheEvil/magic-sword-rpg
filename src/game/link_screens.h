@@ -26,17 +26,16 @@
 #include "shop_page.h"
 #include "../core/dialog_layout.h"
 #include "../core/paths.h"
-#include "../core/rng.h"
 #include "../core/scenario_script.h"
 #include "../render/font.h"
 #include "../render/icon_textures.h"
 #include "../render/textures.h"
 #include "../render/ui_draw.h"
 #include "../rules/character.h"
+#include "../rules/game_state.h"
 #include "../rules/party_names.h"
 #include "../rules/skill_info.h"
 #include "../rules/talk_options.h"
-#include "../world/game_time.h"
 #include "../world/links.h"
 #include "../world/tables_fwd.h"
 #include "../world/talk.h"
@@ -51,43 +50,35 @@
 
 class LinkScreens : public Screen {
   public:
-	// The people and what they say (the game's tables), read when a screen opens.
-	void setPeople(const Tables* tables, const std::map<std::string, Talk>* talk);
-	// The party who learns from a teacher (plan knowledge: `selected` learns, plan knowledge-per-person) and takes
-	// quests (plan village-quests: `selected` gets a reward's item first). `rng`: a pool line's pick (the game's,
-	// GameState::talkRng; null: the first line).
-	void setParty(Party* party, const PartyTables* tables, const int* selected = nullptr, Rng* rng = nullptr);
-	// Who trades in a shop (plan village-shops): 1 to 4 or a click on the party bar's portrait asks for that one.
-	void setSelect(std::function<void(int)> select) { select_ = std::move(select); }
-	// The clock whose weekday picks a stable's coach (plan coach-schedules).
-	void setClock(const GameTime* time) { time_ = time; }
-	// Whose land the party is in (GameState::faction, plan reputation): its prices, donations, quests; its tax on the
-	// lessons (GameState::tax, plan lesson-prices).
-	void setLand(const std::string* faction, const int* tax) {
-		faction_ = faction;
-		tax_ = tax;
-	}
-	// The folder of the map the party is on (GameState::mapDir): where a follower stays (plan hirelings).
-	void setMap(const std::string* mapDir) { mapDir_ = mapDir; }
+	// What only the exploration can do (plan exploration-topics), set once by it (setHost) before any screen opens.
+	struct Host {
+		std::function<void(int)> select; // who trades (plan village-shops): 1 to 4 or the party bar's portrait
+		// Passes minutes on the clock: a rented room's night (plan tavern-bed), a steam bath (plan pirtis).
+		std::function<void(double)> passTime;
+		FindBountyPlace bountyPlace; // where the month's bounty comes to stand (plan monthly-bounties)
+		// Who keeps a building the party had built (plan map-stages; empty: everyone npcs.tsv puts there).
+		std::function<std::string(const std::string&)> craftsman;
+		// The steward's desk (plan fort-buildings): the fort's plots where the party is; `plotChanged`: one of them
+		// changed; `openStorage`: his storage chest opens.
+		std::function<FortDesk()> fortDesk;
+		std::function<void(const std::string&)> plotChanged;
+		std::function<void()> openStorage;
+	};
+	// The people and what they say (the game's tables, its talk files), read when a screen opens; the game state: the
+	// party who learns from a teacher (plan knowledge: the selected one learns, plan knowledge-per-person) and takes
+	// quests (plan village-quests: the selected one gets a reward's item first), the clock whose weekday picks a
+	// stable's coach (plan coach-schedules), whose land the party is in (plan reputation: its prices, donations,
+	// quests; its tax on the lessons, plan lesson-prices), the map where a follower stays (plan hirelings), a pool
+	// line's pick (talkRng). They outlive it.
+	LinkScreens(
+		const Tables& tables,
+		const PartyTables& partyTables,
+		const std::map<std::string, Talk>& talk,
+		GameState& game
+	);
+	void setHost(Host host) { host_ = std::move(host); }
 	// A yes or no question over the view (plan hirelings: send a hired helper home?): Yes calls `yes`.
 	void ask(std::string title, std::string question, std::function<void()> yes);
-	// Passes minutes on the clock: a rented room's night (plan tavern-bed), a steam bath (plan pirtis).
-	// Who keeps a building the party had built (plan map-stages; empty: everyone npcs.tsv puts there).
-	void setCraftsman(std::function<std::string(const std::string&)> of) { craftsman_ = std::move(of); }
-	// Where the month's bounty comes to stand (plan monthly-bounties).
-	void setBountyPlace(FindBountyPlace find) { bountyPlace_ = std::move(find); }
-	// The steward's desk (plan fort-buildings): the fort's plots where the party is; `built`: one of them changed;
-	// `storage`: his storage chest opens.
-	void setFort(
-		std::function<FortDesk()> desk,
-		std::function<void(const std::string&)> built,
-		std::function<void()> storage
-	) {
-		fortDesk_ = std::move(desk);
-		built_ = std::move(built);
-		storage_ = std::move(storage);
-	}
-	void setPassTime(std::function<void(double)> passTime) { passTime_ = std::move(passTime); }
 	// Which of the options, over the view, `none` the last tile (plan magic-master: where to?): `pick` gets its number.
 	void askWhich(
 		std::string title,
@@ -146,21 +137,11 @@ class LinkScreens : public Screen {
 	Kind kind_ = Kind::None;
 	// The picked one's shop and its page (plan village-shops), open over the talk.
 	ShopPage shop_;
-	std::function<void(int)> select_;
-	const Tables* tables_ = nullptr;
-	const std::map<std::string, Talk>* talk_ = nullptr;
-	Party* party_ = nullptr;
-	const PartyTables* partyTables_ = nullptr;
-	const int* selected_ = nullptr;
-	const GameTime* time_ = nullptr;
-	const std::string* faction_ = nullptr;
-	const int* tax_ = nullptr;
-	std::function<std::string(const std::string&)> craftsman_;
-	const std::string* mapDir_ = nullptr;
-	FindBountyPlace bountyPlace_;
-	std::function<FortDesk()> fortDesk_;
-	std::function<void(const std::string&)> built_;
-	std::function<void()> storage_;
+	const Tables& tables_;
+	const PartyTables& partyTables_;
+	const std::map<std::string, Talk>& talk_;
+	GameState& game_;
+	Host host_;
 	std::function<void(int)> answer_; // the prompt's options but the last, when it is no journey (ask, askWhich)
 	std::string title_, text_;
 	const BuildingRow* building_ = nullptr; // the screen's, for its coaches (plan coach); null: none
@@ -179,8 +160,6 @@ class LinkScreens : public Screen {
 	int page_ = 0, pages_ = 1; // the talk's tile page and how many (plan talk-tiles-fit), as last laid out
 	int scroll_ = 0; // the text's lines scrolled by (plan house-text-overflow); another text starts at the top
 	Trip trip_;
-	std::function<void(double)> passTime_;
-	Rng* rng_ = nullptr; // a pool line's pick (GameState::talkRng)
 	Font titleFont_, heading_, body_, small_;
 	ItemInfoFonts infoFonts_;
 	std::optional<SkillInfoBox> pointedSkill_; // this frame's pointed lesson tile's, drawn over the rest
@@ -193,7 +172,6 @@ class LinkScreens : public Screen {
 	[[nodiscard]] const Talk* talkOf(const NpcRow& person) const;
 	// The picked one, their talk and shop (talk_options.h).
 	[[nodiscard]] Talker talker() const;
-	[[nodiscard]] bool ready() const; // the party and the tables are set
 	void pick(int person);
 	void setOptions();
 	void addCoaches(); // the building's coach tile, before Leave

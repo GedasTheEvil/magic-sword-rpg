@@ -1,0 +1,28 @@
+# Plan exploration-topics: Space on the fort's church plot with Eckart and Dailius following begins the work (plan
+# fort-church): the scaffold stands, both craftsmen stay beside it.
+map vilkakalnis
+size 640x400
+quest answer_call done
+quest dukes_errand done
+quest steward_roof done
+quest fort_way done
+quest fort_tent done
+quest broken_bell done
+quest fort_village done
+cleared village_
+quest fort_church
+follow eckart
+follow dailius
+food 30
+at 276 306.8
+face 237
+time 09:00
+weather clear
+wait 2
+expect following == 2
+use
+wait 2
+expect following == 0
+expect quests == 1
+expect screen == game
+shot site

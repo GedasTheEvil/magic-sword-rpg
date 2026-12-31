@@ -158,20 +158,22 @@ Exploration::Exploration(const Parts& parts)
 	// The screens over the game, the topmost first: the main menu (plan main-menu); a building's screen, a talk or the
 	// travel prompt; the rest screen; the map screen (plan map-screen); the character's screen (plan inventory-screen);
 	// the spellbook; an open chest (plan chest-screen).
-	p_.links.setSelect([this](int wanted) { select(wanted); }); // who trades (plan village-shops)
-	p_.links.setPassTime([this](double minutes) { // plans tavern-bed, pirtis
-		p_.game.time.minutes += minutes;
-		timePassed_ = true;
+	p_.links.setHost({
+		.select = [this](int wanted) { select(wanted); }, // who trades (plan village-shops)
+		.passTime =
+			[this](double minutes) { // plans tavern-bed, pirtis
+				p_.game.time.minutes += minutes;
+				timePassed_ = true;
+			},
+		.bountyPlace = [this](Rng& rng) { return bountyPlace(rng); },
+		.craftsman =
+			[this](const std::string& building) { // plan map-stages
+				return craftsmanOf(p_.game.maps[mapName(p_.game.mapDir)].plots, building);
+			},
+		.fortDesk = [this] { return fortDesk(); }, // plan fort-buildings
+		.plotChanged = [this](const std::string& plot) { plotChanged(plot); },
+		.openStorage = [this] { storage_.open(); },
 	});
-	p_.links.setBountyPlace([this](Rng& rng) { return bountyPlace(rng); });
-	p_.links.setCraftsman([this](const std::string& building) { // plan map-stages
-		return craftsmanOf(p_.game.maps[mapName(p_.game.mapDir)].plots, building);
-	});
-	p_.links.setFort( // plan fort-buildings
-		[this] { return fortDesk(); },
-		[this](const std::string& plot) { plotChanged(plot); },
-		[this] { storage_.open(); }
-	);
 	screens_.add(menu_);
 	screens_.add(p_.links);
 	screens_.add(p_.rest);

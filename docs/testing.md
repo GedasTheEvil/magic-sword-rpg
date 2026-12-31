@@ -119,6 +119,7 @@ A solved scenario stays green, or is deleted when its checks are unit tests. Wri
 | `vilkakalnis-region-village-fight`, `-fort-fight` | a party of level 9 drives off two diggers of the village, kills the headman and his fighter in the hall (plan vilkakalnis-region) |
 | `fort-steward-road`, `-land`, `-rest` | the road refused without the steward's tent, then taken; the way up asked for on arrival, paid, the tent put up by the old fire pit, the village's quest; a rest by the tent with enemies near (plan fort-steward) |
 | `fort-buildings` | the steward's page: the tavern and the dwelling ordered, the tent beside its plot and the party before it (plan fort-buildings) |
+| `plot-works-begin` | Space on the fort's church plot with both craftsmen following: the scaffold, the craftsmen stay by it (plan exploration-topics) |
 | `wolves-hunt-deer` | Pagirys' north-eastern pack runs at the deer while the party looks on, the hunt ends, the party is left alone (plan wolves-hunt-deer) |
 | `region-monster-reset` | Pagirys two years after the first visit: a plant picked and animals killed are back after the way to Kernavė and back (plan region-monster-reset) |
 | `coach` | the coach from Laumkiemis' stable to Kernavė's: 30 gold, a day, no food; the next day's to Medvėgalis refused to a short purse (plan coach) |

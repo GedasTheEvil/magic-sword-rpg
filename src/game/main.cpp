@@ -417,12 +417,7 @@ Play(const Session& s, GameState& game, std::unique_ptr<World> world, int& statu
 		sameEveryTime ? 1U : SDL_GetTicksNS()
 	); // its textures go before the GL context
 	auto restScreen = std::make_unique<RestScreen>(); // plan calendar: its fonts too
-	auto links = std::make_unique<LinkScreens>(); // its fonts too
-	links->setPeople(&tables, &s.talk);
-	links->setClock(&game.time); // plan coach-schedules
-	links->setLand(&game.faction, &game.tax); // plans reputation, lesson-prices
-	links->setMap(&game.mapDir); // plan hirelings
-	links->setParty(&game.party, &partyTables, &game.selected, &game.talkRng); // a teacher's lessons, the quests
+	auto links = std::make_unique<LinkScreens>(tables, partyTables, s.talk, game); // its fonts too
 	loading->step();
 	auto exploration = std::make_unique<Exploration>(Exploration::Parts{
 		window,

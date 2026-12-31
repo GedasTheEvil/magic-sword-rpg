@@ -18,41 +18,33 @@
 
 using ui::Rect;
 
-void LinkScreens::setPeople(const Tables* tables, const std::map<std::string, Talk>* talk) {
-	tables_ = tables;
-	talk_ = talk;
-}
-
-void LinkScreens::setParty(Party* party, const PartyTables* tables, const int* selected, Rng* rng) {
-	party_ = party;
-	partyTables_ = tables;
-	selected_ = selected;
-	rng_ = rng;
-}
+LinkScreens::LinkScreens(
+	const Tables& tables,
+	const PartyTables& partyTables,
+	const std::map<std::string, Talk>& talk,
+	GameState& game
+)
+	: tables_(tables), partyTables_(partyTables), talk_(talk), game_(game) {}
 
 const Talk* LinkScreens::talkOf(const NpcRow& person) const {
-	if (talk_ == nullptr)
-		return nullptr;
-	const auto it = talk_->find(person.talk);
-	return it == talk_->end() ? nullptr : &it->second;
+	const auto it = talk_.find(person.talk);
+	return it == talk_.end() ? nullptr : &it->second;
 }
-
-bool LinkScreens::ready() const { return party_ != nullptr && partyTables_ != nullptr && tables_ != nullptr; }
 
 Talker LinkScreens::talker() const {
 	const NpcRow* who = people_[static_cast<size_t>(picked_)];
-	FortDesk fort = fortDesk_ ? fortDesk_() : FortDesk{};
+	FortDesk fort = host_.fortDesk();
 	fort.plot = plot_;
 	return {
 		who,
 		talkOf(*who),
 		shop_.shop(),
-		tables_ != nullptr ? servicesOf(*tables_, building_, *who) : nullptr,
-		faction_ != nullptr ? std::string_view(*faction_) : std::string_view{},
-		time_ != nullptr ? time_->minutes : 0.0,
-		mapDir_ != nullptr ? mapName(*mapDir_) : std::string{},
-		tax_ != nullptr ? *tax_ : 0,
-		bountyPlace_,
+		servicesOf(tables_, building_, *who),
+		game_.faction,
+		game_.time.minutes,
+		mapName(game_.mapDir),
+		game_.tax,
+		host_.bountyPlace,
 		building_ != nullptr ? building_->id : std::string{},
 		fort
 	};
@@ -61,21 +53,19 @@ Talker LinkScreens::talker() const {
 void LinkScreens::openBuilding(const std::string& id) {
 	kind_ = Kind::Building;
 	ui::message({}); // the door's "Space to enter": they are inside
-	const BuildingRow* row = tables_ != nullptr ? tables_->building(id) : nullptr;
+	const BuildingRow* row = tables_.building(id);
 	building_ = row;
-	title_ = tables_ != nullptr ? buildingName(*tables_, id) : displayName(id);
-	people_ = tables_ == nullptr  ? std::vector<const NpcRow*>{}
-			  : party_ != nullptr ? peopleAt(*tables_, *party_, id)
-								  : tables_->peopleIn(id);
-	if (const std::string keeper = craftsman_ ? craftsman_(id) : std::string{}; !keeper.empty()) {
-		const NpcRow* who = tables_ != nullptr ? tables_->npc(keeper) : nullptr;
+	title_ = buildingName(tables_, id);
+	people_ = peopleAt(tables_, game_.party, id);
+	if (const std::string keeper = host_.craftsman(id); !keeper.empty()) {
+		const NpcRow* who = tables_.npc(keeper);
 		people_ = who != nullptr ? std::vector{who} : std::vector<const NpcRow*>{};
 	}
 	// Behind a door keeper (plan kernave-duke): only those who let the party in.
-	if (party_ != nullptr)
-		std::erase_if(people_, [this](const NpcRow* who) { // nor those who left with the party (plan hirelings)
-			return !admitted(talkOf(*who), *party_) || withParty(*party_, who->id) || party_->settled.contains(who->id);
-		});
+	std::erase_if(people_, [this](const NpcRow* who) { // nor those who left with the party (plan hirelings)
+		const Party& party = game_.party;
+		return !admitted(talkOf(*who), party) || withParty(party, who->id) || party.settled.contains(who->id);
+	});
 	picked_ = -1;
 	page_ = 0;
 	scroll_ = 0;
@@ -91,7 +81,7 @@ void LinkScreens::openBuilding(const std::string& id) {
 		text_ = "No coach leaves today.";
 	if (!people_.empty()) { // the first one; no greeting by itself, but a few (plan building-screen)
 		pick(0);
-		greeted_ = greetsFirst(talker(), *party_);
+		greeted_ = greetsFirst(talker(), game_.party);
 	}
 	setOptions();
 }
@@ -120,7 +110,7 @@ void LinkScreens::askTravel(const Trip& trip, const std::string& place) {
 	answer_ = nullptr;
 	trip_ = trip;
 	title_ = "Travel";
-	text_ = travelQuestion(party_ != nullptr ? *party_ : Party{}, place, trip.days);
+	text_ = travelQuestion(game_.party, place, trip.days);
 	people_.clear();
 	picked_ = -1;
 	shown_.reset();
@@ -155,21 +145,13 @@ void LinkScreens::pick(int person) {
 	scroll_ = 0; // and their greeting's top
 	shown_.reset();
 	// A shop on the building screen only: its page takes the full screen (plan village-shops).
-	shop_.setShop(
-		partyTables_ != nullptr && kind_ == Kind::Building
-			? shopOf(*partyTables_, people_[static_cast<size_t>(person)]->id)
-			: nullptr
-	);
+	shop_.setShop(kind_ == Kind::Building ? shopOf(partyTables_, people_[static_cast<size_t>(person)]->id) : nullptr);
 	// The greeting and its gates (plan talk-options): the tongue, a guild's door, the talk file's `needs`.
 	greeting_ = "...";
-	if (!ready()) {
-		setOptions();
-		return;
-	}
 	const Talker who = talker();
 	// A pool's line is drawn only for a talk the party gets to hear (the sequence as before plan talk-options).
-	const bool heard = who.talk != nullptr && talkAccess(who, *party_) == TalkAccess::Open;
-	greetingPick_ = heard && rng_ != nullptr ? rng_->next() : 0;
+	const bool heard = who.talk != nullptr && talkAccess(who, game_.party) == TalkAccess::Open;
+	greetingPick_ = heard ? game_.talkRng.next() : 0;
 	setOptions();
 }
 
@@ -178,13 +160,14 @@ void LinkScreens::setOptions() {
 		options_ = shop_.options();
 		return;
 	}
-	if (picked_ >= 0 && ready()) {
+	if (picked_ >= 0) {
 		const Talker who = talker();
-		greeting_ = talkGreeting(who, *party_, *partyTables_, greetingPick_, member());
-		if (who.talk != nullptr && !who.talk->bounty.region.empty() && time_ != nullptr) // plan monthly-bounties
-			offerBounty(*partyTables_, *party_, who.talk->bounty.region, time_->day());
-		choices_ = talkOptions(who, *party_, *tables_, *partyTables_, member(), menu_);
-		menuText_ = isFortMenu(menu_) ? fortText(who, *party_, *tables_, *partyTables_, menu_) : std::string{};
+		Party& party = game_.party;
+		greeting_ = talkGreeting(who, party, partyTables_, greetingPick_, member());
+		if (who.talk != nullptr && !who.talk->bounty.region.empty()) // plan monthly-bounties
+			offerBounty(partyTables_, party, who.talk->bounty.region, game_.time.day());
+		choices_ = talkOptions(who, party, tables_, partyTables_, member(), menu_);
+		menuText_ = isFortMenu(menu_) ? fortText(who, party, tables_, partyTables_, menu_) : std::string{};
 	} else // nobody picked yet: Leave alone
 		choices_.assign(1, TalkOption{TalkOption::Kind::Leave, {}, "Leave"});
 	if (menu_ == TalkMenu::Main)
@@ -195,16 +178,16 @@ void LinkScreens::setOptions() {
 }
 
 const CoachRoute* LinkScreens::todaysCoach() const {
-	if (building_ == nullptr || party_ == nullptr || time_ == nullptr)
+	if (building_ == nullptr)
 		return nullptr;
-	return openCoachOn(building_->coaches, weekdayOf(time_->day()), [this](const std::string& quest) {
-		return questDone(*party_, quest);
+	return openCoachOn(building_->coaches, weekdayOf(game_.time.day()), [this](const std::string& quest) {
+		return questDone(game_.party, quest);
 	});
 }
 
 void LinkScreens::addCoaches() {
 	if (const CoachRoute* c = todaysCoach())
-		addCoach(choices_, coachOption(*c, mapTitle(Paths::findDir(CONTENT_DIR "maps", c->region)), *party_));
+		addCoach(choices_, coachOption(*c, mapTitle(Paths::findDir(CONTENT_DIR "maps", c->region)), game_.party));
 }
 
 const char* LinkScreens::shown() const {
@@ -377,8 +360,8 @@ std::vector<script::Tile> LinkScreens::tiles(int windowW, int windowH) {
 	for (size_t i = 0; i < choices_.size(); i++)
 		if (!std::ranges::contains(l.taken, static_cast<int>(i)))
 			out.push_back({choices_[i].title, tileNames(choices_[i]), false});
-	if (menu_ == TalkMenu::Main && picked_ >= 0 && ready()) // the lessons behind "Learn skills"
-		for (const TalkOption& o : talkOptions(talker(), *party_, *tables_, *partyTables_, member(), TalkMenu::Learn))
+	if (menu_ == TalkMenu::Main && picked_ >= 0) // the lessons behind "Learn skills"
+		for (const TalkOption& o : talkOptions(talker(), game_.party, tables_, partyTables_, member(), TalkMenu::Learn))
 			if (o.kind != TalkOption::Kind::Back && o.kind != TalkOption::Kind::Leave)
 				out.push_back({o.title, tileNames(o), false});
 	return out;
@@ -423,20 +406,20 @@ std::optional<Trip> LinkScreens::chooseTalk(int option) {
 		kind_ = Kind::None;
 		return coachTrip(*ride);
 	}
-	if (picked.kind == TalkOption::Kind::Leave || picked_ < 0 || !ready()) {
+	if (picked.kind == TalkOption::Kind::Leave || picked_ < 0) {
 		kind_ = Kind::None;
 		return std::nullopt;
 	}
 	// The selected one learns, trains (plan knowledge-per-person).
-	const TalkAct done = act(picked, talker(), *party_, *tables_, *partyTables_, member(), [](const ItemRow& item) {
+	const TalkAct done = act(picked, talker(), game_.party, tables_, partyTables_, member(), [](const ItemRow& item) {
 		return itemCellsOf(item, MEDIA_DIR);
 	});
 	if (!done.message.empty())
 		ui::message(done.message);
-	if (done.minutes > 0.0 && passTime_)
-		passTime_(done.minutes);
-	if (!done.built.empty() && built_)
-		built_(done.built);
+	if (done.minutes > 0.0)
+		host_.passTime(done.minutes);
+	if (!done.built.empty())
+		host_.plotChanged(done.built);
 	return tookTile(picked, done);
 }
 
@@ -474,8 +457,7 @@ std::optional<Trip> LinkScreens::tookTile(const TalkOption& picked, const TalkAc
 		break;
 	case TalkAct::Then::Storage:
 		kind_ = Kind::None;
-		if (storage_)
-			storage_();
+		host_.openStorage();
 		return std::nullopt;
 	case TalkAct::Then::Leave:
 		kind_ = Kind::None;
@@ -489,12 +471,12 @@ std::optional<Trip> LinkScreens::tookTile(const TalkOption& picked, const TalkAc
 
 bool LinkScreens::inSubmenu() const { return shop_.isOpen() || menu_ != TalkMenu::Main; }
 
-int LinkScreens::member() const { return selected_ != nullptr ? std::max(*selected_, 0) : 0; }
+int LinkScreens::member() const { return std::max(game_.selected, 0); }
 
 ShopDeal LinkScreens::deal() const {
 	const NpcRow* keeper = picked_ >= 0 ? people_[static_cast<size_t>(picked_)] : nullptr;
-	const PriceTerms terms = keeper != nullptr && ready() ? dealTerms(talker(), *party_, member()) : PriceTerms{};
-	return {tables_, partyTables_, party_, member(), keeper, terms.tongue, terms.reputation};
+	const PriceTerms terms = keeper != nullptr ? dealTerms(talker(), game_.party, member()) : PriceTerms{};
+	return {&tables_, &partyTables_, &game_.party, member(), keeper, terms.tongue, terms.reputation};
 }
 
 std::optional<Trip> LinkScreens::take(const SDL_Event& event, const ScreenContext& c) {
@@ -502,8 +484,8 @@ std::optional<Trip> LinkScreens::take(const SDL_Event& event, const ScreenContex
 		// Leave, No; in a submenu the Back before it (plan building-screen)
 		const auto leave = static_cast<int>(options_.size()) - (inSubmenu() ? 2 : 1);
 		const SDL_Scancode key = event.key.scancode;
-		if (key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_4 && kind_ != Kind::Travel && select_) {
-			select_(static_cast<int>(key - SDL_SCANCODE_1)); // who trades (plan village-shops)
+		if (key >= SDL_SCANCODE_1 && key <= SDL_SCANCODE_4 && kind_ != Kind::Travel) {
+			host_.select(static_cast<int>(key - SDL_SCANCODE_1)); // who trades (plan village-shops)
 			setOptions(); // or learns: their class's skills, their price (plan skill-teachers)
 			return std::nullopt;
 		}
@@ -548,10 +530,10 @@ std::optional<Trip> LinkScreens::take(const SDL_Event& event, const ScreenContex
 	if (event.type != SDL_EVENT_MOUSE_BUTTON_DOWN || event.button.button != SDL_BUTTON_LEFT)
 		return std::nullopt;
 	ui::releaseInfo();
-	if (kind_ != Kind::Travel && select_) { // the party bar's portraits pick who trades (plan village-shops)
+	if (kind_ != Kind::Travel) { // the party bar's portraits pick who trades (plan village-shops)
 		const ui::Point bar = c.barPoint(event.button.x, event.button.y);
 		if (const int slot = ui::portraitAt(c.barLayout(), bar.x, bar.y); slot >= 0) {
-			select_(slot);
+			host_.select(slot);
 			setOptions();
 			return std::nullopt;
 		}
@@ -769,9 +751,10 @@ void LinkScreens::drawTiles(const ui::TalkLayout& l, int hoveredOption) {
 		if (option == nullptr)
 			continue;
 		drawTileIcon(tiles.back(), *option);
-		if (static_cast<int>(i) == hoveredOption && party_ != nullptr)
-			pointedSkill_ =
-				lessonInfo(*partyTables_, party_->members[static_cast<size_t>(member())], *option, party_->path);
+		if (static_cast<int>(i) == hoveredOption) {
+			const Party& party = game_.party;
+			pointedSkill_ = lessonInfo(partyTables_, party.members[static_cast<size_t>(member())], *option, party.path);
+		}
 	}
 	ui::beginText();
 	for (size_t i = 0; i < tiles.size(); i++)
