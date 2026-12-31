@@ -1,6 +1,6 @@
 # Exploration by topic: the fort's plots, magic and turn mode out of it, the talk screens wired in one place
 
-Status: draft 2026-12-30, size M, prio high, needs nothing first.
+Status: solved 2026-12-31. Was: draft 2026-12-30, size M, prio high, needs nothing first.
 
 From the architecture review of 2026-12-30 (the code and the 51 drafts). The architecture holds: `make layers` rules, no include cycle between the
 libraries, no item, quest or monster id wired into the code but a handful of constants. Most drafts are content (rows, maps, models) and need no
@@ -21,13 +21,13 @@ refactor. Two places in `src/game/` grow with nearly every new system.
    | turn mode, the party's move | 5 | 108 |
    | the fort: camp, building site, desk, followers | 9 | 102 |
 
-   No unit test reaches a decision made there: plan [release-run-speed](solved/release-run-speed.tooling.md) had to move five out, and the solved scenarios
+   No unit test reaches a decision made there: plan [release-run-speed](release-run-speed.tooling.md) had to move five out, and the solved scenarios
    that covered the rest are mostly deleted.
 2. **`LinkScreens`** (`src/game/link_screens.h`) is filled by ten setters, five in `main.cpp`, five in `Exploration`'s constructor. Each system a talk
    reaches added its own (coach, land, map, craftsman, bounty, fort). It is made in one place only, after the game state, yet it checks
    its pointers and callbacks for null throughout.
 
-Who gains: [fort-raid](fort-raid.feature.draft.opus.md), [fort-masters](fort-masters.feature.draft.opus.md), [fort-temple](fort-temple.feature.draft.opus.md) (steps 1, 2), the raid's
+Who gains: [fort-raid](../fort-raid.feature.draft.opus.md), [fort-masters](../fort-masters.feature.draft.opus.md), [fort-temple](../fort-temple.feature.draft.opus.md) (steps 1, 2), the raid's
 turn mode (step 4), the schools of magic on hold (step 3). None of them has to wait for this.
 
 ## Plan
@@ -52,9 +52,9 @@ Each step is a commit of its own, `make check` green; stopping after any of them
 ## Left alone on purpose
 
 * The pointer, the drawing, the trips and the update loop: they are what `Exploration` is for. Chests and traps: their rules are in `src/rules/` already.
-* `src/world/tables.cpp` (1644 lines): one parser a table, easy to find (decided in [party-tables-split](solved/party-tables-split.tooling.md)).
+* `src/world/tables.cpp` (1644 lines): one parser a table, easy to find (decided in [party-tables-split](party-tables-split.tooling.md)).
 * `src/rules/quests.cpp`: eight goal kinds, a few `if`s each. One draft adds a kind (fort-temple). A handler per kind pays off only if several more come.
-* `activeEnchantment` to a list: three callers; [relic-weapons](relic-weapons.feature.draft.opus.md) does it as part of itself.
+* `activeEnchantment` to a list: three callers; [relic-weapons](../relic-weapons.feature.draft.opus.md) does it as part of itself.
 * No event bus, no entity-component system, no new library.
 
 ## Must not change
@@ -72,3 +72,19 @@ What the player sees and hears, every text, the save format, which thing wins wh
 ## Fixed when
 
 `main.cpp` calls no setter of `LinkScreens`; `exploration.*` holds no plot or spell aiming code; the two rules of steps 3 and 4 have unit tests.
+
+## Built
+
+Four commits, one a step, each with `make check` green and the 13 scenarios of Check plus `plot-works-begin` (new, written on the old code: Space on the
+church plot with Eckart and Dailius) giving the same `result.txt` as before.
+
+1. `LinkScreens(tables, partyTables, talk, game)` and `setHost(Host)` (select, passTime, bountyPlace, craftsman, fortDesk, plotChanged,
+   openStorage); the ten setters, `ready()` and the null checks are gone.
+2. `FortPlots` in `src/game/fort_plots.{h,cpp}`: not `PlotWorks`, the name of the map of works (`map_stages.h`). Its uses return `Done` (message,
+   restage); `Exploration::plotsDid` says it. `plotWorks(maps, map)` in `world/map_state.*`, used by it and `fort.cpp`.
+3. `SpellCasting` in `src/game/spell_casting.{h,cpp}`: not `Casting`, an enum of `party_names.h`. Its `Hooks`: the fight's party, the turn mode's
+   say, a trip. `quickCaster` in `rules/magic.*` (unit test in `magic_test.cpp`).
+4. `TurnMode::tryAction` and `TurnMode::banner` (unit tests in `turn_mode_test.cpp`).
+
+`exploration.cpp`: 1829 lines, 89 methods defined before; 1625 lines, 76 after. `exploration.h`: 282 lines, 40 data members before; 251, 40 after
+(`aim_`, `raised_` out, `plots_`, `casting_` in).
