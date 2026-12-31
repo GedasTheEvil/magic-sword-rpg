@@ -1,17 +1,17 @@
 # Axe types: nine axes, eight two-handed axes, halberds and poleaxes among them
 
-Status: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size L, needs [sword-types](solved/sword-types.feature.md) first.
+Status: solved 2026-12-31 (play-tested by the user). Was: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size L, needs [sword-types](sword-types.feature.md) first.
 
 ## Idea
 
-The user, 2026-12-29: a range of axes as the swords have (plan [sword-types](solved/sword-types.feature.md)), from a crude, rusty axe used for
+The user, 2026-12-29: a range of axes as the swords have (plan [sword-types](sword-types.feature.md)), from a crude, rusty axe used for
 chopping wood upwards. Halberds and poleaxes, two-handed, are axes too. Names and looks: the agent's choice.
 
 ## Decided (the user)
 
 * The first axe is a crude, rusty one for chopping wood.
 * Halberds and poleaxes belong to the Axe skill and are two-handed.
-* No relics among the basic weapons (the user, 2026-12-29); they are in [relic-weapons](relic-weapons.feature.draft.opus.md).
+* No relics among the basic weapons (the user, 2026-12-29); they are in [relic-weapons](../relic-weapons.feature.draft.opus.md).
 * As for every weapon: the attack bonus adds to the damage too, and each is modelled in Blender with a picture of its own.
 
 ## The axes
@@ -49,7 +49,7 @@ Two-handed: `two_handed` yes, damage 2d10, recovery 2.4, 2 cells wide, 6 to 9 hi
 
 Can be done in two steps, one-handed first; both belong to this plan.
 
-* **Damage**: the attack bonus on the damage comes with [sword-types](solved/sword-types.feature.md)
+* **Damage**: the attack bonus on the damage comes with [sword-types](sword-types.feature.md)
   (`Attack::damageBonus()`), so that plan goes first.
 * **Rows** in `items/melee.tsv`, each with a description in our own voice. The id `axe` stays (old saves, shops, scenarios): it
   becomes "Bearded axe", attack 4. An axe in an old save gains +4: fine.
@@ -90,7 +90,7 @@ Can be done in two steps, one-handed first; both belong to this plan.
   rusty axe and shield 20 won (the captain's fight 11 s), bearded axe, voivode's axe, halberd and oak-feller 24, felling axe 23;
   the captain's fight 4 to 9 s.
 * **Tests**: `tests/unit/axe_types_test.cpp` (the two ladders, the start item, the old id, a two-handed one over axe and shield,
-  the shelves, finds and sales); scenario `axe-types`: the packs, a one-handed axe with the shield, the oak-feller and a halberd
+  the shelves, finds and sales); scenario `axe-types` (deleted once solved: its rules are in axe_types_test.cpp): the packs, a one-handed axe with the shield, the oak-feller and a halberd
   on the doll.
 
 ## Play-test

@@ -1,6 +1,6 @@
 # Relic weapons: the Sun hammer, the Thunder axe, the Trident of the waves, the Hearth staff
 
-Status: draft 2026-12-29, size L, needs [sword-types](solved/sword-types.feature.md), [axe-types](axe-types.feature.md), [spear-types](spear-types.feature.draft.opus.md), [mace-types](solved/mace-types.feature.md), [staff-types](staff-types.feature.draft.opus.md), [enchantment-prices](enchantment-prices.feature.draft.opus.md) first.
+Status: draft 2026-12-29, size L, needs [sword-types](solved/sword-types.feature.md), [axe-types](solved/axe-types.feature.md), [spear-types](spear-types.feature.draft.opus.md), [mace-types](solved/mace-types.feature.md), [staff-types](staff-types.feature.draft.opus.md), [enchantment-prices](enchantment-prices.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -9,7 +9,7 @@ Thunder axe and the Trident of the waves, first drafted as the tops of their ran
 
 ## Decided (the user)
 
-* Relics are apart from the basic ranges ([sword-types](solved/sword-types.feature.md), [axe-types](axe-types.feature.md),
+* Relics are apart from the basic ranges ([sword-types](solved/sword-types.feature.md), [axe-types](solved/axe-types.feature.md),
   [spear-types](spear-types.feature.draft.opus.md), [mace-types](solved/mace-types.feature.md)): none of those lists holds one.
 * The Sun hammer is a relic: the hammer of Kalvelis, the smith god who forged the sun.
 * Found in the hardest dungeons, or on the strongest monsters: by a chance, never for sure.

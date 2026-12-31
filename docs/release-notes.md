@@ -635,3 +635,9 @@ Features:
 Features:
 
 * `dagger-types`: Dagger types: seven daggers, from the kitchen knife to the damask dagger
+
+## 0.66.0 (2026-12-31)
+
+Features:
+
+* `axe-types`: Axe types: nine axes, eight two-handed axes, halberds and poleaxes among them
