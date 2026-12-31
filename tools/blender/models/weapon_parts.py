@@ -41,13 +41,15 @@ def wrap(b, mat, z0, z1, r, turns, n=6, steps=10):
 
 # ---------------------------------------------------------------- blades
 
-# A blade's section: how thick it is (1 at most) at s, 0 in the middle and 1 at the edge.
+# A blade's section: how thick it is (1 at most) at s, 0 in the middle, -1 at the left edge and 1 at the right one. An axe's
+# bit (plan axe-types) is a wedge: sharp at its left edge, thickest at the right, where it meets the haft.
 SECTIONS = {
-    "diamond": lambda s: 1 - s,
-    "flat": lambda s: min(1.0, (1 - s) / 0.35),
-    "blunt": lambda s: 1.0 if s < 0.9 else 0.6,
+    "diamond": lambda s: 1 - abs(s),
+    "flat": lambda s: min(1.0, (1 - abs(s)) / 0.35),
+    "blunt": lambda s: 1.0 if abs(s) < 0.9 else 0.6,
+    "wedge": lambda s: min(1.0, (1 + s) / 1.6) ** 0.7,
 }
-STATIONS = {"diamond": (0, 0.5, 1), "flat": (0, 0.65, 1), "blunt": (0, 0.5, 0.88, 1)}
+STATIONS = {"diamond": (0, 0.5, 1), "flat": (0, 0.65, 1), "blunt": (0, 0.5, 0.88, 1), "wedge": (0, 0.6, 0.9, 1)}
 
 
 def smooth(rows, sub=4):
@@ -74,7 +76,7 @@ def outline(rows, z):
 
 
 def blade(rows, section="diamond", notches=(), slant=0.0, fine=1):
-    """A two-edged blade. notches: (z, side -1 or 1, depth, half height) bitten out of an edge; slant: the top row's left end
+    """A two-edged blade (an axe's bit: section "wedge"). notches: (z, side -1 or 1, depth, half height) bitten out of an edge; slant: the top row's left end
     so much higher than its right one (a broken point); fine: so many pieces between two stations (a `ripple` wants 4)."""
     if notches:  # rows where the notches begin, are deepest and end
         zs = {r[0] for r in rows} | {z + k * h for z, _, _, h in notches for k in (-1, 0, 1)}
@@ -97,7 +99,7 @@ def blade(rows, section="diamond", notches=(), slant=0.0, fine=1):
             for s in stations:
                 x = -left * s if s < 0 else right * s
                 lift = -slant * s / 2 if i == len(rows) - 1 else 0.0
-                verts.append(V((shift + x, face * max(t * thick(abs(s)), 0.0004), z + lift)))
+                verts.append(V((shift + x, face * max(t * thick(s), 0.0004), z + lift)))
     faces, fuv = [], []
 
     def add(ids, out):

@@ -66,6 +66,14 @@ own: the Mace skill brings the armour piercing and the stun. Their pictures are 
 sell the hunting knife and the dagger, Kęstas and Kuzma the long knife, Wendel the misericord and the rondel dagger; the damask
 dagger is found only. Two in the hands of an expert do as much a second as two duke's swords of a master. Their pictures are
 1 x 2, the long knife 1 x 3.
+**Axes** (the user, 2026-12-29; plan axe-types): nine one-handed, +0 to +16 in steps of 2 (1d9, recovery 2): the rusty
+wood axe (the Axe skill's start), carpenter's axe, bearded axe (`axe`), war axe, steel axe, Semigallian axe, rider's axe, boyar's
+axe and voivode's axe; eight two-handed, +0 to +21 in steps of 3 (2d10, recovery 2.4): the felling axe, long axe, bardiche,
+halberd, poleaxe, Order's halberd, prince's poleaxe and oak-feller. Halberds and poleaxes are axes: the Axe skill, its ranks and
+teachers. The village smiths sell the carpenter's, bearded and felling axes (Gailius the long axe too), Kęstas and Kuzma the
+bearded, war and steel axes and the long axe, Kęstas the halberd, Kuzma the rider's axe, the bardiche and the poleaxe; the
+Semigallian, boyar's and voivode's axes, the Order's halberd, the prince's poleaxe and the oak-feller are found only, the rusty
+and the felling axe never. Their pictures are 1 or 2 x 3, the two-handed 2 x 6 to 2 x 9.
 **Finds**: a treasure level is a band of values, the top one open: above 700 gold an item's chance falls as its value rises
 (3500 gold: a fifth of a 700 gold one's), for every kind. The training weapons are never found.
 A range's numbers side by side: `tools/weapon_range.py sword`.

@@ -1,4 +1,4 @@
-"""Procedural items: the weapons (the other swords: swords.py; the other maces: maces.py; the other daggers: daggers.py; club, dagger, short sword, mace, spear, the bows, the crossbows, javelin), the arrow in
+"""Procedural items: the weapons (the other swords: swords.py; the other maces: maces.py; the other daggers: daggers.py; the axes: axes.py; club, dagger, short sword, mace, spear, the bows, the crossbows, javelin), the arrow in
 flight, the potion vessels (the game's potions all use potion_bottle, the empty bottle filled: plan alchemy-base; the flask
 is spare), a joint of meat (raw and cooked textures), the treasure chest and the amulets (one per kind, its tiers share it:
 amulet_strength, ..., amulet_regeneration, amulet_venom, amulet_fire, amulet_crushing, amulet_cleaving, amulet_piercing, amulet_shots, amulet_quick_shots).
@@ -48,6 +48,7 @@ importlib.reload(decor)
 from common import REPO, Builder, cone, ellipsoid, metal, transform, tube  # noqa: E402
 from decor import box, place, prism, revolve, rod, rot, stripes  # noqa: E402
 
+import axes  # noqa: E402
 import daggers  # noqa: E402
 import maces  # noqa: E402
 import swords  # noqa: E402  (it reloads weapon_parts)
@@ -55,12 +56,13 @@ import swords  # noqa: E402  (it reloads weapon_parts)
 importlib.reload(swords)
 importlib.reload(maces)
 importlib.reload(daggers)
+importlib.reload(axes)
 from weapon_parts import band, diamond, spindle, wrap  # noqa: E402
 
 COLL = "items_new"
 ITEMS = ["club", "dagger", "sword", "mace", "spear", "leitis_spear", "bow", "composite_bow", "crossbow", "steel_crossbow", "javelin", "arrow", 
          "potion_flask", "empty_bottle", "potion_bottle", "meat", "chest"] + ["amulet_" + t for t in ("strength", "armor", "health", "poison", "traps", "blunt", "slash",
-                                                          "pierce", "regeneration", "venom", "fire", "crushing", "cleaving", "piercing", "shots", "quick_shots")] + list(swords.BUILDERS) + list(maces.BUILDERS) + list(daggers.BUILDERS)
+                                                          "pierce", "regeneration", "venom", "fire", "crushing", "cleaving", "piercing", "shots", "quick_shots")] + list(swords.BUILDERS) + list(maces.BUILDERS) + list(daggers.BUILDERS) + list(axes.BUILDERS)
 # Exported with frames, one shape key each on the baked object: the bows' draw, the chest's opening. Item: (keyword of
 # its builder, frames); the builder's default is the last frame.
 BOW_FRAMES = 8  # the draw, frame 0 at rest
@@ -198,6 +200,7 @@ COL = {
     **swords.COL,
     **maces.COL,
     **daggers.COL,
+    **axes.COL,
 }
 
 
@@ -259,6 +262,7 @@ def materials(palette=None):
         **swords.SPECS,
         **maces.SPECS,
         **daggers.SPECS,
+        **axes.SPECS,
     }
     return {name: common.make_material("item_" + name, spec, pal) for name, spec in specs.items()}
 
@@ -1074,6 +1078,7 @@ BUILDERS = {
     **swords.BUILDERS,
     **maces.BUILDERS,
     **daggers.BUILDERS,
+    **axes.BUILDERS,
 }
 
 

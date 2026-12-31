@@ -94,7 +94,7 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
 * `tools/weapon_render.py` - a range of weapons in one batch: models, textures, pictures and `doll_offset`, new files into their
   group, then a sheet of them side by side (`tmp/weapon_render.png`): `--skill axe` makes what is missing, `--force` all,
   `--pictures` the pictures only. All 13 weapons' pictures take 14 s, for they need no body; its help says what a new weapon needs first.
-  A range has a script of its own (`tools/blender/models/swords.py`, `maces.py`, `daggers.py`), built from the shared parts of `weapon_parts.py`: blades from rows and a
+  A range has a script of its own (`tools/blender/models/swords.py`, `maces.py`, `daggers.py`, `axes.py`), built from the shared parts of `weapon_parts.py`: blades from rows and a
   section (notches, a broken point, waves), guards, pommels, rust, fur.
 * `tools/interiors.py` - the buildings' insides behind the building screen: runs `interiors.py` headless (Cycles, CPU) into
   `media/textures/interiors/`; `--only home_baltic`, `--draft DIR` a small quick one (a full one takes 5 to 15 minutes), `--sheet OUT.png` a contact sheet.

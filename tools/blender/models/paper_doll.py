@@ -2674,7 +2674,7 @@ def fit_object(ob, size, centre):
 WEAPONS = {
     "dagger": ("dagger", 0.38, 0.14), "hunting_knife": ("hunting_knife", 0.36, 0.15), "club": ("club", 0.58, 0.14),
     "mace": ("iron_mace", 0.58, 0.14), "spear": ("spear", 1.8, 0.45), "leitis_spear": ("leitis_spear", 1.8, 0.45), "sword": ("sword", 0.78, 0.09),
-    "axe": (None, 0.48, 0.18), "staff": (None, 1.5, 0.6),
+    "staff": (None, 1.5, 0.6),
     # The swords (plan sword-types); a two-handed one held close under its guard.
     "wooden_sword": ("wooden_sword", 0.72, 0.11), "rusty_sword": ("rusty_sword", 0.71, 0.12), "iron_sword": ("iron_sword", 0.74, 0.11),
     "steel_sword": ("steel_sword", 0.765, 0.11), "curonian_sword": ("curonian_sword", 0.72, 0.12), "knights_sword": ("knights_sword", 0.79, 0.12),
@@ -2690,6 +2690,13 @@ WEAPONS = {
     # The daggers (plan dagger-types).
     "kitchen_knife": ("kitchen_knife", 0.34, 0.16), "long_knife": ("long_knife", 0.52, 0.14), "misericord": ("misericord", 0.38, 0.17),
     "rondel_dagger": ("rondel_dagger", 0.38, 0.15), "damask_dagger": ("damask_dagger", 0.38, 0.15),
+    # The axes (plan axe-types): the length is the model's height; a two-handed one held near its middle.
+    "rusty_axe": ("rusty_axe", 0.506, 0.17), "carpenters_axe": ("carpenters_axe", 0.476, 0.18), "axe": ("axe", 0.50, 0.18),
+    "iron_axe": ("iron_axe", 0.54, 0.17), "steel_axe": ("steel_axe", 0.55, 0.2), "semigallian_axe": ("semigallian_axe", 0.55, 0.17),
+    "riders_axe": ("riders_axe", 0.552, 0.2), "boyars_axe": ("boyars_axe", 0.581, 0.17), "voivodes_axe": ("voivodes_axe", 0.56, 0.17),
+    "felling_axe": ("felling_axe", 1.15, 0.35), "long_axe": ("long_axe", 1.77, 0.45), "bardiche": ("bardiche", 1.76, 0.45),
+    "halberd": ("halberd", 1.79, 0.45), "poleaxe": ("poleaxe", 1.68, 0.44), "order_halberd": ("order_halberd", 1.79, 0.45),
+    "princes_poleaxe": ("princes_poleaxe", 1.68, 0.44), "oak_feller": ("oak_feller", 1.34, 0.36),
 }
 # A ranged weapon slung upright on the back: its model, its length and its centre (in the unturned stance).
 RANGED = {
@@ -2712,23 +2719,6 @@ def built_weapon(item, length):
         p = Parts()
         p.limb((0, 0, 0.0), (0, 0, 0.07), 0.02, 0.02, seg=12)
         objs.append(p.obj(item + "_shoe", iron))
-    elif item == "axe":
-        p = Parts()
-        p.limb((0, 0, 0.0), (0, 0, length), 0.016, 0.02, seg=12)
-        objs.append(p.obj(item, wood))
-        p = Parts()
-        bm = p.bm
-        top, w = length - 0.04, 0.2
-        pts = [(-0.03, top + 0.05), (-0.03, top - 0.07), (-w, top - 0.12), (-w - 0.02, top + 0.02), (-w, top + 0.13)]
-        front = [bm.verts.new((x, -0.012 if x > -0.05 else -0.004, z)) for x, z in pts]
-        back = [bm.verts.new((x, 0.012 if x > -0.05 else 0.004, z)) for x, z in pts]
-        bm.faces.new(front[::-1])
-        bm.faces.new(back)
-        for i in range(len(pts)):
-            j = (i + 1) % len(pts)
-            bm.faces.new((front[i], front[j], back[j], back[i]))
-        p.box((0.0, 0, top), (0.05, 0.04, 0.1))
-        objs.append(p.obj(item + "_head", iron, smooth=False))
     return objs
 
 

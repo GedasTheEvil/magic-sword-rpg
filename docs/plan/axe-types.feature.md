@@ -1,6 +1,6 @@
 # Axe types: nine axes, eight two-handed axes, halberds and poleaxes among them
 
-Status: draft 2026-12-29, size L, needs [sword-types](solved/sword-types.feature.md) first.
+Status: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size L, needs [sword-types](solved/sword-types.feature.md) first.
 
 ## Idea
 
@@ -70,9 +70,33 @@ Can be done in two steps, one-handed first; both belong to this plan.
   item; an old save's `axe` loads. Tests that count on today's axe change with it (`loot_test`, `weapon_ranks_test`).
 * **Docs**: design/items.md (the ranges), glossary (halberd, poleaxe, bardiche).
 
+## Implemented (the agent's choices)
+
+* **Rows** as in the tables, each with its own description; the dice, recovery and values as planned. The id `axe` stays, now
+  the bearded axe at +4.
+* **Shops**: Tautvydas the carpenter's, bearded and felling axes; Gailius those and the long axe; Kęstas bearded, war (2), steel (2),
+  long axe and halberd; Kuzma bearded, war, steel, rider's, long axe, bardiche and poleaxe. The rusty wood axe is not sold (as the
+  wooden sword and the kitchen knife). Tautvydas has no long axe and the fort's smith stays at the bearded axe: with one more their
+  shelf would spill onto a second page (axe_types_test checks the pages; Kęstas and Kuzma had two already).
+* **Models**: `tools/blender/models/axes.py` (seventeen builders, taken in by items.py); the axe's old branch in `paper_doll.py`'s
+  `built_weapon` is gone. A bit is a new blade section of `weapon_parts.py`, `wedge` (sharp at the edge, thick at the haft), from
+  rows (z, edge's x, back's x, thickness); `crescent` makes a crescent or a fan. A bit is a broad flat face square to the doll's
+  key light: as a plain colour or a light metal it mirrors it white, so the bits are full metals in darker colours than a
+  sword's blade.
+* **Pictures**: the narrow one-handed ones (rusty, steel, rider's, voivode's) are 1 x 3, the others 2 x 3; the two-handed 2 x 6
+  (felling axe), 2 x 7 (oak-feller) and 2 x 9.
+* **Balance** left as planned (`tools/weapon_range.py axe`): a blow rusty 5, voivode's 21, felling 11, oak-feller 32.
+  `tools/fight_sim.py bandit-lair`, the level 9 party of the old bandit-lair play script with Darius on Axe expert 6, 24 tries:
+  rusty axe and shield 20 won (the captain's fight 11 s), bearded axe, voivode's axe, halberd and oak-feller 24, felling axe 23;
+  the captain's fight 4 to 9 s.
+* **Tests**: `tests/unit/axe_types_test.cpp` (the two ladders, the start item, the old id, a two-handed one over axe and shield,
+  the shelves, finds and sales); scenario `axe-types`: the packs, a one-handed axe with the shield, the oak-feller and a halberd
+  on the doll.
+
 ## Play-test
 
-* `tests/play/axe-types.txt`: a master of Axe with a chest of all seventeen. Each picture in the grid, on the doll and in its info box; a
-  halberd takes off the shield.
+* `bin/game --play tests/play/axe-types.txt`: Darius, a master of Axe with the bearded axe and a shield; the other one-handed axes
+  in his pack, the two-handed ones in Rūta's and Bruno's. Each picture in the grid, on the doll and in its info box; a halberd
+  onto Darius's doll takes off the axe and the shield.
 * A new game with a fighter who picks Axe: a rusty wood axe in the pack.
-* The smiths' shelves at Laumkiemis, Kernavė and Belozersk.
+* The smiths' shelves at Laumkiemis (Tautvydas, before Darius: Space), Kernavė (Kęstas) and Belozersk (Kuzma).

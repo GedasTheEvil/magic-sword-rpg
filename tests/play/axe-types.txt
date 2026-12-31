@@ -1,0 +1,35 @@
+# Play-test of plan axe-types: Darius, a master of Axe with the bearded axe and a shield, before Tautvydas's smithy in
+# Laumkiemis. In his pack the other one-handed axes, in Rūta's and Bruno's the two-handed ones. 5000 gold
+# for the shelves.
+map pagirys
+at 251.12 290.10
+face 252
+time 11:00
+weather clear
+gold 5000
+class 1 fighter_champion 12
+skill 1 axe master 8
+skill 1 shield normal 4
+skill 1 heavy_armour expert 5
+skill 1 bow normal 3
+wear 1 axe
+wear 1 round_shield
+wear 1 leather_boots
+wear 1 bow
+give 1 rusty_axe
+give 1 carpenters_axe
+give 1 iron_axe
+give 1 steel_axe
+give 1 semigallian_axe
+give 1 riders_axe
+give 1 boyars_axe
+give 1 voivodes_axe
+give 2 long_axe
+give 2 bardiche
+give 2 halberd
+give 3 poleaxe
+give 3 order_halberd
+give 3 princes_poleaxe
+give 3 oak_feller
+give 3 felling_axe
+character 1
