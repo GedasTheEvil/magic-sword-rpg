@@ -7,7 +7,7 @@ Status: draft 2026-12-31, size S, needs nothing first.
 The user, 2026-12-31: travelling and training heal the whole party, because they rest during the nights of travel.
 Travelling cures weakness when there is enough food, but no other condition.
 
-The same day: training takes time, at least 24 hours for levels below 15, 2 days from 15 to below 30, 3 days beyond.
+The same day: training takes time, at least 24 hours for levels below 15, 2 days from 15 to below 30, 3 days beyond. Training cures weakness too.
 
 ## Today
 
@@ -27,7 +27,7 @@ Points marked (assumed) are the agent's reading, not the user's word.
 | on foot, enough food | full | cured | stay |
 | on foot, short of food | full (assumed) | everyone who eats arrives weak, as today | stay |
 | by coach | full | cured: it needs no food (assumed) | stay |
-| a level trained | full, the whole party | stays (assumed: the user names travel only) | stay |
+| a level trained | full, the whole party | cured, the whole party (the user) | stay |
 
 * Mana comes back full too, as after a rest (assumed).
 * As in a rest: nothing for the dead and the stoned; the diseased get no health, they only wake; the unconscious wake
@@ -63,5 +63,5 @@ Points marked (assumed) are the agent's reading, not the user's word.
   health and mana, nobody weak, the poisoned one still poisoned.
 * The same with too little food: full health, everyone weak.
 * By coach with no food: full health, nobody weak.
-* Train one level at Gedgaudas' tent with the others hurt: the whole party has full health; a weak one stays weak.
+* Train one level at Gedgaudas' tent with the others hurt: the whole party has full health, nobody is weak.
   The date is one day later; a character of level 15 to 29 takes 2 days, from 30 on 3 (Hartwig in Kernavė up to level 20).
