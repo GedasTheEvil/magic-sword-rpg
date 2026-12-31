@@ -161,6 +161,24 @@ TEST_CASE("magic-expert: a scroll casts an expert spell at expert; every trader 
 	}
 }
 
+TEST_CASE("spell-scroll-looks, rune-stick-looks: a picture per school and rank, 2 x 1 cells a scroll, 1 x 2 a stick") {
+	ItemPictures pictures{MEDIA_DIR};
+	for (const ItemRow& row : shipped().tables.items) {
+		if (row.kind != ItemKind::Scroll)
+			continue;
+		CAPTURE(row.id);
+		const bool stick = row.script == Script::Runes;
+		const std::string school = SKILL_NAMES[static_cast<size_t>(spell(row.casts).school)];
+		const std::string rank = row.castRank == Rank::Normal
+									 ? ""
+									 : "_" + std::string(RANK_NAMES[static_cast<size_t>(row.castRank)]);
+		CHECK(row.picture == (stick ? "rune_stick_" : "scroll_") + school + rank);
+		const ItemCells cells = pictures.cells(row);
+		CHECK(cells.w == (stick ? 1 : 2));
+		CHECK(cells.h == (stick ? 2 : 1));
+	}
+}
+
 TEST_CASE("spell-scrolls: the table's errors") {
 	MapErrors e("scrolls.tsv");
 	const std::string head = "id\tname\tspell\tlevel\tscript\ttongue\tsigns\n";

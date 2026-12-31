@@ -88,8 +88,9 @@ def light(name, at, size, energy, mirrored=True):
     collection().objects.link(obj)
 
 
-def render(path, size, width=3.0, elevation=10.0, samples=128):
-    """The scene seen from -Y, `elevation` degrees from above, `width` across, to a size x size PNG."""
+def render(path, size, width=3.0, elevation=10.0, samples=128, height=None):
+    """The scene seen from -Y, `elevation` degrees from above, to a size x size PNG (size x height: `width` the
+    longer side)."""
     scene = bpy.context.scene
     up = math.radians(elevation)
     cam = bpy.data.objects.new("camera", bpy.data.cameras.new("camera"))
@@ -111,7 +112,7 @@ def render(path, size, width=3.0, elevation=10.0, samples=128):
     scene.cycles.use_denoising = True
     scene.view_settings.view_transform = "Standard"
     scene.render.film_transparent = True
-    scene.render.resolution_x = scene.render.resolution_y = size
+    scene.render.resolution_x, scene.render.resolution_y = size, height or size
     scene.render.resolution_percentage = 100
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGBA"

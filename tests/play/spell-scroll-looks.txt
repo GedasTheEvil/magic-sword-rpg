@@ -1,0 +1,23 @@
+# Play-test of plan spell-scroll-looks: the rendered scrolls in the pack, a normal, an expert and a master scroll of
+# fire, water, spirit and body, two spell books beside. The grandmaster scrolls have no item yet:
+# tests/out/spell_scrolls.png (python3 tools/spell_scrolls.py --sheet) shows all 24.
+map pagirys
+at 251.12 290.10
+face 252
+time 11:00
+weather clear
+give 1 scroll_torchlight
+give 1 scroll_bursting_flame
+give 1 scroll_falling_fire
+give 1 scroll_water_jet
+give 1 scroll_ice_spear
+give 1 scroll_ice_burst
+give 1 scroll_bless
+give 1 scroll_lift_curse
+give 1 scroll_call_back
+give 1 scroll_heal
+give 1 scroll_cure_poison
+give 1 scroll_cure_disease
+give 1 book_torchlight
+give 1 book_see_life
+character 1

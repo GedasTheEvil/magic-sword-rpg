@@ -1,6 +1,6 @@
 # Spell scroll looks: rendered scrolls, richer the higher the rank
 
-Status: draft 2026-12-29, size M, needs [spell-book-looks](solved/spell-book-looks.feature.md) first.
+Status: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs [spell-book-looks](solved/spell-book-looks.feature.md) first.
 
 ## Idea
 
@@ -13,7 +13,7 @@ Today: `scroll()` in `tools/textures/spells.py`, a flat roll with a round seal, 
 ## Tool
 
 Not `tools/weapon_render.py`: it is for weapons of `melee.tsv` and `ranged.tsv` with a place on the paper doll (more in
-[rune-stick-looks](rune-stick-looks.feature.draft.opus.md), Tool). Use the scene and helpers of the spell books, and its way of
+[rune-stick-looks](rune-stick-looks.feature.md), Tool). Use the scene and helpers of the spell books, and its way of
 working: one Blender run for the batch, only what is missing unless `--force`, a sheet after each run.
 
 ## Plan
@@ -46,6 +46,25 @@ The points below are the agent's proposals.
 * Tests: the cases in `magic_test.cpp` and `scrolls_test.cpp` that check a scroll's picture.
 * Docs: design/magic.md (Spell scrolls: "one look per school"), modeling.md, development.md, where-is-x.
 * Not in it: letters and notes (`tools/textures/letters.py`), the sealed scroll of the talk tiles (`ui_icons.py`).
+
+## Done
+
+* `tools/spell_scrolls.py` paints the seal's mask (red the symbol, blue its depth) and runs
+  `tools/blender/models/spell_scrolls.py` in one batch through the stick tool's `batch` (only what is missing unless
+  `--force`; the sheet after each run, `tests/out/spell_scrolls.png`, at 128 and the grid's size). 24 pictures.
+* The roll is one sheet wound in a spiral round X, given its thickness, the loose edge lifting toward the ends; turned
+  24 degrees so its left end shows the spiral, seen 24 degrees from above. The seal: domed wax in the school's dark
+  colour (spirit's darker), the symbol pressed in a light tint of the school; two ribbon tails hang from under it.
+* Ranks as the table: normal rough parchment and a thin ribbon; expert finer parchment, a broad ribbon, wooden rods
+  with knobs; master vellum, gilt rods with collars and knobs, a gilt ring round the seal; grandmaster gold rods with
+  amber in the knobs, a brocade ribbon (gold thread), a gold case behind the seal with four ambers. Spirit's ribbon a
+  deeper yellow.
+* School touches: fire singed edge and ends, water damp stains with tide lines, earth sand grains, spirit gilt marks
+  at the loose edge (they hardly show at this size), body herbs between the turns at both ends.
+* `scroll_<school>_expert` for all seven; the expert rows of `scrolls.tsv` name them. `scroll()` left `spells.py`. The
+  descriptions fit as they were.
+* Tests: `magic_test.cpp` (an expert scroll's picture), `scrolls_test.cpp` (every picture by school and rank, 2 x 1).
+
 
 ## Play-test
 

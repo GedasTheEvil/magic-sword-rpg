@@ -183,7 +183,20 @@ plan [sorcerer-proofs](../plan/sorcerer-proofs.feature.draft.opus.md); the first
 needs Fire Bolt; the other three in the three regions of the duke's errand: water Belozersk, earth Medvėgalis, air Ritterburg) have a magic shop in their town that sells the scrolls.
 As built (the implementer's choices, open to change):
 * Every normal spell has both, `scroll_<spell>` and `rune_stick_<spell>` (`items/scrolls.tsv`), cast at level 5,
-  normal rank (an expert spell at expert, a stick only where it has a stone); one look per school. The price: about a third of the book's or the stone's.
+  normal rank (an expert spell at expert, a stick only where it has a stone); one look per school and rank. The price: about a third of the book's or the stone's.
+* The looks are rendered (plans [spell-scroll-looks](../plan/spell-scroll-looks.feature.md),
+  [rune-stick-looks](../plan/rune-stick-looks.feature.md)). A scroll: rolled parchment, its spiral at
+  the left end, a ribbon in the school's colour, a large wax seal with the school's symbol pressed in; normal rough
+  parchment and a thin ribbon, expert finer parchment, a broad ribbon and wooden rods, master vellum, gilt rods and a
+  gilt rim round the seal, grandmaster gold rods set with amber, a brocade ribbon, a gold seal case. A touch per
+  school: fire singed, water damp stains, earth sand, spirit gilt letters at the loose edge, body herbs between the
+  turns. 24 pictures (`tools/spell_scrolls.py`): every school to master, spirit, mind and body at grandmaster. A rune
+  stick: the school's wood (fire charred at the top, air thin and twisted, water dark alder, earth a knotted bent
+  root, spirit pale ash with a bird at its head, mind black elder, body honey-coloured lime), the symbol on a peeled
+  face, the signs of the school's rune stone of the rank cut above and below; normal a raw branch in its bark, expert
+  peeled, cord at the ends, master oiled old wood, silver rings and cuts, grandmaster near-black polished wood, gold
+  rings and cuts, an amber knob. 20 pictures (`tools/rune_sticks.py`): a stick where a stone is, the elements to
+  grandmaster.
 * Cast by dropping it on the paper doll of who reads it (as a potion is drunk): the screen closes, an aimed spell is
   aimed as from the spellbook. It is gone only once cast: Escape, or no monster in view, keeps it.
 * A scroll needs Letters and Latin (as the spell books), a rune stick rune lore: a Baltic Fighter reads sticks, not

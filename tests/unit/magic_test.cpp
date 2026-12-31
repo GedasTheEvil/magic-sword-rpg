@@ -424,6 +424,7 @@ TEST_CASE(
 		const ItemRow* scroll = t.item("scroll_" + s.id);
 		REQUIRE(scroll != nullptr);
 		CHECK(scroll->castRank == Rank::Expert);
+		CHECK(scroll->picture == "scroll_" + school + "_expert"); // plan spell-scroll-looks
 		const bool elemental = s.school == Skill::Fire || s.school == Skill::Air || s.school == Skill::Water ||
 							   s.school == Skill::Earth;
 		const ItemRow* stone = t.item("rune_" + s.id);
@@ -432,6 +433,7 @@ TEST_CASE(
 		REQUIRE((stick != nullptr) == (stone != nullptr));
 		if (stone != nullptr) {
 			CHECK(stone->picture == "rune_" + school + "_expert");
+			CHECK(stick->picture == "rune_stick_" + school + "_expert"); // plan rune-stick-looks
 			CHECK(stone->value < book->value);
 			CHECK(stone->signs == stick->signs);
 			CHECK(sold(stone->id));

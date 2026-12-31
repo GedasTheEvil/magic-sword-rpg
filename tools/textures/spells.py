@@ -1,7 +1,7 @@
 """Paint the spells' pictures (plan magic-normal-spells, design.md Magic): an icon per spell, a picture per school,
-the spellbook's parchment page and the inventory pictures of the scrolls and rune sticks (one per school and look).
+the spellbook's parchment page.
 
-    python3 tools/textures/spells.py [--only icons|schools|book|items] [ID...]
+    python3 tools/textures/spells.py [--only icons|schools|book] [ID...]
 
     media/textures/spells/<icon>.png        64 x 64 RGBA: a spell's icon (spells.tsv's icon, default its id): the
                                             effect's sign in its school's colours, outlined, on nothing (no disc);
@@ -9,12 +9,11 @@ the spellbook's parchment page and the inventory pictures of the scrolls and run
     media/textures/spells/school_<s>.png    128 x 64 RGBA: a school's framed picture, the grid's first cell; its
                                             middle square on the school's bookmark
     media/textures/spells/book/book.png          1024 x 618 RGB: the spellbook's parchment page, its binding left
-    media/textures/inventory/<picture>.png  scrolls.tsv's (plan spell-scrolls), one per school and look: a scroll
-                                            128 x 64 (2 x 1 cells), a rune stick 64 x 128 (1 x 2); the spell books
-                                            and rune stones are rendered (tools/spell_books.py, tools/rune_stones.py;
-                                            plans spell-book-looks, rune-stone-looks)
+    The spells' items are rendered: the books, rune stones, scrolls and rune sticks (tools/spell_books.py,
+    tools/rune_stones.py, tools/spell_scrolls.py, tools/rune_sticks.py; plans spell-book-looks, rune-stone-looks,
+    spell-scroll-looks, rune-stick-looks).
 
-Reads content/tables/spells.tsv and the item tables. Once written the PNGs are the source: repaint them by hand and
+Reads content/tables/spells.tsv. Once written the PNGs are the source: repaint them by hand and
 the game shows them without a rebuild; run this again only to start one over (it overwrites what it writes).
 """
 
@@ -28,7 +27,6 @@ from PIL import Image, ImageChops, ImageDraw, ImageFilter
 ROOT = os.path.normpath(os.path.join(os.path.dirname(__file__), "..", ".."))
 TABLES = os.path.join(ROOT, "content", "tables")
 SPELLS_OUT = os.path.join(ROOT, "media", "textures", "spells")
-ITEMS_OUT = os.path.join(ROOT, "media", "textures", "inventory")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import media_paths  # noqa: E402  (plan media-groups: files in group folders)
 
@@ -604,74 +602,6 @@ def book_page():
     return page
 
 
-RANK_MARKS = {"normal": 1, "expert": 2, "master": 3, "grandmaster": 4}
-
-
-MARK_GOLD, MARK_DARK = (236, 198, 96), (112, 76, 22)
-
-
-def scroll(school, rank="normal"):
-    """128 x 64 (2 x 1 cells): a rolled parchment tied with a ribbon in the school's colour, its sign on a seal; from
-    master up (plan magic-master) gilt rods in the roll, a gilt seal and the rank's gilt bands."""
-    pic = Image.new("RGBA", (128 * SS, 64 * SS), (0, 0, 0, 0))
-    d = ImageDraw.Draw(pic)
-    fill, rim = SCHOOLS[school]
-    page, shade, edge = (226, 208, 166), (190, 166, 118), (96, 72, 40)
-    d.rounded_rectangle([10 * SS, 15 * SS, 118 * SS, 49 * SS], radius=6 * SS, fill=page, outline=edge, width=SS)
-    for k in range(10):  # the roll's round: darker to the bottom
-        t = k / 9
-        y = (37 + k) * SS
-        d.rectangle([12 * SS, y, 116 * SS, y + SS], fill=tuple(int(a + (b - a) * t) for a, b in zip(page, shade)))
-    d.line([(14 * SS, 24 * SS), (114 * SS, 22 * SS)], fill=shade, width=SS)  # the loose edge
-    for x in (13, 115):  # the rolled ends
-        d.ellipse([(x - 6) * SS, 14 * SS, (x + 6) * SS, 50 * SS], fill=shade, outline=edge, width=SS)
-        d.ellipse([(x - 3) * SS, 23 * SS, (x + 3) * SS, 41 * SS], fill=page, outline=edge, width=SS)
-    d.rectangle([58 * SS, 14 * SS, 70 * SS, 50 * SS], fill=fill, outline=rim, width=SS)  # the ribbon
-    d.ellipse([46 * SS, 14 * SS, 82 * SS, 50 * SS], fill=rim)  # the seal
-    d.ellipse([48 * SS, 16 * SS, 80 * SS, 48 * SS], fill=fill)
-    if RANK_MARKS[rank] >= 3:
-        for x, out in ((13, -1), (115, 1)):  # the rods' knobs
-            d.rounded_rectangle([(x - 7) * SS, 11 * SS, (x + 7) * SS, 53 * SS], radius=4 * SS, fill=MARK_GOLD, outline=MARK_DARK, width=int(1.5 * SS))
-            knob = x + out * 8
-            d.ellipse([(knob - 5) * SS, 27 * SS, (knob + 5) * SS, 37 * SS], fill=MARK_GOLD, outline=MARK_DARK, width=int(1.5 * SS))
-        for k in range(RANK_MARKS[rank]):
-            for x in (26 + k * 6, 98 - k * 6):
-                d.rectangle([x * SS, 16 * SS, (x + 3) * SS, 48 * SS], fill=MARK_GOLD, outline=MARK_DARK, width=SS // 2)
-        d.ellipse([44 * SS, 12 * SS, 84 * SS, 52 * SS], fill=MARK_GOLD, outline=MARK_DARK, width=int(1.5 * SS))
-        d.ellipse([48 * SS, 16 * SS, 80 * SS, 48 * SS], fill=fill, outline=MARK_DARK, width=SS)
-    school_sign(d, school, 53 * SS, 21 * SS, 22 * SS, WHITE, 3 * SS, rim)
-    return pic
-
-
-def rune_stick(school, rank="normal"):
-    """64 x 128 (1 x 2 cells): a peeled branch, its bark left at the ends, notches and the school's sign cut in it; from
-    master up (plan magic-master) dark old wood, the rank's gilt rings at both ends."""
-    pic = Image.new("RGBA", (64 * SS, 128 * SS), (0, 0, 0, 0))
-    d = ImageDraw.Draw(pic)
-    fill, rim = SCHOOLS[school]
-    wood, light, bark = (186, 148, 96), (212, 178, 126), (84, 60, 38)
-    high = RANK_MARKS[rank] >= 3
-    if high:
-        wood, light, bark = (104, 74, 50), (134, 100, 70), (48, 32, 20)
-    d.rounded_rectangle([17 * SS, 5 * SS, 47 * SS, 123 * SS], radius=8 * SS, fill=bark)
-    d.rectangle([19 * SS, 18 * SS, 45 * SS, 110 * SS], fill=wood)
-    d.rectangle([22 * SS, 18 * SS, 29 * SS, 110 * SS], fill=light)
-    d.ellipse([20 * SS, 6 * SS, 44 * SS, 14 * SS], fill=light, outline=bark, width=SS)  # the cut end
-    for y in () if high else (25, 31, 97, 103):  # the notches
-        d.line([(20 * SS, y * SS), (44 * SS, (y + 3) * SS)], fill=bark, width=2 * SS)
-    for k in range(RANK_MARKS[rank]) if high else ():
-        for y in (16 + k * 7, 108 - k * 7):
-            d.rounded_rectangle([15 * SS, y * SS, 49 * SS, (y + 4) * SS], radius=2 * SS, fill=MARK_GOLD, outline=MARK_DARK, width=SS)
-    if high:  # the sign on a pale scar, or it drowns in the dark wood
-        d.rounded_rectangle([17 * SS, 48 * SS, 47 * SS, 80 * SS], radius=6 * SS, fill=(214, 184, 134), outline=bark, width=SS)
-        wood = (214, 184, 134)
-    school_sign(d, school, 19 * SS, 51 * SS, 26 * SS, rim, 5 * SS, wood)
-    school_sign(d, school, 20 * SS, 52 * SS, 24 * SS, fill, 3 * SS, wood)
-    for y0, y1 in () if high else ((38, 46), (82, 90)):  # a small rune above and below the sign
-        d.line([(26 * SS, y1 * SS), (32 * SS, y0 * SS), (38 * SS, y1 * SS)], fill=rim, width=2 * SS, joint="curve")
-    return pic
-
-
 def main(args):
     only = None
     if args[:1] == ["--only"]:
@@ -691,19 +621,6 @@ def main(args):
         path = media_paths.placed(os.path.join(SPELLS_OUT, "book.png"))
         book_page().save(path)
         print("wrote", os.path.relpath(path, ROOT))
-    if only in (None, "items"):
-        done = set()
-        for item in read_tsv(os.path.join(TABLES, "items", "scrolls.tsv")):
-            picture = item["picture"]
-            if picture in done or (wanted and item["id"] not in wanted):
-                continue
-            done.add(picture)
-            draw = rune_stick if picture.startswith("rune_stick_") else scroll
-            rank = picture.rsplit("_", 1)[1]  # a look of its own from master up: scroll_fire_master
-            pic = draw(spells[item["spell"]]["school"], rank if rank in RANK_MARKS else "normal")
-            path = media_paths.placed(os.path.join(ITEMS_OUT, picture + ".png"))
-            pic.resize((pic.width // SS, pic.height // SS), Image.LANCZOS).save(path)
-            print("wrote", os.path.relpath(path, ROOT))
 
 
 if __name__ == "__main__":

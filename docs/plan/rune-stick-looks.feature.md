@@ -1,6 +1,6 @@
 # Rune stick looks: rendered sticks, each school its own wood
 
-Status: draft 2026-12-29, size M, needs [rune-stone-looks](solved/rune-stone-looks.feature.md) first.
+Status: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs [rune-stone-looks](solved/rune-stone-looks.feature.md) first.
 
 ## Idea
 
@@ -52,6 +52,26 @@ The points below are the agent's proposals.
   pictures are final.
 * Tests: the cases in `magic_test.cpp` and `scrolls_test.cpp` that check a stick's picture.
 * Docs: design/magic.md (Spell scrolls: "one look per school"), modeling.md, development.md, where-is-x.
+
+## Done
+
+* `tools/rune_sticks.py` paints a face mask per stick (red the symbol, green the stone's signs of the rank, blue the
+  cuts' depth, alpha the symbol's outline), `tools/blender/models/rune_sticks.py` builds the stick (rings round a bent
+  axis, the face cut flat but for a last roundness, mapped by its UV) on `item_stage.py`'s stage, which now renders
+  non-square pictures too (`height`). One Blender run for the batch, only what is missing unless `--force` (NAMEs
+  always), the sheet after each run (`tests/out/rune_sticks.png`, at 128 and at the grid's 72). 20 pictures.
+* Woods as the table above; the air stick's twist is real ridges, the earth root bent with knots and a flared foot,
+  the spirit bird a flat carving on the top. Normal: in its bark but for the peeled front, the signs none; expert:
+  peeled, three turns of cord at each end, one sign burnt in; master: oiled dark wood, silver rings, two signs in
+  silver, the symbol outlined in silver; grandmaster: near-black polish, gold rings and cuts, an amber knob in a gold
+  cup on the top.
+* `rune_stick_<school>_expert` for fire, air, water, earth and body; the expert rows of `scrolls.tsv` name them.
+  `rune_stick()` left `spells.py` (no `--only items` there any more). The stick's descriptions fit as they were.
+* Tests: `magic_test.cpp` (an expert stick's picture), `scrolls_test.cpp` (every scroll's and stick's picture by
+  school and rank, its cells).
+* The stick is stout (a 1 x 2 picture with a readable symbol leaves no room for a thin one); water's rain sign reads as
+  a dark block at the grid's size.
+
 
 ## Play-test
 
