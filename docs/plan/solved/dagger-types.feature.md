@@ -1,15 +1,15 @@
 # Dagger types: seven daggers, from the kitchen knife to the damask dagger
 
-Status: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs [sword-types](solved/sword-types.feature.md) first.
+Status: solved 2026-12-31 (play-tested by the user). Was: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs [sword-types](sword-types.feature.md) first.
 
 ## Idea
 
-The user, 2026-12-29: a range of daggers as the swords have (plan [sword-types](solved/sword-types.feature.md)), from +0 to +12.
+The user, 2026-12-29: a range of daggers as the swords have (plan [sword-types](sword-types.feature.md)), from +0 to +12.
 
 ## Decided (the user)
 
 * +0 kitchen knife, +2 hunting knife, +4 dagger; the best has +12.
-* No relics among the basic weapons; they are in [relic-weapons](relic-weapons.feature.draft.opus.md).
+* No relics among the basic weapons; they are in [relic-weapons](../relic-weapons.feature.draft.opus.md).
 * As for every weapon: the attack bonus adds to the damage too, and each is modelled in Blender with a picture of its own.
 
 ## The daggers
@@ -29,7 +29,7 @@ the long knife 1 x 3.
 
 ## Plan
 
-* **Damage**: the attack bonus on the damage comes with [sword-types](solved/sword-types.feature.md)
+* **Damage**: the attack bonus on the damage comes with [sword-types](sword-types.feature.md)
   (`Attack::damageBonus()`), so that plan goes first.
 * **Rows** in `items/melee.tsv`, each with a description in our own voice. The ids `dagger` (+1 today) and `hunting_knife` (+2 today, stays)
   keep their place in old saves, shops and scenarios. The hunting knife's dice go from 1d3 to 1d4, its recovery from 1.1 to 1.2.
@@ -60,7 +60,7 @@ the long knife 1 x 3.
   24 tries: kitchen knife and shield 23 won, a pair of kitchen knives, dagger, misericord, damask dagger and a damask pair 24; the
   captain's fight 11 s with the kitchen knife, 5 s with the damask pair.
 * **Tests**: `tests/unit/dagger_types_test.cpp` (the ladder, the start item, the old ids, an expert's off hand, shops and finds);
-  scenario `dagger-types`: the pack and a damask dagger in the off hand.
+  scenario `dagger-types` (deleted once solved: its rule is in dagger_types_test.cpp): the pack and a damask dagger in the off hand.
 
 ## Play-test
 

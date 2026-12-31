@@ -629,3 +629,9 @@ Features:
 * `saturn-signs`: The link to Saturn opens: signs before the raid
 * `skill-info-box`: Skill info box: name, description, what each rank does, bonus (MM8's layout)
 * `spell-book-looks`: Spell book looks: rendered books, richer the higher the rank
+
+## 0.65.0 (2026-12-31)
+
+Features:
+
+* `dagger-types`: Dagger types: seven daggers, from the kitchen knife to the damask dagger
