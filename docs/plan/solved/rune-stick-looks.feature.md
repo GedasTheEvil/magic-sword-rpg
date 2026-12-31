@@ -1,11 +1,11 @@
 # Rune stick looks: rendered sticks, each school its own wood
 
-Status: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs [rune-stone-looks](solved/rune-stone-looks.feature.md) first.
+Status: solved 2026-12-31 (play-tested by the user). Was: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs [rune-stone-looks](rune-stone-looks.feature.md) first.
 
 ## Idea
 
 The user, 2026-12-29: render the rune sticks in Blender too, as the rune stones (plan
-[rune-stone-looks](solved/rune-stone-looks.feature.md)). Perhaps with the weapons' render tool: see Tool.
+[rune-stone-looks](rune-stone-looks.feature.md)). Perhaps with the weapons' render tool: see Tool.
 
 Today: `rune_stick()` in `tools/textures/spells.py`, a flat branch, 64 x 128 (1 x 2 cells). 11 files: `rune_stick_<school>` for all seven
 schools, `rune_stick_<school>_master` for fire, air, water, earth. An expert stick shows the normal picture.
@@ -44,7 +44,7 @@ The points below are the agent's proposals.
 * **An expert look of its own** (new): `rune_stick_<school>_expert` for the schools with expert sticks (fire, air, water, earth, body);
   their rows' `picture` in `scrolls.tsv` changes.
 * **Grandmaster** sticks for fire, air, water, earth (the user, 2026-12-29): only the pictures here, the items come with
-  [magic-grandmaster](magic-grandmaster.feature.draft.opus.md). 20 pictures in all.
+  [magic-grandmaster](../magic-grandmaster.feature.draft.opus.md). 20 pictures in all.
 * **Readable in the grid**: check at the size the inventory draws. The symbol comes first; drop a sign's detail before the
   symbol's size.
 * Remove `rune_stick()` from `spells.py`, so `--only items` cannot paint over the renders.

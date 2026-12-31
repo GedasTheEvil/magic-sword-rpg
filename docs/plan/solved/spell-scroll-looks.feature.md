@@ -1,11 +1,11 @@
 # Spell scroll looks: rendered scrolls, richer the higher the rank
 
-Status: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs [spell-book-looks](solved/spell-book-looks.feature.md) first.
+Status: solved 2026-12-31 (play-tested by the user). Was: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs [spell-book-looks](spell-book-looks.feature.md) first.
 
 ## Idea
 
 The user, 2026-12-29: render the spell scrolls in Blender too, as the spell books (plan
-[spell-book-looks](solved/spell-book-looks.feature.md)).
+[spell-book-looks](spell-book-looks.feature.md)).
 
 Today: `scroll()` in `tools/textures/spells.py`, a flat roll with a round seal, 128 x 64 (2 x 1 cells). 14 files: `scroll_<school>` and
 `scroll_<school>_master` for all seven schools. An expert scroll shows the normal picture.
@@ -38,7 +38,7 @@ The points below are the agent's proposals.
 * **An expert look of its own** (new): `scroll_<school>_expert`, seven schools; the `picture` of the expert rows in `scrolls.tsv`
   changes.
 * **Grandmaster** scrolls for spirit, mind and body (the user, 2026-12-29): only the pictures here, the items come with
-  [magic-grandmaster](magic-grandmaster.feature.draft.opus.md). 24 pictures in all.
+  [magic-grandmaster](../magic-grandmaster.feature.draft.opus.md). 24 pictures in all.
 * **Readable in the grid**: check at the size the inventory draws. Spirit is pale yellow on pale parchment: darker wax there.
 * Remove `scroll()` from `spells.py`, so `--only items` cannot paint over the renders.
 * Sheet: `tests/out/spell_scrolls.png`, schools by ranks, at 128 pixels and at the grid's size. Show it to the user before the

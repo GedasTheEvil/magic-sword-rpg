@@ -641,3 +641,12 @@ Features:
 Features:
 
 * `axe-types`: Axe types: nine axes, eight two-handed axes, halberds and poleaxes among them
+
+## 0.67.0 (2026-12-31)
+
+Features:
+
+* `rune-stick-looks`: Rune stick looks: rendered sticks, each school its own wood
+* `spear-types`: Spear types: ten spears, pitchforks and tridents among them
+* `spell-scroll-looks`: Spell scroll looks: rendered scrolls, richer the higher the rank
+* `staff-types`: Staff types: six staves, from the hazel branch to the amber staff

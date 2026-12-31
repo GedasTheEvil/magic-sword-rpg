@@ -1,17 +1,17 @@
 # Spear types: ten spears, pitchforks and tridents among them
 
-Status: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size L, needs [sword-types](solved/sword-types.feature.md) first.
+Status: solved 2026-12-31 (play-tested by the user). Was: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size L, needs [sword-types](sword-types.feature.md) first.
 
 ## Idea
 
-The user, 2026-12-29: a range of spears as the swords have (plan [sword-types](solved/sword-types.feature.md)), from a crude one, a sharp rock (or
+The user, 2026-12-29: a range of spears as the swords have (plan [sword-types](sword-types.feature.md)), from a crude one, a sharp rock (or
 obsidian) on a stick, upwards. Tridents and pitchforks are spears too. Names and looks: the agent's choice.
 
 ## Decided (the user)
 
 * The first spear is a sharp stone on a stick.
 * Tridents and pitchforks belong to the Spear skill.
-* No relics among the basic weapons (the user, 2026-12-29); they are in [relic-weapons](relic-weapons.feature.draft.opus.md).
+* No relics among the basic weapons (the user, 2026-12-29); they are in [relic-weapons](../relic-weapons.feature.draft.opus.md).
 * As for every weapon: the attack bonus adds to the damage too, and each is modelled in Blender with a picture of its own.
 
 ## The spears
@@ -37,7 +37,7 @@ Damage 1d10 (the last one 2d10), recovery 2 (Leitis spear 1.9, as today), `two_h
 
 ## Plan
 
-* **Damage**: the attack bonus on the damage comes with [sword-types](solved/sword-types.feature.md)
+* **Damage**: the attack bonus on the damage comes with [sword-types](sword-types.feature.md)
   (`Attack::damageBonus()`), so that plan goes first.
 * **Rows** in `items/melee.tsv`, each with a description in our own voice. The ids `spear` and `leitis_spear` stay (old saves, shops,
   scenarios) with the numbers above; both gain in an old save: fine.
@@ -79,7 +79,7 @@ Damage 1d10 (the last one 2d10), recovery 2 (Leitis spear 1.9, as today), `two_h
   `tools/fight_sim.py bandit-lair`, the level 9 party of the old bandit-lair play script with Darius on Spear expert 6 and no
   shield, 24 tries: flint spear 23 won (the captain's fight 7 s), steel spear and winged spear 24 (5 s).
 * **Tests**: `tests/unit/spear_types_test.cpp` (the ladder, the start item, the old ids, an expert's spear over a shield, a
-  master's beside it, the shelves, finds and sales); scenario `spear-types`: the packs, a master's trident with a shield and an
+  master's beside it, the shelves, finds and sales); scenario `spear-types` (deleted once solved: its rules are in spear_types_test.cpp): the packs, a master's trident with a shield and an
   expert's war fork on the doll.
 
 ## Play-test

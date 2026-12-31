@@ -1,15 +1,15 @@
 # Staff types: six staves, from the hazel branch to the amber staff
 
-Status: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs [sword-types](solved/sword-types.feature.md) first.
+Status: solved 2026-12-31 (play-tested by the user). Was: implemented 2026-12-31, waiting for the user's play-test. Was: draft 2026-12-29, size M, needs [sword-types](sword-types.feature.md) first.
 
 ## Idea
 
-The user, 2026-12-29: a range of staves as the swords have (plan [sword-types](solved/sword-types.feature.md)), from +0 to +13.
+The user, 2026-12-29: a range of staves as the swords have (plan [sword-types](sword-types.feature.md)), from +0 to +13.
 
 ## Decided (the user)
 
 * +0 is a branch of a hazelnut tree; the best has +13.
-* No relics among the basic weapons; they are in [relic-weapons](relic-weapons.feature.draft.opus.md).
+* No relics among the basic weapons; they are in [relic-weapons](../relic-weapons.feature.draft.opus.md).
 * As for every weapon: the attack bonus adds to the damage too, and each is modelled in Blender with a picture of its own.
 
 ## The staves
@@ -28,7 +28,7 @@ The agent's, open to change: the names above +0, the steps (3 and 2 by turns, to
 
 ## Plan
 
-* **Damage**: the attack bonus on the damage comes with [sword-types](solved/sword-types.feature.md)
+* **Damage**: the attack bonus on the damage comes with [sword-types](sword-types.feature.md)
   (`Attack::damageBonus()`), so that plan goes first.
 * **Rows** in `items/melee.tsv`, each with a description in our own voice. The id `staff` stays (old saves, shops, scenarios) and goes
   from +0 to +3.
@@ -65,7 +65,7 @@ The agent's, open to change: the names above +0, the steps (3 and 2 by turns, to
   bandit-lair`, the level 9 party of the old bandit-lair play script with Darius on Staff expert 6 and no shield, 24 tries:
   hazel branch 20 won (the captain's fight 13 s), staff 23 (8 s), amber staff 23 (6 s).
 * **Tests**: `tests/unit/staff_types_test.cpp` (the ladder, the start item, the old id, a staff over a dagger and a shield, the
-  shelves, finds and sales); scenario `staff-types`: the pack, the krivūlė and the amber staff on the doll.
+  shelves, finds and sales); scenario `staff-types` (deleted once solved: its rules are in staff_types_test.cpp): the pack, the krivūlė and the amber staff on the doll.
 
 ## Play-test
 

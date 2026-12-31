@@ -184,8 +184,8 @@ needs Fire Bolt; the other three in the three regions of the duke's errand: wate
 As built (the implementer's choices, open to change):
 * Every normal spell has both, `scroll_<spell>` and `rune_stick_<spell>` (`items/scrolls.tsv`), cast at level 5,
   normal rank (an expert spell at expert, a stick only where it has a stone); one look per school and rank. The price: about a third of the book's or the stone's.
-* The looks are rendered (plans [spell-scroll-looks](../plan/spell-scroll-looks.feature.md),
-  [rune-stick-looks](../plan/rune-stick-looks.feature.md)). A scroll: rolled parchment, its spiral at
+* The looks are rendered (plans [spell-scroll-looks](../plan/solved/spell-scroll-looks.feature.md),
+  [rune-stick-looks](../plan/solved/rune-stick-looks.feature.md)). A scroll: rolled parchment, its spiral at
   the left end, a ribbon in the school's colour, a large wax seal with the school's symbol pressed in; normal rough
   parchment and a thin ribbon, expert finer parchment, a broad ribbon and wooden rods, master vellum, gilt rods and a
   gilt rim round the seal, grandmaster gold rods set with amber, a brocade ribbon, a gold seal case. A touch per
