@@ -1,6 +1,7 @@
 #include "turn_mode.h"
 #include <algorithm>
 #include <cmath>
+#include <format>
 #include <utility>
 
 std::string TurnMode::toggle() {
@@ -98,4 +99,31 @@ float TurnMode::worldSeconds(float seconds) const {
 	if (!on_)
 		return seconds;
 	return phase_ == TurnPhase::MonsterWalk ? std::clamp(timer_, 0.f, seconds) : 0.f;
+}
+
+TurnMode::Action TurnMode::tryAction() {
+	if (!on_ || phase_ == TurnPhase::PartyAttack)
+		return {};
+	if (phase_ != TurnPhase::PartyWalk)
+		return {false, {}};
+	endWalk();
+	return {false, "The walk ends: the monsters' turn"};
+}
+
+std::string TurnMode::banner(const std::string& actor) const {
+	switch (phase_) {
+	case TurnPhase::PartyAttack:
+		return actor.empty() ? std::string("Turn mode: the party acts") : "Turn mode: " + actor + " acts (B: pass)";
+	case TurnPhase::PartyWalk:
+		return std::format(
+			"Turn mode: the party walks, {} step{} left (B: end)",
+			stepsLeft(),
+			stepsLeft() == 1 ? "" : "s"
+		);
+	case TurnPhase::MonsterAttack:
+		return "Turn mode: the monsters attack";
+	case TurnPhase::MonsterWalk:
+		return "Turn mode: the monsters move";
+	}
+	return "Turn mode";
 }

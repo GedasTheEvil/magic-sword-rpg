@@ -90,3 +90,42 @@ TEST_CASE("turn mode: the monsters' attack phase, one blow each apart, then thei
 	CHECK(none.pass(0.016f) == -1);
 	CHECK(none.phase() == TurnPhase::MonsterWalk);
 }
+
+TEST_CASE("exploration-topics: an attack or a spell goes ahead off and in the party's attack phase, ends its walk") {
+	TurnMode t;
+	CHECK(t.tryAction().allowed); // off
+	t.toggle();
+	const TurnMode::Action attack = t.tryAction();
+	CHECK(attack.allowed);
+	CHECK(attack.message.empty());
+	for (int i = 0; i < TurnMode::MEMBERS; i++)
+		t.acted(i);
+	CHECK(t.actor(ALL) == -1);
+	REQUIRE(t.phase() == TurnPhase::PartyWalk);
+	const TurnMode::Action walk = t.tryAction();
+	CHECK_FALSE(walk.allowed);
+	CHECK(walk.message == "The walk ends: the monsters' turn");
+	REQUIRE(t.phase() == TurnPhase::MonsterAttack);
+	const TurnMode::Action monsters = t.tryAction();
+	CHECK_FALSE(monsters.allowed);
+	CHECK(monsters.message.empty());
+	CHECK(t.phase() == TurnPhase::MonsterAttack);
+}
+
+TEST_CASE("exploration-topics: the banner names the phase, who acts and the walk's steps left") {
+	TurnMode t;
+	t.toggle();
+	CHECK(t.banner("Egle") == "Turn mode: Egle acts (B: pass)");
+	CHECK(t.banner("") == "Turn mode: the party acts");
+	for (int i = 0; i < TurnMode::MEMBERS; i++)
+		t.acted(i);
+	CHECK(t.actor(ALL) == -1);
+	CHECK(t.banner("") == "Turn mode: the party walks, 5 steps left (B: end)");
+	t.walk(4.f * TurnTuning::STEP_METRES);
+	CHECK(t.banner("") == "Turn mode: the party walks, 1 step left (B: end)");
+	t.endWalk();
+	CHECK(t.banner("") == "Turn mode: the monsters attack");
+	t.monstersStrike({});
+	static_cast<void>(t.pass(TurnTuning::BLOW_SECONDS));
+	CHECK(t.banner("") == "Turn mode: the monsters move");
+}

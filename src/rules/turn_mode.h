@@ -52,6 +52,17 @@ class TurnMode {
 	float walk(float metres);
 	// B, an attack or a click on the view in the walk phase: the monsters' turn.
 	void endWalk();
+	// What an attack or a spell asked for now meets (plan exploration-topics, out of the exploration): off or in the
+	// party's attack phase it goes ahead; in the walk phase it ends the walk, `message` says so; in the monsters'
+	// phases it waits.
+	struct Action {
+		bool allowed = true;
+		std::string message; // for the message line; empty: nothing to say
+	};
+	Action tryAction();
+	// The banner over the view while on: the phase, who acts (`actor`'s name; empty: nobody waits), the walk's steps
+	// left.
+	[[nodiscard]] std::string banner(const std::string& actor) const;
 
 	// The monsters' attack phase: the monsters in reach, in order (the game's, when the phase starts).
 	void monstersStrike(std::vector<int> monsters);

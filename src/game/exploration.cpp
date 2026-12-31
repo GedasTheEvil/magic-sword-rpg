@@ -1146,34 +1146,15 @@ float Exploration::turnSeconds(float seconds) {
 // plan turn-mode: an attack or a spell now? In the party's attack phase yes; in its walk phase it ends the walk; in the
 // monsters' phases no.
 bool Exploration::turnAllowsAction() {
-	if (!p_.game.turn.on() || p_.game.turn.phase() == TurnPhase::PartyAttack)
-		return true;
-	if (p_.game.turn.phase() == TurnPhase::PartyWalk) {
-		p_.game.turn.endWalk();
-		ui::message("The walk ends: the monsters' turn");
-	}
-	return false;
+	const TurnMode::Action action = p_.game.turn.tryAction();
+	if (!action.message.empty())
+		ui::message(action.message);
+	return action.allowed;
 }
 
-// plan turn-mode: the banner's text: the phase, who acts, the walk's steps left.
+// plan turn-mode: the banner's text (TurnMode::banner): the phase, who acts, the walk's steps left.
 std::string Exploration::turnBanner() const {
-	switch (p_.game.turn.phase()) {
-	case TurnPhase::PartyAttack:
-		return turnActor_ >= 0
-				   ? "Turn mode: " + p_.game.party.members[static_cast<size_t>(turnActor_)].name + " acts (B: pass)"
-				   : std::string("Turn mode: the party acts");
-	case TurnPhase::PartyWalk:
-		return std::format(
-			"Turn mode: the party walks, {} step{} left (B: end)",
-			p_.game.turn.stepsLeft(),
-			p_.game.turn.stepsLeft() == 1 ? "" : "s"
-		);
-	case TurnPhase::MonsterAttack:
-		return "Turn mode: the monsters attack";
-	case TurnPhase::MonsterWalk:
-		return "Turn mode: the monsters move";
-	}
-	return "Turn mode";
+	return p_.game.turn.banner(turnActor_ >= 0 ? p_.game.party.members[static_cast<size_t>(turnActor_)].name : "");
 }
 
 // plan turn-mode: the party walks only in its walk phase, no farther than its steps left (the rest taken back).
