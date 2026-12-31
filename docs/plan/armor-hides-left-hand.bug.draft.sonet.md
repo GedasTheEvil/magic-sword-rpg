@@ -4,7 +4,8 @@ Status: draft 2026-12-31, size S, needs nothing first.
 
 The user, 2026-12-31, with a screenshot (`docs/plan/screenshots/armor-hides-left-hand.png`, not in git): the armour hides
 the left hand. The user's possible fix: the left hand as a cropped copy of the existing figure, a layer above the armour,
-below the weapon or shield.
+below the weapon or shield. Then, the same day: the left hand should look like it grips a second weapon too, as the right
+one does. So the fist goes over an off-hand weapon, under a shield.
 
 ## Repro
 
@@ -32,23 +33,32 @@ drawn over it (`dollLayers`, `src/rules/character_screen.cpp`). The right fist h
   again. If the one mask does not fit a figure, render `hand_left_<n>` for it as the right fist is.
 * `tools/paper_doll.py` makes the crops, also after a figure is rendered again, or they go stale; its `FULL_SET` sheet
   shows the layer.
-* `DollPart::LeftFist` in `dollLayers`, right after the body armour's item (only with one worn): so above the armour, below
-  the gloves (which cover it), the belt, the shield and an off-hand weapon. Not an item: `dollItemAt` passes it by, a click
-  there takes the armour under it.
-* `CharacterView::dollTexture` loads it (`src/game/character_view.cpp`); `glovedFist` stays for the right fist only.
+* `DollPart::LeftFist` in `dollLayers`, at most once, its place by the off hand:
+  * a weapon there (a row whose slot is not `OffHand`): right after the weapon, with or without armour, as the right fist
+    after the main hand's;
+  * a shield or nothing there: right after the body armour, only with one worn; so below the gloves, the belt, the shield.
+  Not an item: `dollItemAt` passes it by, a click there takes the item under it.
+* Gloves with an off-hand weapon: the bare fist would cover the glove, so the gloved left fist goes over it, as
+  `glovedFist` does on the right: `media/textures/doll/leather_gloves/hand_left.png`, rendered (`gloves(fist=True)` made to
+  take a side). In the place after the armour none is needed: the gloves' own picture covers the fist.
+* `CharacterView::dollTexture` and `glovedFist` load the left ones (`src/game/character_view.cpp`).
+* The weapon's grip must run through the left fist: it is the right hand's picture moved by `OFF_HAND_X`, `OFF_HAND_Y`.
+  Check on a shot, correct the two numbers if it is off.
 * Update the comments on the layer order (`character_screen.h`, `character_view.h`, `paper_doll.py`) and items.md if it
   names the layers.
 
 ## Fixed when
 
 * Unit test naming the plan (`tests/unit/character_screen_test.cpp`): with armour the left fist comes after Body and before
-  Hands and OffHand; without armour no such layer (the bare doll stays one layer); a click on the fist takes the armour. The
+  Hands and OffHand; without armour no such layer (the bare doll stays one layer); with an off-hand weapon it comes right after OffHand, with
+  and without armour, and only once; with a shield before it. A click on the fist takes the item under it. The
   present order test gets the new layer.
-* Every portrait folder has a `hand_left.png` (test or `tools/media_check.py`).
+* Every portrait folder and `leather_gloves` has a `hand_left.png` (test or `tools/media_check.py`).
 * A contact sheet looked at: the six armours, on light and dark skin (portrait 3), no tunic edge round the fist, a clean
   wrist at the plate's cuff.
 
 ## Play-test
 
 * Character screen, each body armour without gloves: the left fist is whole, in front of the armour.
-* Then with gloves, with a shield, with a second weapon: each lies over the fist.
+* Then with gloves, with a shield: each lies over the fist.
+* With a second weapon: the left fist closes round its grip as the right one does, bare and gloved, with and without armour.
