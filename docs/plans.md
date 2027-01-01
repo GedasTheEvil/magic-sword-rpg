@@ -17,7 +17,7 @@ not checked (`tools/plan.py links`, `make check`): they are history.
 
 | Ask | Command |
 |---|---|
-| "draft status" | `tools/plan.py status` (rework, play-test, drafts by kind, highest priority first, then by name: ready, blocked, on hold) |
+| "draft status" | `tools/plan.py status` (rework, play-test, drafts by kind, highest priority first, then by category (none: last), then by name: ready, blocked, on hold) |
 | "what next", "something small" | `tools/plan.py next [--size S\|M\|L] [--kind bug] [--model sonet]` |
 | "what do I play-test", "show me the test" | `tools/plan.py playtest [SLUG]`: the command and the checklist |
 | the user's play-test reply | `tools/plan.py verdict "ok a" "no b: too slow"` |

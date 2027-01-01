@@ -291,6 +291,15 @@ class Repo(unittest.TestCase):
         self.assertTrue((self.root / "docs/plan/solved/items.fix-x.bug.md").exists())
         self.assertIn("(plan/solved/items.fix-x.bug.md)", self.read("docs/notes.md"))
 
+    def test_status_sorts_by_priority_category_name(self):
+        for name, prio in (("a-none", ""), ("map.b-map", ""), ("items.d-item", ""), ("items.c-item", ""),
+                           ("map.e-high", ", prio high")):
+            write(self.root, f"docs/plan/{name}.feature.draft.opus.md",
+                  f"# T\n\nStatus: draft 2026-01-01, size S{prio}, needs nothing first.\n")
+        out = self.run_tool("status")
+        order = [out.index(f" {s} ") for s in ("e-high", "c-item", "d-item", "b-map", "a-none")]
+        self.assertEqual(order, sorted(order))
+
     def test_hold_and_needs(self):
         self.run_tool("hold", "tool-z", "waits for the user")
         self.assertIn("on hold", self.run_tool("status"))
