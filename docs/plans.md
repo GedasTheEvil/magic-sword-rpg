@@ -10,8 +10,9 @@ and `plan.py lint` (names against Status lines, sizes) and the tool's tests (`to
 `<slug>.<kind>.draft.<model>.md` → implemented `<slug>.<kind>.md` → user-confirmed `solved/<slug>.<kind>.md`. A draft
 the user drops goes to `wont-do/<slug>.<kind>.md` instead ([Won't do](#wont-do)). Old plans have no kind (features).
 An optional category may stand in front (`items.bow-types.feature.draft.opus.md`): it only sorts the files, a move keeps
-it. The slug stays `bow-types`, in commands, code and play scripts.
-`tools/plan.py move <slug> implemented|solved|wont-do|draft-opus|draft-sonet|kind-bug|kind-feature|kind-tooling`
+it. The slug stays `bow-types`, in commands, code and play scripts. Set it with `new --category items` or
+`tools/plan.py move bow-types category-items` (`category-none` drops it); reuse a category `status` shows when one fits.
+`tools/plan.py move <slug> implemented|solved|wont-do|draft-opus|draft-sonet|kind-bug|kind-feature|kind-tooling|category-<name>`
 renames a plan, rewrites every link to it and in it, and its Status line. Links inside solved and won't-do plans are
 not checked (`tools/plan.py links`, `make check`): they are history.
 
@@ -22,7 +23,7 @@ not checked (`tools/plan.py links`, `make check`): they are history.
 | "what do I play-test", "show me the test" | `tools/plan.py playtest [SLUG]`: the command and the checklist |
 | the user's play-test reply | `tools/plan.py verdict "ok a" "no b: too slow"` |
 | "is there a plan about X", an old plan by topic | `tools/plan.py find <term>...` (drafts, implemented, solved, won't do; all terms, case-insensitive) |
-| a new idea | `tools/plan.py new <slug> --kind K --model M --size S [--prio P] Title words` |
+| a new idea | `tools/plan.py new <slug> --kind K --model M --size S [--prio P] [--category C] Title words` |
 | "hold X", "X needs Y first" | `tools/plan.py hold X reason`, `unhold X`, `needs X Y`, `unneed X Y` |
 | an overview for the user | `tools/plan.py board` writes `docs/plan/BOARD.md` (not tracked) |
 

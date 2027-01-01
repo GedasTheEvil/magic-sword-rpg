@@ -291,6 +291,23 @@ class Repo(unittest.TestCase):
         self.assertTrue((self.root / "docs/plan/solved/items.fix-x.bug.md").exists())
         self.assertIn("(plan/solved/items.fix-x.bug.md)", self.read("docs/notes.md"))
 
+    def test_set_category(self):
+        args = ("--kind", "feature", "--model", "opus", "--size", "S", "Title")
+        self.run_tool("new", "add-w", "--category", "items", *args)
+        self.assertTrue((self.root / "docs/plan/items.add-w.feature.draft.opus.md").exists())
+        self.run_tool("new", "add-v", "--category", "bug", *args, code=2)
+        self.run_tool("new", "add-v", "--category", "a.b", *args, code=2)
+        self.run_tool("move", "add-w", "category-map")  # not committed yet
+        self.assertTrue((self.root / "docs/plan/map.add-w.feature.draft.opus.md").exists())
+        self.run_tool("move", "fix-x", "category-items")
+        self.assertIn("(plan/items.fix-x.bug.draft.opus.md)", self.read("docs/notes.md"))
+        self.assertIn("Status: draft 2026-01-01", self.read("docs/plan/items.fix-x.bug.draft.opus.md"))
+        self.run_tool("move", "fix-x", "category-Bad", code=1)
+        self.run_tool("move", "fix-x", "category-none")
+        self.assertIn("(plan/fix-x.bug.draft.opus.md)", self.read("docs/notes.md"))
+        self.assertEqual(self.read(".version"), "1.2.3\n")
+        self.run_tool("lint")
+
     def test_status_sorts_by_priority_category_name(self):
         for name, prio in (("a-none", ""), ("map.b-map", ""), ("items.d-item", ""), ("items.c-item", ""),
                            ("map.e-high", ", prio high")):

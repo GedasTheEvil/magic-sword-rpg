@@ -11,10 +11,10 @@
                                body has all the TERMs (case-insensitive): "STAGE SLUG: title" and the first
                                matching line
   Writing
-    new SLUG --kind K --model M --size S [--prio P] TITLE
-                               a draft skeleton: docs/plan/SLUG.K.draft.M.md
+    new SLUG --kind K --model M --size S [--prio P] [--category C] TITLE
+                               a draft skeleton: docs/plan/[C.]SLUG.K.draft.M.md
     move SLUG STAGE            STAGE: draft-sonet, draft-opus, implemented, solved, wont-do, kind-bug, kind-feature,
-                               kind-tooling. Renames (git mv), rewrites the links and the Status line. implemented:
+                               kind-tooling, category-C (category-none drops it). Renames (git mv), rewrites the links and the Status line. implemented:
                                runs done-check first, refuses on a failure (--force moves anyway); a tooling plan
                                goes straight to solved
     solve SLUG... [--playtested]
@@ -65,6 +65,7 @@ KINDS = ("bug", "feature", "tooling")
 MODELS = ("opus", "sonet")
 SIZES = ("S", "M", "L")
 PRIOS = ("high", "medium", "normal", "low")
+CATEGORY = re.compile(r"(?!(?:bug|feature|tooling|draft|none)$)[a-z0-9-]+")
 # The slug is never a kind or "draft": "a.bug.md" is the bug a, not the plan "bug" in the category a.
 NAME = re.compile(r"^(?:(?P<category>[a-z0-9-]+)\.)?(?!(?:bug|feature|tooling|draft)\.)(?P<slug>[a-z0-9-]+)"
                   r"(?:\.(?P<kind>bug|feature|tooling))?(?:\.draft\.(?P<model>sonet|opus))?\.md$")
@@ -612,19 +613,23 @@ def new(args):
         print(__doc__, file=sys.stderr)
         return 2
     slug, rest = args[0], args[1:]
-    opts = flags(rest, {"--kind": KINDS, "--model": MODELS, "--size": SIZES, "--prio": PRIOS}, positional=True)
+    opts = flags(rest, {"--kind": KINDS, "--model": MODELS, "--size": SIZES, "--prio": PRIOS, "--category": None},
+                 positional=True)
     if opts is None:
         return 2
     title = " ".join(opts.pop("", []))
     missing = [f for f in ("--kind", "--model", "--size") if f not in opts]
     if missing or not title or not re.fullmatch(r"[a-z0-9-]+", slug):
-        print(f"new SLUG --kind K --model M --size S [--prio P] TITLE (missing: {', '.join(missing) or 'title'})",
+        print(f"new SLUG --kind K --model M --size S [--prio P] [--category C] TITLE (missing: {', '.join(missing) or 'title'})",
               file=sys.stderr)
+        return 2
+    category = opts.get("--category")
+    if category is not None and not valid_category(category):
         return 2
     if slug in plans():
         print(f"{slug} exists: {rel(plans()[slug].path)}", file=sys.stderr)
         return 1
-    path = file_for(slug, "draft", opts["--kind"], opts["--model"])
+    path = file_for(slug, "draft", opts["--kind"], opts["--model"], category)
     prio = f", prio {opts['--prio']}" if opts.get("--prio", "normal") != "normal" else ""
     path.write_text(f"# {title}\n\nStatus: draft {date.today()}, size {opts['--size']}{prio}, needs nothing first.\n\n"
                     + TEMPLATES[opts["--kind"]])
@@ -632,15 +637,22 @@ def new(args):
     return 0
 
 
+def valid_category(category):
+    if CATEGORY.fullmatch(category):
+        return True
+    print(f"category {category!r}: lower-case letters, digits and -, not a kind, \"draft\" or \"none\"", file=sys.stderr)
+    return False
+
+
 def flags(args, allowed, positional=False):
-    """--flag value pairs (values checked against allowed[flag]); other words under "" when positional."""
+    """--flag value pairs (values checked against allowed[flag], None: any value); other words under "" when positional."""
     out = {}
     i = 0
     while i < len(args):
         a = args[i]
         if a in allowed:
-            if i + 1 >= len(args) or args[i + 1] not in allowed[a]:
-                print(f"{a}: one of {', '.join(allowed[a])}", file=sys.stderr)
+            if i + 1 >= len(args) or (allowed[a] is not None and args[i + 1] not in allowed[a]):
+                print(f"{a}: " + (f"one of {', '.join(allowed[a])}" if allowed[a] else "needs a value"), file=sys.stderr)
                 return None
             out[a] = args[i + 1]
             i += 2
@@ -661,8 +673,15 @@ def move(slug, stage, force=False, note="", in_solve=False):
     plan = index[slug]
     stages = ("draft-sonet", "draft-opus", "implemented", "solved", "wont-do", "kind-bug", "kind-feature",
               "kind-tooling")
-    if stage not in stages:
-        print(f"stage: one of {', '.join(stages)}", file=sys.stderr)
+    category = plan.category
+    if stage.startswith("category-"):
+        category = stage[len("category-"):]
+        if category == "none":
+            category = None
+        elif not valid_category(category):
+            return 1
+    elif stage not in stages:
+        print(f"stage: one of {', '.join(stages)}, category-<name>, category-none", file=sys.stderr)
         return 1
     if stage == "implemented" and plan.kind_or_default == "tooling":
         print("a tooling plan needs no play-test: solved")
@@ -678,9 +697,9 @@ def move(slug, stage, force=False, note="", in_solve=False):
         kind = stage[len("kind-"):]
     elif stage.startswith("draft-"):
         where, model = "draft", stage[len("draft-"):]
-    else:
+    elif not stage.startswith("category-"):
         where, model = stage, None
-    old, new_path = plan.path, file_for(slug, where, kind, model, plan.category)
+    old, new_path = plan.path, file_for(slug, where, kind, model, category)
     if old == new_path:
         print(f"{slug} is already {rel(new_path)}")
         return 0
