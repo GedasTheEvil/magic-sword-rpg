@@ -1,6 +1,7 @@
 # The duke's castle in stone and brick: the grandest seat in the land
 
 Status: draft 2027-01-01, size L, needs nothing first.
+
 ## Idea
 
 The user, 2027-01-01: the duke's castle is of stone and brick; the wooden palisade remains. The duke has the highest rank in the game, and
@@ -10,15 +11,17 @@ Order's brick one (plan [order-castle](solved/order-castle.feature.md)). This re
 ## Decided (the user)
 
 * The castle's buildings are of stone and brick.
-* The wooden palisade stays.
+* The wooden palisade stays: the castle's own ring on the hilltop is a wooden fence as now, never a brick wall. The town's palisade stays too.
+* The ring may grow a bit (14 m radius now).
+* The keep is taller than every church tower and kremlin tower in the game.
 * It looks like the seat of the highest rank: above the bajoras' fort, the boyar's kremlin and the commander's castle.
 
 ## Plan (the agent's, open to change)
 
-* **The palisade**: read as the ring on the hilltop; the town's palisade stays too. The ring runs between stone towers and a stone gate.
+* **The palisade**: the ring of `palisade` pieces runs between stone towers and a stone gate.
 * **Grand by height and finish, not by area**: the duke's hill has a flat top of about 22 m radius, the ring is 14 m. The Order's set needs 46 m of flat ground
-  and does not fit. So the hall becomes a tall keep, its top above the Order's towers (19 m), on a hill of 26 m: the landmark of the town. If the ring
-  must grow, up to what the flat top carries; `terrain.py` only for small repairs.
+  and does not fit. So the hall becomes a tall keep, its top above the Order's towers (19 m), on a hill of 26 m: the landmark of the town. The ring
+  grows to about 16 to 17 m if the keep needs the room, all of it on the flat top; `terrain.py` only for small repairs.
 * **Its own look, not the Order's**: a high fieldstone base, red brick above it with white plastered bands and blind arches, glazed tiles in yellow and red on the
   roofs (the duke's colours), his sign (`tools/textures/duke_sign.py`, the gate with the sun wheel) large over the gate and the hall's door, his banners on the towers. Baltic with a Roman touch
   (round arches), as the sign; no pointed arches, no Order's mark.
@@ -37,11 +40,6 @@ Order's brick one (plan [order-castle](solved/order-castle.feature.md)). This re
 * **Docs**: glossary (duke's castle, duke's hall), where-is-x.md, modeling.md, design/setting.md (Buildings of the peoples).
 * **Tests**: `talk_test.cpp` counts `castle_gate` and `castle_tower` in Kernavė; `gate_ground_test.cpp` gets `duke_gate`. The scenarios `duke-castle*`, `kernave-duke*` and
   `kernave-castle-ramp` pass; `bin/mapcheck` clean.
-
-## Open
-
-* Does the palisade ring stay at 14 m, or grow with the castle?
-* Is the keep taller than every church tower and kremlin tower in the game? Proposed: yes.
 
 ## Play-test
 
