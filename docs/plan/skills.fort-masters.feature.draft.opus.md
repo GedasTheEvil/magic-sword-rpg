@@ -29,7 +29,7 @@ What each gives over the common one, and the favours: proposed by the agent, con
 | Workshop | a master builder in Ritterburg's or Belozersk's street | buildings in half the days, burnt ones for half | the measuring cord and drawings lost in the old mine (plan [vilkakalnis-mine](solved/vilkakalnis-mine.feature.md)) |
 | Store | a travelled merchant, stuck in a town by a debt | goods of the towns' best, enchanted pieces | a cart of wares lost on the road, to be brought back |
 
-* The training hall trains **levels, no skill's rank**, and teaches armsmaster and bodybuilding as new skills, as every training yard (the user, 2026-12-28) (plan [rank-teachers-at-home](rank-teachers-at-home.feature.draft.opus.md)). After the
+* The training hall trains **levels, no skill's rank**, and teaches armsmaster and bodybuilding as new skills, as every training yard (the user, 2026-12-28) (plan [rank-teachers-at-home](skills.rank-teachers-at-home.feature.draft.opus.md)). After the
   oath a Leitis or a knight stands in it as well: a look and a voice, no more.
 * The engineers live in the workshop; their master builder leads them, and none of them goes home.
 
@@ -49,7 +49,7 @@ What each gives over the common one, and the favours: proposed by the agent, con
 * Each favour is a quest by the rules of [design/quests.md](../design/quests.md) (Stages); draft them one by one, the five of any path first.
 * A shop's row by its keeper (shops.tsv has a row a keeper already): the master brings a stock of his own.
 * Grandmaster potions do not exist yet: plan [alchemy-grandmaster](items.alchemy-grandmaster.feature.draft.opus.md). Sky-iron arms: plan
-  [nykstukai-city](nykstukai-city.feature.draft.opus.md).
+  [nykstukai-city](map.nykstukai-city.feature.draft.opus.md).
 * Tests: replaced, the common one goes home; a master of the other path refuses; the magic shop cannot be ordered before the oath; the level caps;
   the store's stock changes with its keeper.
 

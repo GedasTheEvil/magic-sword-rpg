@@ -6,7 +6,7 @@ Status: draft 2026-12-28, size L, needs [proofs-giver](solved/proofs-giver.featu
 
 The user, 2026-12-28: like the fire proving grounds: monsters very vulnerable to air, and puzzles that need a spell with air damage,
 which the party can buy. In Ritterburg's region. Pattern: plan
-[fire-proving-grounds](solved/fire-proving-grounds.feature.md); the quest: plan [sorcerer-proofs](sorcerer-proofs.feature.draft.opus.md).
+[fire-proving-grounds](solved/fire-proving-grounds.feature.md); the quest: plan [sorcerer-proofs](quests.sorcerer-proofs.feature.draft.opus.md).
 
 The place and the monsters are the agent's proposal, shown to the user the same day, no objection: a storm tower, its dead garrison
 in plate. **Lightning loves iron** is the one idea behind the puzzles and the fights.

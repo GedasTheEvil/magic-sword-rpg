@@ -12,7 +12,7 @@ Picked: **giant frogs and toads**. The drowned already fill the bog cave, a liza
 deep water to fight in (indoor water is only wading deep). A frog hops, sits in shallow water and shoots its tongue: a new
 way to fight.
 
-The second of the Sorcerer's four dungeons (plan [sorcerer-proofs](sorcerer-proofs.feature.draft.opus.md); Belozersk is the
+The second of the Sorcerer's four dungeons (plan [sorcerer-proofs](quests.sorcerer-proofs.feature.draft.opus.md); Belozersk is the
 user's choice of 2026-12-20). Pattern: plan [fire-proving-grounds](solved/fire-proving-grounds.feature.md).
 
 ## The island

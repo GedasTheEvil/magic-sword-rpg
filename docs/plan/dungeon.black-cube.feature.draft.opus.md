@@ -1,6 +1,6 @@
 # The giant black cube: the great one, the final quest
 
-Status: draft 2026-12-30, size L, needs [saturn-gate](saturn-gate.feature.draft.opus.md), [magic-sword](magic-sword.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
+Status: draft 2026-12-30, size L, needs [saturn-gate](dungeon.saturn-gate.feature.draft.opus.md), [magic-sword](items.magic-sword.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
 
 ## Idea
 
@@ -9,8 +9,8 @@ The user, 2026-12-30; lore: [game-lore.md](../game-lore.md#the-devil-worshippers
 ## Decided (the user)
 
 * Only devils can unlock it. The magic sword can too, for the lost people made it of a **devil's key**: with 2 elements or more on it
-  (plan [magic-sword](magic-sword.feature.draft.opus.md)). Nothing else opens it for the party. As a weapon the sword is optional.
-* The old base and the gate are destroyed first (plan [saturn-gate](saturn-gate.feature.draft.opus.md)).
+  (plan [magic-sword](items.magic-sword.feature.draft.opus.md)). Nothing else opens it for the party. As a weapon the sword is optional.
+* The old base and the gate are destroyed first (plan [saturn-gate](dungeon.saturn-gate.feature.draft.opus.md)).
 * The great one is super powerful, though still recovering. He is of no high rank on Saturn; his worshippers think he is a god and do not know it.
 * The devils do not expect the sword.
 * The great one speaks **once**, in the Olden tongue, words bent out of the hum (2026-12-30).
@@ -25,7 +25,7 @@ The user, 2026-12-30; lore: [game-lore.md](../game-lore.md#the-devil-worshippers
 * **The black cubes** small ones on stands, as those of Vilkakalnis: they show the places of their other mines. The world is larger than what the party saw.
 * **The great one**: two stages. First on his seat, still recovering, he draws on his last worshippers, who give themselves gladly; stopped or not, then he stands up. When the sword is
   drawn he knows it: the only time a devil is afraid.
-* His mouth is not made for human speech (plan [saturnians](saturnians.feature.draft.opus.md)): what he says is a hum bent into words, and sounds terribly wrong.
+* His mouth is not made for human speech (plan [saturnians](enemies.saturnians.feature.draft.opus.md)): what he says is a hum bent into words, and sounds terribly wrong.
 * He has the Olden tongue from the lost people's side of the war (the agent's). What he says shows his rank: he fears those at home more than the party.
 * **Balance** by `tools/fight_sim.py`: level 24 to 26, won with other weapons than the sword too; the sword with 0, 2 and 5 elements in mind. A lost fight: the usual, back to the last rest.
 * The end: plan [endings](events.endings.feature.draft.opus.md).

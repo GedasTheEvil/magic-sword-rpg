@@ -173,7 +173,7 @@ with a face and colours of his own, 120 hit points, armour 18, never flees, a tr
 secret door, the shut gate; the layout, the mix, the names and the numbers the agent's, open to change): `content/maps/dungeons/vilkakalnis-mine/`, behind the plank
 door in the hill's north foot. The villagers' galleries under oak logs (the watch, an old face full of vermin, the stores, a landing with a hollow wall: what
 the villagers hid), the nykštukai's workshop with its draw-benches and their quarters in dressed stone, the crater of the black stone, the granite hall before the
-**gate of their city: shut, no key, no way in** (plan [nykstukai-city](../plan/nykstukai-city.feature.draft.opus.md)). Two ways lead down, by the crater and by the workshop.
+**gate of their city: shut, no key, no way in** (plan [nykstukai-city](../plan/map.nykstukai-city.feature.draft.opus.md)). Two ways lead down, by the crater and by the workshop.
 * 9 diggers, 10 fighters, 7 smiths, 3 plague rats, 2 vampire bats and the **mine-master** (`nykstukas_headman_mine`, the headman's looks, 160 hit points, never flees) at the
   gate: about 7400 experience each, three to four times the wear of the bog cave: a rest or two on the way, or the steward's tent. As every dungeon it never resets.
 * Gold: about 3200 in five chests (four trapped), 1000 in purses, 800 of coins, garnets, amber and lumps of black iron to sell; what the chests roll comes on top.

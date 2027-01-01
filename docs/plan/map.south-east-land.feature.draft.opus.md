@@ -1,12 +1,12 @@
 # The south-east land: the road through Belozersk and the first desert region
 
-Status: draft 2026-12-30, size L, needs [path-envoys](path-envoys.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
+Status: draft 2026-12-30, size L, needs [path-envoys](events.path-envoys.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
 
 ## Idea
 
 The user, 2026-12-20 and 2026-12-30; lore: [game-lore.md](../game-lore.md#the-south-east-land). The devil worshippers' homeland, far beyond the Slavic lands: the late game's region, in which the
-mine, the old base and the cube stand (plans [saturn-mine](saturn-mine.feature.draft.opus.md), [saturn-gate](saturn-gate.feature.draft.opus.md),
-[black-cube](black-cube.feature.draft.opus.md)). This plan makes the way there and the land, not those places.
+mine, the old base and the cube stand (plans [saturn-mine](dungeon.saturn-mine.feature.draft.opus.md), [saturn-gate](dungeon.saturn-gate.feature.draft.opus.md),
+[black-cube](dungeon.black-cube.feature.draft.opus.md)). This plan makes the way there and the land, not those places.
 
 ## Decided (the user)
 

@@ -1,6 +1,6 @@
 # The hunt in the sacred forest: the Hunter's third promotion for the Order
 
-Status: draft 2026-12-22, size M, needs [path-choice](solved/path-choice.feature.md), [reputation](solved/reputation.feature.md), [order-town](solved/order-town.feature.md), [tier3-perks](solved/tier3-perks.feature.md), [forest-wildlife](solved/forest-wildlife.feature.md), [path-envoys](path-envoys.feature.draft.opus.md) first.
+Status: draft 2026-12-22, size M, needs [path-choice](solved/path-choice.feature.md), [reputation](solved/reputation.feature.md), [order-town](solved/order-town.feature.md), [tier3-perks](solved/tier3-perks.feature.md), [forest-wildlife](solved/forest-wildlife.feature.md), [path-envoys](events.path-envoys.feature.draft.opus.md) first.
 
 ## Idea
 

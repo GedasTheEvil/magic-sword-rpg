@@ -6,7 +6,7 @@ Status: draft 2026-12-28, size L, needs [proofs-giver](solved/proofs-giver.featu
 
 The user, 2026-12-28: something like the water proving grounds: earth magic is needed to get in or to open the puzzles, not
 to defeat the monsters. In Medvėgalis' region (confirmed the same day; the giver sits in Kernavė). The quest: plan
-[sorcerer-proofs](sorcerer-proofs.feature.draft.opus.md).
+[sorcerer-proofs](quests.sorcerer-proofs.feature.draft.opus.md).
 
 The rest is the agent's proposal, shown to the user the same day, no objection. The spell is **Tremor**: it opens the way and wins no
 fight. The monsters are immune to earth or fly, which Tremor does not reach.

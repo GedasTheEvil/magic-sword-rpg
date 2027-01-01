@@ -42,7 +42,7 @@ shows on its Stats page; a portrait step draws a name of its sex and homeland.
 
 **The path** (the user, 2026-12-15; MM7's way): midgame the whole party makes one story choice, the Christian path or
 the Pagan path. It is made by an oath before one of two lords, after the raid on the party's fort (the user, 2026-12-26;
-[game-lore.md](../game-lore.md#vilkakalnis), plan [path-envoys](../plan/path-envoys.feature.draft.opus.md)), and cannot be changed. The Christian path leans on the self schools (spirit, mind, body) and Light. The
+[game-lore.md](../game-lore.md#vilkakalnis), plan [path-envoys](../plan/events.path-envoys.feature.draft.opus.md)), and cannot be changed. The Christian path leans on the self schools (spirit, mind, body) and Light. The
 Pagan path leans on the elemental schools (fire, air, water, earth) and Dark, the old gods' school (not Velnias's: the
 pagans worship Perkūnas). Light and Dark are MM's names here: Dark is **Ancient magic** in the game (the user, 2026-12-29), Light's placeholder is "holy", its real
 name later (the user, 2026-12-17). Their symbols: Light a golden cross with a sun on top, Dark a dark-green flame (the user, 2026-12-29). What Dark is: [game-lore.md](../game-lore.md#beliefs-and-magic). Every character's third
@@ -63,7 +63,7 @@ promotion follows the party's path. The path gates:
   quest with the reward `path christian|pagan` (quests.tsv) sets it, once; the reputations move with it. Such a quest is
   not offered, and not rewarded, to a party that has a path. A talk file's master of an elemental or a self school names
   its teacher's side (`trains fire master pagan`). The Awards page shows the path to everyone, first under Promotions. No
-  quest sets it yet (plan [path-envoys](../plan/path-envoys.feature.draft.opus.md)).
+  quest sets it yet (plan [path-envoys](../plan/events.path-envoys.feature.draft.opus.md)).
 * The teachers (the user, 2026-12-27; plan [magic-master-teachers](../plan/solved/magic-master-teachers.feature.md); towns as
   in the table of [who teaches which rank](skills.md#who-teaches-which-rank)). Slavic priests count for the Christian path.
 
@@ -111,7 +111,7 @@ file has `trains MAX`; a level costs 50 gold times the level the character has (
 [training-hall](../plan/solved/training-hall.feature.md)). The master's tile says the next level's price, or why the
 selected character cannot train: "1855 XP needed for level 4", "Can't train above level 10". Laumkiemis's: Gedgaudas, the old warrior,
 trains up to level 10 (the user, 2026-12-20) in a tent of his own in the hill fort Ąžuolkalnis (the user, 2026-12-28; plan
-[training-tent](../plan/solved/training-tent.feature.md)). Every place that trains levels is a training yard and teaches armsmaster and bodybuilding as new skills (the user, 2026-12-28); it raises no skill's rank from plan [rank-teachers-at-home](../plan/rank-teachers-at-home.feature.draft.opus.md) on. Kernavė's: Hartwig, the master at arms in the Germanic
+[training-tent](../plan/solved/training-tent.feature.md)). Every place that trains levels is a training yard and teaches armsmaster and bodybuilding as new skills (the user, 2026-12-28); it raises no skill's rank from plan [rank-teachers-at-home](../plan/skills.rank-teachers-at-home.feature.draft.opus.md) on. Kernavė's: Hartwig, the master at arms in the Germanic
 district's drill hall, up to level 20 (the agent's default; the user, shown it, did not object). Health: the class base plus,
 per level, its gain and the endurance bonus (MM's). Mana: the same with the casting attribute (intellect, personality,
 both for the Herbalist, none for the Fighter).

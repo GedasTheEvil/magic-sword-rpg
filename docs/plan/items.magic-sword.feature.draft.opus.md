@@ -1,6 +1,6 @@
 # The magic sword against the Saturnians
 
-Status: draft 2026-12-28, size L, needs [sword-cave](sword-cave.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
+Status: draft 2026-12-28, size L, needs [sword-cave](dungeon.sword-cave.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
 
 ## Idea
 
@@ -17,7 +17,7 @@ main bosses. As a **weapon** it is optional: they can be defeated with others. A
   their free time; they find something and ask 500 gold to dig (and again for the second dig): a day or two frees the entrance of a swampy cave; a secret room of the lost people with texts
   the party can read, to everyone's surprise; the caves cleared, hired workers dig 2 or 3 days and bring up the sword, broken and rusted.
   The lost people hid it there because no one would look in such a place; there was no fort yet.
-* The finding is a plan of its own: [sword-cave](sword-cave.feature.draft.opus.md); this one begins with the broken sword in the packs.
+* The finding is a plan of its own: [sword-cave](dungeon.sword-cave.feature.draft.opus.md); this one begins with the broken sword in the packs.
 * The stages: find the sword; bring it back; the master smith restores its metal: from then on it is a sword that
   can be wielded; enchanters of the elements add to its power, one by one (2026-12-29: it is upgraded in stages).
 * It is a **key first**: it opens the **giant black cube** in the south-east land, the devils' palace and the place of the final quest (the user,
@@ -50,7 +50,7 @@ Its rank and power (the user, 2026-12-29; more lore than a worked-out plan yet):
 
 ## Proposals (the agent's, not confirmed)
 
-* The smith by path: Pagan, the nykštukai's sky-iron smith (plan [nykstukai-city](nykstukai-city.feature.draft.opus.md)); Christian, the Order's
+* The smith by path: Pagan, the nykštukai's sky-iron smith (plan [nykstukai-city](map.nykstukai-city.feature.draft.opus.md)); Christian, the Order's
   armourer with what was taken from the nykštukai, who are exterminated there.
 * The magicians are the master teachers the party knows (Tarvydas, Visvaldas; Ludger, Ambrosius, Savva), one for each element, and a herb woman or an alchemist for the poison. Their stage is about
   people, to persuade or to pay, not four dungeons: "The four proofs" is that already.
@@ -62,8 +62,8 @@ Its rank and power (the user, 2026-12-29; more lore than a worked-out plan yet):
 ## Open questions (to refine with the user)
 
 * The proposals above, the sword's name, its dice, whether it is one-handed or two-handed.
-* The south-east land, the Saturnians and the cube: plans [south-east-land](map.south-east-land.feature.draft.opus.md), [saturnians](saturnians.feature.draft.opus.md),
-  [black-cube](black-cube.feature.draft.opus.md).
+* The south-east land, the Saturnians and the cube: plans [south-east-land](map.south-east-land.feature.draft.opus.md), [saturnians](enemies.saturnians.feature.draft.opus.md),
+  [black-cube](dungeon.black-cube.feature.draft.opus.md).
 
 ## Play-test
 

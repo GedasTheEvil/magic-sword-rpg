@@ -1,6 +1,6 @@
 # The fort's temple by the path: a church or a temple of the old gods, the Missionary's third promotion
 
-Status: draft 2026-12-20, size L, needs [fort-church](solved/fort-church.feature.md), [path-choice](solved/path-choice.feature.md), [path-envoys](path-envoys.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size L, needs [fort-church](solved/fort-church.feature.md), [path-choice](solved/path-choice.feature.md), [path-envoys](events.path-envoys.feature.draft.opus.md) first.
 
 ## Idea
 

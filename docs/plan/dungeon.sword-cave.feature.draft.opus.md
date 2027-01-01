@@ -1,12 +1,12 @@
 # The workers' cave: what the lost people hid under Vilkakalnis
 
-Status: draft 2026-12-30, size L, needs [path-envoys](path-envoys.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
+Status: draft 2026-12-30, size L, needs [path-envoys](events.path-envoys.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
 
 ## Idea
 
 The user, 2026-12-30; lore: [game-lore.md](../game-lore.md#the-magic-sword), [the lost people](../game-lore.md#the-lost-people). The fort's workers look for worms and find a cave.
 In it the party reads of the lost people and wins the broken sword. This plan ends with the broken sword in the packs; what is made of it is plan
-[magic-sword](magic-sword.feature.draft.opus.md).
+[magic-sword](items.magic-sword.feature.draft.opus.md).
 
 ## Decided (the user)
 

@@ -4,7 +4,7 @@ Status: draft 2026-12-29, size M, needs nothing first.
 
 ## Idea
 
-The user, 2026-12-29, on [ring-types](ring-types.feature.draft.opus.md): the cheapest amulet will be 200, the most expensive one 2000.
+The user, 2026-12-29, on [ring-types](items.ring-types.feature.draft.opus.md): the cheapest amulet will be 200, the most expensive one 2000.
 Today there is one, at 80 gold, a carnelian heart from dungeon-crawl (`amulet_health`).
 
 ## Decided
@@ -33,7 +33,7 @@ Names, looks, the prices between and levels are the agent's, open to change. The
   picture and `doll_offset`). `FULL_SET` in that tool names `amulet`. The picture today is mostly cord: make the pendant bigger in it.
 * **Rows** in `items/jewellery.tsv` with descriptions in our own voice; `amulet` goes.
 * **Old saves**: the id `amulet` becomes `bone_amulet`, enchantment and state kept, by the map of old ids of plan
-  [ring-types](ring-types.feature.draft.opus.md) (Old saves there); whichever plan comes first writes it.
+  [ring-types](items.ring-types.feature.draft.opus.md) (Old saves there); whichever plan comes first writes it.
 * **Shops** (wendel, skaiste, saulius, dieter) and the chest in `bandit-camp/indoor.map`: the new ids.
 * **Remove**: the old picture, and all sixteen `amulet_*` models and textures in `media/*/items/jewellery/` with their builders: only `amulet_health` is used. Grep
   each before it goes. Keep the sound `amulet.wav`: the coins use it (fight.cpp).

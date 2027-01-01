@@ -8,7 +8,7 @@ The user, 2026-12-30: rune stones for the elements up to grandmaster, for the se
 elements up to master, for the self schools up to grandmaster ([Where spells come from](../design/magic.md#where-spells-come-from)).
 Today the self schools have stones at normal and Cure Poison alone at expert; this plan adds the other expert ones. Their
 pictures are there (plan [rune-stone-looks](solved/rune-stone-looks.feature.md): `rune_spirit_expert`, `rune_mind_expert`,
-`rune_body_expert`). The master ones: plan [rune-stones-master](rune-stones-master.feature.draft.sonet.md).
+`rune_body_expert`). The master ones: plan [rune-stones-master](magic.rune-stones-master.feature.draft.sonet.md).
 
 ## Plan
 

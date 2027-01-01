@@ -5,7 +5,7 @@ Status: draft 2026-12-26, size L, needs [saturn-signs](solved/saturn-signs.featu
 ## Idea
 
 The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](../game-lore.md#vilkakalnis)): the one raid the party fights in person. What it saves stays, what falls burns. However well it does, it cannot hold the fort alone for ever:
-that is the push to find an ally (plan [path-envoys](path-envoys.feature.draft.opus.md)).
+that is the push to find an ally (plan [path-envoys](events.path-envoys.feature.draft.opus.md)).
 
 ## Rule
 
@@ -16,7 +16,7 @@ that is the push to find an ally (plan [path-envoys](path-envoys.feature.draft.o
 * No loss ends the story: the party down wakes at the dwelling, the raiders gone, more burnt.
 * The guards of the guardhouse fight along.
 * After it the **taxes are 0** until there is an ally. The shops stay open.
-* One of the raiders carries the other half of the mine's tally stick (`tally_loads`), kept as the proof for plan [nykstukai-city](nykstukai-city.feature.draft.opus.md) (the user, 2026-12-30).
+* One of the raiders carries the other half of the mine's tally stick (`tally_loads`), kept as the proof for plan [nykstukai-city](map.nykstukai-city.feature.draft.opus.md) (the user, 2026-12-30).
 * The clue: they went for the mine, not for the steward's chest. They need materials to complete the giant black cube, the black stone's husk and more common ones from the same place; it is not the only mine they can have (the user, 2026-12-30).
 
 ## Plan

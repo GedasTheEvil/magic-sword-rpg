@@ -236,8 +236,8 @@ Plans, in order: [map-stages](plan/solved/map-stages.feature.md), [nykstukai](pl
 [vilkakalnis-region](plan/solved/vilkakalnis-region.feature.md), [fort-steward](plan/solved/fort-steward.feature.md),
 [vilkakalnis-mine](plan/solved/vilkakalnis-mine.feature.md), [fort-buildings](plan/solved/fort-buildings.feature.md),
 [fort-masters](plan/skills.fort-masters.feature.draft.opus.md), [saturn-signs](plan/solved/saturn-signs.feature.md),
-[fort-raid](plan/events.fort-raid.feature.draft.opus.md), [path-envoys](plan/path-envoys.feature.draft.opus.md),
-[nykstukai-city](plan/nykstukai-city.feature.draft.opus.md).
+[fort-raid](plan/events.fort-raid.feature.draft.opus.md), [path-envoys](plan/events.path-envoys.feature.draft.opus.md),
+[nykstukai-city](plan/map.nykstukai-city.feature.draft.opus.md).
 
 ## The world
 
@@ -269,7 +269,7 @@ someone else.
 The user, 2026-12-22. The Baltic lands have sacred forests where hunting is forbidden. Whoever kills an animal there
 loses much of their good name with the Balts (plan [reputation](plan/solved/reputation.feature.md)). The Order
 does not respect the ban: its quest for the Hunter's third promotion, an optional one, is a hunt in such a forest, near Medvėgalis (plan
-[sacred-forest-hunt](plan/sacred-forest-hunt.feature.draft.opus.md)), which makes the Balts more hostile
+[sacred-forest-hunt](plan/quests.sacred-forest-hunt.feature.draft.opus.md)), which makes the Balts more hostile
 still.
 
 ## Classes and homelands
@@ -346,7 +346,7 @@ Not all of its people serve Saturn: ordinary people live there too, an oasis vil
 
 ## The magic sword
 
-The user, 2026-12-28 (confirmed; plan [magic-sword](plan/magic-sword.feature.draft.opus.md)). Towards the end of the game the party seeks a
+The user, 2026-12-28 (confirmed; plan [magic-sword](plan/items.magic-sword.feature.draft.opus.md)). Towards the end of the game the party seeks a
 magical sword to fight the Saturnians, the devils of Saturn. The [lost people](#the-lost-people) forged it of **sky-iron** more than 600 years ago, the metal the devil worshippers gathered to
 reach Saturn.
 
@@ -381,12 +381,12 @@ The whole line as decided up to 2026-12-30; each step's section above has the de
 2. The fort is cleared and rebuilt; the mine shows that somebody bought sky-iron there.
 3. The basic fort stands. The duke leaves in secret and never returns: [duke-leaves](plan/events.duke-leaves.feature.draft.opus.md).
 4. Travellers vanish, a black cube lies at the fort: [saturn-signs](plan/solved/saturn-signs.feature.md). The raid comes for the black stone: [fort-raid](plan/events.fort-raid.feature.draft.opus.md).
-5. The oath, Pagan or Christian: [path-envoys](plan/path-envoys.feature.draft.opus.md). Then the nykštukai, peace or extermination: [nykstukai-city](plan/nykstukai-city.feature.draft.opus.md).
-6. The fort is complete; the workers look for worms and find the cave, then the broken sword: [sword-cave](plan/sword-cave.feature.draft.opus.md).
-7. The sword is restored, with two elements at least: [magic-sword](plan/magic-sword.feature.draft.opus.md).
+5. The oath, Pagan or Christian: [path-envoys](plan/events.path-envoys.feature.draft.opus.md). Then the nykštukai, peace or extermination: [nykstukai-city](plan/map.nykstukai-city.feature.draft.opus.md).
+6. The fort is complete; the workers look for worms and find the cave, then the broken sword: [sword-cave](plan/dungeon.sword-cave.feature.draft.opus.md).
+7. The sword is restored, with two elements at least: [magic-sword](plan/items.magic-sword.feature.draft.opus.md).
 8. Through Belozersk to [the south-east land](#the-south-east-land): [south-east-land](plan/map.south-east-land.feature.draft.opus.md), the mine and its captives:
-   [saturn-mine](plan/saturn-mine.feature.draft.opus.md), the old base and the gate: [saturn-gate](plan/saturn-gate.feature.draft.opus.md).
-9. The giant black cube and the great one: [black-cube](plan/black-cube.feature.draft.opus.md); the devils: [saturnians](plan/saturnians.feature.draft.opus.md).
+   [saturn-mine](plan/dungeon.saturn-mine.feature.draft.opus.md), the old base and the gate: [saturn-gate](plan/dungeon.saturn-gate.feature.draft.opus.md).
+9. The giant black cube and the great one: [black-cube](plan/dungeon.black-cube.feature.draft.opus.md); the devils: [saturnians](plan/enemies.saturnians.feature.draft.opus.md).
 10. The ending by path: [endings](plan/events.endings.feature.draft.opus.md).
 
 ## The endings

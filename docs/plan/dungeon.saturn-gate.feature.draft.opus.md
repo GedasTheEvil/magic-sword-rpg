@@ -1,6 +1,6 @@
 # The old base and the gate to Saturn
 
-Status: draft 2026-12-30, size L, needs [south-east-land](map.south-east-land.feature.draft.opus.md), [saturnians](saturnians.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
+Status: draft 2026-12-30, size L, needs [south-east-land](map.south-east-land.feature.draft.opus.md), [saturnians](enemies.saturnians.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
 
 ## Idea
 
@@ -24,7 +24,7 @@ quest.
   everything Saturn is; the worshippers do not.
 * **The gate**: a ring of black wire (the nykštukai's) and sky-iron round a dark still surface. It hums; now and then a small thing falls out.
 * **Destroying it**: three anchors of black wire, cut in any order, each guarded; then the ring falls. With it the sacrifices' bonus of the devils near by ends. No timer.
-* **After it**: the region's bands are leaderless and fewer, the captives left in the mine are gone (plan [saturn-mine](saturn-mine.feature.draft.opus.md)). The cube is still shut: only the sword opens it.
+* **After it**: the region's bands are leaderless and fewer, the captives left in the mine are gone (plan [saturn-mine](dungeon.saturn-mine.feature.draft.opus.md)). The cube is still shut: only the sword opens it.
 * The quest: from the lord the party swore to; the reward is experience and his thanks, the loot is on the spot.
 * Tests: the anchors in any order, saved half done; the cube's quest not offered before. Docs: design.md (Places, Quests), game-lore.md, glossary.md.
 

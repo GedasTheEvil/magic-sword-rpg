@@ -1,6 +1,6 @@
 # The third promotions: who gives them on each path, and their quests
 
-Status: draft 2026-12-27, size L, needs [path-choice](solved/path-choice.feature.md), [path-envoys](path-envoys.feature.draft.opus.md) first.
+Status: draft 2026-12-27, size L, needs [path-choice](solved/path-choice.feature.md), [path-envoys](events.path-envoys.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -17,7 +17,7 @@ to the tier 3 row of the party's path. No quest uses it yet, so nobody reaches t
   [pagan-chief](solved/pagan-chief.feature.md)), to Vaidila / Vaidilutė; on the Christian path the archbishop of
   Ritterburg (a new person, in its stone church), to Inquisitor. The quest completes the church at the party's fort, as a
   church or a temple: plan [fort-temple](looks.fort-temple.feature.draft.opus.md) builds it, not this plan.
-* The Hunter's on the Christian path: plan [sacred-forest-hunt](sacred-forest-hunt.feature.draft.opus.md) builds it.
+* The Hunter's on the Christian path: plan [sacred-forest-hunt](quests.sacred-forest-hunt.feature.draft.opus.md) builds it.
 * The Hunter's on the Pagan path, to Girinis (the user, 2026-12-28), in two stages. This plan builds it; the giver and the texts are open.
   1. **Guard the forest**: the same sacred forest, near Medvėgalis, against the Order's hunters, the "poachers".
   2. **Those who sent them**: go to Ritterburg, find the group of hunters outside the city that sent the poachers, and destroy them.

@@ -62,7 +62,7 @@ The agent's within these limits, open to change: which bonus, price, enchantment
 * **Breaking**: a relic never breaks (by the value its repair would need a power above 1000).
 * **Models**: four in `tools/blender/models/items.py`, pictures by `tools/weapon_render.py`. They must stand out from every basic weapon at a glance.
 * **The Leitis gear** is the best of its kind short of relics (design/items.md): `leitis_gear_test.cpp` leaves the relics out.
-* **The magic sword** ([magic-sword](magic-sword.feature.draft.opus.md)) is a story of its own and stays the most powerful sword; its
+* **The magic sword** ([magic-sword](items.magic-sword.feature.draft.opus.md)) is a story of its own and stays the most powerful sword; its
   numbers, open there, have to stand beside these (+20 to +30, several enchantments).
 * **Elemental damage** is flat, 15 to 19 (the agent's numbers above 15): above a normal weapon's best tier (3d6, 10.5 on average, plan
   [enchantment-prices](balance.enchantment-prices.feature.draft.opus.md)), below the magic sword's 20 an element.

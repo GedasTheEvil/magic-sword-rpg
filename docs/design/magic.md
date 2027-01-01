@@ -56,7 +56,7 @@ change): learned and cast by an expert of the school and above.
 * Ice Spear and Icy Breath slow whom they hurt by half for 5 seconds.
 * The master rank (plan [magic-master](../plan/solved/magic-master.feature.md); names and numbers the agent's, open to change): learned
   from books (plan [magic-master-teachers](../plan/solved/magic-master-teachers.feature.md)), the elements' from stones too once plan
-  [rune-stones-master](../plan/rune-stones-master.feature.draft.sonet.md) is built, or cast
+  [rune-stones-master](../plan/magic.rune-stones-master.feature.draft.sonet.md) is built, or cast
   from scrolls and rune sticks at level 7, master.
 
 | School | Spells |
@@ -104,8 +104,8 @@ expert rank, for the normal spells of spirit, mind and body (the user, 2026-12-2
 **Rune stones: the elements up to grandmaster, the self schools up to master. Books: the elements up to master, the self
 schools up to grandmaster** (the user, 2026-12-30; this replaces "the self schools from expert up only from books", a line
 of 2026-12-15 kept on by mistake). Not built yet: the self schools' expert stones besides Cure Poison (plan
-[rune-stones-self-expert](../plan/rune-stones-self-expert.feature.draft.sonet.md)), the master stones (plan
-[rune-stones-master](../plan/rune-stones-master.feature.draft.sonet.md)) and the grandmaster rank (plan
+[rune-stones-self-expert](../plan/magic.rune-stones-self-expert.feature.draft.sonet.md)), the master stones (plan
+[rune-stones-master](../plan/magic.rune-stones-master.feature.draft.sonet.md)) and the grandmaster rank (plan
 [magic-grandmaster](../plan/magic.magic-grandmaster.feature.draft.opus.md)). Grandmaster ranks and Light / Dark follow the party's path
 ([The path](party.md#the-path)).
 
@@ -179,7 +179,7 @@ renews, never stacks. The message line says when one ends.
 **Spell scrolls** (the user, 2026-12-20; plan [spell-scrolls](../plan/solved/spell-scrolls.feature.md)): a spell
 cast once from an item, by anyone, no mana. The Christian form a scroll (2 x 1 cells), the Baltic one a rune stick (1 x 2,
 read with rune lore), the same otherwise. Dungeons whose puzzles need a spell (the Sorcerer's proving grounds:
-plan [sorcerer-proofs](../plan/sorcerer-proofs.feature.draft.opus.md); the first, the fire proving grounds in Pagirys,
+plan [sorcerer-proofs](../plan/quests.sorcerer-proofs.feature.draft.opus.md); the first, the fire proving grounds in Pagirys,
 needs Fire Bolt; the other three in the three regions of the duke's errand: water Belozersk, earth Medvėgalis, air Ritterburg) have a magic shop in their town that sells the scrolls.
 As built (the implementer's choices, open to change):
 * Every normal spell has both, `scroll_<spell>` and `rune_stick_<spell>` (`items/scrolls.tsv`), cast at level 5,

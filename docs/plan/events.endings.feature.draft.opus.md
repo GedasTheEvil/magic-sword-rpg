@@ -1,6 +1,6 @@
 # The two endings: the hidden cave or Rome
 
-Status: draft 2026-12-30, size M, needs [black-cube](black-cube.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
+Status: draft 2026-12-30, size M, needs [black-cube](dungeon.black-cube.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
 
 ## Idea
 
@@ -21,7 +21,7 @@ The user, 2026-12-30; lore: [game-lore.md](../game-lore.md#the-endings). The gre
 * **Giving up the sword** is the player's own hand (Space on the stone or the altar), never taken by a script. The quest warns first.
 * **The end screen**: four to six still pictures of the game's own places with a text each, in the look of [docs/ui.md](../ui.md); then the credits, then the party is back in the world and the game can be played
   on. It is not a new film system.
-* **Small pictures by what was done**: the fort, the nykštukai (friends, or an empty city), the rescued of plan [saturn-mine](saturn-mine.feature.draft.opus.md), each member by name.
+* **Small pictures by what was done**: the fort, the nykštukai (friends, or an empty city), the rescued of plan [saturn-mine](dungeon.saturn-mine.feature.draft.opus.md), each member by name.
 * **Tone**: neither ending is judged. The Pagan truth is whole and nobody knows it; the Christian warning reaches everyone and is wrong.
 * **The Sword of the archangel** lies in Rome beside the Archangel's plate, if the party found that relic (plan [relic-christian](items.relic-christian.feature.draft.opus.md)): in 300 years somebody
   will take them for a set.

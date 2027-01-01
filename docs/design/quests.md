@@ -43,7 +43,7 @@ past it).
   leaves then (plan [duke-leaves](../plan/events.duke-leaves.feature.draft.opus.md)).
 * `fort_cube`: and the guard's captain won, the mine's trade known. The steward finds a black cube on a stone in the fort's yard, the crescent and Saturn
   painted beside it; the raid follows (plan [fort-raid](../plan/events.fort-raid.feature.draft.opus.md)).
-* The missing, named in the taverns (to be met again in plan [saturn-mine](../plan/saturn-mine.feature.draft.opus.md)): Zhiroslav, a salt carter of Belozersk
+* The missing, named in the taverns (to be met again in plan [saturn-mine](../plan/dungeon.saturn-mine.feature.draft.opus.md)): Zhiroslav, a salt carter of Belozersk
   (the burnt cart is his), and Gorislava, a potter's widow of Belozersk (Lyubava); Jomantas, a tanner's boy of Kernavė (Aldona); Ortlieb, a wine carter
   on the south road (Kunigunde). Ringailė tells of the singing with no words by the bog, Rimgailė of a frightened pedlar, Mingailė of the salt carters.
 
@@ -103,7 +103,7 @@ A whole quest pays 8000 experience each, about what a party of level 10 needs fo
   stands, Dietmar makes the Clerics; 6000 experience, no gold (the allowance was it), +3 with the Order.
 * Sorcerer to Elementalist, "The four proofs", a quarter each: Girstautas, an old sorcerer in Kernavė's temple of the old
   gods, who does nothing else there (the user, 2026-12-28; plan proofs-giver). Only the Proof of fire can be had so far, and
-  only it has a hint topic; the others: plan [sorcerer-proofs](../plan/sorcerer-proofs.feature.draft.opus.md). Done, it brings +1 with the duke and
+  only it has a hint topic; the others: plan [sorcerer-proofs](../plan/quests.sorcerer-proofs.feature.draft.opus.md). Done, it brings +1 with the duke and
   +2 with the Balts (the user, 2026-12-28).
 * Herbalist to Alchemist, "Spirit of Alchemy", a quarter each: Milda, the žiniuonė of Medvėgalis. A reagent of each of the five
   colours; five different normal potions; one of every expert potion; two different master potions,

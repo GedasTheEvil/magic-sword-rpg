@@ -53,7 +53,7 @@ Points marked (assumed) are the agent's reading, not the user's word.
   each at the rank below its own and at its own.
 * Docs: `design/magic.md` (As built, the minimap line), `design/maps.md` (Far Sight at grandmaster: traps now at master), the comments in `fight.h` and `party_hud.*`. The text in
   `spells.tsv` ("more by rank") stays true.
-* Plan [minimap-zoom](minimap-zoom.feature.draft.opus.md) touches the same dots (how far they show); neither needs the other.
+* Plan [minimap-zoom](ui.minimap-zoom.feature.draft.opus.md) touches the same dots (how far they show); neither needs the other.
 
 ## Play-test
 
