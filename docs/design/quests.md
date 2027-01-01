@@ -40,9 +40,9 @@ past it).
 
 * `basic_fort`: the dwelling and the tavern with its cook. The link to Saturn opens: the taverns talk of the missing, a burnt cart lies on Kernavė's east
   road, a band of devil worshippers stands in each of the five regions, away from Laumkiemis ([game-lore.md](../game-lore.md#vilkakalnis), step 3). The duke
-  leaves then (plan [duke-leaves](../plan/duke-leaves.feature.draft.opus.md)).
+  leaves then (plan [duke-leaves](../plan/events.duke-leaves.feature.draft.opus.md)).
 * `fort_cube`: and the guard's captain won, the mine's trade known. The steward finds a black cube on a stone in the fort's yard, the crescent and Saturn
-  painted beside it; the raid follows (plan [fort-raid](../plan/fort-raid.feature.draft.opus.md)).
+  painted beside it; the raid follows (plan [fort-raid](../plan/events.fort-raid.feature.draft.opus.md)).
 * The missing, named in the taverns (to be met again in plan [saturn-mine](../plan/saturn-mine.feature.draft.opus.md)): Zhiroslav, a salt carter of Belozersk
   (the burnt cart is his), and Gorislava, a potter's widow of Belozersk (Lyubava); Jomantas, a tanner's boy of Kernavė (Aldona); Ortlieb, a wine carter
   on the south road (Kunigunde). Ringailė tells of the singing with no words by the bog, Rimgailė of a frightened pedlar, Mingailė of the salt carters.
@@ -114,7 +114,7 @@ A whole quest pays 8000 experience each, about what a party of level 10 needs fo
 
 **Promotions** to the third tier: the reward `promote CLASS path` (a tier 2 class; plan path-choice) moves its members on
 to the tier 3 row of the party's path, with that row's awards; it is offered only once the party has a path. The
-quests and their givers: plan [third-promotions](../plan/third-promotions.feature.draft.opus.md).
+quests and their givers: plan [third-promotions](../plan/mechanics.third-promotions.feature.draft.opus.md).
 
 ## The first map's quests
 

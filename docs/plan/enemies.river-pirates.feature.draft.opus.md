@@ -10,7 +10,7 @@ The user, 2026-12-28 (one lair a region, the agent's proposal the user took up):
 ## Plan (the agent's, open to change)
 
 * **The place**: a hidden landing and a log stockade in the spruce forest on the river, away from the ford and from the island of plan
-  [water-proving-grounds](water-proving-grounds.feature.draft.opus.md). Behind it storerooms dug into the bank.
+  [water-proving-grounds](dungeon.water-proving-grounds.feature.draft.opus.md). Behind it storerooms dug into the bank.
 * **The dungeon** `content/maps/dungeons/river-pirates/`: the stockade outdoors on the region's map (archers on the walk), the storerooms indoors
   (bales, barrels, a flooded room to wade), the captain in the last.
 * **Gold**: about 5000 in all: silver, furs, salt and wax to sell.

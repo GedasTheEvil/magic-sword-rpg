@@ -1,6 +1,6 @@
 # The Sorcerer's promotion: four proofs of the elements from four dungeons
 
-Status: draft 2026-12-20, size S, needs [water-proving-grounds](water-proving-grounds.feature.draft.opus.md), [air-proving-grounds](air-proving-grounds.feature.draft.opus.md), [earth-proving-grounds](earth-proving-grounds.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size S, needs [water-proving-grounds](dungeon.water-proving-grounds.feature.draft.opus.md), [air-proving-grounds](dungeon.air-proving-grounds.feature.draft.opus.md), [earth-proving-grounds](dungeon.earth-proving-grounds.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -18,9 +18,9 @@ The parts, each a plan of its own (the user, 2026-12-20 to 2026-12-28), so that 
 | the quest, the promotion | | [promotion-quests](solved/promotion-quests.feature.md), solved |
 | the giver, Girstautas in the temple | Kernavė | [proofs-giver](solved/proofs-giver.feature.md) |
 | fire: Fire Bolt opens the way and wins the fights | Pagirys | [fire-proving-grounds](solved/fire-proving-grounds.feature.md), solved |
-| water: Water Walk is the way in | Belozersk | [water-proving-grounds](water-proving-grounds.feature.draft.opus.md) |
-| air: Sparks opens the way and wins the fights | Ritterburg | [air-proving-grounds](air-proving-grounds.feature.draft.opus.md) |
-| earth: Tremor opens the way, weapons win the fights | Medvėgalis | [earth-proving-grounds](earth-proving-grounds.feature.draft.opus.md) |
+| water: Water Walk is the way in | Belozersk | [water-proving-grounds](dungeon.water-proving-grounds.feature.draft.opus.md) |
+| air: Sparks opens the way and wins the fights | Ritterburg | [air-proving-grounds](dungeon.air-proving-grounds.feature.draft.opus.md) |
+| earth: Tremor opens the way, weapons win the fights | Medvėgalis | [earth-proving-grounds](dungeon.earth-proving-grounds.feature.draft.opus.md) |
 
 * The proofs are brought one by one or all at once, a quarter of the experience each, the promotion with the fourth (the user,
   2026-12-23).

@@ -1,6 +1,6 @@
 # The mine in the south-east: the missing people dig
 
-Status: draft 2026-12-30, size L, needs [south-east-land](south-east-land.feature.draft.opus.md), [saturnians](saturnians.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
+Status: draft 2026-12-30, size L, needs [south-east-land](map.south-east-land.feature.draft.opus.md), [saturnians](saturnians.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
 
 ## Idea
 
@@ -17,7 +17,7 @@ rescued**.
 
 ## Plan (the agent's, open to change)
 
-* **The dungeon** `content/maps/dungeons/saturn-mine/`, in the region of plan [south-east-land](south-east-land.feature.draft.opus.md): an open pit with ramps, galleries, the sorting hall, the
+* **The dungeon** `content/maps/dungeons/saturn-mine/`, in the region of plan [south-east-land](map.south-east-land.feature.draft.opus.md): an open pit with ramps, galleries, the sorting hall, the
   pens, the crater of a second black stone. Worshippers, desert vermin, one or two devils (plan [saturnians](saturnians.feature.draft.opus.md)).
 * **The missing**: ten captives, five of them the names of Mstislav's quest, the others from the towns whose taverns spoke of them (plan
   [saturn-signs](solved/saturn-signs.feature.md) names them there: the player should know the names). Three are too late: their things lie by the altar.

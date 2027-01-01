@@ -32,7 +32,7 @@ their worshippers, who are people.
 * Horns and hooves: the Church takes them for the devils of hell, which makes its mistake in the Christian ending easy to understand.
 * **Few and hard**: never more than two in one fight before the cube, each a boss's fight for a party of level 20 and up. No packs.
 * **Marks**: a column `kind` in monsters.tsv (`devil`, `worshipper`) in place of a `demon` column; Light, Ancient magic and the sword read it (plans
-  [magic-light-dark](magic-light-dark.feature.draft.opus.md), [magic-sword](magic-sword.feature.draft.opus.md)). Whichever plan comes first builds it.
+  [magic-light-dark](magic.magic-light-dark.feature.draft.opus.md), [magic-sword](magic-sword.feature.draft.opus.md)). Whichever plan comes first builds it.
 * **Fed by sacrifice**: a devil near an altar where captives still live has a bonus to health and damage; the captives freed or the altar broken, it is gone. The info box shows it.
 * Resistances: poison, mind and dark cold high; fire and light low. Their voice (the user, 2026-12-30): a hum through the slits, several tones at once, no human speech; the
   worshippers take it for holy song. Calm, alarmed, striking and dying each a hum of its own.

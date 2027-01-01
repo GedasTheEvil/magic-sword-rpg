@@ -12,7 +12,7 @@ are plan [bandits-thieves](solved/bandits-thieves.feature.md)'s bandits in worn 
 * **The story**: Ulrich, once a brother of the Order, took toll on the road for himself and kept it up when he was sent away. The commander is ashamed of
   him and says so in one short sentence.
 * **The place**: a half-fallen brick tower house in the north-eastern woods, away from plan
-  [air-proving-grounds](air-proving-grounds.feature.draft.opus.md)' tower in the south-west and unlike it: lived in, a banner, smoke.
+  [air-proving-grounds](dungeon.air-proving-grounds.feature.draft.opus.md)' tower in the south-west and unlike it: lived in, a banner, smoke.
 * **The dungeon** `content/maps/dungeons/robber-knight/`: a yard, a hall, cellars with the toll. The heaviest fights of the five lairs, few traps.
 * **Gold**: about 5000 in all, and a good piece of armour for certain (`knights_plate` or its like).
 * **The quests**:

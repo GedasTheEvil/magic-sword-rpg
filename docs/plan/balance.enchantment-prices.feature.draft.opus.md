@@ -37,7 +37,7 @@ whatever the bonus). MM7's rule instead: an enchantment adds gold, by what it gi
 * **Regeneration**: effects `regen` and `regen_mana`, one row each, worn, levels 5 to 6: 1 point every 10 game minutes (`REGEN_MINUTES`), as the
   regeneration potions. `regenerate` (afflictions.h) takes the strongest of several buffs; a worn item counts as one more, so two items or an item and a potion do not add up.
 * **Magic schools**: an effect per school, worn, levels 5 to 6: fire, air, water, earth, spirit, mind, body. Light and dark come with plan
-  [magic-light-dark](magic-light-dark.feature.draft.opus.md). The bonus is floor(level / 2) of the skill's own level (7 gives +3), nothing for one who lacks the skill.
+  [magic-light-dark](magic.magic-light-dark.feature.draft.opus.md). The bonus is floor(level / 2) of the skill's own level (7 gives +3), nothing for one who lacks the skill.
   `Character::skill()` already adds `skillBonus` (the class's, plan tier3-perks): the worn one goes in beside it, computed from the bare level, not saved. Two
   items of one school do not add up. Teachers, rank requirements and the skill points' cost go by the bare level: check their readers.
 * **Repair**: the difficulty is `itemValue` over 30, so +10 hit points would add 34 and a school 134: nobody but a grandmaster could mend an enchanted
@@ -45,7 +45,7 @@ whatever the bonus). MM7's rule instead: an enchantment adds gold, by what it gi
 * **Unidentified** items sell by the base value, halved: unchanged, and identifying first now pays far more.
 * **Magic shop**: its six enchanted pieces roll any enchantment that starts at level 3 or below, the great attributes among them, so pieces cost up to
   1500 more. The new rows start above it and never show there.
-* **Relics** (plan [relic-weapons](relic-weapons.feature.draft.opus.md)) have a fixed price; this rule does not touch them.
+* **Relics** (plan [relic-weapons](items.relic-weapons.feature.draft.opus.md)) have a fixed price; this rule does not touch them.
 * **Saves**: the rolled amount is saved already, prices are not: nothing to add. Old items get the new prices.
 * **Tests**: +10 hit points add exactly 1000, on a cheap and a dear item alike; every row's price by the table above; the school bonus at levels 0, 1, 7 and 10,
   and two items; regeneration ticks and stops when taken off, broken or unidentified; repair of an enchanted item as of the plain one. `item_test.cpp`,

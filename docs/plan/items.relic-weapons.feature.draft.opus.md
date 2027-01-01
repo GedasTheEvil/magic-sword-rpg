@@ -1,6 +1,6 @@
 # Relic weapons: the Sun hammer, the Thunder axe, the Trident of the waves, the Hearth staff
 
-Status: draft 2026-12-29, size L, needs [sword-types](solved/sword-types.feature.md), [axe-types](solved/axe-types.feature.md), [spear-types](solved/spear-types.feature.md), [mace-types](solved/mace-types.feature.md), [staff-types](solved/staff-types.feature.md), [enchantment-prices](enchantment-prices.feature.draft.opus.md) first.
+Status: draft 2026-12-29, size L, needs [sword-types](solved/sword-types.feature.md), [axe-types](solved/axe-types.feature.md), [spear-types](solved/spear-types.feature.md), [mace-types](solved/mace-types.feature.md), [staff-types](solved/staff-types.feature.md), [enchantment-prices](balance.enchantment-prices.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -22,7 +22,7 @@ Thunder axe and the Trident of the waves, first drafted as the tops of their ran
   * a relic that raises two or more schools of magic takes 10 off endurance; from three schools on also 10 off the attribute its magic
     runs on (personality or intellect). Never might: a caster would not feel it;
   * no hidden curse: the info box shows the drawback in red once the relic is identified, and it works only while worn.
-* These four are the old gods'; Christian ones come later (plan [relic-christian](relic-christian.feature.draft.opus.md)).
+* These four are the old gods'; Christian ones come later (plan [relic-christian](items.relic-christian.feature.draft.opus.md)).
 * A fourth relic, a staff of fire and air magic.
 * The price is 30,000 to 50,000 gold, by the type.
 
@@ -47,7 +47,7 @@ The agent's within these limits, open to change: which bonus, price, enchantment
   Resistances below 0 already work: `resistedDamage` (combat.cpp) goes down to `WEAKEST`, -100, twice the damage. Check what else reads a character's
   resistance (the chance to catch a condition, the Stats page's "less N damage taken" text: "more" below 0), and that an attribute
   never falls below 1 nor health above its lowered maximum. In the info box `INK_RED`.
-* **The staff's schools** use the effects of plan [enchantment-prices](enchantment-prices.feature.draft.opus.md); a ring of Fire Magic beside it does not add up.
+* **The staff's schools** use the effects of plan [enchantment-prices](balance.enchantment-prices.feature.draft.opus.md); a ring of Fire Magic beside it does not add up.
 * **No other on top**: `parseItem`, `rollTreasure`, the shops' enchanted stock and whatever enchants later refuse a relic. A weapon oil
   still coats one: it is no enchantment.
 * **The chance**: a percent in two places, `relic N%` on a chest of a map and a `relic` column of `monsters.tsv`, rolled beside the usual
@@ -65,7 +65,7 @@ The agent's within these limits, open to change: which bonus, price, enchantment
 * **The magic sword** ([magic-sword](magic-sword.feature.draft.opus.md)) is a story of its own and stays the most powerful sword; its
   numbers, open there, have to stand beside these (+20 to +30, several enchantments).
 * **Elemental damage** is flat, 15 to 19 (the agent's numbers above 15): above a normal weapon's best tier (3d6, 10.5 on average, plan
-  [enchantment-prices](enchantment-prices.feature.draft.opus.md)), below the magic sword's 20 an element.
+  [enchantment-prices](balance.enchantment-prices.feature.draft.opus.md)), below the magic sword's 20 an element.
 * **Balance**: the trident hits for 41 with its bonus and 19 water, a basic two-handed sword at best for 33. Run `tools/fight_sim.py` with a
   relic on the hardest map.
 * **Lore**: Kalvelis is new to the game: add him to game-lore.md (Baltic myth: the smith who forged the sun and hung it in the
@@ -76,7 +76,7 @@ The agent's within these limits, open to change: which bonus, price, enchantment
 
 ## Open questions (to refine with the user)
 
-* More kinds later: a bow, a dagger, a sword? The Christian relics (a mace, a crossbow, a heavy armour) are plan [relic-christian](relic-christian.feature.draft.opus.md).
+* More kinds later: a bow, a dagger, a sword? The Christian relics (a mace, a crossbow, a heavy armour) are plan [relic-christian](items.relic-christian.feature.draft.opus.md).
 
 ## Play-test
 

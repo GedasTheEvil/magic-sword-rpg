@@ -106,7 +106,7 @@ schools up to grandmaster** (the user, 2026-12-30; this replaces "the self schoo
 of 2026-12-15 kept on by mistake). Not built yet: the self schools' expert stones besides Cure Poison (plan
 [rune-stones-self-expert](../plan/rune-stones-self-expert.feature.draft.sonet.md)), the master stones (plan
 [rune-stones-master](../plan/rune-stones-master.feature.draft.sonet.md)) and the grandmaster rank (plan
-[magic-grandmaster](../plan/magic-grandmaster.feature.draft.opus.md)). Grandmaster ranks and Light / Dark follow the party's path
+[magic-grandmaster](../plan/magic.magic-grandmaster.feature.draft.opus.md)). Grandmaster ranks and Light / Dark follow the party's path
 ([The path](party.md#the-path)).
 
 ## Learning

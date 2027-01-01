@@ -48,7 +48,7 @@ damage to every undead in sight, or one destroyed outright. The flat resistances
 * Characters have no light resistance; that stays.
 * Sources: teachers and books or stones by path, with the third promotion.
 * Grandmaster, cast once (the user, 2026-12-29): Last Judgement (Light) has a **scroll**, Nature's Wrath (Dark) a **rune stick**, value
-  1500 each (the other schools' 500, plan [magic-grandmaster](magic-grandmaster.feature.draft.opus.md)).
+  1500 each (the other schools' 500, plan [magic-grandmaster](magic.magic-grandmaster.feature.draft.opus.md)).
 * **Symbols** (the user's suggestion, 2026-12-29): Light a golden cross with a sun on top, Dark a dark-green flame. Used wherever a school
   shows its own: the spellbook, its bookmark, books, stones, sticks, scrolls. To watch: Light beside spirit's pale yellow
   sun (the cross must lead), Dark beside fire's orange flame (another shape too, not only another colour; an outline or a glow, or it

@@ -39,7 +39,7 @@ What each gives over the common one, and the favours: proposed by the agent, con
 |---|---|---|
 | Herbalist | by a quest, up to **grandmaster potions** | none |
 | Smithy | sky-iron, from the nykštukai after the peace | the Order's armourer: heavy armour, plate |
-| Guardhouse | Leitis riders, those who left Kernavė (plan [duke-leaves](duke-leaves.feature.draft.opus.md)) | men-at-arms, crossbows |
+| Guardhouse | Leitis riders, those who left Kernavė (plan [duke-leaves](events.duke-leaves.feature.draft.opus.md)) | men-at-arms, crossbows |
 | Magic shop (its only keeper) | **rune sticks** and magic items of the Balts | **scrolls** and magic items of the Order |
 
 * The magic shop sells no books and no rune stones: those stay with the guilds and the towns.
@@ -48,7 +48,7 @@ What each gives over the common one, and the favours: proposed by the agent, con
 
 * Each favour is a quest by the rules of [design/quests.md](../design/quests.md) (Stages); draft them one by one, the five of any path first.
 * A shop's row by its keeper (shops.tsv has a row a keeper already): the master brings a stock of his own.
-* Grandmaster potions do not exist yet: plan [alchemy-grandmaster](alchemy-grandmaster.feature.draft.opus.md). Sky-iron arms: plan
+* Grandmaster potions do not exist yet: plan [alchemy-grandmaster](items.alchemy-grandmaster.feature.draft.opus.md). Sky-iron arms: plan
   [nykstukai-city](nykstukai-city.feature.draft.opus.md).
 * Tests: replaced, the common one goes home; a master of the other path refuses; the magic shop cannot be ordered before the oath; the level caps;
   the store's stock changes with its keeper.

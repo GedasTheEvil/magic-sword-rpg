@@ -32,7 +32,7 @@ words, the people picked and the numbers not marked as the user's are the agent'
 | Magic shop, after the oath | 40000 | 20 | scrolls or rune sticks, magic items | the ally's: Brother Tilo or Audronė |
 
 * The church is plan [fort-church](../plan/solved/fort-church.feature.md)'s, not on this list. The masters, a price and a favour more, bring the whole fort over 200 000
-  gold: plan [fort-masters](../plan/fort-masters.feature.draft.opus.md).
+  gold: plan [fort-masters](../plan/skills.fort-masters.feature.draft.opus.md).
 * **Pulling down** frees the plot at once, no gold back, after a question. Not a scaffold, not the dwelling, not the church. A burnt building is pulled down the same way.
 
 ## The keepers

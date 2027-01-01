@@ -6,7 +6,7 @@ Status: draft 2026-12-29, size M, needs [rune-stone-looks](solved/rune-stone-loo
 
 The user, 2026-12-29: master and grandmaster rune stones become real items. This changes the user's rule of 2026-12-27 (master
 spells from books only). This plan is the master rank; the grandmaster stones come with
-[magic-grandmaster](magic-grandmaster.feature.draft.opus.md).
+[magic-grandmaster](magic.magic-grandmaster.feature.draft.opus.md).
 
 * Elements (fire, air, water, earth): a stone for each master spell, beside its book, which stays.
 * Self schools (spirit, mind, body): a stone for each master spell too (the user, 2026-12-30: stones for the elements up to

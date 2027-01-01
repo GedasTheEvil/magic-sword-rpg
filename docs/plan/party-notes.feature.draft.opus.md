@@ -18,7 +18,7 @@ Decided with the user (2026-12-30):
 * **A trainer is noted** when the party talks to them and they understand each other: every rank they teach, also those no
   member can learn.
 * **Mixes**: the ones that worked, by anyone in the party. Explosions are not noted: the grandmaster's memory of failures stays with
-  [alchemy-grandmaster](alchemy-grandmaster.feature.draft.opus.md).
+  [alchemy-grandmaster](items.alchemy-grandmaster.feature.draft.opus.md).
 
 The rest below is the agent's choice, open to change.
 

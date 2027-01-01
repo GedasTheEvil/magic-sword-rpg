@@ -33,12 +33,12 @@ Order) is a hunt in one of them. The Balts' hostility grows with it. The quest i
 * The warning is this forest's, not every `sacred` line's: the grove of Medvėgalis is a place of worship by the village, where "turn back" is
   wrong (the agent's). So an optional word on the `sacred` line turns it on.
 * The stag stands deep in the circle, and only once the quest is taken (the agent's), so nobody kills it before.
-* Offered only on the Christian path: the gate for that is described in plan [third-promotions](third-promotions.feature.draft.opus.md);
+* Offered only on the Christian path: the gate for that is described in plan [third-promotions](mechanics.third-promotions.feature.draft.opus.md);
   whichever plan comes first builds it.
 * Tests: the warning near, once, not at the grove; entering is free; the stag's kill costs the Balts' penalty and promotes the Tracker. Docs:
   design.md (Reputation), game-lore.md (Sacred forests), glossary.md.
 
-The Pagan path's counterpart (Girinis) is plan [third-promotions](third-promotions.feature.draft.opus.md)'s, not this one's.
+The Pagan path's counterpart (Girinis) is plan [third-promotions](mechanics.third-promotions.feature.draft.opus.md)'s, not this one's.
 
 ## Play-test
 

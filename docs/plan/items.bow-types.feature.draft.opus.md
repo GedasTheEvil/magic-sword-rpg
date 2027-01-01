@@ -41,7 +41,7 @@ today, the longbow 1 x 7.
   each on the doll; and at a drawn one in the first-person view, if the party's bow is shown there.
 * **Loot**: values set the treasure level; how the best ones are weighed down is decided in sword-types, use the same.
 * **Balance**: an average shot, dice and bonus, and a second of recovery: practice 3.5, 1.8; bow 7.5, 3.8; composite 11, 6.1; steppe 13, 7.2;
-  longbow 15, 7.5 (the grand arbalest of [crossbow-types](crossbow-types.feature.draft.opus.md) 24.5, 7.7). A bow master shoots two arrows, and
+  longbow 15, 7.5 (the grand arbalest of [crossbow-types](items.crossbow-types.feature.draft.opus.md) 24.5, 7.7). A bow master shoots two arrows, and
   each has the whole bonus: 15 a second with the longbow, from 30 m, above the best one-handed sword (12.2; 20 with Sword and Armsmaster at expert 10,
   and Armsmaster is for melee only: plan [armsmaster-melee](solved/armsmaster-melee.feature.md)). Check it with
   `tools/fight_sim.py`; if it is too much, the second arrow gets the dice without the bonus.

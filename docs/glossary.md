@@ -403,7 +403,7 @@ Sections: [World](#world), [Party](#party), [Items](#items), [Models](#models), 
 | quest graph | | what unlocks what among the quests (`needs`, `during`, `with`, items) and its dead ends, printed from the tables (plan quest-graph) | `tools/quest_graph.py` |
 | wear | | of a map in the balance report: the part of the party's health lost if what attacks there came one after another, unhealed (plan balance-report) | `tools/balance.py` |
 | fight, try | | in the fight simulator: `monster` lines in one sector or near each other on foot, met as one; one seed's party going through a map's fights (plan fight-sim) | `FightGroup`, `tools/fight_sim.py` |
-| draft plan | | an idea for later, `docs/plan/<slug>.<kind>.draft.<model>.md` (`sonet` simple, `opus` complex) ([plans.md](plans.md)) | `docs/plan`, `tools/plan.py` |
+| draft plan | | an idea for later, `docs/plan/[<category>.]<slug>.<kind>.draft.<model>.md` (`sonet` simple, `opus` complex) ([plans.md](plans.md)) | `docs/plan`, `tools/plan.py` |
 | media group | | a group folder one level below a media or content folder (`textures/inventory/weapons/`, `maps/regions/`); code names a file without it ([development.md](development.md#media-groups)) | `Paths::find`, `Paths::findDir`, `tools/media_paths.py`, `tools/media_check.py` |
 | version | | the game's version in `.version`, pride versioning `PROUD.DEFAULT.SHAME`, `-dev` after it while a plan waits for its play-test ([development.md](development.md#build-and-run)) | `tools/plan.py` |
 | job kind | | what a job's time is kept under (`make check`, `lane.sh finish`, a Blender script), so `start` says how long it usually takes (plan wait-in-background) | `set_kind`, `tools/job.sh` |

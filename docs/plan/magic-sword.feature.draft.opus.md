@@ -28,7 +28,7 @@ main bosses. As a **weapon** it is optional: they can be defeated with others. A
 
 Its rank and power (the user, 2026-12-29; more lore than a worked-out plan yet):
 
-* It is of a **special rank of its own**, not a relic (plan [relic-weapons](relic-weapons.feature.draft.opus.md)): none of the relics' rules, chances or prices
+* It is of a **special rank of its own**, not a relic (plan [relic-weapons](items.relic-weapons.feature.draft.opus.md)): none of the relics' rules, chances or prices
   hold for it.
 * Once restored: **+50 attack bonus** (to the damage too, as every weapon's), against +20 to +30 of the relics.
 * **+20 of each element** that an enchanter puts on it: fire, air, water, earth, and poison as the fifth. Each is a quest of its own
@@ -62,7 +62,7 @@ Its rank and power (the user, 2026-12-29; more lore than a worked-out plan yet):
 ## Open questions (to refine with the user)
 
 * The proposals above, the sword's name, its dice, whether it is one-handed or two-handed.
-* The south-east land, the Saturnians and the cube: plans [south-east-land](south-east-land.feature.draft.opus.md), [saturnians](saturnians.feature.draft.opus.md),
+* The south-east land, the Saturnians and the cube: plans [south-east-land](map.south-east-land.feature.draft.opus.md), [saturnians](saturnians.feature.draft.opus.md),
   [black-cube](black-cube.feature.draft.opus.md).
 
 ## Play-test

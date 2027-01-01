@@ -42,8 +42,9 @@ feature DEFAULT + 1, SHAME 0; a bug SHAME + 1 unless the cycle bumped already; t
 with the last waiting plan. A version without "-dev" that changed gets its git tag, and a section in docs/release-notes.md: the
 feature and bug plans moved into solved/ since the last tag (tooling left out).
 
-A plan is found by its slug: SLUG[.KIND][.draft.MODEL].md in docs/plan/, solved/ or wont-do/. KIND: bug, feature,
-tooling (none: an old plan, a feature).
+A plan is found by its slug: [CATEGORY.]SLUG[.KIND][.draft.MODEL].md in docs/plan/, solved/ or wont-do/. KIND: bug,
+feature, tooling (none: an old plan, a feature). CATEGORY: optional, any word (items, dungeon, ...), only sorts the files:
+it is no part of the slug, and a move keeps it.
 """
 
 import os
@@ -64,7 +65,9 @@ KINDS = ("bug", "feature", "tooling")
 MODELS = ("opus", "sonet")
 SIZES = ("S", "M", "L")
 PRIOS = ("high", "medium", "normal", "low")
-NAME = re.compile(r"^(?P<slug>[a-z0-9-]+?)(?:\.(?P<kind>bug|feature|tooling))?(?:\.draft\.(?P<model>sonet|opus))?\.md$")
+# The slug is never a kind or "draft": "a.bug.md" is the bug a, not the plan "bug" in the category a.
+NAME = re.compile(r"^(?:(?P<category>[a-z0-9-]+)\.)?(?!(?:bug|feature|tooling|draft)\.)(?P<slug>[a-z0-9-]+)"
+                  r"(?:\.(?P<kind>bug|feature|tooling))?(?:\.draft\.(?P<model>sonet|opus))?\.md$")
 LINK = re.compile(r"\]\((?!https?:|#|mailto:)([^)#\s]+\.md)(#[^)\s]*)?\)")
 # Any relative link (a plan, a scenario, a level, an image), rebased when its plan changes folder.
 REL_LINK = re.compile(r"\]\((?!https?:|#|mailto:|/)([^)#\s]+)(#[^)\s]*)?\)")
@@ -92,6 +95,12 @@ class Plan:
         if self.path.parent == WONT_DO:
             return "wont-do"
         return "draft" if self.model else "implemented"
+
+    @property
+    def category(self):
+        """The optional prefix of the file name ("items" in items.bow-types.feature.md), or None."""
+        m = NAME.match(self.path.name)
+        return m.group("category") if m else None
 
     @property
     def kind_or_default(self):
@@ -122,12 +131,13 @@ def parse_name(name):
     return (m.group("slug"), m.group("kind"), m.group("model")) if m else None
 
 
-def file_for(slug, stage, kind, model):
+def file_for(slug, stage, kind, model, category=None):
     part = f".{kind}" if kind else ""
+    prefix = f"{category}." if category else ""
     if stage == "draft":
-        return PLANS / f"{slug}{part}.draft.{model}.md"
+        return PLANS / f"{prefix}{slug}{part}.draft.{model}.md"
     folder = {"implemented": PLANS, "solved": SOLVED, "wont-do": WONT_DO}[stage]
-    return folder / f"{slug}{part}.md"
+    return folder / f"{prefix}{slug}{part}.md"
 
 
 def plan_files():
@@ -519,7 +529,7 @@ def status():
         for day, p in rows:
             prio = "" if p.prio() == "normal" else p.prio()
             note = "  (code names it already)" if p.slug in cited else ""
-            print(f"  {day}  {p.model:5}  {p.size()}  {prio:6}  {p.slug:34} {draft_state(p, index)}{note}")
+            print(f"  {day}  {p.model:5}  {p.size()}  {prio:6}  {p.category or '':11}  {p.slug:34} {draft_state(p, index)}{note}")
     print("\nSize: S an hour or less, M a few hours, L a day or more. Next pick: tools/plan.py next; "
           "play-test commands: tools/plan.py playtest.\nOpen questions: read the draft's Status line before picking it.")
     return 0
@@ -669,7 +679,7 @@ def move(slug, stage, force=False, note="", in_solve=False):
         where, model = "draft", stage[len("draft-"):]
     else:
         where, model = stage, None
-    old, new_path = plan.path, file_for(slug, where, kind, model)
+    old, new_path = plan.path, file_for(slug, where, kind, model, plan.category)
     if old == new_path:
         print(f"{slug} is already {rel(new_path)}")
         return 0
@@ -1144,7 +1154,7 @@ def lint():
         parsed = parse_name(f.name)
         where = rel(f)
         if not parsed:
-            errors.append(f"{where}: not a plan name (SLUG[.KIND][.draft.MODEL].md)")
+            errors.append(f"{where}: not a plan name ([CATEGORY.]SLUG[.KIND][.draft.MODEL].md)")
             continue
         slug, _, model = parsed
         if slug in seen:

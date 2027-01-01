@@ -16,7 +16,7 @@ to the tier 3 row of the party's path. No quest uses it yet, so nobody reaches t
 * The Missionary's (the user, 2026-12-23): on the Pagan path the krivis in Medvėgalis (Almantas, plan
   [pagan-chief](solved/pagan-chief.feature.md)), to Vaidila / Vaidilutė; on the Christian path the archbishop of
   Ritterburg (a new person, in its stone church), to Inquisitor. The quest completes the church at the party's fort, as a
-  church or a temple: plan [fort-temple](fort-temple.feature.draft.opus.md) builds it, not this plan.
+  church or a temple: plan [fort-temple](looks.fort-temple.feature.draft.opus.md) builds it, not this plan.
 * The Hunter's on the Christian path: plan [sacred-forest-hunt](sacred-forest-hunt.feature.draft.opus.md) builds it.
 * The Hunter's on the Pagan path, to Girinis (the user, 2026-12-28), in two stages. This plan builds it; the giver and the texts are open.
   1. **Guard the forest**: the same sacred forest, near Medvėgalis, against the Order's hunters, the "poachers".

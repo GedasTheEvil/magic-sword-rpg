@@ -111,7 +111,7 @@ brings all of it, a monster's none, whoever hurt the victim before; the corpse a
 party's own kill costs it standing in a sacred forest. A fight within 40 m is heard, its deaths told when seen ("Wolf kills
 Rat"); in turn mode those of them strike in the monsters' phase like the others, a fight farther off stands still. Monsters look for enemies
 only within 80 m of the party. One can fight for the party for some seconds (`Monster::fightsFor`): it leaves the party alone and goes for
-those that threaten it; no spell does it yet (Bound Will, plan [magic-grandmaster](../plan/magic-grandmaster.feature.draft.opus.md)).
+those that threaten it; no spell does it yet (Bound Will, plan [magic-grandmaster](../plan/magic.magic-grandmaster.feature.draft.opus.md)).
 
 ## Fences and walls
 

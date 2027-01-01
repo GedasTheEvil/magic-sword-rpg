@@ -20,7 +20,7 @@ stays postponed until a spot falls under 60. The GPU is the limit everywhere out
 
 Far-away models (trees, buildings, walkers, monsters) drawn as low-poly stand-ins, if
 [perf-tools](solved/perf-tools.tooling.md) shows triangle count or vertex work matters (not draw calls, not
-fill rate). Likely pairs with [draw-distance](draw-distance.feature.draft.opus.md).
+fill rate). Likely pairs with [draw-distance](performance.draw-distance.feature.draft.opus.md).
 
 ## Plan
 

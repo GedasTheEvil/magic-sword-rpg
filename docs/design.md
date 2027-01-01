@@ -74,7 +74,7 @@ toon shading or ink outlines (removed from the engine). Outdoors adds a sun and 
    side feels betrayed; it turns hostile only by its [reputation](design/quests.md#reputation) (the user, 2026-12-28)
    ([game-lore.md](game-lore.md#the-path-and-betrayal)).
 4. Alchemy: what grey + yellow and grey + the elements make (they explode now), the grandmaster's rare rows (plan
-   [alchemy-grandmaster](plan/alchemy-grandmaster.feature.draft.opus.md)).
+   [alchemy-grandmaster](plan/items.alchemy-grandmaster.feature.draft.opus.md)).
 
 ## Old chapters
 

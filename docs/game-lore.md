@@ -184,7 +184,7 @@ townsfolk came with the first wagons; the Balts outside the walls were beaten a 
 their tongue and pay a tithe: neither side of the wall is cruel, and neither has forgiven the other.
 
 **The fort's church** (the user, 2026-12-20; plans [fort-church](plan/solved/fort-church.feature.md),
-[fort-temple](plan/fort-temple.feature.draft.opus.md); changed by the user, 2026-12-23): it is the second part of the Missionary's second
+[fort-temple](plan/looks.fort-temple.feature.draft.opus.md); changed by the user, 2026-12-23): it is the second part of the Missionary's second
 promotion. The first: Father Dietmar in Kernavė asks for a church bell that broke on the north road (a merchant's cart,
 wolves, the horses bolted; the merchant hides for shame and is never met). The bell goes to be mended. Then, once the
 fort is the party's, he gives an allowance to hire a mason (Eckart of Ritterburg) and a carpenter, who raise a stone church in its village. The carpenter is Domazhir, a plain man of Kernavė's Slavic lane, or Dailius, the master of Medvėgalis, who cut the bajoras' hall. The church stands bare until the
@@ -235,8 +235,8 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
 Plans, in order: [map-stages](plan/solved/map-stages.feature.md), [nykstukai](plan/solved/nykstukai.feature.md),
 [vilkakalnis-region](plan/solved/vilkakalnis-region.feature.md), [fort-steward](plan/solved/fort-steward.feature.md),
 [vilkakalnis-mine](plan/solved/vilkakalnis-mine.feature.md), [fort-buildings](plan/solved/fort-buildings.feature.md),
-[fort-masters](plan/fort-masters.feature.draft.opus.md), [saturn-signs](plan/solved/saturn-signs.feature.md),
-[fort-raid](plan/fort-raid.feature.draft.opus.md), [path-envoys](plan/path-envoys.feature.draft.opus.md),
+[fort-masters](plan/skills.fort-masters.feature.draft.opus.md), [saturn-signs](plan/solved/saturn-signs.feature.md),
+[fort-raid](plan/events.fort-raid.feature.draft.opus.md), [path-envoys](plan/path-envoys.feature.draft.opus.md),
 [nykstukai-city](plan/nykstukai-city.feature.draft.opus.md).
 
 ## The world
@@ -379,15 +379,15 @@ The whole line as decided up to 2026-12-30; each step's section above has the de
 
 1. The duke's letter, his errand to three lords, the deed of Vilkakalnis.
 2. The fort is cleared and rebuilt; the mine shows that somebody bought sky-iron there.
-3. The basic fort stands. The duke leaves in secret and never returns: [duke-leaves](plan/duke-leaves.feature.draft.opus.md).
-4. Travellers vanish, a black cube lies at the fort: [saturn-signs](plan/solved/saturn-signs.feature.md). The raid comes for the black stone: [fort-raid](plan/fort-raid.feature.draft.opus.md).
+3. The basic fort stands. The duke leaves in secret and never returns: [duke-leaves](plan/events.duke-leaves.feature.draft.opus.md).
+4. Travellers vanish, a black cube lies at the fort: [saturn-signs](plan/solved/saturn-signs.feature.md). The raid comes for the black stone: [fort-raid](plan/events.fort-raid.feature.draft.opus.md).
 5. The oath, Pagan or Christian: [path-envoys](plan/path-envoys.feature.draft.opus.md). Then the nykštukai, peace or extermination: [nykstukai-city](plan/nykstukai-city.feature.draft.opus.md).
 6. The fort is complete; the workers look for worms and find the cave, then the broken sword: [sword-cave](plan/sword-cave.feature.draft.opus.md).
 7. The sword is restored, with two elements at least: [magic-sword](plan/magic-sword.feature.draft.opus.md).
-8. Through Belozersk to [the south-east land](#the-south-east-land): [south-east-land](plan/south-east-land.feature.draft.opus.md), the mine and its captives:
+8. Through Belozersk to [the south-east land](#the-south-east-land): [south-east-land](plan/map.south-east-land.feature.draft.opus.md), the mine and its captives:
    [saturn-mine](plan/saturn-mine.feature.draft.opus.md), the old base and the gate: [saturn-gate](plan/saturn-gate.feature.draft.opus.md).
 9. The giant black cube and the great one: [black-cube](plan/black-cube.feature.draft.opus.md); the devils: [saturnians](plan/saturnians.feature.draft.opus.md).
-10. The ending by path: [endings](plan/endings.feature.draft.opus.md).
+10. The ending by path: [endings](plan/events.endings.feature.draft.opus.md).
 
 ## The endings
 

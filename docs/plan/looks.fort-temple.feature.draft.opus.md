@@ -30,7 +30,7 @@ promotion. Three pieces on either path, brought in any order (goal `pieces`), ea
 
 ## Plan
 
-* Offered only on the giver's own path: the gate described in plan [third-promotions](third-promotions.feature.draft.opus.md); whichever plan comes
+* Offered only on the giver's own path: the gate described in plan [third-promotions](mechanics.third-promotions.feature.draft.opus.md); whichever plan comes
   first builds it. `needs` the quest of plan fort-church. `promote missionary_cleric path`.
 * Two looks of fort-church's model, a row each in plot_buildings.tsv: the plot `church` must take the dressed one in place of the bare one (a `fixed`
   plot takes one building today).

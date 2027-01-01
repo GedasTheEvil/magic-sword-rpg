@@ -8,7 +8,7 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
 
 * **Pagan path**: the bajoras (Skirmantas, the agent's reading) offers to send the nykštukai an offer of peace. The quest (the user, 2026-12-30): **proof** that the
   strangers they took for friends used them, and **gifts of apology**, gold, food and furs, for those the party killed. The proof is the other
-  half of the mine's tally stick (`tally_loads`), found on the raiders (plan [fort-raid](fort-raid.feature.draft.opus.md)). After it they are neutral everywhere, and the
+  half of the mine's tally stick (`tally_loads`), found on the raiders (plan [fort-raid](events.fort-raid.feature.draft.opus.md)). After it they are neutral everywhere, and the
   party goes to their underground city as a delegation: people, shops, quests, and the smith who works sky-iron.
 * **Christian path**: the Order breaks the gate. **Complete extermination.** Loot and gold alone: no smith, no wares, no helpers (kills pay their
   experience as every kill does). Told as it is, not softened.

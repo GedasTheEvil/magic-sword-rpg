@@ -23,7 +23,7 @@ The user, 2026-12-30; lore: [game-lore.md](../game-lore.md#the-endings). The gre
   on. It is not a new film system.
 * **Small pictures by what was done**: the fort, the nykštukai (friends, or an empty city), the rescued of plan [saturn-mine](saturn-mine.feature.draft.opus.md), each member by name.
 * **Tone**: neither ending is judged. The Pagan truth is whole and nobody knows it; the Christian warning reaches everyone and is wrong.
-* **The Sword of the archangel** lies in Rome beside the Archangel's plate, if the party found that relic (plan [relic-christian](relic-christian.feature.draft.opus.md)): in 300 years somebody
+* **The Sword of the archangel** lies in Rome beside the Archangel's plate, if the party found that relic (plan [relic-christian](items.relic-christian.feature.draft.opus.md)): in 300 years somebody
   will take them for a set.
 * The last picture is the same on both: the ringed star, and "three hundred years".
 * An award for all four. Tests: each path's ending, the sword gone after it, playing on, an old save. Docs: design.md (Quests, Screens), game-lore.md.

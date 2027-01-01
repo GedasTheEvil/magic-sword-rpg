@@ -18,7 +18,7 @@ The user, 2026-12-30; lore: [game-lore.md](../game-lore.md#the-devil-worshippers
 
 ## Plan (the agent's, open to change)
 
-* **Outside**: the cube on the plain of the region (plan [south-east-land](south-east-land.feature.draft.opus.md)), 60 m a side, one corner unfinished, scaffolds and dead cranes at it. The door has no
+* **Outside**: the cube on the plain of the region (plan [south-east-land](map.south-east-land.feature.draft.opus.md)), 60 m a side, one corner unfinished, scaffolds and dead cranes at it. The door has no
   handle and no keyhole, only a slot as wide as a blade. Without the sword, or with 0 or 1 element on it, a line says what is missing.
 * **Inside** `content/maps/dungeons/black-cube/`: square halls, every line straight, black stone and sky-iron, little light. Three storeys: worshippers, then devils, then the great one alone. A
   few movers and doors that shut behind, never a dead end: the way out stays open.
@@ -28,7 +28,7 @@ The user, 2026-12-30; lore: [game-lore.md](../game-lore.md#the-devil-worshippers
 * His mouth is not made for human speech (plan [saturnians](saturnians.feature.draft.opus.md)): what he says is a hum bent into words, and sounds terribly wrong.
 * He has the Olden tongue from the lost people's side of the war (the agent's). What he says shows his rank: he fears those at home more than the party.
 * **Balance** by `tools/fight_sim.py`: level 24 to 26, won with other weapons than the sword too; the sword with 0, 2 and 5 elements in mind. A lost fight: the usual, back to the last rest.
-* The end: plan [endings](endings.feature.draft.opus.md).
+* The end: plan [endings](events.endings.feature.draft.opus.md).
 * Tests: the door with 0, 1, 2 elements and without the sword; the stages; the save inside. Docs: design.md (Places, Monsters, Quests), game-lore.md, glossary.md.
 
 ## Open questions (to refine with the user)

@@ -9,6 +9,8 @@ and `plan.py lint` (names against Status lines, sizes) and the tool's tests (`to
 
 `<slug>.<kind>.draft.<model>.md` → implemented `<slug>.<kind>.md` → user-confirmed `solved/<slug>.<kind>.md`. A draft
 the user drops goes to `wont-do/<slug>.<kind>.md` instead ([Won't do](#wont-do)). Old plans have no kind (features).
+An optional category may stand in front (`items.bow-types.feature.draft.opus.md`): it only sorts the files, a move keeps
+it. The slug stays `bow-types`, in commands, code and play scripts.
 `tools/plan.py move <slug> implemented|solved|wont-do|draft-opus|draft-sonet|kind-bug|kind-feature|kind-tooling`
 renames a plan, rewrites every link to it and in it, and its Status line. Links inside solved and won't-do plans are
 not checked (`tools/plan.py links`, `make check`): they are history.

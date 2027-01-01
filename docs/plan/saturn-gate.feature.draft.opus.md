@@ -1,6 +1,6 @@
 # The old base and the gate to Saturn
 
-Status: draft 2026-12-30, size L, needs [south-east-land](south-east-land.feature.draft.opus.md), [saturnians](saturnians.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
+Status: draft 2026-12-30, size L, needs [south-east-land](map.south-east-land.feature.draft.opus.md), [saturnians](saturnians.feature.draft.opus.md) first. On hold: the late game; open questions to refine with the user once the raid and the oath are built.
 
 ## Idea
 
@@ -18,7 +18,7 @@ quest.
 
 ## Plan (the agent's, open to change)
 
-* **The dungeon** `content/maps/dungeons/saturn-gate/`, in the region of plan [south-east-land](south-east-land.feature.draft.opus.md): outer yards and sleeping halls, stores, the hall of the
+* **The dungeon** `content/maps/dungeons/saturn-gate/`, in the region of plan [south-east-land](map.south-east-land.feature.draft.opus.md): outer yards and sleeping halls, stores, the hall of the
   gifts, the altar hall, the gate. Half empty: marks of what was carried off to the cube. Many worshippers, two devils at most, the last fight at the gate.
 * **The gifts of the gods**: the supplies that came through, kept as holy things and never used: dull tins, a coil, a grey powder, poor and small. The player understands how short of
   everything Saturn is; the worshippers do not.

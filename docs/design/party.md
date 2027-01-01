@@ -30,7 +30,7 @@ Herbalist (Baltic, druid-like, alchemy and foraging; Body, Earth, a little Water
 the Missionary's in Kernavė's church), the third follows the party's path, its
 Christian name the Order's word, its Pagan name a Baltic one. The Missionary's third: the
 fort's church dressed by the path, crosses and a priest or Baltic signs, an eternal fire and a Krivis (plan
-[fort-temple](../plan/fort-temple.feature.draft.opus.md)). The Fighter's third is more than a name (the user, 2026-12-17; plan
+[fort-temple](../plan/looks.fort-temple.feature.draft.opus.md)). The Fighter's third is more than a name (the user, 2026-12-17; plan
 [tier3-perks](../plan/solved/tier3-perks.feature.md)): the Paladin gains mana (by personality), Spirit, Mind, Body and Light to
 expert and +5 heavy armour; the Leitis no magic, more health a level (8, the Paladin 6), +5 spear, medium armour and shield. A **skill
 bonus** (`classes.tsv` `skill_bonus`) raises the level every effect reads, shown as "4 +5" on the Skills page; it does

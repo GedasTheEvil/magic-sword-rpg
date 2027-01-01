@@ -28,6 +28,11 @@ class Names(unittest.TestCase):
         self.assertEqual(plan.parse_name("a-b.md"), ("a-b", None, None))
         self.assertIsNone(plan.parse_name("a-b.draft.md"))
         self.assertIsNone(plan.parse_name("BOARD.md"))
+        # An optional category in front is no part of the slug.
+        self.assertEqual(plan.parse_name("items.a-b.feature.draft.opus.md"), ("a-b", "feature", "opus"))
+        self.assertEqual(plan.parse_name("items.a-b.bug.md"), ("a-b", "bug", None))
+        self.assertEqual(plan.parse_name("items.a-b.md"), ("a-b", None, None))
+        self.assertIsNone(plan.parse_name("x.items.a-b.bug.md"))
 
     def test_release_run_every_tenth_minor_version(self):  # plan release-run-speed
         for version, last, due in (
@@ -270,6 +275,21 @@ class Repo(unittest.TestCase):
         self.run_tool("move", "feat-y", "kind-bug")
         self.run_tool("move", "feat-y", "draft-opus")
         self.assertTrue((self.root / "docs/plan/feat-y.bug.draft.opus.md").exists())
+
+    def test_category_prefix(self):
+        """A plan renamed by hand to CATEGORY.SLUG...: listed, its links fixed, the category kept by a move."""
+        self.git("mv", "docs/plan/fix-x.bug.draft.opus.md", "docs/plan/items.fix-x.bug.draft.opus.md")
+        self.run_tool("links")
+        self.assertIn("(plan/items.fix-x.bug.draft.opus.md)", self.read("docs/notes.md"))
+        self.run_tool("lint")
+        out = self.run_tool("status")
+        self.assertRegex(out, r"items +fix-x ")
+        self.assertIn("needs fix-x", out)
+        self.run_tool("move", "fix-x", "implemented", "--force")
+        self.assertTrue((self.root / "docs/plan/items.fix-x.bug.md").exists())
+        self.run_tool("solve", "fix-x")
+        self.assertTrue((self.root / "docs/plan/solved/items.fix-x.bug.md").exists())
+        self.assertIn("(plan/solved/items.fix-x.bug.md)", self.read("docs/notes.md"))
 
     def test_hold_and_needs(self):
         self.run_tool("hold", "tool-z", "waits for the user")

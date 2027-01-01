@@ -10,7 +10,7 @@ Towns: L Laumkiemis, K Kernavė, M Medvėgalis, R Ritterburg, B Belozersk.
 ## Ranks and classes
 
 N, E, M, G: the highest rank for tier 1, tier 2, tier 3 Light, tier 3 Dark (`skills.tsv`). Grandmaster is a third tier
-class's alone, and the third tier waits for plan [third-promotions](plan/third-promotions.feature.draft.opus.md): nobody reaches it
+class's alone, and the third tier waits for plan [third-promotions](plan/mechanics.third-promotions.feature.draft.opus.md): nobody reaches it
 today. Master takes a second tier class. Master of a magic school asks a teacher of the party's path (`lessonPath`): the table in [design/party.md](design/party.md), The path.
 
 | Skill | Fighter | Hunter | Missionary | Sorcerer | Herbalist |
@@ -148,6 +148,6 @@ a speed-up, a missile guard, regeneration (plan magic-expert-effects), any state
 | [alchemy-grey](plan/solved/alchemy-grey.feature.md) | the rest of alchemy at master |
 | [magic-master](plan/solved/magic-master.feature.md), [magic-master-self](plan/solved/magic-master-self.feature.md) | 18 master spells, from scrolls; from books too since plan [magic-master-teachers](plan/solved/magic-master-teachers.feature.md) |
 
-On hold, tied to the path or the third tier: [magic-grandmaster](plan/magic-grandmaster.feature.draft.opus.md),
-[magic-light-dark](plan/magic-light-dark.feature.draft.opus.md),
-[alchemy-grandmaster](plan/alchemy-grandmaster.feature.draft.opus.md).
+On hold, tied to the path or the third tier: [magic-grandmaster](plan/magic.magic-grandmaster.feature.draft.opus.md),
+[magic-light-dark](plan/magic.magic-light-dark.feature.draft.opus.md),
+[alchemy-grandmaster](plan/items.alchemy-grandmaster.feature.draft.opus.md).

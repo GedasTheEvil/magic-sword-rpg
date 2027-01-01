@@ -1,10 +1,10 @@
 # Christian relics: a saint's mace, a crossbow, a heavy armour
 
-Status: draft 2026-12-29, size L, needs [relic-weapons](relic-weapons.feature.draft.opus.md), [crossbow-types](crossbow-types.feature.draft.opus.md) first.
+Status: draft 2026-12-29, size L, needs [relic-weapons](items.relic-weapons.feature.draft.opus.md), [crossbow-types](items.crossbow-types.feature.draft.opus.md) first.
 
 ## Idea
 
-The four relics of plan [relic-weapons](relic-weapons.feature.draft.opus.md) all belong to the old gods. The user, 2026-12-29: add Christian ones later, for
+The four relics of plan [relic-weapons](items.relic-weapons.feature.draft.opus.md) all belong to the old gods. The user, 2026-12-29: add Christian ones later, for
 example a saint's mace, a crossbow, a heavy armour.
 
 ## Decided (the user)

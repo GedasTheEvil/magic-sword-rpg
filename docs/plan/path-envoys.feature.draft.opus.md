@@ -1,6 +1,6 @@
 # The envoys, the two lords and the oath: how the path is chosen
 
-Status: draft 2026-12-26, size M, needs [path-choice](solved/path-choice.feature.md), [fort-raid](fort-raid.feature.draft.opus.md) first.
+Status: draft 2026-12-26, size M, needs [path-choice](solved/path-choice.feature.md), [fort-raid](events.fort-raid.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -14,7 +14,7 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
 * Both letters may be taken, both lords heard: Skirmantas in Medvėgalis, Konrad von Wolfsee in Ritterburg. Each says what he gives and what he wants.
 * The oath is final; the text warns before it. Then the other letter is worthless and the reputations move (`pathChosen`, +20 and -20).
 * **The oath brings** a few soldiers of the ally to the fort, the taxes back, and the building quests of the path (plan
-  [fort-masters](fort-masters.feature.draft.opus.md), [fort-temple](fort-temple.feature.draft.opus.md)).
+  [fort-masters](skills.fort-masters.feature.draft.opus.md), [fort-temple](looks.fort-temple.feature.draft.opus.md)).
 
 ## Plan
 

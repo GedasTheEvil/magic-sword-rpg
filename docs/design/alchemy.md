@@ -6,7 +6,7 @@ Foraged things (mushrooms, berries, herbs, roots) are reagents from the start, n
 into potions, simple ones first, better ones later. Not the focus of the first map, but the items it gives are real
 reagents. The mixing rules (the user, 2026-12-20; plans [alchemy-base](../plan/solved/alchemy-base.feature.md),
 [alchemy-elements](../plan/solved/alchemy-elements.feature.md), [alchemy-grey](../plan/solved/alchemy-grey.feature.md),
-[alchemy-grandmaster](../plan/alchemy-grandmaster.feature.draft.opus.md), [weapon-oils](../plan/solved/weapon-oils.feature.md)):
+[alchemy-grandmaster](../plan/items.alchemy-grandmaster.feature.draft.opus.md), [weapon-oils](../plan/solved/weapon-oils.feature.md)):
 five basic colours, after printer ink, each from a reagent in an empty bottle by anyone, no skill: sky-blue (the Essence of
 magic), rose (the Essence of health), yellow (the Essence of poison: an element, no use alone), white and dark (the polarity). A raw essence drunk restores 3 mana or health, whatever its power. An
 essence with white protects or cures, with dark harms or arms (health + white: a Healing potion, magic + white: a

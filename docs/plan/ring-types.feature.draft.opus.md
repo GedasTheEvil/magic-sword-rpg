@@ -48,7 +48,7 @@ level is the row's `treasure` override: by value alone (`TREASURE_VALUE`, loot.c
 
 ## Effects on balance
 
-* An enchantment's price is plan [enchantment-prices](enchantment-prices.feature.draft.opus.md)'s: it adds gold by the bonus, the same on every ring (until that plan is done,
+* An enchantment's price is plan [enchantment-prices](balance.enchantment-prices.feature.draft.opus.md)'s: it adds gold by the bonus, the same on every ring (until that plan is done,
   `price_factor` times the value). A better ring is loot to sell, never a stronger one. This follows from the user's rule.
 * Found jewellery is always enchanted (`rollTreasure`), so a plain ring comes only from a shop or a chest's `holds`.
 * Low finds pay more: copper is worth 100 instead of 30, before its enchantment. Check the early gold against it.
@@ -56,7 +56,7 @@ level is the row's `treasure` override: by value alone (`TREASURE_VALUE`, loot.c
   take a share of those finds from weapons and armour.
 * Repair's difficulty is the value over 30: plain copper needs 4, amber 17, garnet 50, more with an enchantment until enchantment-prices is done. The dear ones
   in practice need a grandmaster or a shop. `repair-identify-in-use.txt` and `repair_test.cpp` use the old rings: check their numbers.
-* The amulets get the same treatment in plan [amulet-types](amulet-types.feature.draft.opus.md).
+* The amulets get the same treatment in plan [amulet-types](items.amulet-types.feature.draft.opus.md).
 
 ## Play-test
 
