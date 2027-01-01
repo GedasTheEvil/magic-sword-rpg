@@ -10,7 +10,7 @@ states that all its names and its story are fictional, and any likeness to real 
 
 An almost medieval Baltic Europe, around the 13th century in feel, not in strict history. Forests of pine, oak and
 birch, lakes and rivers, wide bogs, the sea to the west. People live in small villages of log houses, under hill forts
-(piliakalniai) where a chief holds the land. Sacred groves and old oaks are the places of worship; fire is kept on
+(piliakalniai) where a bajoras holds the land. Sacred groves and old oaks are the places of worship; fire is kept on
 altars and in every hearth. Roads are forest tracks; travel is by foot, horse and river.
 
 The pagan tribes are the heart of the game. From outside, the Christian orders press in: knights, monks and their
@@ -156,17 +156,19 @@ other; the interpreter Milena, of a Slavic mother and a Germanic father, settles
 
 **The duke's errand** (the user, 2026-12-19; plan [dukes-errand](plan/solved/dukes-errand.feature.md)): the
 quest that wins the fort's land (step 2) is no great deed but an errand across every faction. The duke sends the party
-with his letters, some with a gift fetched first, to three lords who are his peers, not his vassals: a pagan chief, the
-Order's commander and a Slavic prince. A party of mixed homelands speaking the Olden tongue is no side's man: the
+with his letters, some with a gift fetched first, to three lords who are not his vassals: a pagan bajoras, the
+Order's commander and a Slavic boyar. The bajoras and the boyar hold the same rank, below the duke's (the user,
+2027-01-01); Skirmantas calls himself the duke's equal all the same, out of pride. The commander is the duke's peer.
+A party of mixed homelands speaking the Olden tongue is no side's man: the
 right messenger. The lords speak only their own tongue, so the party needs it, or learns it (plan languages). Their
-places and people (the user, 2026-12-19): the pagan hill-fort town Medvėgalis west of Kernavė, chief Skirmantas (plans
+places and people (the user, 2026-12-19): the pagan hill-fort town Medvėgalis west of Kernavė, bajoras Skirmantas (plans
 [pagan-town](plan/solved/pagan-town.feature.md), [pagan-chief](plan/solved/pagan-chief.feature.md); the krivis
 Almantas keeps the grove below his fort); the Order town Ritterburg north, commander Konrad von Wolfsee
-(plan [order-town](plan/solved/order-town.feature.md)); the Slavic town Belozersk east, prince Mstislav (plans
-[slavic-town](plan/solved/slavic-town.feature.md), [slavic-prince](plan/solved/slavic-prince.feature.md); his boyar Tverdislav
-served his father before him). The gifts: the chief asks a favour first (fire from
+(plan [order-town](plan/solved/order-town.feature.md)); the Slavic town Belozersk east, boyar Mstislav (plans
+[slavic-town](plan/solved/slavic-town.feature.md), [slavic-prince](plan/solved/slavic-prince.feature.md); his steward Tverdislav
+served his father before him). The gifts: the bajoras asks a favour first (fire from
 Laumkiemis' oak altar; the elder Vaidotas gives the embers), the commander gets amber, for the brothers' prayer beads, the
-prince a sable fur (plan [errand-gifts](plan/solved/errand-gifts.feature.md)). The reward's land: Vilkakalnis.
+boyar a sable fur (plan [errand-gifts](plan/solved/errand-gifts.feature.md)). The reward's land: Vilkakalnis.
 Kernavė's river: Šventupė; the duke's steward: Daugirdas. The fort, its monsters and the nykštukai come later (the user,
 2026-12-19).
 
@@ -185,7 +187,7 @@ their tongue and pay a tithe: neither side of the wall is cruel, and neither has
 [fort-temple](plan/fort-temple.feature.draft.opus.md); changed by the user, 2026-12-23): it is the second part of the Missionary's second
 promotion. The first: Father Dietmar in Kernavė asks for a church bell that broke on the north road (a merchant's cart,
 wolves, the horses bolted; the merchant hides for shame and is never met). The bell goes to be mended. Then, once the
-fort is the party's, he gives an allowance to hire a mason (Eckart of Ritterburg) and a carpenter, who raise a stone church in its village. The carpenter is Domazhir, a plain man of Kernavė's Slavic lane, or Dailius, the master of Medvėgalis, who cut the chief's hall. The church stands bare until the
+fort is the party's, he gives an allowance to hire a mason (Eckart of Ritterburg) and a carpenter, who raise a stone church in its village. The carpenter is Domazhir, a plain man of Kernavė's Slavic lane, or Dailius, the master of Medvėgalis, who cut the bajoras' hall. The church stands bare until the
 path is chosen; the raid cannot burn it, for it is of stone. On the Christian path the archbishop of Ritterburg sends the mended bell, crosses go up, and Brother Anno
 serves there. On the Pagan path the krivis Almantas takes it: Baltic signs, the eternal fire from Medvėgalis' grove, oak, rue and linden round it, and
 the vaidila Mintautas serves there (the user, 2026-12-28).
@@ -225,7 +227,7 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
      Neutral between the faiths, not against the devil worshippers: the way to the south-east leads through Belozersk, whose people have gone missing the most
      (the user, 2026-12-30).
   7. The oath brings a few soldiers, the taxes, and the path's own building quests.
-* **The nykštukai after the oath:** on the Pagan path the chief offers them peace. The party, who killed many of them, brings proof that their
+* **The nykštukai after the oath:** on the Pagan path the bajoras offers them peace. The party, who killed many of them, brings proof that their
   friends, the strangers, used them, and gifts of apology: gold, food and furs. The proof is the other half of the notched tally stick from the mine, found on the raiders: the two
   halves fit (the user, 2026-12-30). After that quest they are neutral and their underground city receives the
   party as a delegation. On the Christian path the Order breaks its gate: complete extermination, for loot and gold alone.

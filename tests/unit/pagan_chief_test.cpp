@@ -1,5 +1,5 @@
-// Medvėgalis' chief and sanctuary (plan pagan-chief): Skirmantas in his hall on the fort, the krivis and the vaidilutės
-// at the grove; who understands whom.
+// Medvėgalis' bajoras and sanctuary (plan pagan-chief): Skirmantas in his hall on the fort, the krivis and the
+// vaidilutės at the grove; who understands whom.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/rules/knowledge.h"

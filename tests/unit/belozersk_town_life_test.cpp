@@ -1,5 +1,5 @@
 // Belozersk's life (plan belozersk-town-life) on the shipped map: the fences close, every izba has its door, the
-// prince's guards, the boats on the water.
+// boyar's guards, the boats on the water.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
 #include "../../src/world/collision.h"
@@ -112,7 +112,7 @@ TEST_CASE("belozersk-town-life: every izba has a door, the houses are of several
 	}));
 }
 
-TEST_CASE("belozersk-town-life: the prince's guards stand at the gate and in the yard, and fight as the druzhina") {
+TEST_CASE("belozersk-town-life: the boyar's guards stand at the gate and in the yard, and fight as the druzhina") {
 	const Shipped& town = belozersk();
 	const MonsterRow *guard = town.tables.monster("slav_guard"), *order = town.tables.monster("order_guard");
 	REQUIRE(guard);

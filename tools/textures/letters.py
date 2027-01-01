@@ -11,9 +11,9 @@ parchment, its seal; a prayer book.
     media/textures/inventory/quest/duke_letter_*.png       64 x 128 RGBA (1 x 2): the duke's letters to three lords (plan
                                                             errand-gifts), a band and a sign each: a green oak leaf,
                                                             a black cross, a blue boat
-    media/textures/inventory/quest/answer_medvegalis.png   64 x 128 RGBA (1 x 2): the chief's answer (plan dukes-errand),
+    media/textures/inventory/quest/answer_medvegalis.png   64 x 128 RGBA (1 x 2): the bajoras' answer (plan dukes-errand),
                                                             a roll of birch bark, brown wax with an oak leaf
-    media/textures/inventory/quest/answer_belozersk.png    64 x 128 RGBA (1 x 2): the prince's answer, a letter under a
+    media/textures/inventory/quest/answer_belozersk.png    64 x 128 RGBA (1 x 2): the boyar's answer, a letter under a
                                                             blue seal with a boat
     media/textures/inventory/quest/deed_vilkakalnis.png    128 x 128 RGBA (2 x 2): the deed of the hill fort's land, an
                                                             open sheet, the hill drawn on it, the duke's red seal
@@ -116,14 +116,14 @@ def cross_seal(d, cx, cy, u, colour):
 
 
 def boat_seal(d, cx, cy, u, colour):
-    """A river boat under sail pressed in the wax (plan dukes-errand: the prince of Belozersk)."""
+    """A river boat under sail pressed in the wax (plan dukes-errand: the boyar of Belozersk)."""
     d.polygon([(cx + x * u, cy + y * u) for x, y in ((-9, 2), (9, 2), (5, 7), (-5, 7))], fill=colour)
     d.line((cx, cy + 2 * u, cx, cy - 9 * u), fill=colour, width=int(1.5 * u))
     d.polygon([(cx + x * u, cy + y * u) for x, y in ((1, -8), (7, -1), (1, -1))], fill=colour)
 
 
 def leaf_sign(d, cx, cy, u, colour):
-    """An oak leaf (plan errand-gifts: the duke's letter to the chief)."""
+    """An oak leaf (plan errand-gifts: the duke's letter to the bajoras)."""
     half = []
     for k in range(41):
         a = k / 40 * math.pi
@@ -150,7 +150,7 @@ def shadowed(w, h, box):
 
 
 def birch_letter(name):
-    """A roll of birch bark in a cord, sealed: the pagan chief's."""
+    """A roll of birch bark in a cord, sealed: the pagan bajoras'."""
     s, rng = SS, random.Random(11)
     w, h = W * s, H * s
     x0, y0, x1, y1 = 14 * s, 8 * s, 50 * s, 120 * s

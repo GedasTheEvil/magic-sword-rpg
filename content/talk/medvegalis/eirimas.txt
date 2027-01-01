@@ -1,14 +1,14 @@
-# Eirimas, the chief's steward in his hall (plan monthly-bounties): he pays the month's bounty of Medvėgalis. He speaks the
+# Eirimas, the bajoras' steward in his hall (plan monthly-bounties): he pays the month's bounty of Medvėgalis. He speaks the
 # Olden tongue too, so a party without Baltic can hear him.
 greeting
-Mind the sacks. I am Eirimas: the chief decides, and I count what it costs. Speak Baltic or the Olden tongue, I count in
+Mind the sacks. I am Eirimas: the bajoras decides, and I count what it costs. Speak Baltic or the Olden tongue, I count in
 both.
 
 topic stores The stores
 Grain for two winters, salted meat for one, and arrows for as long as anyone is left to shoot them. A hill fort does not
 fall when the gate breaks. It falls when a man like me has counted wrong.
 
-topic chief The chief
+topic chief The bajoras
 Skirmantas says everything loudly, once. I say it quietly afterwards, to the people who have to do it. We have held this hill
 together for twenty years that way.
 
@@ -17,7 +17,7 @@ A notch for a sack, a cross for a cow. The Order's scribes laugh at it. Their pa
 sticks did not, since I slept on them.
 
 bounty medvegalis offer
-I have a notch here for trouble: {monster}, {place}. The chief gives {gold} gold for its head, and I give them, since he has
+I have a notch here for trouble: {monster}, {place}. The bajoras gives {gold} gold for its head, and I give them, since he has
 never carried a purse. Kill it {time}, or it moves on and the notch stays open.
 
 bounty medvegalis waiting

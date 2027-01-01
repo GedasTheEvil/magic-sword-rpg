@@ -153,7 +153,7 @@ std::optional<Body> standNear(const Ground& ground, const Region* region, float 
 std::string displayName(std::string_view id);
 // A building's shown name (plan door-prompt-names), at its door and over its screen: its buildings.tsv row's.
 std::string buildingName(const Tables& tables, std::string_view id);
-// What a door in reach says on the message line: "The prince's terem: Space to enter", an indoor map's way out "...:
+// What a door in reach says on the message line: "The boyar's terem: Space to enter", an indoor map's way out "...:
 // Space to go out".
 std::string doorPrompt(std::string_view to, bool exit);
 // The map directory's name ("content/maps/test/test-region/" -> "test-region"), and a sibling map's directory beside

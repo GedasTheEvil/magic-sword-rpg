@@ -3,7 +3,7 @@ greeting
 Come in, and shut the door, the wax softens. Furs, honey, wax, and whatever the boats forgot to take back.
 
 topic furs Furs
-Sable for princes, fox for everyone else. The hunters bring them in at first snow. I count the holes before I count
+Sable for boyars, fox for everyone else. The hunters bring them in at first snow. I count the holes before I count
 the silver.
 
 topic wax Wax and honey

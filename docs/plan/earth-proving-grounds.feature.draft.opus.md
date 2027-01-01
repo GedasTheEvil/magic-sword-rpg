@@ -14,7 +14,7 @@ fight. The monsters are immune to earth or fly, which Tremor does not reach.
 ## The place
 
 * The old halls under Medvėgalis' great fort, older than the fort, caved in long ago. The people above know the hill is hollow: on some
-  nights the hounds in the chief's hall growl at the floor.
+  nights the hounds in the bajoras' hall growl at the floor.
 * The door: the fort hill's north foot, in the forest about 200, 112 (the ground 17 m, the slope begins at z 120), away from the
   village; a stone frame half sunk in the turf, two posts with earth signs. Keep to the foot: the sides are 49 degrees.
 * The door opens for anyone. Behind it lies one hall, and rubble shuts the way on.
@@ -70,7 +70,7 @@ Only a missile strikes a mark today. Tremor has none: it shakes all round the pa
 * `quests.tsv`, `four_proofs`: `earth later` becomes `earth proof_of_earth 1`.
 * Tremor: Visvaldas' Guild of Earth in Medvėgalis sells six rune sticks (members, 50 gold); Skaistė in Kernavė sells three scrolls and
   three sticks to anyone. No new seller.
-* Hints: Girstautas in Kernavė's temple (his earth topic); Visvaldas, whose guild's school it is; one of the chief's warriors on the
+* Hints: Girstautas in Kernavė's temple (his earth topic); Visvaldas, whose guild's school it is; one of the bajoras' warriors on the
   growling hounds.
 
 ## Checks

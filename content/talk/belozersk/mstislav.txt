@@ -1,4 +1,4 @@
-# Prince Mstislav of Belozersk (plan slavic-prince; game-lore.md, The duke's errand): friendly, trading-minded, and he
+# Boyar Mstislav of Belozersk (plan slavic-prince; game-lore.md, The duke's errand): friendly, trading-minded, and he
 # speaks only Slavic. The duke's letter: quest letter_belozersk (plan dukes-errand); the sable or falcon with plan errand-gifts.
 greeting
 needs quest:letter_belozersk:done

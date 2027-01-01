@@ -46,7 +46,7 @@ edge east kernave 7
 
 # ---- placed (plan pagan-town)
 # The fort on the hill's top: a palisade round the rim, the gate tower where the road comes up (west-south-west), two
-# towers over the village, houses and granaries along the wall. In the middle the chief's
+# towers over the village, houses and granaries along the wall. In the middle the bajoras'
 # hall (plan pagan-chief), its porch towards the gate.
 decor chief_hall 187 182 yaw 335
 decor castle_gate 147.87 202.01 yaw 297.8
@@ -1449,7 +1449,7 @@ walker nomeda 320 303 radius 5
 walker kantautas 334 312 path 356,314;372,316
 walker daumantas 340 297 radius 3
 
-# The chief and the sanctuary (plan pagan-chief): Skirmantas' hall on the fort; the krivis Almantas and Austėja in the
+# The bajoras and the sanctuary (plan pagan-chief): Skirmantas' hall on the fort; the krivis Almantas and Austėja in the
 # oak temple behind the eternal fire, the young vaidilutė Rasa on watch at the fire, facing it.
 door 185.29 185.67 screen chief_hall yaw 155
 door 392.5 172.9 screen grove_sanctuary yaw 180

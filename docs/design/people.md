@@ -19,8 +19,8 @@ behind a door keeper: they show on their building's screen only while every gate
 Vytenis: `admit item:invitation_letter`, `admit quest:answer_call:done`; his steward Daugirdas, alone on the screen
 otherwise, turns the party away).
 
-A door in reach names its building on the message line: "The prince's terem: Space to enter" (plan
-[door-prompt-names](../plan/solved/door-prompt-names.bug.md)); the held right-click too: "Door to the prince's terem".
+A door in reach names its building on the message line: "The boyar's terem: Space to enter" (plan
+[door-prompt-names](../plan/solved/door-prompt-names.bug.md)); the held right-click too: "Door to the boyar's terem".
 
 ## The building screen
 
@@ -35,7 +35,7 @@ portraits side by side, their names under them, the buttons one below the other,
 agent's choice): a trade's picture is told from another's at a glance, and the people by how they build. The user,
 2026-12-26: Balts and Slavs are equally well off, both above poverty, the Germans may be a bit richer. The higher the status, the
 better the room and its floor: clay in the common people's homes, of every people, and in every stable (tiles or boards there never: the horses would not like them); tiles or boards may lie in shops;
-boards, tiles or brick in the halls of the duke, the prince and the chief; tiles or brick in churches. It is a fantasy game, not a history lesson: colour and mood come first.
+boards, tiles or brick in the halls of the duke, the boyar and the bajoras; tiles or brick in churches. It is a fantasy game, not a history lesson: colour and mood come first.
 
 | Kind | Pictures (`buildings.tsv` `picture`) |
 |---|---|
@@ -120,9 +120,9 @@ by his npcs.tsv `fights`; the checker looks). He shoots 3 to 6 arrows, 1.5 to 4 
 the face for 20 s; they are for the eye and the ear alone, harm nobody and are not saved. He holds his shot while the party or a
 walker is within 1.2 m of the line, lowers the bow when talked to, and attacked fights as the other guards do. Other work at one's place
 (a smith at the anvil, a wood chopper, guards sparring) can follow with the same state (`WalkerState::Act`); each needs its clip.
-Medvėgalis has seven, the chief's warriors (plan [medvegalis-fort-life](../plan/solved/medvegalis-fort-life.feature.md)): two at the
+Medvėgalis has seven, the bajoras' warriors (plan [medvegalis-fort-life](../plan/solved/medvegalis-fort-life.feature.md)): two at the
 fort's gate, one walking along its wall, two before the hall, one at each gate of the bailey. They speak Baltic, let everybody pass as the
-chief told them, and fight as Laumkiemis' guards do.
+bajoras told them, and fight as Laumkiemis' guards do.
 
 ## Hired help
 

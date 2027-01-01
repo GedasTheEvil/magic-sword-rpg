@@ -3,7 +3,7 @@ greeting
 If it is about the late barrels, talk to Putyata. If it is about anything else, talk to me.
 
 topic fields The fields
-Rye on both sides of the lane, and rails round it since the prince's cows found out how good it tastes.
+Rye on both sides of the lane, and rails round it since the boyar's cows found out how good it tastes.
 
 topic putyata Putyata
 We share the loads. He takes the light ones, I take the hill, and at the tavern he tells how steep it was.

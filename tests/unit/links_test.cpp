@@ -272,7 +272,7 @@ TEST_CASE("door-prompt-names: a door says its building's name, on one message li
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
 	REQUIRE(tables);
-	CHECK(doorPrompt(buildingName(*tables, "prince_terem"), false) == "The prince's terem: Space to enter");
+	CHECK(doorPrompt(buildingName(*tables, "prince_terem"), false) == "The boyar's terem: Space to enter");
 	CHECK(buildingName(*tables, "kernave_pirtis") == "The pirtis");
 	CHECK(buildingName(*tables, "no_row_yet") == "No row yet"); // the id's words
 	CHECK(doorPrompt("Bat cave", true) == "Bat cave: Space to go out");

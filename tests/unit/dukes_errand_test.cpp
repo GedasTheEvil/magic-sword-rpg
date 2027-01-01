@@ -108,7 +108,7 @@ TEST_CASE("dukes-errand: offered after the call only, by one tile; it gives thre
 	CHECK(currentQuests(partyTables(), party).size() == 4); // the three letters, and the answers to the duke
 	for (const Lord& l : LORDS) {
 		CHECK(countInGrids(party, l.letter) == 1);
-		CHECK(tiles(party, l.person).front() == l.quest); // the chief's favour after it (plan errand-gifts)
+		CHECK(tiles(party, l.person).front() == l.quest); // the bajoras' favour after it (plan errand-gifts)
 	}
 	CHECK(talk(party, "dukes_errand").said == quest("dukes_errand").waiting);
 	CHECK(party.gold == 300); // once
@@ -191,7 +191,7 @@ TEST_CASE("quests table: with and gives: the head's giver, no needs of its own, 
 }
 
 TEST_CASE(
-	"errand-gifts: the chief's favour, only while the party has his letter: a pot, the elder's embers, the answer"
+	"errand-gifts: the bajoras' favour, only while the party has his letter: a pot, the elder's embers, the answer"
 ) {
 	Party party = answered();
 	CHECK(tiles(party, "skirmantas").empty());
@@ -212,7 +212,7 @@ TEST_CASE(
 	CHECK(countInGrids(party, "fire_pot") == 0);
 	CHECK(countInGrids(party, "answer_medvegalis") == 1);
 
-	// A save from before the gifts, the chief's answer given: no favour is asked for any more.
+	// A save from before the gifts, the bajoras' answer given: no favour is asked for any more.
 	Party old = answered();
 	old.quests["dukes_errand"] = {.given = true, .met = false, .done = false};
 	old.quests["letter_medvegalis"] = {.given = true, .met = false, .done = true};

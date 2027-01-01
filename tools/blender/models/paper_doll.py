@@ -1764,13 +1764,13 @@ def order_parts(src, head, objs):
     objs += kettle_hat(head) + mail_hood(head, chin=1.596, top=1.74)
 
 
-# ---- a Slavic prince's druzhina (plan belozersk-town-life): a mail shirt over a red kaftan, a pointed helm, a long shield
+# ---- a Slavic boyar's druzhina (plan belozersk-town-life): a mail shirt over a red kaftan, a pointed helm, a long shield
 
 DRUZHINA_PALE = (214, 178, 96)
 
 
 def druzhina_parts(src, head, objs):
-    """A guard of the prince's: a mail shirt to the elbows and the hips over his kaftan (the ROSTER row's `cloth`), whose
+    """A guard of the boyar's: a mail shirt to the elbows and the hips over his kaftan (the ROSTER row's `cloth`), whose
     skirt and sleeves show, a belt, dark bracers, the pointed helm."""
     tights, skirt, arms, legs = W["tights"], W["skirt"], W["arms"], W["legs"]
     neck = J["neck"]

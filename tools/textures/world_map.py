@@ -361,7 +361,7 @@ def onion(p, x, y, s, colour):
 
 
 def belozersk(p, x, y):
-    """A Slavic prince's town: log walls and towers, the church's domes over them."""
+    """A Slavic boyar's town: log walls and towers, the church's domes over them."""
     gold = (0.80, 0.62, 0.28)
     house(p, x - 40, y - 18, 38, 16, 18, WOOD)
     house(p, x + 46, y - 18, 34, 14, 16, WOOD)

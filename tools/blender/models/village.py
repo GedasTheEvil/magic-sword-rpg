@@ -154,7 +154,7 @@ The temple of the old gods (plan church-temple; by Kernave's oak, and later in P
   7.6 m up. Over the door a gable with horse heads, a gold oak on red in it; bunches of herbs between the columns, faces cut
   into the four front ones. Boxes: the room (3, the door in the first), the floor (3), the columns.
 
-The chief's hall of Medvegalis (plan pagan-chief), older and rougher than the duke's:
+The bajoras' hall of Medvegalis (plan pagan-chief), older and rougher than the duke's:
 
 * chief_hall: a log hall 12 x 7 m, 2.9 m to the eaves, under a steep thatch with horse heads, a wide double door under a
   porch, three round painted shields hung each side of it, two carved roofed poles (`roofed_pole`) before it. Boxes: the

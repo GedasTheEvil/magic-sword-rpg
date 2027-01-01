@@ -78,7 +78,7 @@ only teacher of the three). None rests on the seventh day, as no shop does.
 
 ## Medvėgalis' people
 
-Chief Skirmantas sits in his hall on the fort; the krivis Almantas and the vaidilutė Austėja in the sanctuary, an oak
+Bajoras Skirmantas sits in his hall on the fort; the krivis Almantas and the vaidilutė Austėja in the sanctuary, an oak
 temple behind the grove's eternal fire, where the young Rasa keeps the day watch (plan
 [pagan-chief](../plan/solved/pagan-chief.feature.md)). They speak Baltic, the krivis the Olden tongue too. In the
 sanctuary Almantas teaches staff, meditation, spirit and water, Austėja spirit, learning and mind ([Skills](skills.md#who-teaches-which-rank));
@@ -90,19 +90,19 @@ ones.
 
 ## Belozersk's people
 
-Belozersk's people (plan [slavic-prince](../plan/solved/slavic-prince.feature.md); names the agent's, but Mstislav): the prince
-Mstislav and his boyar Tverdislav in the terem; the groom Ratibor in the kremlin's yard; in the trading quarter the
+Belozersk's people (plan [slavic-prince](../plan/solved/slavic-prince.feature.md); names the agent's, but Mstislav): the boyar
+Mstislav and his steward Tverdislav in the terem; the groom Ratibor in the kremlin's yard; in the trading quarter the
 market woman Dobrava, old Nekras, the carter Putyata and young Milava; the fisherman Gostomysl at the landing. They speak
-only Slavic, the boyar the Olden tongue too: he tells a party without Slavic where to learn it.
+only Slavic, the steward the Olden tongue too: he tells a party without Slavic where to learn it.
 In the kremlin's yard walks Father Iona (plan [orthodox-priest-walker](../plan/solved/orthodox-priest-walker.feature.md)),
 an Orthodox priest who goes to those who do not come to Father Savva's church: long dark hair and beard under a soft
 cap, a dark blue-grey robe over a red-collared linen shirt, a wooden cross. He speaks Slavic and the Olden tongue.
 Plan [belozersk-town-life](../plan/solved/belozersk-town-life.feature.md) (the agent's choices, open to change) adds the
-prince's **druzhina**: Vyshata and Radim at the kremlin's gate, Stanil before the terem (a pointed helm, mail over a red
+boyar's **druzhina**: Vyshata and Radim at the kremlin's gate, Stanil before the terem (a pointed helm, mail over a red
 kaftan, a long red shield with a pale sun, a spear; once attacked a `slav_guard`, as strong as a man-at-arms of the Order;
 they stop nobody); Gostomysl's wife Nezhdana, the salt trader Gleb (the Olden tongue too), the carter Khoten, the boy Tretyak.
 The town: a yard behind board fences for every house of the three streets, with one gap for the cart, fields behind rails,
-the market with the prince's scales, two river boats at the landing. It stays without a wall.
+the market with the boyar's scales, two river boats at the landing. It stays without a wall.
 
 ## Belozersk's trades
 

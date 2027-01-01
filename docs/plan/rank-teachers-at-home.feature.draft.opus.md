@@ -13,7 +13,7 @@ The user, 2026-12-28:
   roof, whoever of its people has the line and whatever the skill.
 * If a town lacks houses, new ones are added to its map.
 * The new teachers' portraits are re-used from the NPC portraits there are, but never the duke's, the lord's, the
-  commander's or the prince's (`vytenis`, `skirmantas`, `konrad`, `mstislav`).
+  commander's or the boyar's (`vytenis`, `skirmantas`, `konrad`, `mstislav`).
 
 Learning a new skill (`learn SKILL`) stays in the shops, guilds and churches. So do the memberships, the
 knowledge and the training halls' levels (`trains MAX`).
@@ -22,7 +22,7 @@ knowledge and the training halls' levels (`trains MAX`).
 
 * The keepers, priests and guild masters stay where they are and lose only their `trains SKILL RANK` lines. New people take these.
 * A tavern counts as a shop (it has a shops.tsv row), so does the herb woman's house. A temple counts as a church, the grove's
-  sanctuary in Medvėgalis too. The chief's hall, the prince's terem and the commander's hall are castles.
+  sanctuary in Medvėgalis too. The bajoras' hall, the boyar's terem and the commander's hall are castles.
 * **No new house is needed**: Laumkiemis has room in the elder's house and two homes; the other towns have houses with a door and
   nobody inside.
 * **No membership for a rank any more**: it was asked because the guild taught it. A member's rights stay: buying, learning the
@@ -54,7 +54,7 @@ Ludger and Sieghard (the commander's hall).
 | | armsmaster E, bodybuilding E, mace M | Hartwig, drill hall | new: an old soldier, a `germanic_house` |
 | Medvėgalis | spear E, mace E | Gailius, smithy | new: a warrior, `warriors_house` on the fort |
 | | repair M | Gailius, smithy | new: an old smith, a `hill_house` |
-| | staff M, meditation M, spirit M pagan, water GM | Almantas, sanctuary | new: the chief's old seer, `chief_hall` |
+| | staff M, meditation M, spirit M pagan, water GM | Almantas, sanctuary | new: the bajoras' old seer, `chief_hall` |
 | | spirit E, learning M, mind M pagan | Austėja, sanctuary | new: an old woman who kept the fire, a `hill_house` |
 | | earth E, M pagan, GM | Visvaldas, guild | new, a `hill_house` |
 | Ritterburg | learning E, earth M christian | Ambrosius, shop | new: a scholar, an `order_town_house` |

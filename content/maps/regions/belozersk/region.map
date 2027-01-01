@@ -1,4 +1,4 @@
-# Belozersk (plan slavic-town; game-lore.md, The duke's errand): a Slavic prince's town, seven days east of Kernavė. The
+# Belozersk (plan slavic-town; game-lore.md, The duke's errand): a Slavic boyar's town, seven days east of Kernavė. The
 # White Lake west, the river out of the north-east into it; in the river's bend, on a bluff 9 m over the water, the
 # wooden kremlin (its gate south, water north and east). Under its gate the trading quarter, open, without a wall: the
 # market square, streets to all sides (the west road is the way from Kernavė), izbas with their porches to the street;
@@ -92,7 +92,7 @@ forage wormwood 150 300 count 3 radius 2.5
 forage st_johns_wort 230 320 count 3 radius 3
 
 # ---- the people (plan slavic-prince)
-# The prince and his boyar in the terem, up its porch; Ratibor in the kremlin's yard.
+# The boyar and his steward in the terem, up its porch; Ratibor in the kremlin's yard.
 door 303 185.75 screen prince_terem yaw 180
 walker ratibor 299 201 radius 2.5
 # Father Iona before the church (plan orthodox-priest-walker), clear of its door.
@@ -1269,13 +1269,13 @@ decor rail_fence_long 329 391 yaw 270
 decor rail_fence_long 329 399 yaw 270
 decor rail_fence_long 329 407 yaw 270
 # ---- the town's life (plan belozersk-town-life)
-# The market: Dobrava's stall by the well, a cloth stall and pots and fish across the square, the prince's scales at the foot of
+# The market: Dobrava's stall by the well, a cloth stall and pots and fish across the square, the boyar's scales at the foot of
 # the kremlin's road. Kept free: the four streets, the lane to the landing (north-west), the doors.
 decor trade_scales 297.6 267 yaw 40
 decor market_stall_food 313 270.2 yaw 283
 decor market_stall_cloth 309.2 281.4 yaw 221
 decor market_stall_wares 296.4 280.6 yaw 134
-# The kremlin's yard: a rail for the prince's horses by the storehouse.
+# The kremlin's yard: a rail for the boyar's horses by the storehouse.
 decor horse_rail 295.2 204.5 yaw 180
 # Putyata's cart, his horse in its harness beside it.
 decor cart 284.6 279.4 yaw 285
@@ -1319,7 +1319,7 @@ door 279.17 240.94 screen slavic_house yaw 137
 door 267.17 228.71 screen slavic_house yaw 129
 door 256.34 213.75 screen slavic_house yaw 115
 door 290.5 192.15 screen druzhina_house yaw 180
-# The prince's guards at the gate and before the terem; people of the landing and the streets.
+# The boyar's guards at the gate and before the terem; people of the landing and the streets.
 walker vyshata 299.7 214.4 yaw 180
 walker radim 306.3 214.4 yaw 180
 walker stanil 307.2 189.6 yaw 180

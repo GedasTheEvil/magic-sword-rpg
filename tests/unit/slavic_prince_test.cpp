@@ -1,4 +1,4 @@
-// Belozersk's prince and people (plan slavic-prince): Mstislav and his boyar in the terem, the townsfolk in the
+// Belozersk's boyar and people (plan slavic-prince): Mstislav and his steward in the terem, the townsfolk in the
 // streets; who understands whom.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
@@ -58,7 +58,7 @@ TEST_CASE("slavic-prince: the terem has its door and its two people, the townsfo
 	}
 }
 
-TEST_CASE("slavic-prince: all speak Slavic, only the boyar the Olden tongue too") {
+TEST_CASE("slavic-prince: all speak Slavic, only the steward the Olden tongue too") {
 	Party party = defaultParty(shipped().party);
 	for (Character& c : party.members)
 		std::erase(c.awards, "slavic");

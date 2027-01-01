@@ -1,4 +1,4 @@
-"""Paint the errand's gifts' inventory pictures (plan errand-gifts): the piece of amber, the chief's clay pot, empty and
+"""Paint the errand's gifts' inventory pictures (plan errand-gifts): the piece of amber, the bajoras' clay pot, empty and
 with embers.
 
     python3 tools/textures/gifts.py

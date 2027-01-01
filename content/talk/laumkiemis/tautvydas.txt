@@ -7,7 +7,7 @@ The red ore comes out of the raistas, the bog in the forest. We dig it in summer
 and smelt it in a clay furnace. Hard work, but it makes good iron.
 
 topic weapons Weapons
-Axes, spears, knives: every man of the village carries one. A sword is a chief's weapon; I have made only two in
+Axes, spears, knives: every man of the village carries one. A sword is a bajoras' weapon; I have made only two in
 my life.
 
 topic knives Knives

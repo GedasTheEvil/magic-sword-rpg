@@ -5,7 +5,7 @@ I am minding the hens! They are... somewhere.
 topic hens The hens
 They go under the fence. I go over it. They are faster.
 
-topic guards The prince's guards
+topic guards The boyar's guards
 I am going to be one. I have a stick already, and a pot for the helm. Mother wants the pot back.
 
 topic bells The coach

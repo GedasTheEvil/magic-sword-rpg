@@ -51,7 +51,7 @@ past it).
 
 Plan [monthly-bounties](../plan/solved/monthly-bounties.feature.md) (the user's idea; the numbers are the agent's, open to change).
 In each region one person pays for a monster that came into it: Vaidotas in Laumkiemis, Daugirdas in Kernavė, Eirimas, the
-chief's steward, in Medvėgalis, Brother Ludger in Ritterburg, Tverdislav in Belozersk.
+bajoras' steward, in Medvėgalis, Brother Ludger in Ritterburg, Tverdislav in Belozersk.
 * One a region and calendar month. The tile names the monster and the gold before it is taken ("Bounty of 400 gold:
   Pack leader"); a click takes it, and the giver says where it was seen: the ground, the way and the paces from their door.
 * Which monster: `content/tables/bounties.tsv` (region, monster, the party's lowest level it takes), drawn when the giver is

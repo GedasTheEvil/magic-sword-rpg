@@ -91,8 +91,8 @@ Each has a second shape and outbuildings of its own (plan peoples-outbuildings; 
 square), a stable, a tithe barn on a brick foot (`barn_germanic`), a brick `storehouse_germanic` with stepped gables; Slavic a longer izba with a yard gate (`izba_long`),
 the izba's paint also green or red, a stable under a blue gable, the storehouse on posts (`ambar`). Each stands with its front where
 the building it takes the place of has it, so a map swaps the id. Baltic towns keep `stable`, `barn`, `granary`.
-A Slavic prince's fortress (plan slavic-kremlin): a kremlin of logs on a turfed earth rampart, its wall roofed over a
-gallery, eight-sided towers under tent roofs, one gate with an icon over it; in it the prince's terem (two storeys of
+A Slavic boyar's fortress (plan slavic-kremlin): a kremlin of logs on a turfed earth rampart, its wall roofed over a
+gallery, eight-sided towers under tent roofs, one gate with an icon over it; in it the boyar's terem (two storeys of
 honey logs, a taller tower, barrel gables) and a church of five shingled onion domes. Placed by `decor.py place`
 (set `slavic_kremlin`).
 The Order builds its castles of dark red brick on a fieldstone foot (plan order-castle; the looks are the agent's default): a net of

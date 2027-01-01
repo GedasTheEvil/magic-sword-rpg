@@ -263,15 +263,15 @@ ROSTER = {
         face=dict(skin="#d09870", eye="#5a6a4a", hair="#6a5038", hair_style="short", hair_asset="short04", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.3,
                   cloth="#8a7c62", trim="#9a2a20", bg="#8a6a44", female=False, collar=True, belt="#5a3a24"),
         height=1.8, walker=False),
-    # ---- Belozersk (plan slavic-prince): the prince and his boyar in the terem, the townsfolk in the streets
-    "mstislav": dict(  # the prince, about 45: chestnut hair, a full beard, a ready smile; a red coat, a sable-edged cap
+    # ---- Belozersk (plan slavic-prince): the boyar and his steward in the terem, the townsfolk in the streets
+    "mstislav": dict(  # the boyar, about 45: chestnut hair, a full beard, a ready smile; a red coat, a sable-edged cap
         macros=dict(people="slavic", gender=1.0, age=0.64, muscle=0.7, weight=0.62,
                     targets={"head/head-round": 0.3, "head/head-scale-horiz-incr": 0.2, "chin/chin-width-incr": 0.3}),
         face=dict(skin="#daa684", eye="#5a7a92", hair="#6e4a2c", hair_style="short", hair_asset="short02", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.25,
                   cloth="#8e2a22", trim="#d8b048", bg="#5c4a34", female=False, collar=True, belt="#c8a040",
                   headgear="fur_cap", cap="#a83228", fur="#33251c", cap_boss=True),
         height=1.83, walker=False),
-    "tverdislav": dict(  # the boyar, about 65: a long grey beard, a lean face; a dark green coat, a tall sable cap
+    "tverdislav": dict(  # the steward, about 65: a long grey beard, a lean face; a dark green coat, a tall sable cap
         macros=dict(people="slavic", gender=1.0, age=0.82, muscle=0.42, weight=0.45,
                     targets={"head/head-rectangular": 0.4, "chin/chin-prominent-incr": 0.2}),
         face=dict(skin="#d6a688", eye="#6a7478", hair="#b4aea4", hair_style="short", hair_asset="short01", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.35,
@@ -303,7 +303,7 @@ ROSTER = {
         face=dict(skin="#d6a07a", eye="#4e6a5a", hair="#8a6a44", hair_style="short", hair_asset="culturalibre_hair_02", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.15,
                   cloth="#e6dfcc", trim="#b0281e", bg="#6a6e58", female=False, collar=True, belt="#b0281e"),
         height=1.81, walker=False),
-    "ratibor": dict(  # the prince's groom in the kremlin's yard, about 28: brown hair, a short beard; Zhdan's model
+    "ratibor": dict(  # the boyar's groom in the kremlin's yard, about 28: brown hair, a short beard; Zhdan's model
         macros=dict(people="slavic", gender=1.0, age=0.53, muscle=0.78, weight=0.5,
                     targets={"head/head-square": 0.3, "chin/chin-prominent-incr": 0.2}),
         face=dict(skin="#dcac88", eye="#5a4a34", hair="#7e5e3c", hair_style="short", hair_asset="culturalibre_hair_02", beard_asset=["wdg_scruffy_beard", "rehmanpolanski_moustache_viking"], beard="full", brow=1.2,
@@ -506,8 +506,8 @@ ROSTER = {
         face=dict(skin="#c89672", eye="#4a4a3a", hair="#e4e2dc", hair_style="bald", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.3,
                   cloth=LINEN, trim="#6a4a2a", bg="#5a6458", female=False),
         height=1.7, walker=False),
-    # ---- Medvėgalis' chief and sanctuary (plan pagan-chief)
-    "skirmantas": dict(  # the chief, about 55: iron-grey hair, a long grey-brown beard, broad; dark moss wool, a red band
+    # ---- Medvėgalis' bajoras and sanctuary (plan pagan-chief)
+    "skirmantas": dict(  # the bajoras, about 55: iron-grey hair, a long grey-brown beard, broad; dark moss wool, a red band
         macros=dict(gender=1.0, age=0.74, muscle=0.8, weight=0.6,
                     targets={"head/head-square": 0.6, "chin/chin-width-incr": 0.4, "chin/chin-prominent-incr": 0.3}),
         face=dict(skin="#c48e6a", eye="#5a7080", hair="#7c7468", hair_style="short", hair_asset="short04", beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.5,
@@ -876,7 +876,7 @@ ROSTER = {
                   headgear="straw_wreath", wreath="#d2b060"),
         height=1.77, walker=True, model="vaidila_1", bowl=True, verts=3000),
     # ---- Belozersk's guards and more of its people (plan belozersk-town-life)
-    "vyshata": dict(  # the prince's druzhina, at the kremlin's gate, about 40: a brown beard; mail over a red kaftan
+    "vyshata": dict(  # the boyar's druzhina, at the kremlin's gate, about 40: a brown beard; mail over a red kaftan
         macros=dict(people="slavic", gender=1.0, age=0.62, muscle=0.82, weight=0.56,
                     targets={"head/head-square": 0.3, "head/head-scale-horiz-incr": 0.2}),
         face=dict(skin="#d4a07c", eye="#6a7a86", hair="#6e4c2e", hair_style="short", hair_asset="short02", beard_asset="grinsegold_beard_sigmund_wip", beard="full", brow=1.25,

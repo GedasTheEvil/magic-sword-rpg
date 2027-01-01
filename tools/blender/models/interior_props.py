@@ -83,7 +83,7 @@ def paint(name, col, rough=0.75):
 MATERIALS.update({
     # wood
     "log_gold": lambda: wood("log_gold", (0.21, 0.115, 0.038), (0.44, 0.27, 0.108), (0.61, 0.42, 0.195), soot=0.5),
-    "log_honey": lambda: wood("log_honey", (0.27, 0.14, 0.042), (0.52, 0.31, 0.115), (0.70, 0.47, 0.21)),  # the prince's and the church's
+    "log_honey": lambda: wood("log_honey", (0.27, 0.14, 0.042), (0.52, 0.31, 0.115), (0.70, 0.47, 0.21)),  # the boyar's and the church's
     "board_honey": lambda: wood("board_honey", (0.25, 0.13, 0.042), (0.47, 0.28, 0.11), (0.66, 0.45, 0.21)),
     "board_gold": lambda: wood("board_gold", (0.19, 0.105, 0.037), (0.39, 0.24, 0.10), (0.57, 0.39, 0.19), soot=0.4),
     "log_black": lambda: wood("log_black", (0.030, 0.017, 0.010), (0.095, 0.052, 0.026), (0.17, 0.10, 0.052), soot=0.6),

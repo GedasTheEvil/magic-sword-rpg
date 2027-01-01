@@ -1,5 +1,5 @@
-"""The wooden kremlin of a Slavic prince's town (plan slavic-kremlin; Belozersk, plan slavic-town): an earth rampart under
-a roofed log wall, its towers and gate, the prince's terem and an onion-domed church. Static decor as village.py, whose
+"""The wooden kremlin of a Slavic boyar's town (plan slavic-kremlin; Belozersk, plan slavic-town): an earth rampart under
+a roofed log wall, its towers and gate, the boyar's terem and an onion-domed church. Static decor as village.py, whose
 materials, building parts, bake and export it uses: real metres, origin on the ground, the front to -Y here (+z in the
 game's frame).
 
@@ -26,7 +26,7 @@ What each is, its boxes in decor.tsv (game frame):
 * kremlin_gate: a square gate tower, a way 3 m wide and 3.8 m high through it, an icon in a roofed case over it, a jutting
   top storey, a tent roof with a watch lantern, a cross 18 m up; the leaves stand open inwards. Boxes: the two piers, the
   leaves, the footings (none over the way).
-* kremlin_terem: the prince's hall, honey-coloured: a two-storey log house 12 x 7 m under a board roof, a taller tower (the
+* kremlin_terem: the boyar's hall, honey-coloured: a two-storey log house 12 x 7 m under a board roof, a taller tower (the
   terem itself) at its front's left with a tent roof, a barrel gable (bochka) and a gallery on posts on the right,
   carved windows in both storeys; the door in the middle under a porch with a barrel roof, its floor two steps up (0.6 m).
   Boxes: the house (the door on its front), the tower, the porch floor, the step, the posts of porch and gallery.

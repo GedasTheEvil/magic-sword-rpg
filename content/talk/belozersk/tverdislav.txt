@@ -1,10 +1,10 @@
-# Tverdislav, Mstislav's boyar (plan slavic-prince): he speaks the Olden tongue, so a party without Slavic learns here
-# what it needs to be heard by the prince.
+# Tverdislav, Mstislav's steward (plan slavic-prince): he speaks the Olden tongue, so a party without Slavic learns here
+# what it needs to be heard by the boyar.
 greeting
-Wipe your boots. I am Tverdislav, the prince's boyar, as I was his father's. I speak the Olden tongue, since somebody
+Wipe your boots. I am Tverdislav, the boyar's steward, as I was his father's. I speak the Olden tongue, since somebody
 in this house must.
 
-topic prince The prince
+topic prince The boyar
 Mstislav Yaroslavich greets every guest, laughs with every guest, and speaks Slavic with every guest. He knows no
 other tongue, and he will not talk through my mouth: he says I leave out the jokes. I do.
 
@@ -18,16 +18,16 @@ floor. Wood burns, traveller. That is the whole art of keeping a kremlin.
 
 topic forest The forest
 Over the ford, in the north-east glade, lives an old hunter. He takes no one's silver and no one's side. If it is
-beasts you want to know about, ask him, not a boyar.
+beasts you want to know about, ask him, not a steward.
 
 topic youth His youth
-I was not born with keys on my belt. I carried an axe for the old prince through eleven winters, and after that I
+I was not born with keys on my belt. I carried an axe for the old boyar through eleven winters, and after that I
 carried logs for this wall. What these hands know I still teach, to anyone who will not waste it.
 
 # Plan monthly-bounties: the month's bounty of Belozersk.
 bounty belozersk offer
-You have weapons, so listen. My foresters came home without their axes: {monster}, {place}. The prince pays {gold} gold for
-its death, if it dies {time}. After that it is another prince's worry.
+You have weapons, so listen. My foresters came home without their axes: {monster}, {place}. The boyar pays {gold} gold for
+its death, if it dies {time}. After that it is another boyar's worry.
 
 bounty belozersk waiting
 You are here, and it is there, {place}. That is the wrong way round. {gold} gold, {time}.

@@ -6,9 +6,9 @@ topic name His name
 Nekras: not handsome. My mother called me that so that nothing evil would envy her. Then look how I turned out!
 
 topic winter Winter
-The river stops, and the sledges start. Half the year the ice is our best road, and the only one the prince need
+The river stops, and the sledges start. Half the year the ice is our best road, and the only one the boyar need
 not mend.
 
-topic old_prince The old prince
+topic old_prince The old boyar
 Mstislav's father was a hard man, and he built hard walls. The son would sooner feed a stranger than fight him. He
 eats better, and so do we.

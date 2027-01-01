@@ -1,6 +1,6 @@
 # The warriors of Medvėgalis' fort and bailey (plan medvegalis-fort-life). One of these lines, at random, when talked to.
 line
-You may go up. The chief said so. If he had said something else, you would be walking the other way.
+You may go up. The bajoras said so. If he had said something else, you would be walking the other way.
 
 line
 Three sieges, and this gate has not been opened from outside. We oil the hinges ourselves.

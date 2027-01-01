@@ -916,7 +916,7 @@ def hall_duke():
 
 
 def hall_chief():
-    """The chief's hall: long, low and smoky under thatch; a carved high seat with a bear's
+    """The bajoras' hall: long, low and smoky under thatch; a carved high seat with a bear's
     hide on a dais, red hangings, painted shields, spears in the corners, furs, a table with brass and silver."""
     random.seed(102)
     M = Materials()
@@ -988,7 +988,7 @@ def hall_chief():
 
 
 def terem():
-    """The prince's upper room: honey logs, bright carved windows, a tiled stove in the corner, red cloths, a brass scale, a perch."""
+    """The boyar's upper room: honey logs, bright carved windows, a tiled stove in the corner, red cloths, a brass scale, a perch."""
     random.seed(103)
     M = Materials()
     X, Y, Z = 3.8, 5.9, 2.85

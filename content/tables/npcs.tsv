@@ -82,15 +82,15 @@ gedvyde	Gedvydė	an old mother	Gedvydė, mother of half the houses on the green.
 nomeda	Nomeda	a villager	Nomeda, a woman of Medvėgalis, on her way from the forest.				woman_basket_1		1.65		1.0		
 kantautas	Kantautas	a farmer	Kantautas, a farmer. His strips lie east of the village.				farmer_1		1.78		1.1		
 daumantas	Daumantas	an old man	Daumantas, old enough to have seen the Order's first raids.				old_man_1		1.7		0.7		
-dailius	Dailius	a master carpenter	Dailius, the master carpenter of Medvėgalis. He cut the chief's hall, and he has not cut anything small since.		carpenter_house		townsman_1		1.8		1.0	baltic olden	
-skirmantas	Skirmantas	the chief	Skirmantas, chief of Medvėgalis. He calls the duke of Kernavė his equal, and says it twice when Christians are listening.		chief_hall								
-eirimas	Eirimas	the chief's steward	Eirimas, the steward of Medvėgalis: he keeps the chief's stores, his tally sticks and his temper.	zygaudas	chief_hall							baltic olden	
-almantas	Almantas	the krivis	Almantas, the krivis, high priest of the old gods. Chiefs climb down from their forts to ask him, and wait until he answers.		grove_sanctuary							baltic olden	
+dailius	Dailius	a master carpenter	Dailius, the master carpenter of Medvėgalis. He cut the bajoras' hall, and he has not cut anything small since.		carpenter_house		townsman_1		1.8		1.0	baltic olden	
+skirmantas	Skirmantas	the bajoras	Skirmantas, bajoras of Medvėgalis. He calls the duke of Kernavė his equal, and says it twice when Christians are listening.		chief_hall								
+eirimas	Eirimas	the bajoras' steward	Eirimas, the steward of Medvėgalis: he keeps the bajoras' stores, his tally sticks and his temper.	zygaudas	chief_hall							baltic olden	
+almantas	Almantas	the krivis	Almantas, the krivis, high priest of the old gods. A bajoras climbs down from his fort to ask him, and waits until he answers.		grove_sanctuary							baltic olden	
 austeja	Austėja	the elder vaidilutė	Austėja, the eldest of the vaidilutės who keep the grove's fire. She has not slept a whole night in thirty years.		grove_sanctuary								
 rasa	Rasa	a vaidilutė	Rasa, the youngest fire keeper of the grove. The day watch is hers.				vaidilute_1		1.66		0.9		
-mstislav	Mstislav	the prince	Mstislav, prince of Belozersk. He trades with everyone who comes up the river, and remembers what each of them drank.		prince_terem							slavic	
-tverdislav	Tverdislav	the boyar	Tverdislav, the prince's boyar. He served the father before the son, and he keeps the keys, the counts and the silences.		prince_terem							slavic olden	
-ratibor	Ratibor	a groom	Ratibor, the prince's groom. He knows eleven horses by their step and most guests by their boots.				slav_man_1		1.84		1.0	slavic	
+mstislav	Mstislav	the boyar	Mstislav, boyar of Belozersk. He trades with everyone who comes up the river, and remembers what each of them drank.		prince_terem							slavic	
+tverdislav	Tverdislav	the steward	Tverdislav, the boyar's steward. He served the father before the son, and he keeps the keys, the counts and the silences.		prince_terem							slavic olden	
+ratibor	Ratibor	a groom	Ratibor, the boyar's groom. He knows eleven horses by their step and most guests by their boots.				slav_man_1		1.84		1.0	slavic	
 dobrava	Dobrava	a market woman	Dobrava sells whatever the boats brought, and gives away what the town is saying.				slav_woman_2		1.64		0.9	slavic	
 nekras	Nekras	an old man	Nekras has lived in Belozersk since it was four huts and a landing.				slav_old_man_1		1.69		0.7	slavic	
 gostomysl	Gostomysl	a fisherman	Gostomysl fishes the White Lake and the river, and smells of both.				slav_man_2		1.8		0.9	slavic	
@@ -142,17 +142,17 @@ kuno	Kuno	a novice	Kuno, a novice of the Order in his first year. He sweeps befo
 iona	Father Iona	the Orthodox priest	Father Iona goes from house to house in Belozersk, to those who do not come to church. His boots are the oldest thing about him.				slav_priest_1		1.78		0.58	slavic olden	
 mintautas	Mintautas	a vaidila	Mintautas, a vaidila of Medvėgalis' grove. He carries the offering to the fire, and most of it arrives.				vaidila_1		1.77		0.85	baltic olden	
 sirvydas	Sirvydas	a warrior	Sirvydas, a warrior of Medvėgalis at the fort's gate. He stood here in all three sieges, and he still leans on the same post.				baltic_guard_1		1.86		0.8		baltic_guard
-bugaila	Bugaila	a warrior	Bugaila, the youngest of the chief's warriors. He watches the ledge road as if somebody were on it.			fort_guards	baltic_guard_2		1.8		1		baltic_guard
+bugaila	Bugaila	a warrior	Bugaila, the youngest of the bajoras' warriors. He watches the ledge road as if somebody were on it.			fort_guards	baltic_guard_2		1.8		1		baltic_guard
 norvilas	Norvilas	a warrior	Norvilas walks along the wall of the fort. From up there he knows who is on the road before the dogs do.			fort_guards	baltic_guard_3		1.82		0.9		baltic_guard
-eidmantas	Eidmantas	a warrior	Eidmantas stands before the chief's hall, broad as its door. People tend to remember their manners when they see him.			fort_guards	baltic_guard_1		1.88		0.8		baltic_guard
-tolvydas	Tolvydas	a warrior	Tolvydas, a warrior before the chief's hall. He yawns when the chief is not looking.			fort_guards	baltic_guard_2		1.81		0.9		baltic_guard
+eidmantas	Eidmantas	a warrior	Eidmantas stands before the bajoras' hall, broad as its door. People tend to remember their manners when they see him.			fort_guards	baltic_guard_1		1.88		0.8		baltic_guard
+tolvydas	Tolvydas	a warrior	Tolvydas, a warrior before the bajoras' hall. He yawns when the bajoras is not looking.			fort_guards	baltic_guard_2		1.81		0.9		baltic_guard
 ginvilas	Ginvilas	a warrior	Ginvilas watches the lower gate, where the ramp from the village ends.			fort_guards	baltic_guard_2		1.8		0.9		baltic_guard
 vainoras	Vainoras	a warrior	Vainoras, an old warrior at the gate to the ledge road. Nobody goes up to the fort but past him.			fort_guards	baltic_guard_3		1.79		0.8		baltic_guard
 mazvydas	Mažvydas	a boy	Mažvydas, a boy of Medvėgalis. He is going to be a warrior, or else a horse.				boy_1		1.3		1.1		
 egle	Eglė	a girl	Eglė, a girl of Medvėgalis. There is sand in her shoes and a piece of amber in her fist.				girl_1		1.32		1.0		
-vyshata	Vyshata	a guard of the prince	Vyshata, of the prince's druzhina. He stands at the kremlin's gate and looks at your boots before your face.			druzhina	slav_guard_1		2.28		0.9	slavic	slav_guard
-radim	Radim	a guard of the prince	Radim, the youngest of the prince's guards. He polishes his helm more often than he needs to.			druzhina	slav_guard_1		2.26		0.9	slavic	slav_guard
-stanil	Stanil	a guard of the prince	Stanil guards the prince's door, as he guarded the old prince's. He has not sat down in public for thirty years.			druzhina	slav_guard_1		2.25		0.9	slavic	slav_guard
+vyshata	Vyshata	a guard of the boyar	Vyshata, of the boyar's druzhina. He stands at the kremlin's gate and looks at your boots before your face.			druzhina	slav_guard_1		2.28		0.9	slavic	slav_guard
+radim	Radim	a guard of the boyar	Radim, the youngest of the boyar's guards. He polishes his helm more often than he needs to.			druzhina	slav_guard_1		2.26		0.9	slavic	slav_guard
+stanil	Stanil	a guard of the boyar	Stanil guards the boyar's door, as he guarded the old boyar's. He has not sat down in public for thirty years.			druzhina	slav_guard_1		2.25		0.9	slavic	slav_guard
 nezhdana	Nezhdana	a fisherman's wife	Nezhdana, the wife of Gostomysl. He catches the fish; she guts, salts and sells it, and mends the nets.				slav_woman_2		1.63		0.9	slavic	
 gleb	Gleb	a salt trader	Gleb, a trader from the south. He came up the river with a boat of salt and means to go home with wax.				slav_man_2		1.77		1.0	slavic olden	
 khoten	Khoten	a carter	Khoten, a carter of the south street. He shares the loads with Putyata, and blames him for the late ones.				slav_man_1		1.82		1.1	slavic	

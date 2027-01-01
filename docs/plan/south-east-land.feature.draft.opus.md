@@ -18,7 +18,7 @@ mine, the old base and the cube stand (plans [saturn-mine](saturn-mine.feature.d
 
 ## Plan (the agent's, open to change)
 
-* **The way**: a road east of Belozersk, shut until the oath is sworn and the sword is restored; Mstislav (his boyar for a party without Slavic) opens it and asks for the missing.
+* **The way**: a road east of Belozersk, shut until the oath is sworn and the sword is restored; Mstislav (his steward for a party without Slavic) opens it and asks for the missing.
   About 12 days, by river boat for half of it. A quest "Those who did not come home", 5 names of Belozersk and other towns, met one by one in plan saturn-mine.
 * **One region** `south_east`, a first draft by `tools/map/region_gen.py`: steppe in the north, a river with an oasis village, desert south of it. Marks for the three places: the mine in the
   hills, the base in a dry valley, the cube seen from far away as a black edge on the horizon.
