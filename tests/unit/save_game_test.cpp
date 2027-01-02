@@ -125,6 +125,7 @@ GameState playedGame() {
 	here.provoked = true;
 	here.kills["rat:2#0"] = {.x = 10.5f, .y = 1.f, .z = 20.f, .yawDeg = 90.f, .looted = true};
 	here.picked.insert("chanterelle:1#0");
+	here.fruit["butvile"] = {1250, 3, 101}; // plan map-items
 	ExploredGrid grid;
 	grid.area = {.x = 256.f, .z = 256.f, .metres = 512.f, .cells = 4};
 	grid.seen = {0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1};
@@ -212,6 +213,7 @@ TEST_CASE("save-load: a save loads back the same party and world, and writes the
 	const MapState& here = back->maps.at("pagirys");
 	CHECK(here.kills.at("rat:2#0").looted);
 	CHECK(here.picked.contains("chanterelle:1#0"));
+	CHECK(here.fruit == g.maps.at("pagirys").fruit);
 	REQUIRE(here.explored);
 	CHECK(here.explored->seen == g.maps.at("pagirys").explored->seen);
 	CHECK(back->maps.at("test-dungeon").movers.at("gate:ceil").phase == MoverPhase::AtTo);

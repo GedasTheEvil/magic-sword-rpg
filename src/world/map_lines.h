@@ -48,15 +48,20 @@ struct PlacedDecor {
 };
 
 // An item lying on a map (plan promotion-quests: a quest's, the broken bell by the road): `item ID X Z [yaw DEG] [id
-// KEY]` outdoors (on the ground), `item ID X Y Z ...` indoors. Drawn as its row's `lies` decor row, taken once
-// (src/rules/forage.h). `id`: its stable key (lineKey).
+// KEY] [returns]` outdoors (on the ground), `item ID X Y Z ...` indoors. Drawn as its row's `lies` decor row, taken
+// once (src/rules/forage.h). `id`: its stable key (lineKey). `returns` (plan map-items): the region's reset lays it
+// there again.
 struct LyingItem {
 	std::string item; // an items/ row with a `lies`
 	float x = 0.f, z = 0.f, yawDeg = 0.f;
 	int line = 0;
 	float y = 0.f; // indoors its base; outdoors unused (the ground's height)
 	std::string key; // its `id` option; empty: none given
+	bool returns = false; // a region's alone
 };
+
+// The row lineKey counts a lying item by: its own prefix, for a forage line of the same item counts apart.
+[[nodiscard]] inline std::string lyingRow(const LyingItem& i) { return "item-" + i.item; }
 
 // A treasure chest (plan dungeon-chests, src/rules/chests.h): `chest ID X Z level N [yaw DEG] [gold DICE] [items N]
 // [key ITEM] [trap KIND DIFFICULTY] [holds ITEM...]` outdoors (on the ground), `chest ID X Y Z level N ...` indoors.

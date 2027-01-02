@@ -70,6 +70,26 @@ bool buysKind(const ShopRow& shop, const ItemRow& row) { return shop.buys[static
 
 } // namespace
 
+// Column asks: `ITEM LOWEST BASE HIGHEST`, several apart by `;`, each an item of the stock.
+void readAsks(TsvReader& r, ShopRow& shop) {
+	std::istringstream cell{std::string(r.cell("asks"))};
+	for (std::string part; std::getline(cell, part, ';');) {
+		std::istringstream words(part);
+		std::string item, more;
+		PriceRange p;
+		if (!(words >> item >> p.lowest >> p.base >> p.highest) || words >> more)
+			r.error("asks", "'" + part + "' is not ITEM LOWEST BASE HIGHEST");
+		else if (p.lowest < 1 || p.lowest > p.base || p.base > p.highest)
+			r.error("asks", "the prices of '" + item + "' do not go up from 1 or more");
+		else if (!std::ranges::contains(shop.stock, item, &std::pair<std::string, int>::first))
+			r.error("asks", "'" + item + "' is not in the stock");
+		else if (std::ranges::contains(shop.asks, item, &std::pair<std::string, PriceRange>::first))
+			r.error("asks", "'" + item + "' again");
+		else
+			shop.asks.emplace_back(item, p);
+	}
+}
+
 std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors) {
 	constexpr TsvColumn COLUMNS[] = {
 		{"id", true},
@@ -84,7 +104,8 @@ std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors) {
 		{"mends"},
 		{"rank"},
 		{"enchanted"},
-		{"bed"}
+		{"bed"},
+		{"asks"}
 	};
 	const TsvText tsv = splitTsv(text, errors);
 	TsvReader r(tsv, COLUMNS, errors);
@@ -102,6 +123,7 @@ std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors) {
 			s.stock = *stock;
 		else
 			r.error("stock", why);
+		readAsks(r, s); // plan map-items
 		const auto kinds = [&r](const char* column, std::array<bool, ITEM_KINDS>& out) {
 			for (const std::string& kind : r.ids(column)) {
 				const auto* it = std::ranges::find(ITEM_KIND_FILES, kind);
@@ -221,7 +243,8 @@ std::vector<Item> enchantedStock(const Tables& tables, const ShopRow& shop, cons
 int haggle(const Character& trader) { return std::min(identifyPower(trader.skill(Skill::Merchant)), MAX_HAGGLE); }
 
 PriceTerms priceTerms(const Character& trader, Tongue tongue, int reputation) {
-	return {haggle(trader), tongue, reputation};
+	const SkillLevel merchant = trader.skill(Skill::Merchant);
+	return {haggle(trader), tongue, reputation, merchant.level > 0 && merchant.rank == Rank::Grandmaster};
 }
 
 int askingPrice(int gold, const PriceTerms& terms) {
@@ -231,7 +254,10 @@ int askingPrice(int gold, const PriceTerms& terms) {
 	return std::max(price * (100 - terms.reputation) / 100, 1); // plan reputation
 }
 
-int buyPrice(const ItemRow& row, const PriceTerms& terms) { return askingPrice(row.value, terms); }
+int buyPrice(const ShopRow& shop, const ItemRow& row, const PriceTerms& terms) {
+	const auto own = std::ranges::find(shop.asks, row.id, &std::pair<std::string, PriceRange>::first);
+	return own != shop.asks.end() ? rangePrice(own->second, terms) : askingPrice(row.value, terms);
+}
 
 std::optional<int> salePrice(const Tables& tables, const ShopRow& shop, const Item& item, const PriceTerms& terms) {
 	const ItemRow* row = tables.item(item.id);
@@ -359,11 +385,13 @@ Trade buy(
 	ItemCells cells,
 	const PriceTerms& terms
 ) {
-	const int left = stockLeft(party, shop, item.id), price = buyPrice(item, terms);
+	const int left = stockLeft(party, shop, item.id), price = buyPrice(shop, item, terms);
 	return buyOne(tables, shop, party, member, knownItem(item), item.name, item.id, left, price, cells);
 }
 
-int warePrice(const Tables& tables, const Ware& ware, const PriceTerms& terms) {
+int warePrice(const Tables& tables, const ShopRow& shop, const Ware& ware, const PriceTerms& terms) {
+	if (ware.item.enchantment.empty())
+		return buyPrice(shop, *ware.row, terms);
 	return askingPrice(itemValue(tables, ware.item), terms);
 }
 
@@ -379,7 +407,7 @@ Trade buyWare(
 	if (ware.item.enchantment.empty())
 		return buy(partyTables, shop, party, member, *ware.row, ware.cells, terms);
 	const std::string name = itemName(tables, ware.item), key = itemKey(ware.item);
-	const int left = 1 - timesBought(party, shop, key), price = warePrice(tables, ware, terms);
+	const int left = 1 - timesBought(party, shop, key), price = warePrice(tables, shop, ware, terms);
 	return buyOne(partyTables, shop, party, member, ware.item, name, key, left, price, ware.cells);
 }
 

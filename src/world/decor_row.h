@@ -3,6 +3,7 @@
 
 #include "collision_box.h"
 #include "surface.h"
+#include <algorithm>
 #include <array>
 #include <cstdint>
 #include <string>
@@ -35,8 +36,14 @@ struct DecorRow {
 	float speed = 0.f; // frames a second of a model that moves by itself (plan windmill-sails); 0: the model's default
 	WindowLight windows = WindowLight::Dark; // its panes (its .detail marks them) glow at night
 	bool floats = false; // a boat (plan town-props): outdoors its origin lies on the water, not on the bed
+	std::string fruit; // a fruit tree (plan map-items): the decor row of its fruit, drawn with it while some are left
 	int line = 0;
 };
+
+// A tree's trunk: half its first box's wider side.
+[[nodiscard]] inline float trunkRadius(const DecorRow& row) {
+	return row.box.boxes.empty() ? 0.f : std::max(row.box.boxes.front().halfX, row.box.boxes.front().halfZ);
+}
 
 // The textures of indoor maps' walls, floors and ceilings (plan map-indoor, textures.tsv; `tex` in a map names a
 // row). picture: media/textures/<picture>.png, default indoor/<id>, with its normal map <picture>_n.png beside it.

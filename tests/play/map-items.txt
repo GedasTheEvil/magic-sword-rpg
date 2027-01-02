@@ -1,0 +1,9 @@
+# Play-test of plan map-items: Laumkiemis on 1 September, by an apple tree, the coach and its horseshoe a few steps south. Gold for
+# Gaudrimas' fish: his house is west over the lane.
+map pagirys
+at 241.4 310
+face 0
+date 1 9 1250
+time 10:00
+gold 200
+weather clear

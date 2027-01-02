@@ -182,7 +182,9 @@ class Footprints:
 
 
 def kinds_of(text, table):
-    """[(id, weight), ...] of a --kind list: an id, or a prefix for every row starting PREFIX_."""
+    """[(id, weight), ...] of a --kind list: an id, or a prefix for every row starting PREFIX_, but no fruit tree and no
+    fruit of one (plan map-items): a `fruit_tree` line places those."""
+    fruit = {i for k, row in table.items() if row.get("fruit") for i in (k, row["fruit"])}
     out = []
     for part in (p for p in text.split(",") if p):
         name, _, weight = part.partition(":")
@@ -190,7 +192,7 @@ def kinds_of(text, table):
             w = float(weight) if weight else 1.0
         except ValueError:
             raise SystemExit(f"--kind: '{part}': the weight is not a number")
-        ids = [name] if name in table else sorted(k for k in table if k.startswith(name + "_"))
+        ids = [name] if name in table else sorted(k for k in table if k.startswith(name + "_") and k not in fruit)
         if not ids:
             raise SystemExit(f"--kind: '{name}' is no decor id and no prefix of one (content/tables/decor.tsv)")
         out += [(i, w / len(ids)) for i in ids]

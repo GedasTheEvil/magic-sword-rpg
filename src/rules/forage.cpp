@@ -35,8 +35,7 @@ std::vector<ForageSpot> lyingSpots(const std::vector<LyingItem>& items, const Ta
 	std::vector<ForageSpot> out;
 	std::map<std::string, int> ordinals;
 	for (const LyingItem& i : items) {
-		// Its own prefix: a forage line of the same item counts apart.
-		const std::string key = lineKey(ordinals, "item-" + i.item, i.key);
+		const std::string key = lineKey(ordinals, lyingRow(i), i.key);
 		const ItemRow* item = tables.item(i.item);
 		const DecorRow* model = item != nullptr ? tables.decorRow(item->lies) : nullptr;
 		if (model != nullptr)

@@ -683,6 +683,44 @@ Drink drink(const Tables& tables, Character& c, const Item& item, double now) {
 	return {true, std::move(text)};
 }
 
+namespace {
+
+// "1 day of food", "2 skill points".
+std::string counted(int n, std::string_view one, std::string_view more) {
+	return std::format("{} {}", n, n == 1 ? one : more);
+}
+
+} // namespace
+
+Use useItem(Party& party, int member, const ItemRow& item) {
+	Character& c = party.members[static_cast<size_t>(member)];
+	if (item.use == ItemUse::None)
+		return {false, std::format("{} cannot be used", item.name)};
+	if (c.conditions.test(static_cast<size_t>(Condition::Dead)))
+		return {false, std::format("{} is dead", c.name)};
+	if (item.use == ItemUse::Food) {
+		party.food += item.useAmount;
+		return {
+			true,
+			std::format("{} eats the {}: {}", c.name, item.name, counted(party.food, "day of food", "days of food"))
+		};
+	}
+	c.skillPoints += item.useAmount;
+	return {true, std::format("{} feels lucky: {}", c.name, counted(item.useAmount, "skill point", "skill points"))};
+}
+
+std::string useText(const ItemRow& item) {
+	switch (item.use) {
+	case ItemUse::Food:
+		return "Use: " + counted(item.useAmount, "day of food", "days of food") + " for the party";
+	case ItemUse::SkillPoints:
+		return "Use: " + counted(item.useAmount, "skill point", "skill points") + " for the one who uses it";
+	case ItemUse::None:
+		break;
+	}
+	return {};
+}
+
 // --- Identifying ---
 
 int identifyPower(SkillLevel known) {

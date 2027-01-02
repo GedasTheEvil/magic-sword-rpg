@@ -99,6 +99,16 @@ struct LineGate {
 	std::string from, until;
 };
 
+// A tree whose fruit the party picks (plan map-items): `fruit_tree DECOR ITEM X Z [yaw DEG] id KEY`. The line stands
+// for its `decor` line too: the tree is in RegionText::decor, with its box. DECOR's row has a `fruit`. The picking:
+// src/rules/fruit_trees.h. The key is a must: the save counts by it.
+struct PlacedFruitTree {
+	std::string decor, item;
+	float x = 0.f, z = 0.f, yawDeg = 0.f;
+	int line = 0;
+	std::string key;
+};
+
 // The spots of a forage line, (x, z) each: its count spread round its point as a monster group (the golden angle, the
 // outer ones at its radius); one: the point.
 [[nodiscard]] std::vector<std::pair<float, float>> forageSpread(const PlacedForage& f);
@@ -154,6 +164,7 @@ struct RegionText {
 	std::vector<PlacedMonster> monsters;
 	std::vector<PlacedWalker> walkers;
 	std::vector<PlacedForage> forage;
+	std::vector<PlacedFruitTree> fruitTrees;
 	std::vector<LyingItem> items; // plan promotion-quests
 	std::vector<PlacedChest> chests; // plan dungeon-chests
 	std::vector<RegionDoor> doors;

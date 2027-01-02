@@ -17,6 +17,8 @@ The oak (tree_oak): ~9 m tall, crown ~7 m wide. A tapering trunk with a root fla
 into a crown of lumpy blobs (ellipsoids displaced by Perlin noise).
 The pine (tree_pine): ~12 m tall, ~5 m wide. A straight tapering trunk, bare low down, then stacked drooping tiers of
 needles (closed surfaces of revolution, the rim cut into jagged drooping tips, each tier turned its own way).
+The apple tree (tree_apple, plan map-items): ~5 m tall, ~6 m wide, low and broad on a short leaning trunk, its crown over the
+party's head. Its apples (tree_apple_fruit) are a model of their own at the same origin: the game draws them while some are left.
 
 Files: media/models/decor/tree_<name>.md3, media/textures/decor/tree_<name>.png (512 RGB, albedo x ambient occlusion like
 the items: bark in grey-brown furrows, needles and leaves in varied greens, darker underneath and in the hollows; no baked
@@ -41,8 +43,9 @@ importlib.reload(common)
 from common import REPO, Builder, ellipsoid, orient, tube  # noqa: E402
 
 COLL = "trees_new"
-TREES = ["oak", "pine"]
+TREES = ["oak", "pine", "apple", "apple_fruit"]
 TEX_SIZE = 512
+TEX_SIZES = {"apple_fruit": 128}  # the others: TEX_SIZE
 ROOT_DEPTH = 0.3  # the trunk goes this far below the ground
 SPACING = 12.0  # trees are spread along X in the scene (bake/review only; export is at the origin)
 
@@ -59,6 +62,15 @@ COL = {
     "pine_needle": (0.09, 0.22, 0.10),
     "pine_needle_pale": (0.18, 0.32, 0.13),
     "pine_needle_dark": (0.03, 0.09, 0.05),
+    "apple_bark": (0.24, 0.20, 0.165),
+    "apple_bark_dark": (0.10, 0.08, 0.065),
+    "apple_bark_pale": (0.40, 0.36, 0.30),
+    "apple_leaf": (0.19, 0.34, 0.10),
+    "apple_leaf_pale": (0.35, 0.47, 0.19),
+    "apple_leaf_dark": (0.07, 0.16, 0.05),
+    "apple_red": (0.66, 0.07, 0.035),
+    "apple_red_pale": (0.78, 0.52, 0.10),
+    "apple_red_dark": (0.45, 0.03, 0.025),
 }
 
 
@@ -154,12 +166,25 @@ def leaf_material(kind, leaf, patch_scale, fine_scale):
     return mat
 
 
+def fruit_material():
+    """Red apples with a yellow cheek, each its own shade."""
+    mat, nt = fresh("tree_apple_fruit")
+    coord = nt.nodes.new("ShaderNodeTexCoord")
+    cheek = noise_ramp(nt, coord, 7.0, 1.0, (0.35, 0.0), (0.68, 1.0))
+    out = colour_ramp(nt, cheek.outputs["Color"], [(0.0, COL["apple_red_dark"]), (0.5, COL["apple_red"]), (1.0, COL["apple_red_pale"])])
+    nt.links.new(out, nt.nodes["Principled BSDF"].inputs["Base Color"])
+    return mat
+
+
 def materials():
     return {
         "oak_bark": bark_material("oak"),
         "oak_leaves": leaf_material("oak", "oak_leaf", 0.9, 4.5),
         "pine_bark": bark_material("pine"),
         "pine_needles": leaf_material("pine", "pine_needle", 1.1, 6.0),
+        "apple_bark": bark_material("apple"),
+        "apple_leaves": leaf_material("apple", "apple_leaf", 1.2, 6.5),
+        "apple_fruit": fruit_material(),
     }
 
 
@@ -297,7 +322,54 @@ def build_pine(b, M):
         b.add(revolve(profile, n, tips, droop, twist=phase), M["pine_needles"], "root", "crown")
 
 
-BUILDERS = {"oak": build_oak, "pine": build_pine}
+def apple_crown():
+    """The crown's lumps (verts, faces, uvs) and their middles, the same for the tree and its apples."""
+    rnd = random.Random(23)
+    blobs = [(V((0.1, 0.05, 3.9)), (1.55, 1.5, 0.95))]
+    for k in range(6):  # a broad ring, hanging a little lower outside
+        a = math.radians(60 * k + rnd.uniform(-10, 10))
+        out = rnd.uniform(1.65, 1.95)
+        blobs.append((V((out * math.cos(a), out * math.sin(a), 3.05 + rnd.uniform(-0.12, 0.2))),
+                      (1.15 + rnd.uniform(-0.1, 0.15), 1.1 + rnd.uniform(-0.1, 0.1), 0.85)))
+    return [(c, lumpy(ellipsoid(c, r, n=12, rings=7), c, 0.24, 1.7, k + 31)) for k, (c, r) in enumerate(blobs)]
+
+
+def build_apple(b, M):
+    keys = [((0, 0, -ROOT_DEPTH), 0.34, 0.34, 1.0), ((0, 0, 0.1), 0.28, 0.28, 1.0), ((0.03, 0, 0.6), 0.20, 0.20, 0.0),
+            ((0.10, 0.03, 1.2), 0.185, 0.185, 0.0), ((0.12, 0.05, 1.7), 0.17, 0.17, 0.0), ((0.06, 0.05, 3.2), 0.08, 0.08, 0.0)]
+    b.add(tube(keys, sub=2, n=10, ref=V((1, 0, 0)), shape=flare, caps=(True, True)), M["apple_bark"], "root", "trunk")
+    for yaw, z0, reach, rise in ((15, 1.45, 1.7, 1.4), (88, 1.6, 1.5, 1.5), (160, 1.4, 1.75, 1.45), (232, 1.55, 1.6, 1.4), (305, 1.5, 1.7, 1.55)):
+        a = math.radians(yaw)
+        out = V((math.cos(a), math.sin(a), 0))
+        start = V((0.11, 0.04, z0))
+        mid = start + out * reach * 0.5 + V((0, 0, rise * 0.38))
+        end = start + out * reach + V((0, 0, rise))
+        b.add(tube([(start, 0.11, 0.11), (mid, 0.085, 0.085), (end, 0.04, 0.04)], sub=3, n=6, ref=V((0, 0, 1)), caps=(False, True)),
+              M["apple_bark"], "root", "branch")
+    for _, geo in apple_crown():
+        b.add(geo, M["apple_leaves"], "root", "crown")
+
+
+def build_apple_fruit(b, M):
+    """Apples on the outside of the crown, most on its lower half, where they are seen from the ground."""
+    rnd = random.Random(41)
+    crown = apple_crown()
+    hung = []
+    spots = [(c, v) for c, geo in crown for v in geo[0]]
+    rnd.shuffle(spots)
+    for c, v in spots:
+        buried = any((v - other).length < 0.95 for other, _ in crown if other != c)
+        if v.z < 2.2 or v.z > 4.1 or buried or any((v - h).length < 0.38 for h in hung):
+            continue
+        hung.append(v)
+        r = rnd.uniform(0.055, 0.068)
+        p = v + (v - c).normalized() * r * 0.45 - V((0, 0, r * 0.3))
+        b.add(ellipsoid(p, (r, r, r * 0.9), n=7, rings=5), M["apple_fruit"], "root", "fruit")
+        if len(hung) == 60:
+            break
+
+
+BUILDERS = {"oak": build_oak, "pine": build_pine, "apple": build_apple, "apple_fruit": build_apple_fruit}
 
 
 # ---------------------------------------------------------------- build and export
@@ -326,7 +398,7 @@ def build(bake=True, tex_dir=None, only=None):
         common.uv_unwrap(obj, b.tags, boost={"trunk": ((0, 0, 1.5), 1.6), "branch": ((0, 0, 3.0), 1.4)})
         if bake:
             out = tex_dir or bpy.app.tempdir or "/tmp"
-            tex = common.bake_texture(obj, os.path.join(out, "tree_%s.png" % name), TEX_SIZE, "tree_" + name, ao_distance=1.2)
+            tex = common.bake_texture(obj, os.path.join(out, "tree_%s.png" % name), TEX_SIZES.get(name, TEX_SIZE), "tree_" + name, ao_distance=1.2)
             common.use_baked_material(obj, tex)
             obj["texture"] = tex.name
         objs[name] = obj

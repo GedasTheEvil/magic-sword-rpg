@@ -182,7 +182,12 @@ void ShopPage::draw(const ui::TalkLayout& l, float x, float y, const ShopDeal& d
 				*w.row,
 				r,
 				false,
-				std::format("{}: {} gold, {} left", itemName(tables, w.item), warePrice(tables, w, terms), w.left)
+				std::format(
+					"{}: {} gold, {} left",
+					itemName(tables, w.item),
+					warePrice(tables, *shop_, w, terms),
+					w.left
+				)
 			);
 			if (w.left > 1)
 				counts.emplace_back(r, std::format("x{}", w.left));

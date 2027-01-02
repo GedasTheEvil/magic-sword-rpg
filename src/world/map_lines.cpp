@@ -264,7 +264,11 @@ std::optional<PlacedDecor> readPlacedDecor(const MapLine& line, bool withY, MapE
 }
 
 std::optional<LyingItem> readLyingItem(const MapLine& line, bool withY, MapErrors& errors) {
-	LineReader r(line, errors, withY ? "item ID X Y Z [yaw DEG] [id KEY]" : "item ID X Z [yaw DEG] [id KEY]");
+	MapLine head = line; // `returns` is a word alone, the line's last (plan map-items)
+	const bool returns = !withY && head.words.back() == "returns";
+	if (returns)
+		head.words.pop_back();
+	LineReader r(head, errors, withY ? "item ID X Y Z [yaw DEG] [id KEY]" : "item ID X Z [yaw DEG] [id KEY] [returns]");
 	const size_t zAt = withY ? 4 : 3;
 	LyingItem i{r.word(1), r.number(2, "x"), r.number(zAt, "z"), r.optionNumber("yaw", 0.f), line.number, 0.f, {}};
 	if (withY)
@@ -273,6 +277,7 @@ std::optional<LyingItem> readLyingItem(const MapLine& line, bool withY, MapError
 	if (!r.ok() || !key)
 		return std::nullopt;
 	i.key = *key;
+	i.returns = returns;
 	return i;
 }
 

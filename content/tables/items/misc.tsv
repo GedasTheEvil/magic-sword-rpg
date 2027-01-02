@@ -4,7 +4,10 @@
 # model's; value: gold. empty_bottle (plan alchemy-base): a reagent dropped in it brews a basic colour (alchemy.tsv).
 # type (plan item-info-box): the info box's Type where the derived one (the skill, the slot, the kind) is wrong;
 # description: the info box's text, one to three sentences in our own world's voice; every item has one.
-id	name	picture	model	texture	value	type	description
+# use (plan map-items): what it does dropped on a character's figure, used up: `food N` days into the party's food, no upper limit;
+# `skill_points N` to that character. lies: the decor.tsv row that draws it where a map's `item` line lays it; empty: none does.
+# The pictures of the food and the horseshoe: tools/blender/models/map_items.py.
+id	name	picture	model	texture	value	type	description	use	lies
 whetstone	Whetstone				3	Tool	A grey stone, hollowed by many blades. Spit on it, draw the edge along it, and take your time.
 empty_bottle	Empty bottle		empty_bottle		2	Bottle	Green forest glass, a little crooked, with a cork. Drop a herb, a berry or a mushroom on it and it brews into a basic colour.
 sable_fur	Sable fur				80	Fur	A winter sable from the far east, nearly black, and soft enough that a hand forgets it is touching anything. A gift for a boyar.
@@ -16,3 +19,8 @@ rough_garnet	Rough garnet				45	Gem	A lump of dark rock with a red eye in it. Ho
 garnet	Garnet				110	Gem	A garnet ground round and smooth as a berry, red as the last coal in the ash. No jeweller in these lands polishes a stone so well.
 foreign_coins	Foreign coins				70	Coins	Heavy silver coins with eight sides, struck in no land you have heard of. The signs on them are no letters anybody here can read.
 black_iron	Lump of black iron				150	Metal	A lump as black as a cold hearth, dented as if by thumbs, and far too heavy for its size. No bog gave this iron, and no smith you know has seen its like. One of them will pay to try.
+apple	Apple				1	Food	A red apple with a yellow cheek, cool from the night. It was hanging over somebody's fence, and nobody minded. (Drop it on a character's figure to eat it.)	food 1
+dried_fish	Dried fish				3	Food	Split, headless and dried in the wind until it knocks like a board. Chew long enough and it turns back into fish. (Drop it on a character's figure to eat it.)	food 1
+smoked_fish	Smoked fish				3	Food	Brown and gold from two days over alder smoke, a cord still through its tail. The whole pack will smell of it, and so will you. (Drop it on a character's figure to eat it.)	food 1
+salted_fish	Salted fish				3	Food	A silver fish out of the barrel, white with salt. It keeps till spring, and it makes you drink till then. (Drop it on a character's figure to eat it.)	food 1
+lucky_horseshoe	Lucky horseshoe				25	Charm	A worn horseshoe a coach horse threw, three nail holes a side. Whoever finds one learns faster for a while, people say, and people are right. (Drop it on a character's figure to use its luck up.)	skill_points 2	lucky_horseshoe

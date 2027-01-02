@@ -22,6 +22,7 @@ enum class ReachKind : std::uint8_t {
 	Chest,
 	Trap, // on the floor, seen
 	Plant, // a lying item too
+	FruitTree, // in its season (plan map-items)
 	Camp, // a place to put a tent up (plan fort-steward)
 	Site, // a place craftsmen can raise a building on (plan fort-church)
 	Switch, // the use key asks every mover then (UseMover)
@@ -36,6 +37,7 @@ constexpr size_t REACH_KINDS = REACH_TARGETS + 1;
 constexpr std::array HINT_ORDER = {
 	ReachKind::Switch,
 	ReachKind::Door,
+	ReachKind::FruitTree,
 	ReachKind::Plant,
 	ReachKind::Chest,
 	ReachKind::Trap,

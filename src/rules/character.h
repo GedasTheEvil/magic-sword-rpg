@@ -385,6 +385,16 @@ struct Drink {
 	std::string text;
 };
 [[nodiscard]] Drink drink(const Tables& tables, Character& c, const Item& item, double now);
+// The member uses an item with a `use` up (plan map-items): food goes to the party's store, with no upper limit (past a
+// tavern's fill too), skill points to the member. The message line's text ("Egle eats the Apple: 6 days of food",
+// "Darius feels lucky: 2 skill points"); the caller uses the item up. Refused as a drink is: nothing to use, or dead.
+struct Use {
+	bool used = false;
+	std::string text;
+};
+[[nodiscard]] Use useItem(Party& party, int member, const ItemRow& item);
+// The info box's line of it: "Use: 1 day of food for the party"; empty: it has none.
+[[nodiscard]] std::string useText(const ItemRow& item);
 // What a potion's effect amounts to at its power: the row's amount, + 1 per `per_power` of it.
 [[nodiscard]] int potionAmount(const ItemRow& row, int power);
 // The buffs a timed potion (might, resist, attack, damage, armour; plans alchemy-elements, alchemy-master) of `power`

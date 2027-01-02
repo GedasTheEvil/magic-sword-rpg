@@ -1,0 +1,14 @@
+# Plan map-items: the same tree in June: no apples, no hint, nothing to pick.
+map pagirys
+at 241.4 308.4
+face 0
+date 1 6 1250
+time 10:00
+food 5
+weather clear
+wait 2
+shot tree
+key space
+wait 1
+expect items 1 == 4
+shot after

@@ -130,7 +130,7 @@ TEST_CASE("magic-shop: an enchanted piece costs its enchanted value, is bought o
 	REQUIRE(wares.size() == static_cast<size_t>(charms().enchanted));
 	const Ware ware = wares.front();
 	const PriceTerms terms = priceTerms(p.members[1]);
-	const int price = warePrice(T(), ware, terms);
+	const int price = warePrice(T(), charms(), ware, terms);
 	CHECK(price == itemValue(T(), ware.item));
 	CHECK(price > ware.row->value);
 	Party poor = party(price - 1);

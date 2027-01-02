@@ -87,6 +87,8 @@ std::string takenText(const GoTaken& t) {
 		return "a trap";
 	case ReachKind::Plant:
 		return "a plant";
+	case ReachKind::FruitTree:
+		return "a fruit tree";
 	case ReachKind::Camp:
 		return "a place for a tent";
 	case ReachKind::Site:

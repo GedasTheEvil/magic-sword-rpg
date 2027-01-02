@@ -94,6 +94,21 @@ void readForage(const MapLine& line, RegionText& text, MapErrors& errors) {
 		text.forage.push_back(f);
 }
 
+// plan map-items: the tree as a decor too
+void readFruitTree(const MapLine& line, RegionText& text, MapErrors& errors) {
+	LineReader r(line, errors, "fruit_tree DECOR ITEM X Z [yaw DEG] [id KEY]");
+	PlacedFruitTree
+		t{r.word(1), r.word(2), r.number(3, "x"), r.number(4, "z"), r.optionNumber("yaw", 0.f), line.number, {}};
+	const std::optional<std::string> key = readLineId(r, line.number, errors);
+	if (!r.ok() || !key)
+		return;
+	t.key = *key;
+	if (t.key.empty())
+		errors.add(line.number, "a fruit_tree needs an id");
+	text.decor.push_back({t.decor, t.x, t.z, t.yawDeg, t.line});
+	text.fruitTrees.push_back(std::move(t));
+}
+
 constexpr float GOLDEN_ANGLE = 2.39996f; // as a monster group's spread (monsters.cpp)
 
 // A number that is all of `text`; none otherwise.
@@ -320,6 +335,8 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 			readWalker(line, text, errors);
 		else if (keyword == "forage")
 			readForage(line, text, errors);
+		else if (keyword == "fruit_tree")
+			readFruitTree(line, text, errors);
 		else if (keyword == "item") {
 			if (std::optional<LyingItem> item = readLyingItem(line, false, errors))
 				text.items.push_back(std::move(*item));
@@ -339,6 +356,7 @@ RegionText parseRegionText(std::string_view source, MapErrors& errors) {
 	}
 	checkLineIds(text.monsters, errors); // plan game-state-complete
 	checkLineIds(text.forage, errors);
+	checkLineIds(text.fruitTrees, errors);
 	checkLineIds(text.items, errors);
 	if (text.header.name.line == 0)
 		errors.addFile("no 'region NAME' line");
@@ -393,6 +411,12 @@ void checkRegionIds(const RegionText& text, const Tables& tables, MapErrors& err
 			errors.add(f.line, "unknown item '" + f.item + "' (not in items/)");
 		else if (row->plant.empty())
 			errors.add(f.line, "'" + f.item + "' has no plant in reagents.tsv: not foraged");
+	}
+	for (const PlacedFruitTree& t : text.fruitTrees) { // plan map-items
+		if (const DecorRow* row = tables.decorRow(t.decor); row != nullptr && row->fruit.empty())
+			errors.add(t.line, "'" + t.decor + "' has no `fruit` in decor.tsv");
+		if (tables.item(t.item) == nullptr)
+			errors.add(t.line, "unknown item '" + t.item + "' (not in items/)");
 	}
 	for (const RegionEdge& e : text.edges) { // plan fort-steward
 		if (!e.with.empty() && tables.npc(e.with) == nullptr)

@@ -14,7 +14,9 @@
 # enchanted (plan magic-shop): so many enchanted pieces beside the stock, one of each, rolled from enchantments.tsv on its
 # armour and jewellery, dearer by the enchantment, others each First Day; empty: none.
 # bed (plan tavern-bed): gold for a night in a room for the whole party, no food eaten; empty: no beds.
-id	keeper	stock	buys	identify	fill_price	days	guild	repair	mends	rank	enchanted	bed
+# asks (plan map-items): the shop's own price for a ware in place of its value's, `ITEM LOWEST BASE HIGHEST`, several apart by `;`:
+# the base without Merchant and name, the lowest for a grandmaster, the highest for the hated (price_range.h). The fishermen have debts.
+id	keeper	stock	buys	identify	fill_price	days	guild	repair	mends	rank	enchanted	bed	asks
 smith	tautvydas	pitchfork 2 spear 3 staff 2 felling_axe 1 wooden_greatsword 2 rusty_greatsword 1 bow 2 leather_armour 2 rusty_sword 2 sword 1 round_shield 2 leather_boots 2 carpenters_axe 2 axe 2 mace 2 club 3 iron_helm 1 dagger 4 hunting_knife 3 leather_belt 3	melee ranged armour	20				20				
 herb_woman	zieda	potion_healing 6 potion_antidote 4 empty_bottle 12 st_johns_wort 5 wormwood 5 linden_blossom 5	potions reagents	10				20	jewellery			
 tavern	rimgaile				5	7						5
@@ -52,3 +54,6 @@ fort_workshop	fort_engineer							10	melee ranged armour jewellery
 fort_smithy	fort_smith	dagger 3 spear 4 axe 4 mace 3 sword 2 iron_sword 2 iron_greatsword 1 bow 3 leather_armour 3 mail_hauberk 2 plate_armour 1 iron_helm 3 round_shield 3 leather_boots 2	melee ranged armour	20				20
 fort_charms_order	fort_charms_order	scroll_fire_bolt 3 scroll_heal 4 scroll_bless 3 scroll_cure_poison 3 scroll_lift_curse 2 scroll_circle_of_flames 2 scroll_thunderbolt 2 scroll_ice_spear 2 scroll_flying_stone 2 scroll_slow_mending 2 scroll_way_home 1 ring_band 2 ring_gem 1 amulet 2	scrolls books jewellery	20				20	jewellery		6
 fort_charms_grove	fort_charms_grove	rune_stick_fire_bolt 3 rune_stick_heal 4 rune_stick_bless 3 rune_stick_cure_poison 3 rune_stick_circle_of_flames 2 rune_stick_thunderbolt 2 rune_stick_ice_spear 2 rune_stick_flying_stone 2 rune_stick_burning_blade 2 rune_stick_far_sight 3 rune_stick_way_home 1 ring_band 2 ring_gem 1 amulet 2	scrolls runes jewellery	20				20	jewellery		6
+# The fish (plan map-items): they sell only.
+fisherman	gaudrimas	dried_fish 4 smoked_fish 4											dried_fish 15 25 30; smoked_fish 15 25 30
+slavic_fish	nezhdana	salted_fish 6 dried_fish 4											salted_fish 15 25 30; dried_fish 15 25 30

@@ -27,6 +27,10 @@ void resetRegion(MapState& state, const RegionText& text) {
 		for (int i = 0; i < f.count; i++)
 			state.picked.erase(groupKey(line, i));
 	}
+	std::map<std::string, int> items; // as lyingSpots counts them
+	for (const LyingItem& i : text.items)
+		if (const std::string key = lineKey(items, lyingRow(i), i.key); i.returns)
+			state.picked.erase(key);
 }
 
 void arrive(MapState& state, const RegionText* region, int today) {

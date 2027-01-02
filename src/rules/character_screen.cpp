@@ -701,6 +701,13 @@ Dropped drop(
 			refused = std::move(d.text);
 			break;
 		}
+		if (item->use != ItemUse::None) { // plan map-items: used up
+			Use u = useItem(party, shown, *item);
+			if (u.used)
+				return {std::move(u.text), {item->use == ItemUse::Food ? Sounds::Drink : Sounds::PutDown}};
+			refused = std::move(u.text);
+			break;
+		}
 		if (const SpellRow* spell = tables.spell(item->casts)) { // plan spell-scrolls: cast by the game, from the pack
 			putBack(party, held);
 			const CastCheck check = canCastScroll(partyTables, c, *item, false);
@@ -845,6 +852,8 @@ ItemInfoBox itemInfoBox(
 		if (const std::string timed = potionText(item, held.power); !timed.empty())
 			box.lines.push_back(timed);
 	}
+	if (std::string use = useText(item); !use.empty()) // plan map-items
+		box.lines.push_back(std::move(use));
 	if (item.kind == ItemKind::Reagent) // its row's, added to the brewer's (plan alchemy-elements)
 		box.lines.push_back(std::format("Power: {}", item.power));
 	if (const EnchantmentRow* e = activeEnchantment(tables, held))

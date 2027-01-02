@@ -719,6 +719,22 @@ std::vector<ForageSpot> ForageSpotsOf(const World& world, const Tables& tables) 
 	return spots;
 }
 
+std::vector<FruitTree> FruitTreesOf(const World& world, const Tables& tables) {
+	const auto* outdoors = std::get_if<Outdoors>(&world);
+	if (outdoors == nullptr)
+		return {};
+	std::vector<FruitTree> trees = fruitTrees(outdoors->region.text, tables);
+	for (FruitTree& t : trees)
+		t.y = outdoors->region.heightAt(t.x, t.z);
+	return trees;
+}
+
+void ShowFruit(const FruitTreeState& trees, int gameDay, Scene& scene) {
+	for (size_t i = 0; i < trees.trees().size() && i < scene.fruit.size(); i++)
+		if (scene.fruit[i] != NO_PLANT)
+			scene.standing[scene.fruit[i]].hidden = !trees.shows(i, gameDay);
+}
+
 std::vector<PlacedChest> ChestsOf(const World& world) {
 	if (const auto* indoors = std::get_if<Indoors>(&world))
 		return indoors->map.chests;
@@ -805,6 +821,12 @@ Scene ShowWorld(
 		scene.plants.push_back(s != nullptr ? scene.standing.size() : NO_PLANT);
 		if (s != nullptr)
 			scene.standing.push_back({s, f.x, f.y, f.z, f.yawDeg});
+	}
+	for (const FruitTree& t : FruitTreesOf(world, tables)) { // plan map-items: the tree itself is a decor
+		Shared* s = loadShared(models, "decor", t.fruit->model, t.fruit->texture, errors);
+		scene.fruit.push_back(s != nullptr ? scene.standing.size() : NO_PLANT);
+		if (s != nullptr)
+			scene.standing.push_back({s, t.x, t.y, t.z, t.yawDeg});
 	}
 	if (outdoors != nullptr) { // plan region-borders: only drawn, no boxes and no names
 		const BorderGround ground(outdoors->region);

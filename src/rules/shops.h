@@ -25,7 +25,8 @@ constexpr int SHELF_WIDTH = 16, SHELF_HEIGHT = GRID_HEIGHT;
 // shops.tsv's columns: id, keeper, stock (`ITEM N [ITEM N]...`), buys (item kinds: the files of items/, `melee
 // armour`), identify (gold an item), fill_price (gold for the food's whole fill), guild (the membership a buyer needs,
 // plan magic-guilds), repair (percent of an item's value to mend it) and mends (item kinds; empty: its buys; plan
-// repair-skill). Its own errors (a bad stock, an unknown kind, an id again) into `errors`.
+// repair-skill), asks (`ITEM LOWEST BASE HIGHEST`, several apart by `;`: plan map-items). Its own errors (a bad stock,
+// an unknown kind, an id again) into `errors`.
 std::vector<ShopRow> parseShops(std::string_view text, MapErrors& errors);
 
 // Column enchanted (plan magic-shop): how many enchanted pieces lie on the shelf beside the stock (enchantedStock).
@@ -77,6 +78,7 @@ struct PriceTerms {
 	int haggle = 0;
 	Tongue tongue = Tongue::Shared;
 	int reputation = 0;
+	bool grandmaster = false; // of Merchant: the lowest of a range (rangePrice), whatever else
 };
 // The terms `trader` deals on: its haggle, the tongue, the reputation's percent.
 [[nodiscard]] PriceTerms priceTerms(const Character& trader, Tongue tongue = Tongue::Shared, int reputation = 0);
@@ -84,7 +86,8 @@ struct PriceTerms {
 // FOREIGN_MARKUP more, the reputation's percent off (or on); at least 1 gold.
 [[nodiscard]] int askingPrice(int gold, const PriceTerms& terms);
 // What a shop asks for an item: the value less the haggle, at least 1 gold; a Foreign deal's FOREIGN_MARKUP more.
-[[nodiscard]] int buyPrice(const ItemRow& row, const PriceTerms& terms);
+// One the shop `asks` its own price for (plan map-items): rangePrice of that.
+[[nodiscard]] int buyPrice(const ShopRow& shop, const ItemRow& row, const PriceTerms& terms);
 // What the shop pays for an item: SALE_SHARE plus the haggle of its value (itemValue), at least 1 gold; an
 // unidentified one's base row's value alone and half that (design.md Items, MM's "sold cheap"); a Foreign deal's
 // FOREIGN_MARKUP percent less; the reputation's percent more, but never above what it would ask for the item (no gold
@@ -157,8 +160,8 @@ Trade buyWare(
 	const Ware& ware,
 	const PriceTerms& terms
 );
-// What the shop asks for the ware: askingPrice of its value (itemValue).
-[[nodiscard]] int warePrice(const Tables& tables, const Ware& ware, const PriceTerms& terms);
+// What the shop asks for the ware: a plain one's buyPrice, an enchanted one's askingPrice of its value (itemValue).
+[[nodiscard]] int warePrice(const Tables& tables, const ShopRow& shop, const Ware& ware, const PriceTerms& terms);
 // `member` sells the item covering cell (x, y) of its grid at `terms` (its own): refused when the shop does not buy it.
 Trade sell(const Tables& tables, const ShopRow& shop, Party& party, int member, int x, int y, const PriceTerms& terms);
 // The shop identifies the item covering cell (x, y) of `member`'s grid for its fee: refused when it is known, not of

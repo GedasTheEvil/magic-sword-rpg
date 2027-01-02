@@ -1,6 +1,6 @@
 # Map items: apples from the trees, a fisherman's fish, lucky horseshoes by the coach
 
-Status: draft 2026-12-28, size M, needs [region-monster-reset](solved/region-monster-reset.feature.md) first.
+Status: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs [region-monster-reset](solved/region-monster-reset.feature.md) first.
 
 ## Idea
 
@@ -72,6 +72,14 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
 * **Tests** (unit): each fish +1 day; the price table above, on the shelf and at the purchase alike, and the foreign tongue's cap; a fish sold on brings no more than its value; a reset brings a taken horseshoe back, not a quest's lying item; the season's first and last day; one a day; the sixth and the seventh; the next year; two trees apart; no room; food above a tavern's
   fill; the skill points go to the user of it alone; save, load and an old save. A scenario with a shot of a tree in and out of season.
 * Docs: design.md (Items, Time: the open question on food beyond the tavern, Maps), glossary.md, where-is-x.md, development.md (the line).
+
+## Built
+
+2027-01-02.
+
+* Gaudrimas sells at home, not in a shop of his own (the one keeper in a `home_` interior); Nezhdana sells in the street.
+* The horseshoe is half larger than life, to be seen in the grass. Eating sounds as drinking, luck as putting down.
+* `decor.py scatter --kind tree` leaves fruit trees out: a `fruit_tree` line places them.
 
 ## Play-test
 

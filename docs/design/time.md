@@ -120,7 +120,7 @@ A region's monsters, animals and plants come back every two years (the user, 202
 730 days on the clock, counted from the first visit to the map. An arrival in a later period than the last one's brings
 them back, once however many periods went by; never under the party's eyes, and with no message. Each stands at its place, at full
 health; the old corpses and what was on them are gone. **Only villagers, guards and chests do not come back** (the user).
-Lying quest items, doors, traps, the explored map and buildings stay as they are. Dungeons never reset. Story monsters stay dead by their
+A coach's lucky horseshoe lies there again (plan map-items). Lying quest items, doors, traps, the explored map and buildings stay as they are. Dungeons never reset. Story monsters stay dead by their
 line's `once` ([Maps](maps.md)): Vilkakalnis' nykštukai and vermin, or they would overrun the rebuilt fort, and Belozersk's old bear.
 A kill goal once met stays met; one not met starts over with the monsters. A load is no arrival; in a save from before this the
 two years start at the next arrival.

@@ -14,6 +14,7 @@ TEST_CASE("reach: the use key asks a corpse first, a switch last") {
 		ReachKind::Chest,
 		ReachKind::Trap,
 		ReachKind::Plant,
+		ReachKind::FruitTree,
 		ReachKind::Camp,
 		ReachKind::Site,
 		ReachKind::Switch,
@@ -26,6 +27,7 @@ TEST_CASE("reach: the hint said last is read: a trap's over a chest's over a pla
 	constexpr std::array ORDER = {
 		ReachKind::Switch,
 		ReachKind::Door,
+		ReachKind::FruitTree,
 		ReachKind::Plant,
 		ReachKind::Chest,
 		ReachKind::Trap,

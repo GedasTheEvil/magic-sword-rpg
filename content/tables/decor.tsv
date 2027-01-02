@@ -82,7 +82,7 @@
 # floats (plan town-props): `yes` for a boat: outdoors its origin lies on the water where the bed is below it. Its bow is +Z.
 # windows (plan night-lights): when its panes glow at night: `home` till bedtime, `late` all night (a tavern, a hall, a guild, a watch),
 # `dim` all night (candles in a church or a temple); empty: dark (a barn). The panes: its .detail (tools/blender/detail_maps.py).
-id	name	model	texture	fire	fire_at	box	floats	speed	windows
+id	name	model	texture	fire	fire_at	box	floats	speed	windows	fruit
 tree_oak	Oak	tree_oak				1.2 1.2 4
 tree_pine	Pine	tree_pine				0.7 0.7 5
 tree_oak_old	Old oak	tree_oak_old				2.4 2.4 4
@@ -90,6 +90,10 @@ tree_birch	Birch	tree_birch				0.5 0.5 5
 tree_spruce	Spruce	tree_spruce				1.6 1.6 5
 tree_linden	Linden	tree_linden				1.0 1.0 4
 tree_dead	Dead tree	tree_dead				0.8 0.8 4
+# The apple tree (plan map-items, trees.py): a map's `fruit_tree` line places it. fruit: the decor row of its fruit, a model at the same
+# origin, drawn with it while the tree has some left in the season.
+tree_apple	Apple tree	tree_apple				0.6 0.6 4				tree_apple_fruit
+tree_apple_fruit	Apples	tree_apple_fruit				none
 reeds	Reeds	reeds				none
 bush_hazel	Hazel	bush_hazel				1.0 1.0 0.9
 fern	Fern	fern				none
@@ -147,6 +151,8 @@ cart_broken	Broken cart	cart_broken				1.9 2.3 1.4 0 -0.12; 0.9 1.0 0.5 0 1.5
 cart_burnt	Burnt cart	cart_burnt				1.9 2.3 1.4 0 -0.12; 0.9 1.0 0.5 0 1.5
 coach	Coach	coach				1.8 3.6 2.3 0 -0.2
 coach_bow	Coach	coach_bow				1.8 3.6 2.3 0 -0.2
+# A horseshoe a coach horse threw (plan map-items, map_items.py), as it lies in the grass (misc.tsv `lies`).
+lucky_horseshoe	Horseshoe	lucky_horseshoe				none
 bell_broken	Broken bell	bell_broken
 barrel	Beer barrel	barrel				
 barrel_stack	Beer barrels	barrel_stack				

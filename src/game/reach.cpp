@@ -107,6 +107,33 @@ const std::array<ReachTarget, REACH_TARGETS>& Exploration::reachTargets() {
 				},
 		},
 		{
+			.kind = ReachKind::FruitTree, // plan map-items; a look names its decor
+			.inReach =
+				[](const Exploration& e) {
+					const GameState& g = e.p_.game;
+					return g.fruitTrees.inReach(g.cam.body.x, g.cam.body.z, g.cam.yawDeg, g.time.day());
+				},
+			.use = [](Exploration& e, int tree) { e.pickFruit(tree); },
+			.under = [](const Exploration& e,
+						const ViewRay& ray) { return e.p_.game.fruitTrees.under(ray, e.p_.game.time.day()); },
+			.reaches =
+				[](const Exploration& e, int tree) {
+					const Body& body = e.p_.game.cam.body;
+					return e.p_.game.fruitTrees.reaches(static_cast<size_t>(tree), body.x, body.z);
+				},
+			.tooFar =
+				[](const Exploration& e, int tree) {
+					return "The " + e.p_.game.fruitTrees.trees()[static_cast<size_t>(tree)].tree->name + " is too far";
+				},
+			.refresh = [](Exploration& e) { ShowFruit(e.p_.game.fruitTrees, e.p_.game.time.day(), e.p_.scene); },
+			.hint =
+				[](const Exploration& e, int tree) {
+					const FruitTreeState& trees = e.p_.game.fruitTrees;
+					const auto i = static_cast<size_t>(tree);
+					return fruitHint(trees.trees()[i], trees.stand(i, e.p_.game.time.day()));
+				},
+		},
+		{
 			.kind = ReachKind::Camp, // plan fort-steward
 			.inReach = [](const Exploration& e) { return e.plots_.campHere() != nullptr ? 0 : -1; },
 			.use = [](Exploration& e, int) { e.plotsDid(e.plots_.putUpCamp()); },

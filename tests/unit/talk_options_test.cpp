@@ -529,7 +529,7 @@ TEST_CASE("languages: the deal's terms: the keeper's tongue and the reputation w
 	smith.faction = "baltic";
 	const ItemRow* dagger = tables().item("dagger");
 	REQUIRE(dagger != nullptr);
-	const auto asks = [&] { return buyPrice(*dagger, dealTerms(smith, p, 0)); };
+	const auto asks = [&] { return buyPrice(*smith.shop, *dagger, dealTerms(smith, p, 0)); };
 	CHECK(dealTerms(smith, p, 0).tongue == Tongue::Shared);
 	CHECK(asks() == 40);
 	for (Character& c : p.members)

@@ -167,6 +167,7 @@ constexpr TsvColumn POTION[] = {
 	{"coat_drain"}
 };
 constexpr TsvColumn REAGENT[] = {{"plant"}, {"power"}}; // plans foraging, alchemy-elements
+constexpr TsvColumn MISC[] = {{"use"}, {"lies"}}; // plan map-items
 constexpr TsvColumn QUEST[] = {{"text"}, {"lies"}}; // a readable one: the duke's letter (plan invitation-letter)
 
 std::vector<TsvColumn> itemColumns(ItemKind kind) {
@@ -207,6 +208,7 @@ std::vector<TsvColumn> itemColumns(ItemKind kind) {
 		add(QUEST);
 		break;
 	case ItemKind::Misc:
+		add(MISC);
 		break;
 	}
 	return columns;
@@ -352,7 +354,8 @@ constexpr TsvColumn DECOR_COLUMNS[] = {
 	{"box"},
 	{"floats"},
 	{"speed"},
-	{"windows"}
+	{"windows"},
+	{"fruit"}
 };
 
 // `X Y Z` metres into the row's fire position; an error without three numbers, or with fire_at but no fire.
@@ -815,9 +818,13 @@ std::vector<DecorRow> parseDecor(std::string_view text, MapErrors& errors) {
 			r.error("floats", "'" + floats + "' is not yes (or empty)");
 		d.speed = r.number("speed", 0.4f, 60.f, 0.f);
 		d.windows = static_cast<WindowLight>(r.choice("windows", WINDOW_LIGHT_NAMES, 0));
+		d.fruit = r.id("fruit"); // plan map-items
 		if (r.rowOk() && ids.add(r, d.id))
 			rows.push_back(std::move(d));
 	}
+	for (const DecorRow& d : rows)
+		if (!d.fruit.empty() && !std::ranges::contains(rows, d.fruit, &DecorRow::id))
+			errors.add(d.line, "fruit: '" + d.fruit + "' is not in decor.tsv");
 	return rows;
 }
 
@@ -923,6 +930,20 @@ std::vector<RuneSignRow> parseRuneSigns(std::string_view text, MapErrors& errors
 	return rows;
 }
 
+// `food N` or `skill_points N` (plan map-items).
+void readUse(TsvReader& r, ItemRow& item) {
+	std::istringstream cell{std::string(r.cell("use"))};
+	std::string what, more;
+	if (!(cell >> what))
+		return;
+	const auto* it = std::ranges::find(ITEM_USE_NAMES, what);
+	if (it == ITEM_USE_NAMES.end() || it == ITEM_USE_NAMES.begin() || !(cell >> item.useAmount) || item.useAmount < 1 ||
+		cell >> more)
+		r.error("use", "'" + std::string(r.cell("use")) + "' is not food N or skill_points N");
+	else
+		item.use = static_cast<ItemUse>(it - ITEM_USE_NAMES.begin());
+}
+
 std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors& errors) {
 	const TsvText tsv = splitTsv(text, errors);
 	const std::vector<TsvColumn> columns = itemColumns(kind);
@@ -967,6 +988,10 @@ std::vector<ItemRow> parseItems(std::string_view text, ItemKind kind, MapErrors&
 		}
 		if (kind == ItemKind::Quest) {
 			item.text = r.id("text");
+			item.lies = r.id("lies");
+		}
+		if (kind == ItemKind::Misc) {
+			readUse(r, item);
 			item.lies = r.id("lies");
 		}
 		if (kind == ItemKind::Reagent) {

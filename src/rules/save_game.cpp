@@ -182,6 +182,8 @@ void putMap(Out& out, const std::string& name, const MapState& s) {
 		out.put("wasting", key, w.amount, w.seconds);
 	for (const std::string& key : s.picked)
 		out.put("picked", key);
+	for (const auto& [key, f] : s.fruit)
+		out.put("fruit", key, f.year, f.count, f.day);
 	if (s.explored) {
 		const ExploredGrid& e = *s.explored;
 		out.put("explored", e.area.x, e.area.z, e.area.metres, e.area.cells, e.sight, runsOf(e.seen));
@@ -837,6 +839,13 @@ class Reader {
 		}
 		if (tag == "picked")
 			return has(1) ? (s.picked.emplace(at(1)), true) : bad();
+		if (tag == "fruit") { // plan map-items; an older save has none: every tree full
+			FruitPicked f;
+			if (!has(4) || !num(2, f.year) || !num(3, f.count) || !num(4, f.day))
+				return bad();
+			s.fruit[std::string(at(1))] = f;
+			return true;
+		}
 		if (tag == "mark") // plan fire-proving-grounds; an older save has none: nothing struck
 			return has(1) ? (s.marks.emplace(at(1)), true) : bad();
 		if (tag == "plot") { // plan map-stages; an older save has none: ruins

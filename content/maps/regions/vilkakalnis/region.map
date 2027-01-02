@@ -1873,3 +1873,6 @@ decor bush_hazel 380.23 134.18 yaw 101
 decor bush_hazel 354.22 240.57 yaw 155
 decor bush_hazel 360.18 249.64 yaw 354
 # end decor.py
+
+# Plan map-items: one apple tree gone wild, from the farm that stood here.
+fruit_tree tree_apple apple 151 200 yaw 80 id wild

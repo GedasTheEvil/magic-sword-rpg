@@ -1773,3 +1773,9 @@ walker arnas 140.4 428.3 yaw 325
 decor camp_fire_old 140.9 425.1
 decor bench 136.6 429.4 yaw 45
 decor boat 146.5 420.5 yaw 50
+
+# Plan map-items: apple trees by the yards, and the horseshoe the coach's horse threw, back with the region's reset.
+fruit_tree tree_apple apple 241.4 305.9 yaw 30 id butvile
+fruit_tree tree_apple apple 205.8 276.9 yaw 140 id herb_woman
+fruit_tree tree_apple apple 220.1 309.1 yaw 260 id gaudrimas
+item lucky_horseshoe 245.3 330.9 yaw 200 id coach_horseshoe returns

@@ -136,6 +136,7 @@ class Exploration {
 	// What the use key would take where the party stands and looks, the movers aside (plan scenario-goto).
 	[[nodiscard]] Scenario::GoTaken useTakes() const;
 	[[nodiscard]] std::optional<BountyPlace> bountyPlace(Rng& rng) const; // plan monthly-bounties
+	void pickFruit(int tree); // plan map-items: one into the selected one's grid, or the next one's with room
 	void pickPlant(int spot); // plan foraging: into the selected one's grid, or the next one's with room
 	void openChest(int chest); // plans dungeon-chests, chest-screen: its screen, or why there is none
 	void disarm(int trap); // plan traps-secret-doors

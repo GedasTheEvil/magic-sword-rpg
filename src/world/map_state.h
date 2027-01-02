@@ -53,6 +53,13 @@ struct ChestLeft {
 	[[nodiscard]] bool operator==(const ChestLeft&) const = default;
 };
 
+// What the party picked of a fruit tree (plan map-items, src/rules/fruit_trees.h).
+struct FruitPicked {
+	int year = 0, count = 0; // so many in that calendar year
+	int day = 0; // the clock's day of the last one
+	[[nodiscard]] bool operator==(const FruitPicked&) const = default;
+};
+
 struct MapState {
 	// The clock's days the party first came here and last arrived (plan region-monster-reset, arrive); 0: not yet, or
 	// not since an older save.
@@ -61,6 +68,7 @@ struct MapState {
 	std::map<std::string, Wasting> wasting; // by Monster::key: the ones a drain is on
 	bool provoked = false; // its villagers attacked: they are monsters (plan village-walkers)
 	std::set<std::string> picked; // its forage spots picked, by ForageSpot::key (plan foraging)
+	std::map<std::string, FruitPicked> fruit; // its fruit trees picked from, by their ids; none: full
 	std::optional<ExploredGrid> explored; // what the party has seen of it (plans map-screen, cartography)
 	std::map<std::string, MoverState> movers; // its doors and lifts where they stand, by moverKey (plan map-movers)
 	std::map<std::string, ChestLeft> chests; // its chests opened, by their ids
@@ -77,7 +85,8 @@ constexpr int RESET_DAYS = 2 * 365;
 // Whether a period of RESET_DAYS from the day `first` has ended since the day `last`.
 [[nodiscard]] bool resetDue(int first, int last, int today);
 // The kills, corpses and drains of the region's `monster` lines without `once` forgotten, and the picks of its `forage`
-// lines. The villagers' kills, the lying items taken and all else stay.
+// lines and of its `item` lines with `returns` (plan map-items). The villagers' kills, the other lying items taken and
+// all else stay.
 void resetRegion(MapState& state, const RegionText& text);
 // The party arrives on a map by a trip, or starts there (a load is no arrival): the days kept, the region reset when
 // due. `region` null: an indoor map, never reset. Before the fight and the forage read the state.

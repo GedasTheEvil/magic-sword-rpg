@@ -1622,3 +1622,9 @@ walker kiaune 349.6 469.4 yaw 70
 # burners heard the singing (Ringailė's talk).
 monster worshipper 210 470 count 2 radius 3 wander 6 id saturn_band from basic_fort
 monster worshipper_priest 216 476 wander 3 id saturn_band_priest from basic_fort
+
+# Plan map-items: apple trees by the yards, and the horseshoe the coach's horse threw, back with the region's reset.
+fruit_tree tree_apple apple 325.5 359.2 yaw 20 id burner
+fruit_tree tree_apple apple 381.5 322.3 yaw 110 id east_yard
+fruit_tree tree_apple apple 267.9 302.2 yaw 250 id west_yard
+item lucky_horseshoe 408.1 330.1 yaw 120 id coach_horseshoe returns

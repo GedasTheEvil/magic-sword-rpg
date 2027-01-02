@@ -61,3 +61,9 @@ A keeper with a `bed` price has a **Rent a room for N** tile after Buy food (pla
 (health, mana, the conditions a rest cures) with no food eaten and no look for enemies. It takes 8 hours, or on until dawn
 when that is 8 to 12 hours off: gone to bed in the evening, the party wakes at dawn. Rimgailė asks 5 gold for the
 whole party; Aldona in Kernavė 8.
+
+## The fishermen's prices
+
+The user, 2026-12-28 (plan [map-items](../plan/items.map-items.feature.md)): a fish is worth 3 gold in the pack, but the fishermen have debts to pay (their talk
+says so). They ask 25, a grandmaster of Merchant pays 15, the hated 30: the formula of the lessons ([skills.md](skills.md)), shops.tsv `asks`
+(`ITEM LOWEST BASE HIGHEST`). Without a shared tongue 30 % more, never above the highest. They buy nothing; a purchase is one fish.

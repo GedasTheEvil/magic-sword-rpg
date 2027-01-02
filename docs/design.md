@@ -57,7 +57,7 @@ toon shading or ink outlines (removed from the engine). Outdoors adds a sun and 
 ## Open questions
 
 1. Light and Dark: their spells (they come late in the game) and Light's real name; Dark is Ancient magic (the user, 2026-12-29).
-2. Time: how food is found or bought beyond the tavern; the seasons' look (snow, bare trees).
+2. Time: the seasons' look (snow, bare trees). Food beyond the tavern: apples and fish ([items.md](design/items.md#items-to-use)).
 3. Story: the main quest, the tone of the pagan and Christian conflict; the proposals in [game-lore.md](game-lore.md); the two endings by path are decided
    (the user, 2026-12-30; [game-lore.md](game-lore.md#the-endings)); what is still to ask
    the user: [its open points](game-lore.md#open-points-of-the-lore).

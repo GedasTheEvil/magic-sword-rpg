@@ -1,4 +1,5 @@
 #include "map_check.h"
+#include "decor_row.h"
 
 #include <algorithm>
 #include <climits>
@@ -549,6 +550,8 @@ void checkWalkLimit(const Region& region, MapErrors& errors) {
 		for (const auto& [x, z] : w.path)
 			check(x, z, w.line, "walker " + w.id + "'s point");
 	}
+	for (const PlacedFruitTree& t : text.fruitTrees)
+		check(t.x, t.z, t.line, "fruit_tree " + t.key);
 	for (const PlacedForage& f : text.forage)
 		for (const auto& [x, z] : forageSpread(f))
 			check(x, z, f.line, "forage " + f.item);
@@ -669,6 +672,12 @@ MapReport checkRegionMap(const CheckedMap& map, const Region& region, const Find
 					return std::hypot(b.x - x, b.z - z) <= FORAGE_REACH;
 				}))
 				errors.add(f.line, "forage " + f.item + " at " + at(x, z) + " is out of reach");
+	for (const PlacedFruitTree& t : region.text.fruitTrees) { // plan map-items: from its trunk's edge
+		const DecorRow* row = map.tables != nullptr ? map.tables->decorRow(t.decor) : nullptr;
+		const float from = FORAGE_REACH + (row != nullptr ? trunkRadius(*row) : 0.f);
+		if (std::ranges::none_of(reach.nodes, [&](const Body& b) { return std::hypot(b.x - t.x, b.z - t.z) <= from; }))
+			errors.add(t.line, "fruit_tree " + t.key + " at " + at(t.x, t.z) + " is out of reach");
+	}
 	for (const LyingItem& i : region.text.items)
 		if (std::ranges::none_of(reach.nodes, [&](const Body& b) {
 				return std::hypot(b.x - i.x, b.z - i.z) <= FORAGE_REACH;

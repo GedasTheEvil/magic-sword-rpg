@@ -14,6 +14,18 @@ of the normal rank (the user, 2026-12-13; plan [mail-armour-item](../plan/solved
 medium armour's is the mail hauberk (armour 10, 120 gold), its starting item too, sold by the smiths Reinhold and
 Kuzma; Kuzma alone teaches the skill (with spear; Reinhold's three lessons fill his tiles).
 
+## Items to use
+
+Apples, fish and lucky horseshoes (the user, 2026-12-28; plan [map-items](../plan/items.map-items.feature.md)): dropped on a member's figure, as a
+potion is drunk, and used up; who may: as for a potion. `use` in misc.tsv: `food N`, `skill_points N`; the info box says it.
+
+* **Apple, dried, smoked and salted fish**: +1 day of food each, into the party's store, with no upper limit (past a tavern's fill too).
+* **Lucky horseshoe**: +2 skill points to the member who uses it. One lies by the coach of each of the five stables and comes back with the
+  region's [reset](time.md#reset), every two years. In no shop and no loot; value 25.
+* **Apple trees**: 2 to 4 by the yards of each settled region, one wild at Vilkakalnis. From 15 August to 30 November an apple a day off each tree, six a
+  calendar year, by anyone (no foraging knowledge). Out of the season there is no fruit and no hint.
+* **The fish**: Gaudrimas in Laumkiemis and Nezhdana in Belozersk sell them, [dear](trade.md#the-fishermens-prices).
+
 ## Readable items
 
 **Readable items** (plan [invitation-letter](../plan/solved/invitation-letter.feature.md)): a book or quest item names a

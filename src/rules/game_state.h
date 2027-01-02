@@ -10,6 +10,7 @@
 #include "chests.h"
 #include "fight_state.h"
 #include "forage.h"
+#include "fruit_trees.h"
 #include "portrait.h"
 #include "traps.h"
 #include "turn_mode.h"
@@ -46,6 +47,7 @@ struct GameState {
 	float downFor = -1.f; // seconds since the whole party went down (plan monster-combat): the fade; -1 up
 	bool waking = false; // the trip to the village after it
 	FightState fight; // the monsters of the map the party is on, the missiles, the recoveries
+	FruitTreeState fruitTrees; // the map's fruit trees, what was picked of them (plan map-items)
 	ForageState forage; // the map's forage spots, the ones picked there (plan foraging)
 	ChestState chests; // the map's treasure chests, the ones opened there (plan dungeon-chests)
 	TrapState traps; // the map's traps and secret doors (plan traps-secret-doors)

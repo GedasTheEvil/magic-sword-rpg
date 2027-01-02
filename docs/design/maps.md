@@ -75,10 +75,14 @@ A region's `monster` line may end in `once` (after its `id KEY`): killed, it sta
 within the radius of its point, or of the line on through the path. The checker wants water (moss for a bog) within the
 radius of each point.
 
-`item ID X Z [yaw DEG] [id KEY]` (indoors `X Y Z`; plan promotion-quests) lays a quest item on the ground, drawn as
-the decor row its `lies` cell names (`items/quest.tsv`): picked up once, by anyone, with the use key or a click within
+`item ID X Z [yaw DEG] [id KEY] [returns]` (indoors `X Y Z`, no `returns`; plan promotion-quests) lays an item on the ground, drawn as
+the decor row its `lies` cell names (`items/quest.tsv`, `misc.tsv`): picked up once, by anyone, with the use key or a click within
 2.5 m, into the selected one's grid or the next one's with room; with room nowhere it stays ("No room for the ...").
-It lies there whether its quest is given or not.
+It lies there whether its quest is given or not. With `returns` (plan map-items) the region's [reset](time.md#reset) lays it there again.
+
+`fruit_tree DECOR ITEM X Z [yaw DEG] id KEY` (plan map-items): a tree the party picks ITEM from in its season ([items.md](items.md#items-to-use)), within
+2.5 m of its trunk's edge. It stands for the tree's `decor` line too; DECOR's row names its `fruit`, a model of its own drawn while some are left. The
+key is a must: the save counts the fruit by it.
 
 ## Indoor maps
 

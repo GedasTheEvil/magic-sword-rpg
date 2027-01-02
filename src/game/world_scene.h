@@ -19,6 +19,7 @@
 #include "../rules/character.h"
 #include "../rules/chests.h"
 #include "../rules/forage.h"
+#include "../rules/fruit_trees.h"
 #include "../rules/traps.h"
 #include "../rules/game_state.h"
 #include "../world/collision.h"
@@ -122,6 +123,7 @@ struct Scene {
 	std::vector<Flame> flames;
 	MinimapView minimap;
 	std::vector<DoorSpot> doors; // where its doors are used (plan map-links)
+	std::vector<size_t> fruit; // a fruit tree's fruit in `standing`, by the tree's number; NO_PLANT: did not load
 	std::vector<size_t> plants; // a forage spot's plant in `standing` (NO_PLANT: its model did not load), by the spot's
 								// number (plan foraging)
 	// A spell mark (plan fire-proving-grounds), by its number: its decor unstruck and struck in `standing` (NO_PLANT:
@@ -210,6 +212,10 @@ bool Restage(
 // The map's forage spots on its ground (plan foraging: forageSpots with their heights; none indoors) and its lying
 // items (plan promotion-quests: lyingSpots).
 std::vector<ForageSpot> ForageSpotsOf(const World& world, const Tables& tables);
+// The map's fruit trees on its ground (plan map-items); none indoors.
+std::vector<FruitTree> FruitTreesOf(const World& world, const Tables& tables);
+// Each tree's fruit drawn while it has some on the clock's day.
+void ShowFruit(const FruitTreeState& trees, int gameDay, Scene& scene);
 // The map's chests, each on its floor (plan dungeon-chests).
 std::vector<PlacedChest> ChestsOf(const World& world);
 // Each chest shown shut or open, as `chests` has it.

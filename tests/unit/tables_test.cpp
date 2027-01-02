@@ -415,7 +415,8 @@ TEST_CASE("building-pictures: no trade, church, bath, guild or hall shows a home
 		CAPTURE(shop.id);
 		const NpcRow* keeper = tables->npc(shop.keeper);
 		REQUIRE(keeper != nullptr);
-		if (!keeper->building.empty()) // a walker trades in the street
+		// A walker trades in the street, the fisherman sells his catch at home (plan map-items).
+		if (!keeper->building.empty() && shop.id != "fisherman")
 			CHECK_FALSE(isHome(keeper->building));
 	}
 	for (const char* id : {"granary", "prince_terem", "grove_sanctuary", "scriptorium"})

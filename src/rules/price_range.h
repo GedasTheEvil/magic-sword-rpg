@@ -6,6 +6,7 @@
 // (shops.h). GL-free; tests/unit/lesson_prices_test.cpp.
 
 struct Character;
+struct PriceTerms;
 
 struct PriceRange {
 	int lowest = 0, base = 0, highest = 0; // gold; 0 < lowest <= base <= highest
@@ -17,5 +18,8 @@ struct PriceRange {
 // between. A grandmaster of Merchant: the lowest, whatever the reputation. Then `tax` percent on top, then rounded down
 // to whole gold.
 [[nodiscard]] int rangePrice(const PriceRange& range, const Character& buyer, int reputation, int tax = 0);
+// The same on a shop's terms (plan map-items): without a shared tongue FOREIGN_MARKUP percent more, never above the
+// highest; a grandmaster of Merchant needs no tongue for the lowest.
+[[nodiscard]] int rangePrice(const PriceRange& range, const PriceTerms& terms);
 
 #endif

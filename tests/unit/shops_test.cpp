@@ -116,19 +116,19 @@ TEST_CASE("shops: the cross checks: a keeper in npcs.tsv once, the stock's items
 TEST_CASE("prices: a shop asks the value and pays a share of it; Merchant haggles both, up to its cap") {
 	Character c;
 	CHECK(haggle(c) == 0);
-	CHECK(buyPrice(row("sword"), {0}) == 100);
-	CHECK(buyPrice(row("chanterelle"), {0}) == 2);
+	CHECK(buyPrice(smith(), row("sword"), {0}) == 100);
+	CHECK(buyPrice(smith(), row("chanterelle"), {0}) == 2);
 	CHECK(salePrice(tables(), smith(), Item{"sword"}, {0}) == 30);
 	CHECK(salePrice(tables(), smith(), Item{"crude_mace"}, {0}) == 1); // 4 x 30 %: at least 1 gold
 	c.skills[static_cast<size_t>(Skill::Merchant)] = {4, Rank::Expert}; // 4 x 2
 	CHECK(haggle(c) == 8);
 	CHECK(priceTerms(c, Tongue::Foreign).haggle == 8); // plan talk-options: the trader's terms
 	CHECK(priceTerms(c, Tongue::Foreign).tongue == Tongue::Foreign);
-	CHECK(buyPrice(row("sword"), {haggle(c)}) == 92);
+	CHECK(buyPrice(smith(), row("sword"), {haggle(c)}) == 92);
 	CHECK(salePrice(tables(), smith(), Item{"sword"}, {haggle(c)}) == 38);
 	c.skills[static_cast<size_t>(Skill::Merchant)] = {1, Rank::Grandmaster};
 	CHECK(haggle(c) == MAX_HAGGLE);
-	CHECK(buyPrice(row("sword"), {MAX_HAGGLE}) > *salePrice(tables(), smith(), Item{"sword"}, {MAX_HAGGLE}));
+	CHECK(buyPrice(smith(), row("sword"), {MAX_HAGGLE}) > *salePrice(tables(), smith(), Item{"sword"}, {MAX_HAGGLE}));
 }
 
 TEST_CASE("prices: an enchanted item sells at its value, unidentified at its base row's sale price halved") {
@@ -403,13 +403,13 @@ TEST_CASE("magic guilds: the guild column, its cross check; a guild's shop sells
 
 TEST_CASE("prices without a shared tongue (plan languages): 30 % more to buy, 30 % less to sell, a grandmaster's too") {
 	CHECK(FOREIGN_MARKUP == 30);
-	CHECK(buyPrice(row("sword"), {0, Tongue::Foreign}) == 130);
+	CHECK(buyPrice(smith(), row("sword"), {0, Tongue::Foreign}) == 130);
 	CHECK(salePrice(tables(), smith(), Item{"sword"}, {0, Tongue::Foreign}) == 21); // 30 x 0.7
 	CHECK(salePrice(tables(), smith(), Item{"crude_mace"}, {0, Tongue::Foreign}) == 1); // still at least 1 gold
 	// On top of the haggle: a grandmaster's 70 rises to 91, his 60 falls to 42.
-	CHECK(buyPrice(row("sword"), {MAX_HAGGLE, Tongue::Foreign}) == 91);
+	CHECK(buyPrice(smith(), row("sword"), {MAX_HAGGLE, Tongue::Foreign}) == 91);
 	CHECK(salePrice(tables(), smith(), Item{"sword"}, {MAX_HAGGLE, Tongue::Foreign}) == 42);
-	CHECK(buyPrice(row("sword"), {0, Tongue::Shared}) == buyPrice(row("sword"), {0}));
+	CHECK(buyPrice(smith(), row("sword"), {0, Tongue::Shared}) == buyPrice(smith(), row("sword"), {0}));
 
 	Party p = party(200);
 	const Trade bought =

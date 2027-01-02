@@ -1,0 +1,48 @@
+# Plan map-items: an apple a day off the tree, eaten on the doll; the horseshoe by the coach, its luck used; the fisherman's wares.
+map pagirys
+at 241.4 308.4
+face 0
+date 1 9 1250
+time 10:00
+food 5
+weather clear
+wait 2
+shot tree
+key space
+wait 1
+expect items 1 == 5
+shot picked
+key space
+wait 1
+expect items 1 == 5
+shot tomorrow
+go 247.3 331.3
+face 73
+look -25
+wait 1
+shot horseshoe
+key space
+wait 1
+expect items 1 == 6
+key I
+wait 1
+shot pack
+drag 37.9 7.6 75.7 45
+wait 1
+expect food == 6
+expect items 1 == 5
+shot eaten
+drag 41.3 7.6 75.7 45
+wait 1
+expect points 1 == 2
+expect items 1 == 4
+shot lucky
+key escape
+wait 1
+go door house_2
+key space
+wait 1
+tile trade
+wait 1
+expect topic == buy
+shot fish

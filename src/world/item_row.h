@@ -67,6 +67,11 @@ constexpr std::array<const char*, 13> POTION_EFFECT_NAMES = {
 	"regen_mana"
 };
 
+// What using an item on a character's figure does (plan map-items): misc.tsv's `use`, `food N` (days into the party's
+// store) or `skill_points N` (the user's own); useItem, rules/character.h.
+enum class ItemUse : std::uint8_t { None, Food, SkillPoints };
+constexpr std::array<const char*, 3> ITEM_USE_NAMES = {"none", "food", "skill_points"};
+
 struct ItemRow {
 	std::string id, name;
 	ItemKind kind = ItemKind::Misc;
@@ -124,7 +129,10 @@ struct ItemRow {
 	bool coatDrain = false; // plan alchemy-elements: no damage on the hit, a drain of so much health a tick after it
 	std::string says; // what the drinker notices, after the drink's line ("it tastes of nothing"); empty: nothing
 	std::string plant; // reagents (plan foraging): the decor row a `forage` line draws where it grows; empty: none
-	std::string lies; // a quest item (plan promotion-quests): the decor row an `item` line of a map draws; empty: none
+	// A quest or a misc item (plan promotion-quests): the decor row an `item` line of a map draws; empty: none.
+	std::string lies;
+	ItemUse use = ItemUse::None; // a misc item's, by useAmount (plan map-items)
+	int useAmount = 0;
 	int line = 0;
 };
 

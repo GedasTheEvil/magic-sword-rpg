@@ -79,6 +79,7 @@ void EnterMap(
 ) {
 	MapState& state = game.maps[common(world).name];
 	game.forage.enter(state, ForageSpotsOf(world, tables));
+	game.fruitTrees.enter(state, FruitTreesOf(world, tables));
 	game.chests.enter(state, ChestsOf(world), tables);
 	game.traps = TrapsOf(world, tables, state);
 	std::visit(
@@ -116,6 +117,7 @@ void StoreMap(GameState& game, const World& world) {
 	MapState& state = game.maps[common(world).name];
 	game.fight.store(state);
 	game.forage.store(state);
+	game.fruitTrees.store(state);
 	game.chests.store(state);
 	game.traps.store(state);
 	if (const auto* indoors = std::get_if<Indoors>(&world)) {
@@ -386,6 +388,13 @@ std::optional<BountyPlace> Exploration::bountyPlace(Rng& rng) const {
 		mapTitle(out->common.header, p_.game.mapDir),
 		bountyPlaceText(out->region, *at, party)
 	};
+}
+
+void Exploration::pickFruit(int tree) {
+	GameState& g = p_.game;
+	const auto i = static_cast<size_t>(tree);
+	const ItemCells cells = itemCellsOf(*g.fruitTrees.trees()[i].item, MEDIA_DIR);
+	ui::message(g.fruitTrees.pick(i, p_.tables, g.party, g.selected, cells, g.time.day()));
 }
 
 void Exploration::pickPlant(int spot) {

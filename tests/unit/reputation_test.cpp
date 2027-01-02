@@ -196,7 +196,7 @@ TEST_CASE("reputation: the prices, 1 % a point up to 25, on top of the haggle an
 		for (int haggled = 0; haggled <= MAX_HAGGLE; haggled += 10)
 			for (int name = -25; name <= 25; name += 5) {
 				const PriceTerms t{haggled, Tongue::Shared, name};
-				CHECK(*salePrice(shipped().tables, *smith, knownItem(row), t) <= buyPrice(row, t));
+				CHECK(*salePrice(shipped().tables, *smith, knownItem(row), t) <= buyPrice(*smith, row, t));
 			}
 	}
 }
