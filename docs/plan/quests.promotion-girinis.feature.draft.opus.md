@@ -21,6 +21,12 @@ The promoted class gets 27 000 more with the last stage.
 * **The test**: the boy handed over, the party has to find the camp by a badge on the poachers alone: longer, never a lost promotion.
 * The hunters are enemies from the start, not villagers: no reputation lost, the city does not turn.
 
+## Not confirmed yet
+
+Proposed by the agent in the grill of 2027-01-02; the user took the whole up without a word on this. Ask in passing, it does not block:
+
+* The hungry boy among the poachers.
+
 ## Plan
 
 * The hut, its keeper (behind a door, so nobody can kill them), portrait, talk; the camp in Ritterburg's region map. Level 25 to 28.

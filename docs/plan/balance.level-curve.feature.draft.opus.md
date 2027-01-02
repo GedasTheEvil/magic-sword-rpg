@@ -9,6 +9,12 @@ dungeons still missing will bring the experience.
 
 The curve itself: [design/party.md](../design/party.md#the-level-curve).
 
+## Not confirmed yet
+
+Proposed by the agent in the grill of 2027-01-02; the user took the whole up without a word on this. Ask in passing, it does not block:
+
+* The second promotions' pay, 31 000 and 15 000.
+
 ## Plan
 
 * **The second promotions** pay by the third's rule (plan third-promotions): at level 15 the promoted class two levels, 31 000, everyone else one, 15 000 (8000 today), split over the

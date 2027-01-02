@@ -97,6 +97,17 @@ Warm and light, a wink at the maker without breaking the world. Proposal:
 * More pictures of Laurynas and Arnas (larger, one turned to the side) would help their likeness; not blocking.
 * The talk is a proposal: real family jokes from the user would be better.
 
+## Built
+
+2027-01-02. The user judged the portraits in rounds: Laurynas and Arnas accepted ("last picture of round 5 is OK"), Gediminas without an objection.
+
+* The youngest son was asked for and tried as well, then dropped (the user: "Do not make Azuolas an npc").
+* Camp at (139, 427); the boat floats at (146.5, 420.5). Portraits with the lake behind them (`media/textures/scenes/lake.png`, a game shot).
+* New: strand hair (`doll_strands.py`), face options and `pose`, `soft`, `scene`, `baked` in `villagers.py`, the fit tool `tools/face_fit.py`; how and
+  what failed: [modeling.md](../modeling.md#a-real-persons-face).
+* Likeness by a face recogniser (below 0.6 the same person): Gediminas 0.54, Laurynas 0.72, Arnas 0.70. Blind critics gave at most 3 of 10.
+* The walkers keep hair, beard and build; at their size the face is only hinted at. The talk is the agent's.
+
 ## Play-test
 
 * Start by the camp on the lake's far shore: three people stand together, the father in the middle.

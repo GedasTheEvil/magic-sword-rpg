@@ -34,6 +34,12 @@ The promoted class gets 27 000 more with the last stage.
 * **The test**: the animal killed, or the page given to Ludger: a detour, never a lost promotion. The grove's animal costs the Balts' penalty as ever.
 * **The worshippers, lightly**: on one leaf's margin a planet in its ring, in a hand nobody knows.
 
+## Not confirmed yet
+
+Proposed by the agent in the grill of 2027-01-02; the user took the whole up without a word on this. Ask in passing, it does not block:
+
+* Ludger himself asks for the page. The other way: he is honest, and the temptation is the page alone, a scroll of great power the party could keep.
+
 ## Plan
 
 * New: hold a place for a time while groups come (both paths); a stone that answers to a spell of an element (the proving grounds' spell marks, outdoors).

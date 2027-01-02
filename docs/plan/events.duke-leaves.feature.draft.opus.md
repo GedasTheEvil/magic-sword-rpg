@@ -1,6 +1,6 @@
 # The duke leaves: Daugirdas rules until he returns
 
-Status: draft 2026-12-30, size M, needs [fort-buildings](solved/fort-buildings.feature.md) first.
+Status: draft 2026-12-30, size M, needs [fort-buildings](solved/fort-buildings.feature.md), [lore-audit](quests.lore-audit.feature.draft.opus.md) first.
 
 ## Idea
 
@@ -12,7 +12,8 @@ raid comes (plan [fort-raid](events.fort-raid.feature.draft.opus.md)).
 * He leaves **between the basic fort and the raid**.
 * His steward **Daugirdas** rules Kernavė "until the duke returns".
 * **Nobody knows** what became of him, and the party **never** finds a trace: not in the south-east, not in the endings.
-* **The tensions go up** (2027-01-02): he was the glue between Balts, Order and Slavs; nobody mediates now, each side suspects the others ([game-lore.md](../game-lore.md#the-dukes-peace)).
+* **The tensions go up** (2027-01-02): he was the glue between Balts, Order and Slavs; nobody mediates now, each side suspects the others: Konrad, who liked him, that the Balts killed him for his power; the Balts
+  that the Order had a hand in it; no proof on either side. The Slavs keep out of it ([game-lore.md](../game-lore.md#the-dukes-peace)).
 * **The Leitis split**: some go with a Pagan party, some stay and guard the city.
 
 ## Plan (the agent's, open to change)
@@ -26,7 +27,7 @@ raid comes (plan [fort-raid](events.fort-raid.feature.draft.opus.md)).
 * **Daugirdas' new talk**: a greeting, "The duke" (he took two horses and one man, and did not say where; he always says where), "Until he returns" (he signs with the duke's name and his own below it).
   The bounties and the guild rolls stay his. After the raid: he has no men to send, for he may not send the duke's.
 * **The others**: go through the talk files that name the duke (`grep -rlE 'duke|Vytenis' content/talk`), a line with `needs` only where the old one would be wrong: the gate guards, the Leitis,
-  Mantrimas, Milena, Aldona, Skirmantas, Konrad, Mstislav. Each has a guess of their own, none is right.
+  Mantrimas, Milena, Aldona, Skirmantas, Konrad, Mstislav. Each has a guess of their own, by their side's suspicion, none is right.
 * **Vilgaudas** stays, and moves into the hall: plan [promotion-leitis](quests.promotion-leitis.feature.draft.opus.md) needs him.
 * **The Leitis after the oath**: on the Pagan path half of the castle's guards are gone (`until` on their walker lines) and serve at the fort's guardhouse (plan
   [fort-masters-path](skills.fort-masters-path.feature.draft.opus.md)); one of them says why: the oath was to the duke and to Perkūnas, and one of the two is still here. On the Christian path all stay.

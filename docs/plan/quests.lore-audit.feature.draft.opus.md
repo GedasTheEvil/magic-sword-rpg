@@ -50,6 +50,11 @@ For the texts (the agent's):
 * **The suspicion itself** is said only after the duke left: plan [duke-leaves](events.duke-leaves.feature.draft.opus.md).
 * The rebels who want Skirmantas as duke (plan [promotion-leitis](quests.promotion-leitis.feature.draft.opus.md)) look to the Order like the motive it was missing.
 
+## Order
+
+This plan and [lords-vassals-text](quests.lords-vassals-text.feature.draft.opus.md) first, in one go; then the main line: duke-leaves, fort-raid, path-envoys. The three lords' replies in
+lords-vassals-text are proposals: show them to the user with the play-test.
+
 ## Checks
 
 * A table in this plan with every open draft: read, and in line, changed or asked. None left out.

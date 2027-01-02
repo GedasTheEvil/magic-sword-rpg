@@ -26,6 +26,12 @@ The promoted class gets 27 000 more with the last stage.
 * **Skirmantas' bias**: he wants his own name clean, and would rather blame the Order.
 * **The worshippers, lightly**: the rebels' silver is foreign, as the silver of Vilkakalnis' mine. Nobody explains it.
 
+## Not confirmed yet
+
+Proposed by the agent in the grill of 2027-01-02; the user took the whole up without a word on this. Ask in passing, it does not block:
+
+* The rebels want Skirmantas as the new duke.
+
 ## Plan
 
 * One new indoor map, `content/maps/dungeons/rebel-hideout/`. Enemies: the bandits' rows at a higher level, for level 25 to 28.
