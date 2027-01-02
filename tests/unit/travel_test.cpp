@@ -5,6 +5,9 @@
 #include "../../src/rules/rest.h"
 #include "../../src/rules/talk_options.h"
 #include "../../src/rules/travel.h"
+#include "../../src/rules/game_state.h"
+#include "../../src/rules/party_tables.h"
+#include "../../src/rules/world_update.h"
 #include "../../src/world/calendar.h"
 #include "../../src/world/map_check.h"
 #include "../../src/world/people_row.h"
@@ -30,6 +33,39 @@ Trip onFoot(int days) {
 	return trip;
 }
 
+const PartyTables& partyTables() {
+	static const PartyTables t = [] {
+		Paths::enterRootDir();
+		std::vector<std::string> errors;
+		std::optional<PartyTables> loaded = loadPartyTables(TABLES_DIR, errors);
+		REQUIRE(errors.empty());
+		return *loaded;
+	}();
+	return t;
+}
+
+// A game with this party whose drains are taken up to its clock, as in the running game.
+GameState gameOf(const Party& party) {
+	GameState g;
+	g.party = party;
+	drainParty(partyTables(), g);
+	return g;
+}
+
+// Four with 30 health and 10 mana at most, all hurt.
+Party hurtParty() {
+	Party p;
+	for (Character& c : p.members) {
+		c.healthMax = 30;
+		c.health = 5;
+		c.manaMax = 10;
+		c.mana = 1;
+	}
+	return p;
+}
+
+bool full(const Character& c) { return c.health == c.healthMax && c.mana == c.manaMax; }
+
 const CoachRoute RIDE = {"there", "stable_there", 1, 30};
 
 const std::string BUILDINGS_HEAD = "id\tname\tpicture\tcoach\n";
@@ -43,68 +79,124 @@ std::vector<std::string> buildingErrors(const std::string& rows) {
 } // namespace
 
 TEST_CASE("coach: a day on foot eats 1 food; the days pass on the clock") {
-	Party p;
+	Party p = hurtParty();
 	p.food = 7;
 	CHECK(travelQuestion(p, "Kernavė", 5) == "Travel to Kernavė? It takes 5 days and 5 food.");
 	CHECK(travelQuestion(p, "Test north", 1) == "Travel to Test north? It takes 1 day and 1 food.");
-	GameTime time;
-	const int day = time.day();
-	CHECK(makeJourney(p, time, onFoot(5)) == "5 days on the road");
-	CHECK(time.day() == day + 5);
-	CHECK(p.food == 2);
-	CHECK(std::ranges::none_of(p.members, weak));
+	GameState g = gameOf(p);
+	const int day = g.time.day();
+	CHECK(makeJourney(partyTables(), g, onFoot(5)) == "5 days on the road");
+	CHECK(g.time.day() == day + 5);
+	CHECK(g.party.food == 2);
+	CHECK(std::ranges::none_of(g.party.members, weak));
 }
 
 TEST_CASE("food-as-days: 7 food on a road of 7 days arrives with none, nobody weak; 6 is short, the dead or not") {
 	for (const bool dead : {false, true}) {
 		CAPTURE(dead);
-		Party p;
+		Party p = hurtParty();
 		if (dead)
 			set(p.members[3], Condition::Dead);
-		GameTime time;
 		p.food = 7;
-		CHECK(makeJourney(p, time, onFoot(7)) == "7 days on the road");
-		CHECK(p.food == 0);
-		CHECK(std::ranges::none_of(p.members, weak));
+		GameState g = gameOf(p);
+		CHECK(makeJourney(partyTables(), g, onFoot(7)) == "7 days on the road");
+		CHECK(g.party.food == 0);
+		CHECK(std::ranges::none_of(g.party.members, weak));
 
-		p.food = 6;
+		g.party.food = 6;
 		CHECK(
-			travelQuestion(p, "Kernavė", 7) ==
+			travelQuestion(g.party, "Kernavė", 7) ==
 			"Travel to Kernavė? It takes 7 days and 7 food. You have 6: the party will arrive weak."
 		);
-		CHECK(makeJourney(p, time, onFoot(7)) == "7 days on the road, the food ran out: the party is weak");
-		CHECK(p.food == 0);
-		CHECK(weak(p.members[0]));
-		CHECK(weak(p.members[2]));
-		CHECK(weak(p.members[3]) != dead);
-		CHECK(p.members[0].conditionSince[static_cast<size_t>(Condition::Weak)] == doctest::Approx(time.minutes));
+		CHECK(makeJourney(partyTables(), g, onFoot(7)) == "7 days on the road, the food ran out: the party is weak");
+		CHECK(g.party.food == 0);
+		CHECK(weak(g.party.members[0]));
+		CHECK(weak(g.party.members[2]));
+		CHECK(weak(g.party.members[3]) != dead);
+		CHECK(
+			g.party.members[0].conditionSince[static_cast<size_t>(Condition::Weak)] == doctest::Approx(g.time.minutes)
+		);
 	}
 }
 
-TEST_CASE("coach: a door or a wake is no journey: nothing eaten, no time") {
-	Party p;
-	p.food = 0;
-	GameTime time;
-	const double before = time.minutes;
-	CHECK(makeJourney(p, time, Trip{.map = "cave"}).empty());
-	CHECK(time.minutes == doctest::Approx(before));
-	CHECK(std::ranges::none_of(p.members, weak));
+TEST_CASE("travel-training-heal: on foot with food all arrive full and not weak; the other conditions stay") {
+	Party p = hurtParty();
+	p.food = 5;
+	set(p.members[0], Condition::Weak);
+	set(p.members[1], Condition::Poisoned); // the road's drain comes before the heal
+	set(p.members[1], Condition::Weak);
+	set(p.members[2], Condition::Diseased);
+	set(p.members[2], Condition::Afraid);
+	set(p.members[3], Condition::Unconscious);
+	p.members[3].health = -2;
+	p.members[3].attributes[static_cast<size_t>(Attribute::Endurance)] = 10;
+	GameState g = gameOf(p);
+	makeJourney(partyTables(), g, onFoot(5));
+	drainParty(partyTables(), g); // the frame after the arrival
+	const auto& m = g.party.members;
+	CHECK(full(m[0]));
+	CHECK(full(m[1]));
+	CHECK(m[1].conditions.test(static_cast<size_t>(Condition::Poisoned)));
+	CHECK(m[2].health == 1); // diseased: no health from the nights, only the drain's floor
+	CHECK(m[2].mana == 10);
+	CHECK(m[2].conditions.test(static_cast<size_t>(Condition::Diseased)));
+	CHECK(m[2].conditions.test(static_cast<size_t>(Condition::Afraid)));
+	CHECK(full(m[3]));
+	CHECK_FALSE(m[3].conditions.test(static_cast<size_t>(Condition::Unconscious)));
+	CHECK(std::ranges::none_of(m, weak));
 }
 
-TEST_CASE("coach: a ride takes its days and its gold, no food, even from a party with none") {
-	Party p;
+TEST_CASE("travel-training-heal: short of food all arrive full but weak; the dead and the stoned get nothing") {
+	Party p = hurtParty();
+	p.food = 1;
+	set(p.members[2], Condition::Stoned);
+	set(p.members[3], Condition::Dead);
+	p.members[3].health = -50;
+	GameState g = gameOf(p);
+	makeJourney(partyTables(), g, onFoot(5));
+	const auto& m = g.party.members;
+	for (const size_t i : {0U, 1U}) {
+		CHECK(full(m[i]));
+		CHECK(weak(m[i]));
+	}
+	CHECK(m[2].health == 5);
+	CHECK(m[2].mana == 1);
+	CHECK_FALSE(weak(m[2]));
+	CHECK(m[3].health == -50);
+	CHECK(m[3].mana == 1);
+	CHECK_FALSE(weak(m[3]));
+}
+
+TEST_CASE("coach: a door or a wake is no journey: nothing eaten, no time, nobody healed") {
+	Party p = hurtParty();
+	p.food = 0;
+	set(p.members[0], Condition::Weak);
+	GameState g = gameOf(p);
+	const double before = g.time.minutes;
+	CHECK(makeJourney(partyTables(), g, Trip{.map = "cave"}).empty());
+	CHECK(g.time.minutes == doctest::Approx(before));
+	CHECK(g.party.members[0].health == 5);
+	CHECK(g.party.members[0].mana == 1);
+	CHECK(weak(g.party.members[0]));
+	CHECK_FALSE(weak(g.party.members[1]));
+}
+
+TEST_CASE("coach: a ride takes its days and its gold, no food, even from a party with none; it rests the party") {
+	Party p = hurtParty();
 	p.gold = 50;
 	p.food = 0;
-	GameTime time;
-	const int day = time.day();
+	set(p.members[0], Condition::Weak);
+	GameState g = gameOf(p);
+	const int day = g.time.day();
 	const Trip ride = coachTrip(RIDE);
 	CHECK(ride.byCoach());
 	CHECK(ride.map == "there");
-	CHECK(makeJourney(p, time, ride) == "1 day by coach");
-	CHECK(time.day() == day + 1);
-	CHECK(p.gold == 20);
-	CHECK(p.food == 0);
-	CHECK(std::ranges::none_of(p.members, weak));
+	CHECK(makeJourney(partyTables(), g, ride) == "1 day by coach");
+	CHECK(g.time.day() == day + 1);
+	CHECK(g.party.gold == 20);
+	CHECK(g.party.food == 0);
+	CHECK(std::ranges::all_of(g.party.members, full));
+	CHECK(std::ranges::none_of(g.party.members, weak));
 }
 
 TEST_CASE("coach: the tile says the days and the fare; a purse too short greys it, the fare red") {
@@ -343,12 +435,12 @@ TEST_CASE(
 		const std::optional<Region> r = loadRegion(siblingMap(cave, t.trip.map), *tables, errors);
 		std::string error;
 		CHECK_MESSAGE(arrivalIn(*r, t.trip, error).has_value(), error);
-		Party p;
+		Party p = hurtParty();
 		p.gold = 7;
-		GameTime time;
-		const double before = time.minutes;
-		makeJourney(p, time, t.trip);
-		CHECK(time.minutes == before);
-		CHECK(p.gold == 7);
+		GameState g = gameOf(p);
+		const double before = g.time.minutes;
+		makeJourney(partyTables(), g, t.trip);
+		CHECK(g.time.minutes == before);
+		CHECK(g.party.gold == 7);
 	}
 }

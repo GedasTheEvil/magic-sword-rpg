@@ -147,6 +147,15 @@ TEST_CASE("talk-tile-icons: Train says the next level's price, the experience mi
 	checkRefused(tile("gedgaudas", p, 0, Kind::Train), c.name + " cannot train now");
 }
 
+TEST_CASE("travel-training-heal: Train party says the level and its price, red when the purse is short") {
+	Party p = party(5000);
+	for (Character& c : p.members)
+		c.experience = experienceFor(3);
+	checkPayable(tile("gedgaudas", p, 0, Kind::TrainParty), "Train party up to level 3 for 570");
+	p.gold = 569;
+	checkGoldShort(tile("gedgaudas", p, 0, Kind::TrainParty), "Train party up to level 3 for 570", "570");
+}
+
 TEST_CASE("talk-tile-icons: Learn a knowledge says its price, who cannot; not to who knows it") {
 	Party p = party(300);
 	const auto cartography = [&](int member) { return tile("eitvilas", p, member, Kind::Learn, "cartography"); };

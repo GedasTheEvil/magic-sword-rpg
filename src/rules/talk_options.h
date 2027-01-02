@@ -101,6 +101,7 @@ struct TalkOption {
 		Skill,
 		Rank,
 		Train,
+		TrainParty, // plan travel-training-heal: all four side by side
 		Hire,
 		Trade,
 		Food,
@@ -137,8 +138,9 @@ constexpr const char* NOTHING_TO_TEACH = "I have nothing more to teach you.";
 // 1. the paid services: Buy food (a shop with a fill price), Rent a room (one with a bed: plan tavern-bed), Trade (a
 //    shop that sells, buys or identifies), a herb woman's Cure (afflictions.h), a church's or temple's Heal and Donate
 //    (the building's prices, temple.h), a bathhouse's steam bath (bathhouse.h), a training hall master's Train tile
-//    (plan training-hall), the ranks they train (plan rank-trainers), a guild's membership (knowledge.h), Hire (plan
-//    hirelings); the steward's (plan fort-buildings, addSteward); a stable's coach after them (addCoach);
+//    (plan training-hall), under it Train party (plan travel-training-heal), the ranks they train (plan rank-trainers),
+//    a guild's membership (knowledge.h), Hire (plan hirelings); the steward's (plan fort-buildings, addSteward); a
+//    stable's coach after them (addCoach);
 // 2. "Learn skills", never greyed, where they teach a skill or a knowledge;
 // 3. the quests they give, the finished ones last; the month's bounty (plan monthly-bounties, drawn by offerBounty)
 //    before the finished ones, paid after them;
@@ -177,13 +179,14 @@ struct TalkAct {
 	TalkMenu menu = TalkMenu::Main;
 	std::string plot;
 	std::string built; // the plot that changed: the map is to be staged anew
+	bool rests = false; // after `minutes` and their drains the party is rested (a training: restOnTheWay, rest.h)
 };
 // Takes it: a topic says its text, a quest goes a step on (talkQuest, quests.h; a bounty: talkBounty, bounties.h;
 // `cells` the reward item's cells, `selected` gets it first), a Learn tile has `selected` learn it (learn, knowledge.h;
 // a skill: learnSkill, skill_teachers.h; a rank: learnRank, rank_trainers.h), a Train tile has `selected` train a level
-// (trainLevel, training.h), Buy food fills the party's food up to the shop's days, Rent a room rests the party, Cure
-// cures it, Heal heals the party, Donate gives the gold (temple.h), Steam bathes the party (bathhouse.h). A tile not
-// `enabled` does nothing.
+// (trainLevel, training.h), a TrainParty tile the whole party (trainParty), Buy food fills the party's food up to the
+// shop's days, Rent a room rests the party, Cure cures it, Heal heals the party, Donate gives the gold (temple.h),
+// Steam bathes the party (bathhouse.h). A tile not `enabled` does nothing.
 TalkAct
 act(const TalkOption& option,
 	const Talker& talker,

@@ -1,6 +1,7 @@
 #include "travel.h"
 
 #include "rest.h"
+#include "world_update.h"
 #include "../world/people_row.h"
 #include "../world/rule_names.h"
 #include "../world/tables.h"
@@ -48,11 +49,14 @@ int journeyDays(const Party& party, const Trip& trip) {
 	return trip.byCoach() ? trip.days : roadDays(party, trip.days);
 }
 
-std::string makeJourney(Party& party, GameTime& time, const Trip& trip) {
+std::string makeJourney(const PartyTables& partyTables, GameState& g, const Trip& trip) {
 	if (trip.days <= 0)
 		return {};
+	Party& party = g.party;
 	const int days = journeyDays(party, trip);
-	time.passDays(days);
+	g.time.passDays(days);
+	drainParty(partyTables, g); // plan travel-training-heal: the road's drains come before the heal
+	restOnTheWay(party);
 	if (trip.byCoach()) {
 		party.gold = std::max(0, party.gold - trip.fare);
 		return daysText(trip.days) + " by coach";
@@ -63,6 +67,6 @@ std::string makeJourney(Party& party, GameTime& time, const Trip& trip) {
 		return daysText(days) + " on the road";
 	for (Character& c : party.members)
 		if (eats(c))
-			setCondition(c, Condition::Weak, time.minutes);
+			setCondition(c, Condition::Weak, g.time.minutes);
 	return daysText(days) + " on the road, the food ran out: the party is weak";
 }

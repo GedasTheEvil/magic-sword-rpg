@@ -63,19 +63,33 @@ std::string restRefusal(RestCheck check) {
 
 void eatForRest(Party& party, RestPlace place) { party.food = std::max(0, party.food - restFood(party, place)); }
 
+void restoreHealthAndMana(Character& c) {
+	if (!eats(c))
+		return;
+	if (c.conditions.test(static_cast<size_t>(Condition::Diseased)))
+		c.health = std::max(c.health, 1); // plan party-conditions: no health, but awake
+	else
+		c.health = std::max(c.health, c.healthMax);
+	c.mana = std::max(c.mana, c.manaMax);
+	updateHealthConditions(c);
+}
+
+void restOnTheWay(Party& party) {
+	for (Character& c : party.members) {
+		restoreHealthAndMana(c);
+		if (eats(c))
+			c.conditions.reset(static_cast<size_t>(Condition::Weak));
+	}
+}
+
 void rested(Party& party) {
 	for (Character& c : party.members) {
 		if (!eats(c))
 			continue;
-		if (c.conditions.test(static_cast<size_t>(Condition::Diseased)))
-			c.health = std::max(c.health, 1); // plan party-conditions: no health, but awake
-		else
-			c.health = c.healthMax;
-		c.mana = c.manaMax;
+		restoreHealthAndMana(c);
 		c.conditions.reset(static_cast<size_t>(Condition::Weak));
 		c.conditions.reset(static_cast<size_t>(Condition::Afraid));
 		c.conditions.reset(static_cast<size_t>(Condition::Paralysed)); // plan monster-spells
-		updateHealthConditions(c);
 	}
 }
 

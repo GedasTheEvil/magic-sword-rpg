@@ -1,5 +1,6 @@
 #include "training.h"
 #include "character_stats.h"
+#include "rest.h"
 
 #include <algorithm>
 #include <format>
@@ -34,12 +35,9 @@ TrainCheck canTrainLevel(const Party& party, int member, int maxLevel) {
 	return TrainCheck::Ok;
 }
 
-TrainCheck trainLevel(const Tables& tables, const PartyTables& partyTables, Party& party, int member, int maxLevel) {
-	const TrainCheck check = canTrainLevel(party, member, maxLevel);
-	if (check != TrainCheck::Ok)
-		return check;
-	Character& c = party.members[static_cast<size_t>(member)];
-	party.gold -= trainingPrice(c.level);
+namespace {
+
+void levelUp(const Tables& tables, const PartyTables& partyTables, Character& c) {
 	const int healthMax = c.healthMax;
 	const int manaMax = c.manaMax;
 	c.level++;
@@ -47,7 +45,65 @@ TrainCheck trainLevel(const Tables& tables, const PartyTables& partyTables, Part
 	updateMaxima(tables, partyTables, c);
 	c.health += std::max(0, c.healthMax - healthMax);
 	c.mana += std::max(0, c.manaMax - manaMax);
+}
+
+} // namespace
+
+TrainCheck trainLevel(const Tables& tables, const PartyTables& partyTables, Party& party, int member, int maxLevel) {
+	const TrainCheck check = canTrainLevel(party, member, maxLevel);
+	if (check != TrainCheck::Ok)
+		return check;
+	Character& c = party.members[static_cast<size_t>(member)];
+	party.gold -= trainingPrice(c.level);
+	levelUp(tables, partyTables, c);
+	restOnTheWay(party); // plan travel-training-heal
 	return check;
+}
+
+std::optional<PartyTraining> partyTraining(const Party& party, int maxLevel) {
+	int common = maxLevel;
+	for (int i = 0; i < PARTY_SIZE; i++) {
+		const TrainCheck check = canTrainLevel(party, i, maxLevel);
+		if (check != TrainCheck::Ok && check != TrainCheck::Gold)
+			return std::nullopt;
+		const Character& c = party.members[static_cast<size_t>(i)];
+		int level = c.level;
+		while (level < maxLevel && c.experience >= experienceFor(level + 1))
+			level++;
+		common = std::min(common, level);
+	}
+	PartyTraining t{common, 0, 0};
+	for (const Character& c : party.members) {
+		int days = 0;
+		for (int l = c.level; l < common; l++) {
+			t.price += trainingPrice(l);
+			days += trainingDays(l);
+		}
+		t.days = std::max(t.days, days);
+	}
+	t.price = t.price * (100 - PARTY_TRAINING_DISCOUNT) / 100;
+	return t;
+}
+
+std::optional<PartyTraining>
+trainParty(const Tables& tables, const PartyTables& partyTables, Party& party, int maxLevel) {
+	const std::optional<PartyTraining> t = partyTraining(party, maxLevel);
+	if (!t || party.gold < t->price)
+		return std::nullopt;
+	party.gold -= t->price;
+	for (Character& c : party.members)
+		while (c.level < t->level)
+			levelUp(tables, partyTables, c);
+	restOnTheWay(party);
+	return t;
+}
+
+std::string trainPartyTitle(const PartyTraining& t) {
+	return std::format("Train party up to level {} for {}", t.level, t.price);
+}
+
+std::string trainPartyText(const PartyTraining& t) {
+	return std::format("The party trains to level {} for {} gold", t.level, t.price);
 }
 
 std::string trainText(const Party& party, int member, TrainCheck check) {
@@ -57,7 +113,7 @@ std::string trainText(const Party& party, int member, TrainCheck check) {
 	switch (check) {
 	case TrainCheck::Ok:
 		return std::format(
-			"{} trains to level {} for {} gold: {} skill points",
+			"{} trains to level {} for {} gold: {} skill points, the party is rested",
 			c.name,
 			c.level,
 			trainingPrice(c.level - 1),

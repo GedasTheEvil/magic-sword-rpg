@@ -66,6 +66,25 @@ TEST_CASE("calendar: a rest eats the place's food, whoever is awake to eat, then
 	CHECK(has(p.members[3], Condition::Dead));
 }
 
+TEST_CASE("travel-training-heal: the nights give health and mana as a rest does, and the road takes only weak") {
+	Party p = hurtParty();
+	set(p.members[0], Condition::Weak);
+	set(p.members[0], Condition::Afraid);
+	set(p.members[0], Condition::Paralysed);
+	set(p.members[1], Condition::Diseased);
+	p.members[2].health = 45; // above the maximum: not cut
+	set(p.members[3], Condition::Stoned);
+	restOnTheWay(p);
+	CHECK(p.members[0].health == 30);
+	CHECK_FALSE(has(p.members[0], Condition::Weak));
+	CHECK(has(p.members[0], Condition::Afraid));
+	CHECK(has(p.members[0], Condition::Paralysed));
+	CHECK(p.members[1].health == hurtParty().members[1].health);
+	CHECK(p.members[1].mana == 10);
+	CHECK(p.members[2].health == 45);
+	CHECK(p.members[3].mana == 1);
+}
+
 TEST_CASE("food-as-days: a rest eats 1 in a normal region, 2 in a hostile one, 3 indoors; a cook 1 less, never 0") {
 	Party p;
 	CHECK(restFood(p, RestPlace::Normal) == 1);

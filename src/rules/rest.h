@@ -44,6 +44,12 @@ enum class RestCheck : std::uint8_t { Ok, Food, Enemies };
 
 // The food of a rest leaves the store (canRest said Ok); at its end, rested() heals.
 void eatForRest(Party& party, RestPlace place);
+// Health and mana as a night's sleep gives them (rest, plan travel-training-heal: the road and the training too): not
+// dead or stoned, full health and mana, never cut; unconscious wake with it; the diseased get no health, only wake.
+void restoreHealthAndMana(Character& c);
+// What the road and a training give the whole party (plan travel-training-heal): restoreHealthAndMana, and weak goes;
+// every other condition stays.
+void restOnTheWay(Party& party);
 // After 8 hours' sleep (MM's): every character not dead or stoned back to full health and mana; weak and afraid go,
 // unconscious with the health back. Poisoned, diseased, cursed, insane and paralysed stay (their cures: temple.h,
 // afflictions.h); the diseased get no health, only awake (plan party-conditions).

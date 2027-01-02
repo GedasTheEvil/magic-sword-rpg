@@ -132,6 +132,13 @@ district's drill hall, up to level 20 (the agent's default; the user, shown it, 
 per level, its gain and the endurance bonus (MM's). Mana: the same with the casting attribute (intellect, personality,
 both for the Herbalist, none for the Fighter).
 
+**Training takes time and rests the party** (the user, 2026-12-31; plan travel-training-heal): a level takes 1 day below
+level 15, 2 below 30, 3 from 30 on (by the level before it), and eats no food. The whole party rests meanwhile: full health
+and mana, weak goes, every other condition stays. A second tile, "Train party up to level N for PRICE", shows when all
+four can train a level now (gold aside): N is the highest level all reach with their experience, at most the hall's cap;
+whoever is there already gains none. They train side by side, so it takes as long as the longest member's levels, and
+costs 5 % less than one by one (rounded down). No tile or message says how long.
+
 ## Conditions
 
 **Conditions**, several at once, the portrait shows the worst: good, weak, afraid, poisoned, diseased, cursed,
@@ -146,7 +153,7 @@ poisoned loses 1 health every 10 game minutes, diseased 1 every 30, never the la
 diseased gets no health from a rest; afraid strikes no blow (it still shoots and casts); cursed: 30 % of its blows,
 shots and spells come to nothing, the recovery and mana gone; insane casts nothing and its blows land on any monster in
 reach; paralysed, stoned: no action. Paralysis wears off by itself 120 game minutes (2 real ones) after it set in (`wears`,
-plan [monster-spells](../plan/solved/monster-spells.feature.md)). Cures: a rest for weak, afraid and paralysed, Free Limbs, Cure Weakness, Steady Mind, the Antidote; the herb
+plan [monster-spells](../plan/solved/monster-spells.feature.md)). Cures: a rest for weak, afraid and paralysed, the road and a training for weak ([Levels](#levels-at-a-training-hall), [Travel](travel.md)), Free Limbs, Cure Weakness, Steady Mind, the Antidote; the herb
 woman Žieda weak, poisoned and diseased for the whole party for 30 gold (`buildings.tsv` `cure`; her tile shows only
 when needed); a church or temple everything. Weak: half damage, spells included (the user, 2026-12-22): every blow,
 shot, weapon enchantment, oil (the Wasting oil's drain too) and damage spell is halved, rounded down, at least 1, each

@@ -257,7 +257,7 @@ Pick a tile by `tile`, never by its place: the next quest, lesson or person move
 (`tile Buy`, `tile The errand`; ASCII case ignored) or, better where the title has a price, the id:
 
 * a topic's, a quest's, a knowledge's, a skill's or a rank lesson's id: `tile herb_woman`, `tile medium_armour`;
-* a service: `trade`, `food`, `bed`, `cure`, `heal`, `donate`, `steam`, `train`, `hire`, `coach`; `learn` (Learn skills: the lessons are in it), `back`,
+* a service: `trade`, `food`, `bed`, `cure`, `heal`, `donate`, `steam`, `train`, `train_party`, `hire`, `coach`; `learn` (Learn skills: the lessons are in it), `back`,
   `leave`, `more`;
 * the steward's: `buildings`, `plot:village_west`, `order:fort_tavern`, `pull`, then `yes`, `taxes`, `storage`, `rest`; the storage chest's: `chest:ITEM`,
   `pack:ITEM`, `exit` (plan fort-buildings);

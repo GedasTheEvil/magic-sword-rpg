@@ -60,6 +60,9 @@ std::vector<std::string> sacredHunt(const Tables& tables, GameState& g, const Re
 
 // plan party-conditions: what poison and disease took since the last call, by the clock (rest and journeys too).
 void drainParty(const PartyTables& partyTables, GameState& g);
+// The time a service at a talk takes (TalkAct::minutes): on the clock, its drains taken, and then, for a training, the
+// party rested (plan travel-training-heal: after the drains, so they do not undo the heal).
+void passServiceTime(const PartyTables& partyTables, GameState& g, double minutes, bool rests);
 
 // plan character-stats-page: each one's maxima follow the worn gear and the buffs at once; the hired help's
 // (plan hirelings) first.

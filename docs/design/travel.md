@@ -50,6 +50,12 @@ prompt warns, the food goes to 0 and everyone who eats arrives weak. A
 stable's coach rides from stable to stable, for gold (from Laumkiemis 30 the party, from Medvėgalis 40), with no food
 and no danger on the road (once there is any).
 
+**The nights rest the party** (the user, 2026-12-31; plan travel-training-heal): on foot and by coach all arrive with
+full health and mana, by a rest's rules (nothing for the dead and the stoned, the diseased only wake, the unconscious
+wake). Weak goes: on foot only with food enough (short of it everyone who eats arrives weak), a coach needs none. Every
+other condition stays, afraid too; the road's drains of poison and disease are taken before the heal. A way of no days
+(a door, a waking, Way Home) heals nobody.
+
 ## Coach schedules
 
 **Coach schedules** (the user, 2026-12-22; plan [coach-schedules](../plan/solved/coach-schedules.feature.md)). One

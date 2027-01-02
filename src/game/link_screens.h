@@ -53,8 +53,9 @@ class LinkScreens : public Screen {
 	// What only the exploration can do (plan exploration-topics), set once by it (setHost) before any screen opens.
 	struct Host {
 		std::function<void(int)> select; // who trades (plan village-shops): 1 to 4 or the party bar's portrait
-		// Passes minutes on the clock: a rented room's night (plan tavern-bed), a steam bath (plan pirtis).
-		std::function<void(double)> passTime;
+		// Passes minutes on the clock: a rented room's night (plan tavern-bed), a steam bath (plan pirtis), a
+		// training's days, after which the party is rested (the flag; plan travel-training-heal).
+		std::function<void(double, bool)> passTime;
 		FindBountyPlace bountyPlace; // where the month's bounty comes to stand (plan monthly-bounties)
 		// Who keeps a building the party had built (plan map-stages; empty: everyone npcs.tsv puts there).
 		std::function<std::string(const std::string&)> craftsman;

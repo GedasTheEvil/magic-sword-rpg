@@ -1,0 +1,12 @@
+# Play-test of plan travel-training-heal, on foot short of food: as the main start with 2 days of food. Walk north
+# (hold W), Yes: all arrive with full health, everyone weak.
+map pagirys
+at 277 8
+face 0
+time 10:00
+food 2
+health 1 5
+health 2 5
+health 3 5
+health 4 5
+mana 2 0

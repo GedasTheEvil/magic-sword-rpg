@@ -178,8 +178,8 @@ Exploration::Exploration(const Parts& parts)
 	p_.links.setHost({
 		.select = [this](int wanted) { select(wanted); }, // who trades (plan village-shops)
 		.passTime =
-			[this](double minutes) { // plans tavern-bed, pirtis
-				p_.game.time.minutes += minutes;
+			[this](double minutes, bool rests) { // plans tavern-bed, pirtis, travel-training-heal
+				passServiceTime(p_.partyTables, p_.game, minutes, rests);
 				timePassed_ = true;
 			},
 		.bountyPlace = [this](Rng& rng) { return bountyPlace(rng); },
@@ -1080,7 +1080,7 @@ bool Exploration::takeTrip(const Trip& trip) {
 		p_.errors
 	);
 	if (took) {
-		const std::string way = makeJourney(g.party, g.time, trip); // the days, the food or the fare (plan coach)
+		const std::string way = makeJourney(p_.partyTables, g, trip); // days, food or fare (plan coach), rest
 		const Outdoors* region = outdoors(); // plan region-monster-reset
 		lapseBounties(g.party, g.time.day()); // plan monthly-bounties: gone while the party was away
 		arrive(g.maps[common(*p_.world).name], region != nullptr ? &region->region.text : nullptr, g.time.day());

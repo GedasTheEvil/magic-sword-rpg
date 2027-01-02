@@ -292,8 +292,13 @@ void addPaidLessons(
 	int member
 ) {
 	const Talk& talk = *talker.talk;
-	if (talk.trains > 0)
+	if (talk.trains > 0) {
 		options.push_back(trainTile(party, member, talk.trains));
+		if (const std::optional<PartyTraining> t = partyTraining(party, talk.trains)) { // plan travel-training-heal
+			const bool payable = party.gold >= t->price;
+			options.push_back(paidTile(TalkOption::Kind::TrainParty, {}, trainPartyTitle(*t), payable, !payable));
+		}
+	}
 	for (const RankTeaching& r : ranksOffered(partyTables, party.members[static_cast<size_t>(member)], &talk))
 		options.push_back(rankTile(partyTables, party, member, r, talker.shop));
 	for (const Teaching& t : talk.teaches)
@@ -464,7 +469,22 @@ act(const TalkOption& option,
 	case TalkOption::Kind::Train: { // plan training-hall: the selected one trains
 		const int max = talker.talk != nullptr ? talker.talk->trains : 0;
 		const TrainCheck check = trainLevel(tables, partyTables, party, selected, max);
-		return {Then::Stay, {}, trainText(party, selected, check)};
+		TalkAct done{Then::Stay, {}, trainText(party, selected, check)};
+		if (check == TrainCheck::Ok) { // the level the character had before it (plan travel-training-heal)
+			done.minutes = trainingDays(party.members[static_cast<size_t>(selected)].level - 1) * MINUTES_PER_DAY;
+			done.rests = true;
+		}
+		return done;
+	}
+	case TalkOption::Kind::TrainParty: { // plan travel-training-heal: all side by side
+		const int max = talker.talk != nullptr ? talker.talk->trains : 0;
+		const std::optional<PartyTraining> t = trainParty(tables, partyTables, party, max);
+		if (!t)
+			return {};
+		TalkAct done{Then::Stay, {}, trainPartyText(*t)};
+		done.minutes = t->days * MINUTES_PER_DAY;
+		done.rests = true;
+		return done;
 	}
 	case TalkOption::Kind::Cure: // plan party-conditions
 		if (talker.building == nullptr || !cureParty(party, talker.building->cure))

@@ -293,6 +293,8 @@ std::vector<std::string> tileNames(const TalkOption& option) {
 		return service("steam");
 	case Kind::Train:
 		return service("train");
+	case Kind::TrainParty: // plan travel-training-heal
+		return service("train_party");
 	case Kind::Hire:
 		return service("hire");
 	case Kind::Trade:
@@ -419,7 +421,7 @@ std::optional<Trip> LinkScreens::chooseTalk(int option) {
 	if (!done.message.empty())
 		ui::message(done.message);
 	if (done.minutes > 0.0)
-		host_.passTime(done.minutes);
+		host_.passTime(done.minutes, done.rests);
 	if (!done.built.empty())
 		host_.plotChanged(done.built);
 	return tookTile(picked, done);

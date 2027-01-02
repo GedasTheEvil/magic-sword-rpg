@@ -7,6 +7,7 @@
 #include "hirelings.h"
 #include "quests.h"
 #include "reputation.h"
+#include "rest.h"
 #include "../world/body.h"
 #include "../world/links.h"
 #include "../world/monster_row.h"
@@ -155,6 +156,13 @@ void drainParty(const PartyTables& partyTables, GameState& g) {
 	}
 	stampDeaths(g.party, g.time.minutes); // plan magic-master-self
 	g.drainedTo = g.time.minutes;
+}
+
+void passServiceTime(const PartyTables& partyTables, GameState& g, double minutes, bool rests) {
+	g.time.minutes += minutes;
+	drainParty(partyTables, g);
+	if (rests)
+		restOnTheWay(g.party);
 }
 
 void followMaxima(const Tables& tables, const PartyTables& partyTables, GameState& g) {
