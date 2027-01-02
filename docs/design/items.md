@@ -20,8 +20,8 @@ Apples, fish and lucky horseshoes (the user, 2026-12-28; plan [map-items](../pla
 potion is drunk, and used up; who may: as for a potion. `use` in misc.tsv: `food N`, `skill_points N`; the info box says it.
 
 * **Apple, dried, smoked and salted fish**: +1 day of food each, into the party's store, with no upper limit (past a tavern's fill too).
-* **Lucky horseshoe**: +2 skill points to the member who uses it. One lies by the coach of each of the five stables and comes back with the
-  region's [reset](time.md#reset), every two years. In no shop and no loot; value 25.
+* **Lucky horseshoe**: +2 skill points to the member who uses it. Four lie round each of the five stables, one of them by its coach (the user, 2027-01-02:
+  3 to 4 a map), and come back with the region's [reset](time.md#reset), every two years. In no shop and no loot; value 25.
 * **Apple trees**: 2 to 4 by the yards of each settled region, one wild at Vilkakalnis. From 15 August to 30 November an apple a day off each tree, six a
   calendar year, by anyone (no foraging knowledge). Out of the season there is no fruit and no hint.
 * **The fish**: Gaudrimas in Laumkiemis and Nezhdana in Belozersk sell them, [dear](trade.md#the-fishermens-prices).

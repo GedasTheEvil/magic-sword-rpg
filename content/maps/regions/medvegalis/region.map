@@ -1623,8 +1623,11 @@ walker kiaune 349.6 469.4 yaw 70
 monster worshipper 210 470 count 2 radius 3 wander 6 id saturn_band from basic_fort
 monster worshipper_priest 216 476 wander 3 id saturn_band_priest from basic_fort
 
-# Plan map-items: apple trees by the yards, and the horseshoe the coach's horse threw, back with the region's reset.
+# Plan map-items: apple trees by the yards, and four horseshoes, by the coach and round the stable, back with the region's reset.
 fruit_tree tree_apple apple 325.5 359.2 yaw 20 id burner
 fruit_tree tree_apple apple 381.5 322.3 yaw 110 id east_yard
 fruit_tree tree_apple apple 267.9 302.2 yaw 250 id west_yard
 item lucky_horseshoe 408.1 330.1 yaw 120 id coach_horseshoe returns
+item lucky_horseshoe 436.8 332.9 yaw 70 id stable_horseshoe_1 returns
+item lucky_horseshoe 424 317.6 yaw 165 id stable_horseshoe_2 returns
+item lucky_horseshoe 421.9 336.2 yaw 260 id stable_horseshoe_3 returns

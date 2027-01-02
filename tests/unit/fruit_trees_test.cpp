@@ -271,7 +271,7 @@ TEST_CASE("map-items: the region's reset lays the horseshoe down again, not a qu
 	CHECK(s.picked == std::set<std::string>{"item-broken_bell:1", "item-lucky_horseshoe:2"});
 }
 
-TEST_CASE("map-items: every region has its apple trees, every stable's coach its horseshoe") {
+TEST_CASE("map-items: every region has its apple trees, every stable its four horseshoes, one by the coach") {
 	for (const char* name : {"pagirys", "kernave", "medvegalis", "ritterburg", "belozersk", "vilkakalnis"}) {
 		CAPTURE(name);
 		std::ifstream file(Paths::findDir(CONTENT_DIR "maps", name) + "/region.map");
@@ -282,13 +282,21 @@ TEST_CASE("map-items: every region has its apple trees, every stable's coach its
 		const bool wild = std::string(name) == "vilkakalnis";
 		CHECK(text.fruitTrees.size() >= (wild ? 1 : 2));
 		CHECK(text.fruitTrees.size() <= (wild ? 1 : 4));
-		const auto shoe = std::ranges::find(text.items, "lucky_horseshoe", &LyingItem::item);
-		CHECK((shoe != text.items.end()) == !wild);
-		if (shoe == text.items.end())
-			continue;
-		CHECK(shoe->returns);
-		CHECK(std::ranges::any_of(text.decor, [&](const PlacedDecor& d) {
-			return d.id.starts_with("coach") && std::hypot(d.x - shoe->x, d.z - shoe->z) < 4.f;
-		}));
+		std::vector<const LyingItem*> shoes;
+		for (const LyingItem& i : text.items)
+			if (i.item == "lucky_horseshoe")
+				shoes.push_back(&i);
+		CHECK(shoes.size() == (wild ? 0 : 4));
+		const auto near = [&](const LyingItem& shoe, const char* what, float metres) {
+			return std::ranges::any_of(text.decor, [&](const PlacedDecor& d) {
+				return d.id.starts_with(what) && std::hypot(d.x - shoe.x, d.z - shoe.z) < metres;
+			});
+		};
+		for (const LyingItem* shoe : shoes) {
+			CHECK(shoe->returns);
+			CHECK(near(*shoe, "stable", 18.f));
+		}
+		if (!wild)
+			CHECK(std::ranges::any_of(shoes, [&](const LyingItem* shoe) { return near(*shoe, "coach", 4.f); }));
 	}
 }

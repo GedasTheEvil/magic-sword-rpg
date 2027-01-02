@@ -1478,8 +1478,11 @@ monster fox 133 167
 monster worshipper 220 450 wander 6 id saturn_band from basic_fort
 monster worshipper_archer 226 444 count 2 radius 3 wander 4 id saturn_band_archer from basic_fort
 
-# Plan map-items: apple trees by the yards, and the horseshoe the coach's horse threw, back with the region's reset.
+# Plan map-items: apple trees by the yards, and four horseshoes, by the coach and round the stable, back with the region's reset.
 fruit_tree tree_apple apple 417.4 266.1 yaw 40 id village_west
 fruit_tree tree_apple apple 454 299 yaw 170 id village_east
 fruit_tree tree_apple apple 242.1 297.8 yaw 280 id town_south
 item lucky_horseshoe 301.2 299.6 yaw 290 id coach_horseshoe returns
+item lucky_horseshoe 295.1 288.3 yaw 70 id stable_horseshoe_1 returns
+item lucky_horseshoe 309 288.4 yaw 165 id stable_horseshoe_2 returns
+item lucky_horseshoe 285.8 296.7 yaw 260 id stable_horseshoe_3 returns

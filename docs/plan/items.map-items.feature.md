@@ -78,6 +78,7 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
 2027-01-02.
 
 * Gaudrimas sells at home, not in a shop of his own (the one keeper in a `home_` interior); Nezhdana sells in the street.
+* Four horseshoes a map round the stable, not one by the coach (the user, 2027-01-02, play-testing): 40 skill points a round of the five regions.
 * The horseshoe is half larger than life, to be seen in the grass. Eating sounds as drinking, luck as putting down.
 * `decor.py scatter --kind tree` leaves fruit trees out: a `fruit_tree` line places them.
 
@@ -86,5 +87,5 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
 * `tests/play/map-items.txt`: Laumkiemis, 1 September, by an apple tree and the coach. Pick an apple, try again (tomorrow), rest, pick another.
 * Drop an apple on a doll: food goes up by 1, above the tavern's 7 too.
 * Buy a smoked fish from Gaudrimas by the pier, drop it on a doll: 1 day of food more. Compare its price with Rimgailė's.
-* Take the horseshoe by the coach, drop it on one member: 2 skill points more for that member only.
+* Find the four horseshoes round the stable, one by the coach. Take one, drop it on one member: 2 skill points more for that member only.
 * `tests/play/map-items.june.txt`: the same tree in June: no apples, no hint.

@@ -1498,8 +1498,11 @@ decor cart_burnt 478 281 yaw 75 from basic_fort
 monster worshipper 420 430 count 2 radius 3 wander 6 id saturn_band from basic_fort
 monster worshipper_priest 426 436 wander 3 id saturn_band_priest from basic_fort
 
-# Plan map-items: apple trees by the yards, and the horseshoe the coach's horse threw, back with the region's reset.
+# Plan map-items: apple trees by the yards, and four horseshoes, by the coach and round the stable, back with the region's reset.
 fruit_tree tree_apple apple 353.7 343.4 yaw 70 id slavic_lane
 fruit_tree tree_apple apple 274 339 yaw 200 id west_yard
 fruit_tree tree_apple apple 359.1 359.1 yaw 310 id miller
 item lucky_horseshoe 293.7 367.3 yaw 35 id coach_horseshoe returns
+item lucky_horseshoe 274.2 356.5 yaw 70 id stable_horseshoe_1 returns
+item lucky_horseshoe 277.1 373 yaw 165 id stable_horseshoe_2 returns
+item lucky_horseshoe 289.9 350.8 yaw 260 id stable_horseshoe_3 returns
