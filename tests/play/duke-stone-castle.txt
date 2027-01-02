@@ -1,0 +1,7 @@
+# Play-test of plan duke-stone-castle: on Kernavė's market square, looking to the duke's hill in the north-west. The ramp
+# starts on the hill's south-east side.
+map kernave
+at 300 300
+face 45
+time 10:00
+weather clear

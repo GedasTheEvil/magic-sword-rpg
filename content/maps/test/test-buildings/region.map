@@ -33,6 +33,9 @@ decor cave_door 142 60
 decor cellar_door 176 60
 decor chief_hall 210 60
 decor duke_hall 244 60
+decor duke_gate 244 30
+decor duke_tower 210 30
+decor duke_house 278 30
 decor granary 278 60
 decor guild_air 40 98
 decor guild_body 74 98

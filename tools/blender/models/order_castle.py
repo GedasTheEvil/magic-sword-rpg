@@ -76,10 +76,10 @@ COL = {
 # ---------------------------------------------------------------- materials
 
 
-def brick_material(net):
+def brick_material(net, name="order_brick", col=COL):
     """Brick courses along the "pattern" uv (metres), half a brick's shift from course to course; `net`: the diaper, a
-    lattice of burnt headers, a step of half a brick a course."""
-    mat, nt = fresh("order_brick_net" if net else "order_brick")
+    lattice of burnt headers, a step of half a brick a course; `name`, `col`: another builder's bricks (duke_castle.py)."""
+    mat, nt = fresh(name + "_net" if net else name)
     new, link = nt.nodes.new, nt.links.new
     uv = new("ShaderNodeUVMap")
     uv.uv_map = "pattern"
@@ -87,9 +87,9 @@ def brick_material(net):
     brick.offset = 0.5
     for key, value in (("Scale", 1.0), ("Mortar Size", 0.011), ("Mortar Smooth", 0.2), ("Brick Width", 2 * HALF), ("Row Height", COURSE), ("Bias", 0.0)):
         brick.inputs[key].default_value = value
-    brick.inputs["Color1"].default_value = (*COL["brick"], 1)
-    brick.inputs["Color2"].default_value = (*COL["brick_pale"], 1)
-    brick.inputs["Mortar"].default_value = (*COL["joint"], 1)
+    brick.inputs["Color1"].default_value = (*col["brick"], 1)
+    brick.inputs["Color2"].default_value = (*col["brick_pale"], 1)
+    brick.inputs["Mortar"].default_value = (*col["joint"], 1)
     link(uv.outputs["UV"], brick.inputs["Vector"])
     out = brick.outputs["Color"]
     if net:
@@ -115,14 +115,14 @@ def brick_material(net):
         mix.data_type = "RGBA"
         link(burnt, mix.inputs["Factor"])
         link(out, mix.inputs["A"] if mix.inputs["A"].type == "RGBA" else mix.inputs[6])
-        mix.inputs[7].default_value = (*COL["brick_burnt"], 1)
+        mix.inputs[7].default_value = (*col["brick_burnt"], 1)
         out = mix.outputs[2]
     coord = new("ShaderNodeTexCoord")
     grain = noise_ramp(nt, coord, 5.0, 5.0, (0.3, 0.72), (0.72, 1.14), rough=0.6)
     stain = noise_ramp(nt, coord, 0.45, 3.0, (0.35, 0.68), (0.74, 1.08))
     link(multiply(nt, out, [grain.outputs["Color"], stain.outputs["Color"]]), nt.nodes["Principled BSDF"].inputs["Base Color"])
     common.relief(nt, (common.joints(nt, brick, 0.03), 0.014), (grain.outputs["Color"], 0.008))
-    common.detail(mat, "header" if net else "brick", cell=(2 * HALF, COURSE), joint=COL["joint"], body=[(a + c) / 2 for a, c in zip(COL["brick"], COL["brick_pale"])])
+    common.detail(mat, "header" if net else "brick", cell=(2 * HALF, COURSE), joint=col["joint"], body=[(a + c) / 2 for a, c in zip(col["brick"], col["brick_pale"])])
     return mat
 
 
@@ -548,17 +548,16 @@ BUILDERS = {
 # ---------------------------------------------------------------- build
 
 
-def build(bake=True, tex_dir=None, only=None, scale=1.0):
-    """Returns {name: obj}; each obj gets obj["texture"] = image name when baked, `scale` times TEX_SIZE (a quick
-    look: 0.5)."""
-    coll = common.clear_collection(COLL)
-    M = materials()
+def build_kit(coll, models, builders, M, bake=True, tex_dir=None, only=None, scale=1.0, sizes=TEX_SIZE):
+    """Builds a castle's pieces into the collection: {name: obj}; each obj gets obj["texture"] = image name when baked,
+    `scale` times its size in `sizes` (a quick look: 0.5)."""
+    coll = common.clear_collection(coll)
     objs = {}
-    for k, name in enumerate(MODELS):
+    for k, name in enumerate(models):
         if only and name not in only:
             continue
         b = Builder()
-        BUILDERS[name](b, M)
+        builders[name](b, M)
         obj = common.finish_mesh(b, coll, name)
         obj.data.set_sharp_from_angle(angle=math.radians(35))
         obj.location = (k * SPACING, 0, 0)
@@ -568,7 +567,7 @@ def build(bake=True, tex_dir=None, only=None, scale=1.0):
             v.co = co
         if bake:
             out = tex_dir or bpy.app.tempdir or "/tmp"
-            tex = common.bake_texture(obj, os.path.join(out, "%s.png" % name), int(TEX_SIZE.get(name, 2048) * scale), name, ao_distance=0.8)
+            tex = common.bake_texture(obj, os.path.join(out, "%s.png" % name), int(sizes.get(name, 2048) * scale), name, ao_distance=0.8)
             common.use_baked_material(obj, tex)
             obj["texture"] = tex.name
         objs[name] = obj
@@ -578,10 +577,15 @@ def build(bake=True, tex_dir=None, only=None, scale=1.0):
     return objs
 
 
+def build(bake=True, tex_dir=None, only=None, scale=1.0):
+    return build_kit(COLL, MODELS, BUILDERS, materials(), bake, tex_dir, only, scale)
+
+
 export = village.export
 
-if __name__ == "__main__" and "--" in sys.argv:
-    args = sys.argv[sys.argv.index("--") + 1 :]
+
+def command_line(args, build):
+    """The CLI of a castle's script (the docstring's line): `build` its own."""
     bpy.ops.wm.read_factory_settings(use_empty=True)
     chosen = args[args.index("--only") + 1].split(",") if "--only" in args else None
     exporting = "--export" in args
@@ -592,3 +596,7 @@ if __name__ == "__main__" and "--" in sys.argv:
         village.review(args[args.index("--review") + 1], made)
     if exporting:
         export(made)
+
+
+if __name__ == "__main__" and "--" in sys.argv:
+    command_line(sys.argv[sys.argv.index("--") + 1 :], build)

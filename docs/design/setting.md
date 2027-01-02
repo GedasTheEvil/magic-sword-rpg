@@ -99,6 +99,11 @@ The Order builds its castles of dark red brick on a fieldstone foot (plan order-
 burnt black bricks in the walls, white plaster in blind pointed arches and friezes, steep red tile roofs, stepped gables, the Order's
 mark on a white shield over the gate and the hall's door. Its pieces (`order_wall`, `order_tower`, `order_gate`,
 `order_convent`) build every Order castle; the first as a set for `decor.py place`: `order_castle`.
+The duke's castle in Kernavė (the user, 2027-01-01; plan duke-stone-castle) is the seat of the highest rank in the land and looks it: its buildings
+of fieldstone and brick, its keep (28 m) taller than every church and kremlin tower, while its ring on the hilltop stays a wooden palisade. Not
+the Order's look (the agent's default): warm red brick on a high stone base, round arches and round towers, white bands, roofs glazed in the duke's
+red and yellow, his sign over the gate and the hall's door, his banners. Timber towers (`castle_gate`, `castle_tower`) are for a bajoras.
+Set `duke_castle`.
 The Order's town Ritterburg (plan order-town; the layout is the agent's choice) is laid out by the cord: a rectangle of the same
 brick wall with corner towers and three gates, one street from the south gate over the market square to the north gate and the
 castle's rise, the church on the square with its chancel to the east; timber-framed houses in three limewashes (white, ochre,

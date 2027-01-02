@@ -87,8 +87,8 @@ The magic guilds (plan magic-guilds; each a shop for its members, design.md Magi
   a carved board, blue and red), a blue eight-pointed star over the door, chimes of bone and iron hanging from the
   gallery's rail. Box 5.2 x 5.2 x 4.
 
-The duke's castle (plan duke-castle; on Kernavė's highest hill fort, tools/map/sets/duke_castle.tsv rings it with
-palisade stretches):
+A timber castle's pieces (plan duke-castle; the bajoras' fort in Medvėgalis; the duke's own castle is of stone and brick now,
+duke_castle.py), palisade stretches between them:
 
 * castle_gate: the gate tower over the ramp: two log piers 1.5 x 4 m either side of a 3 m way, an upper storey of logs
   6 x 4 m across both from 3.4 m up (three slits in front, one each side, a door at the back), shingled, its ridge
@@ -96,9 +96,6 @@ palisade stretches):
   palisade meets each side. Boxes: the piers, the leaves.
 * castle_tower: a corner tower, logs 3.6 m square and 6.4 m high, slits up its walls, a door at the back (the yard),
   a square shingled roof to a point and a pole. Box 3.9 x 3.9 x 6.
-* duke_hall: the duke's hall, a long log house 16 x 8 m, 3.2 m to the eaves, shingled, a wide double door under a
-  porch (the elder's, wider: `porch`), eight windows round it, two smoke louvres on the ridge, the duke's sign over
-  the door (a red shield, two white spears crossed: our own). Boxes: the house, the porch floor, its posts.
 
 The guilds of water, earth, body, spirit and mind (plan guild-houses), each with its school's sign on its front, the
 spellbook's (`school_sign`), in the school's colour; the magic guilds' other five:
@@ -222,7 +219,7 @@ COLL = "village_new"
 MODELS = ["log_house", "log_house_small", "log_house_shingle", "log_house_elder", "smithy", "tavern", "granary",
           "barn", "well_sweep", "altar", "pier", "palisade", "palisade_gate", "haystack", "windmill", "windmill_post", "stable", "flower_bed",
           "flower_bed_long", "cart", "cart_hay", "cart_broken", "cart_burnt", "coach", "coach_bow", "bell_broken", "barrel", "barrel_stack", "guild_fire", "guild_air", "castle_gate", "castle_tower",
-          "duke_hall", "cave_door", "cellar_door", "timber_frame_house", "izba", "wooden_church", "guild_water", "guild_earth", "guild_body",
+          "cave_door", "cellar_door", "timber_frame_house", "izba", "wooden_church", "guild_water", "guild_earth", "guild_body",
           "guild_spirit", "guild_mind", "oak_temple", "guard_tent", "archery_target", "chief_hall", "pirtis", "banya",
           "grove_temple", "training_tent", "practice_post"]
 TEX_SIZE = {"well_sweep": 512, "altar": 512, "pier": 512, "palisade": 512, "haystack": 512, "flower_bed": 512, "flower_bed_long": 512,
@@ -1994,37 +1991,6 @@ def build_castle_tower(b, M):
     b.add(ellipsoid((0, 0, peak + 1.05), (0.08, 0.08, 0.08), n=8, rings=5), M["wood_z"], "root", "knob")
 
 
-def build_duke_hall(b, M):
-    W, D = 16.0, 8.0
-    log_house(b, M, W, D, 3.2, math.radians(44), "shingle", doors=((0.0, 1.6, 2.1),),
-              windows=(("front", -6.0, 1.2), ("front", -3.3, 1.2), ("front", 3.3, 1.2), ("front", 6.0, 1.2),
-                       ("back", -5.0, 1.2), ("back", 0.0, 1.2), ("back", 5.0, 1.2), ("left", -1.8, 1.2), ("left", 1.8, 1.2),
-                       ("right", -1.8, 1.2), ("right", 1.8, 1.2)), seed=46, ov=(0.8, 0.8, 0.6))
-    porch(b, M, D, 3.4, 2.4, 2.5)
-    # Two smoke louvres on the ridge, plank boxes with their own little roofs.
-    ridge = 3.2 + (D / 2 + LOG_R) * math.tan(math.radians(44))
-    for x in (-4.0, 4.0):
-        lz = ridge - 0.2
-        b.add(box((x, 0, lz + 0.25), (1.1, 0.9, 0.5)), M["planks_x"], "root", "louvre")
-        for y in (-0.46, 0.46):
-            b.add(box((x, y, lz + 0.28), (0.7, 0.03, 0.22)), M["pane"], "root", "louvre")
-        gable_roof(b, M, 1.5, 0.5, lz + 0.5, math.radians(40), "shingle", 0.15, 0.15, heads=False,
-                   place=lambda g, x=x: turn_z(g, 0, (x, 0, 0)))
-    # The duke's sign over the door, on the logs (our own): a red shield, two white spears crossed on it.
-    yf = -D / 2 - LOG_R - 0.04
-    zc = 2.85
-    shield = [(-0.42, 0.4), (0.42, 0.4), (0.42, -0.05), (0.0, -0.5), (-0.42, -0.05)]
-    b.add(extrude(shield, (0, yf, zc), (1, 0, 0), (0, 0, 1), 0.04), M["paint_red"], "root", "sign")
-    for side in (-1, 1):
-        a = math.radians(side * 32)
-        d = V((math.sin(a), 0, math.cos(a)))
-        b.add(slab(V((0, yf - 0.03, zc - 0.02)), d * 0.4, V((0, 0.015, 0)), V((math.cos(a), 0, -math.sin(a))) * 0.03), M["bone"], "root",
-              "sign")
-        tip = V((0, yf - 0.035, zc - 0.02)) + d * 0.4
-        b.add(extrude([(0.0, 0.0), (0.06, -0.02), (0.0, 0.16), (-0.06, -0.02)], tip, (math.cos(a), 0, -math.sin(a)), d, 0.02), M["bone"],
-              "root", "sign")
-
-
 def build_chief_hall(b, M):
     W, D = 12.0, 7.0
     log_house(b, M, W, D, 2.9, math.radians(48), "thatch", doors=((0.0, 1.5, 2.0),),
@@ -3672,7 +3638,6 @@ BUILDERS = {
     "guild_air": build_guild_air,
     "castle_gate": build_castle_gate,
     "castle_tower": build_castle_tower,
-    "duke_hall": build_duke_hall,
     "cave_door": build_cave_door,
     "cellar_door": build_cellar_door,
     "timber_frame_house": build_timber_frame_house,

@@ -1,0 +1,15 @@
+# duke-stone-castle: the duke's castle of stone and brick from before its gate; through the gate to the hall's door and in.
+map kernave
+at 234 236
+face 45
+look 8
+time 10:00
+weather clear
+size 640x360
+wait 2
+shot gate
+go door duke_hall
+use
+wait 2
+expect screen == building
+shot hall

@@ -1,6 +1,6 @@
 # The duke's castle in stone and brick: the grandest seat in the land
 
-Status: draft 2027-01-01, size L, needs nothing first.
+Status: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2027-01-01, size L, needs nothing first.
 
 ## Idea
 
@@ -42,7 +42,19 @@ Order's brick one (plan [order-castle](solved/order-castle.feature.md)). This re
 * **Tests**: `talk_test.cpp` counts `castle_gate` and `castle_tower` in Kernavė; `gate_ground_test.cpp` gets `duke_gate`. The scenarios `duke-castle*`, `kernave-duke*` and
   `kernave-castle-ramp` pass; `bin/mapcheck` clean.
 
+## Done
+
+* Models (`tools/blender/models/duke_castle.py`): `duke_gate` (8 x 5.4 m, a round-arched way 3.4 m wide), `duke_tower` (round, 17 m), `duke_hall` (the keep, 9 m
+  square and 28 m high, a wing 8.3 m to the eaves on each side), `duke_house` (the guards' house). The highest before was the Order's church, 20 m.
+* The ring: towers 16 m from the middle (14 before), the gate where it was; the hill's ground is untouched. The palisade's ends stand inside the walls.
+* The hall's door is where it was. The guards moved a step out with the gate; Vilgaudas walks round the east tower, Jaugaila in the yard.
+* The granary stays of wood. `hall_duke` is painted anew: field stones, brick, white pillars, round arches, a painted ceiling, the duke's sign (not the crossed spears).
+* Texts: Daugirdas' "The castle", a Leitis' line, Skirmantas' "Medvėgalis". The duke is still there (plan duke-leaves comes later).
+* Tests: `tests/unit/duke_stone_castle_test.cpp` (the keep the tallest, no gap in the ring), `talk_test`, `gate_ground_test`; scenario `duke-stone-castle`.
+
 ## Play-test
+
+`bin/game --play tests/play/duke-stone-castle.txt`, the timber fort: `bin/game --play tests/play/duke-stone-castle.fort.txt`
 
 * From the market square and from the east road: does the castle rule the town, and is it unlike the Order's?
 * Up the ramp, through the gate, round the yard: no gaps where the palisade meets stone, the way is free.

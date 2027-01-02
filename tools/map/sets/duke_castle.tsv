@@ -1,33 +1,33 @@
-# The duke's castle (plan duke-castle) on Kernavė's highest hill fort: a palisade ring 14 m round its middle, the
-# gate tower in it (south: towards the ramp), three corner towers (east, north, west), the duke's hall in the middle
+# The duke's castle (plans duke-castle, duke-stone-castle) on Kernavė's highest hill fort: the gate house of brick and
+# stone (south: towards the ramp), three round corner towers 16 m from the middle (east, north, west), a palisade
+# between them, its ends inside their walls (its stretches face out, the rails inside); the keep with the duke's hall
 # facing the gate (its door: region.map's `door ... screen duke_hall`, 1.55 m south of the set's middle at turn 0),
-# the steward's house and a granary either side of the yard, a cart and barrels. The ring's stretches are turned to
-# face out (their rails inside). tools/map/decor.py place kernave --set duke_castle --at X,Z --turn DEG.
-# Columns as farmstead.tsv.
+# the guards' house and a granary either side of the yard, a cart and barrels. It needs flat ground 20 m round.
+# tools/map/decor.py place kernave --set duke_castle --at X,Z --turn DEG. Columns as farmstead.tsv.
 id	dx	dz	yaw	flatten
-castle_gate	0	14	0	0
-castle_tower	14	0	90	0
-castle_tower	0	-14	180	0
-castle_tower	-14	-0	270	0
-palisade	5.1	13.04	21.38	0
-palisade	8.77	10.92	38.76	0
-palisade	11.63	7.8	56.15	0
-palisade	13.43	3.97	73.53	0
-palisade	13.38	-4.11	107.08	0
-palisade	11.37	-8.17	125.69	0
-palisade	8.17	-11.37	144.31	0
-palisade	4.11	-13.38	162.92	0
-palisade	-4.11	-13.38	197.08	0
-palisade	-8.17	-11.37	215.69	0
-palisade	-11.37	-8.17	234.31	0
-palisade	-13.38	-4.11	252.92	0
-palisade	-13.43	3.97	286.47	0
-palisade	-11.63	7.8	303.85	0
-palisade	-8.77	10.92	321.24	0
-palisade	-5.1	13.04	338.62	0
-duke_hall	0	-3	0	0
-log_house_small	-7	5.5	90	0
-granary	7	5.5	270	0
-barrel_stack	-3.6	9	0	0
-cart	4	10	300	0
-well_sweep	-4	-11.2	0	0
+duke_gate	0	14	0	0
+duke_tower	16	0	90	0
+duke_tower	0	-16	180	0
+duke_tower	-16	0	270	0
+palisade	5.78	13.32	18.08	0
+palisade	9.71	11.34	35.33	0
+palisade	12.95	8.19	52.57	0
+palisade	15.18	4.13	69.80	0
+palisade	15.25	-4.47	106.33	0
+palisade	12.94	-9.21	125.44	0
+palisade	9.21	-12.94	144.56	0
+palisade	4.47	-15.25	163.67	0
+palisade	-4.47	-15.25	196.33	0
+palisade	-9.21	-12.94	215.44	0
+palisade	-12.94	-9.21	234.56	0
+palisade	-15.25	-4.47	253.67	0
+palisade	-15.18	4.13	290.20	0
+palisade	-12.95	8.19	307.43	0
+palisade	-9.71	11.34	324.67	0
+palisade	-5.78	13.32	341.92	0
+duke_hall	0	-3.85	0	0
+duke_house	-8	6	90	0
+granary_new	8	6	270	0
+barrel_stack	-4.6	9.6	0	0
+cart	5.5	10.2	300	0
+well_sweep	-4.5	-11.5	0	0

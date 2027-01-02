@@ -37,7 +37,7 @@ TEST_CASE("gate-tower-gaps: every gate's towers reach the ground at each of thei
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(CONTENT_DIR "tables/", errors);
 	REQUIRE(tables);
-	for (const char* gate : {"palisade_gate", "castle_gate", "kremlin_gate", "order_gate"}) {
+	for (const char* gate : {"palisade_gate", "castle_gate", "duke_gate", "kremlin_gate", "order_gate"}) {
 		CAPTURE(gate);
 		const DecorRow* row = tables->decorRow(gate);
 		REQUIRE(row != nullptr);

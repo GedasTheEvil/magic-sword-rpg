@@ -16,8 +16,8 @@ The duke receives those he called. Many come up the ramp with a fine tale and no
 in; until then, Kernavė's market is down the ramp, and its taverns.
 
 topic castle The castle
-The duke's fathers built it: oak logs, a palisade round the hilltop, the gate tower over the ramp and three towers
-at the corners. Not as big as the Order's brick castles, but no army has taken this hill.
+The duke's fathers built it of oak. He built it again in stone and brick, and put a keep on it that no church tower in
+the land looks down on. The palisade he kept: his fathers stood behind it, he says, and no army has taken this hill.
 
 topic letter The duke's letter
 He sealed every one of them himself, a red seal with two crossed spears. A man who brings one is a guest of this

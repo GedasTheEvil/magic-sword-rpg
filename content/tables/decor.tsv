@@ -32,8 +32,11 @@
 # door posts (the steps before them a step high, walked up); its flame is an `altar` placed in front of it. The Guild
 # of Air with its tower (the gallery above the party's head).
 # The duke's castle (plan duke-castle, same script): the gate tower blocks with its two log piers and its open leaves,
-# the way between them free under the upper storey; the corner tower with its walls; the duke's hall with the house,
-# its porch floor a step up (the elder's way) and the porch posts.
+# the way between them free under the upper storey; the corner tower with its walls. Timber: the bajoras' fort in
+# Medvėgalis has them still.
+# The duke's castle of stone and brick (plan duke-stone-castle, tools/blender/models/duke_castle.py): the gate house with its
+# two piers and its open leaves, the way between them free; the round tower with three boxes; the duke's hall with its
+# portal (first: the door is in it), the keep, the wings, a low step; the small house in the yard.
 # The other peoples' houses (plan peoples-houses, same script): the Germanic timber-framed house blocks with its ground
 # floor (the upper storey juts out over the party's head); the Slavic izba with the house, its porch floor two steps up
 # (0.3 m each, the step in front) and the porch posts; the wooden church with its bell tower (first: the door is in it),
@@ -176,7 +179,10 @@ plant_snowdrop	Snowdrops	plant_snowdrop				none
 plant_nightshade	Nightshade	plant_nightshade				none
 castle_gate	Gate tower	castle_gate				1.8 4.3 3.4 -2.25 0; 1.8 4.3 3.4 2.25 0; 0.12 1.45 3 -1.4 1.18; 0.12 1.45 3 1.4 1.18
 castle_tower	Tower	castle_tower				3.9 3.9 6
-duke_hall	The duke's hall	duke_hall				16.5 8.5 3.2; 3.6 2.4 0.3 0 5.33; 0.25 0.25 2.6 -1.7 6.41; 0.25 0.25 2.6 1.7 6.41			late
+duke_gate	Gate house	duke_gate				2.5 5.8 9 -2.95 0; 2.5 5.8 9 2.95 0; 0.17 1.65 2.8 -1.61 0.375; 0.17 1.65 2.8 1.61 0.375			late
+duke_tower	Castle tower	duke_tower				5.2 2.6 9; 2.6 5.2 9; 4.2 4.2 9			late
+duke_hall	The duke's hall	duke_hall				4.6 1 6 0 4.9; 9.7 9.7 9; 6 7.9 8 -7.5 0; 6 7.9 8 7.5 0; 3.6 0.8 0.12 0 5.8			late
+duke_house	House	duke_house				5.8 5.05 4; 1.8 0.5 0.05 0 2.8			late
 order_wall	Castle wall	order_wall				8 1.9 7
 order_wall_short	Castle wall	order_wall_short				4 1.9 7
 order_tower	Castle tower	order_tower				6.1 6.1 9			late

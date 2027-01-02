@@ -816,15 +816,6 @@ def guild_mind():
 # ---------------------------------------------------------------- the halls
 
 
-def spears_shield(M, at, r=0.62):
-    """The duke's sign: two white spears crossed on a red shield."""
-    round_shield(M, at, r, "red")
-    x, y, z = at
-    for s in (-1, 1):
-        flat(stroke([(-0.62 * s, -0.66), (0.50 * s, 0.53)], 0.055), (x, y - 0.075 - 0.01 * (s > 0), z), r, M["chalk"], 0.03)
-        flat([(0.74 * s, 0.78), (0.42 * s, 0.60), (0.40 * s, 0.42), (0.57 * s, 0.45)], (x, y - 0.075 - 0.01 * (s > 0), z), r, M["chalk"], 0.03)
-
-
 def high_seat(M, x, y, z=0.0, mat="board", back=1.75, wide=0.95, posts=True):
     """A carved seat with a high back, horse heads on its posts."""
     block(M[mat], (x - wide / 2, y - 0.3, z + 0.42), (x + wide / 2, y + 0.3, z + 0.5), 0.015)
@@ -868,33 +859,80 @@ def long_hearth(M, x, y0, y1, w=0.45):
         fire_light((x, y, 0.55), 55, 0.13)
 
 
+def duke_sign(M, at, r, mat="gold", thick=0.02):
+    """The duke's sign (tools/textures/duke_sign.py, the gate): a gate under the sky's angle, the sun wheel in it, r its half height."""
+    x, y, z = at
+    bars = [((-0.86, -0.86), (0.86, -0.86), 0.18), ((-0.9, 0.4), (0, 0.86), 0.18), ((0.9, 0.4), (0, 0.86), 0.18), ((-0.2, -0.12), (0.2, -0.12), 0.09), ((0, -0.32), (0, 0.08), 0.09)]
+    for s in (-1, 1):
+        bars += [((s * 0.6, -0.8), (s * 0.6, 0.26), 0.2), ((s * 0.42, 0.3), (s * 0.78, 0.3), 0.14)]
+    for k, (p, q, w) in enumerate(bars):
+        flat(stroke([p, q], w), (x, y - 0.0005 * k, z), r, M[mat], thick)
+    ring((x, y - thick / 2, z - 0.12 * r), 0.24 * r, 0.065 * r, M[mat], facing=(0, 1, 0))
+
+
+def arcade(M, y, x, spring, rise, n=17):
+    """A round arch of brick and white stones across the hall at y, from pillar to pillar at +-x."""
+    pts = [(-x * math.cos(math.pi * i / n), spring + rise * math.sin(math.pi * i / n)) for i in range(n + 1)]
+    for i, ((x0, z0), (x1, z1)) in enumerate(zip(pts, pts[1:])):
+        up = V((-(z1 - z0), 0, x1 - x0)).normalized()
+        beam((x0, y, z0), (x1, y, z1), 0.4, 0.36, M["lime" if i % 2 else "brick_dark"], up=up, wear=0.002, bevel=0.012)
+
+
 def hall_duke():
-    """The duke's hall: oak logs, a fire down its middle, shields and spears on the posts, the carved seat under the red shield."""
+    """The duke's hall (plan duke-stone-castle): field stones and brick, white pillars under round arches, a painted beam
+    ceiling, the duke's sign in gold over the carved seat and on the hangings, the fire down its middle and the hounds."""
     random.seed(101)
     M = Materials()
-    X, Y, Z = 4.4, 8.4, 3.3
+    X, Y, Z = 4.4, 8.4, 4.35
     floor(M, "slabs")
-    straw_on(M["straw"], -3.6, 3.6, 0.8, 7, 1500)
-    log_room(M, X, Y, Z, (), "log", r=0.17, beams_at=(2.4, 4.6, 6.8), rise=3.0)
+    straw_on(M["straw"], -3.6, 3.6, 0.8, 7, 500)
+    wins = [(s * 3.3, 2.45, 0.85, 1.9) for s in (-1, 1)]
+    wall = solid(M["brick"], (-X - 0.3, Y, 0), (X + 0.3, Y + 0.5, Z + 0.3))
+    cutters = []
+    for x, z, w, h in wins:
+        cutters.append(flat(arched(w, h), (x, Y + 0.7, z - h / 2), 1.0, M["brick"], 0.9))
+        sky = flat(arched(w * 1.1, h * 1.1), (x, Y + 0.42, z - h / 2 - 0.03), 1.0, M["sky"], 0.01)
+        sky.visible_shadow = False
+        for k in (1, 2):
+            u = x - w / 2 + w * k / 3
+            block(M["iron"], (u - 0.01, Y + 0.3, z - h / 2), (u + 0.01, Y + 0.316, z + h / 2 - 0.03), 0.002)
+        for k in range(1, 7):
+            v = z - h / 2 + 0.27 * k
+            block(M["iron"], (x - w / 2, Y + 0.3, v - 0.008), (x + w / 2, Y + 0.312, v + 0.008), 0.002)
+    cut(wall, *cutters)
+    solid(M["lime"], (-X, Y - 0.03, 3.72), (X, Y, 3.98))  # a white band under the ceiling
+    for s in (-1, 1):
+        solid(M["brick"], (s * X, -2, 0), (s * (X + 0.3), Y + 0.3, Z + 0.1))
+        field_wall(M, (s * X, -0.5), (s * X, Y), lambda t: 1.35, 0.3)
+    field_wall(M, (-X, Y), (X, Y), lambda t: 1.35, 0.3)
+    flat_ceiling(M, X, Y, Z, "board", "beam", 0.95)
+    y = 0.85
+    while y < Y - 0.2:  # the joists' fronts painted: red and gold diamonds
+        for k in range(-13, 14):
+            flat([(-0.5, 0), (0, -0.5), (0.5, 0), (0, 0.5)], (k * 0.33, y - 0.087, Z - 0.09), 0.14, M["ochre" if k % 2 else "red"], 0.004)
+        y += 0.95
     for y in (3.0, 4.9, 6.8):
+        arcade(M, y, 2.35, 2.72, 1.3)
         for s in (-1, 1):
             x = s * 2.35
-            log((x, y, 0), (x, y, Z + 0.1), 0.17, M["board"])
-            for z in (0.5, 2.62):
-                ring((x, y, z), 0.175, 0.02, M["iron"])
-            beam((x, y, Z - 0.7), (x - s * 0.7, y, Z), 0.12, 0.13, M["beam"])
+            lathe([(0.3, 0.0), (0.3, 0.16), (0.25, 0.22), (0.2, 0.3), (0.19, 2.3), (0.2, 2.36), (0.27, 2.5), (0.3, 2.56), (0.3, 2.66), (0.001, 2.66)], (x, y, 0), pale_stone(), 32)
+            block(M["lime"], (x - 0.3, y - 0.27, 2.64), (x + 0.3, y + 0.27, 2.76), 0.015)
+            for z in (0.33, 2.28):
+                ring((x, y, z), 0.2, 0.022, M["gold"])
             i = int(y)
-            round_shield(M, (x, y - 0.21, 1.88), 0.36, ("red", "ochre", "blue")[i % 3], ("rays", "half", "rays")[i % 3], sign_mat=("chalk", "red", "chalk")[i % 3])
+            round_shield(M, (x, y - 0.24, 1.72), 0.33, ("red", "ochre", "blue")[i % 3], ("rays", "half", "rays")[i % 3], sign_mat=("chalk", "red", "chalk")[i % 3])
             for d in (-1, 1):
-                spear(M, (x + d * 0.42, y - 0.20, 0.95), (x - d * 0.42, y - 0.22, 2.9), 0.015)
-    solid(M["board"], (-1.7, 7.0, 0), (1.7, Y, 0.0001))
-    block(M["board"], (-1.75, 6.95, 0), (1.75, Y, 0.2), 0.02)  # the dais
-    block(M["board"], (-1.2, 6.6, 0), (1.2, 6.95, 0.1), 0.02)
+                spear(M, (x + d * 0.36, y - 0.22, 0.85), (x - d * 0.36, y - 0.24, 2.6), 0.015)
+    block(M["slabs"], (-1.95, 6.95, 0), (1.95, Y, 0.2), 0.02)  # the dais
+    block(M["slabs"], (-1.4, 6.6, 0), (1.4, 6.95, 0.1), 0.02)
     high_seat(M, 0, 7.65, 0.2, "board", 1.7, 1.05)
     draped("seat", [(-0.5, 7.33, 0.72), (0.5, 7.33, 0.72), (0.5, 7.9, 0.72), (-0.5, 7.9, 0.72)], M["cloth_red"], folds=0.012)
-    banner(M, (-1.5, Y - 0.18, 3.0), 0.75, 1.9, "cloth_red", rod="board")
-    banner(M, (1.5, Y - 0.18, 3.0), 0.75, 1.9, "cloth_red", rod="board")
-    spears_shield(M, (0, Y - 0.25, 2.78), 0.60)
+    for s in (-1, 1):
+        banner(M, (s * 1.5, Y - 0.1, 3.5), 0.95, 2.3, "cloth_red", rod="board")
+        duke_sign(M, (s * 1.5, Y - 0.18, 2.5), 0.34, "gold", 0.01)
+    flat(disc(0.66, 48), (0, Y - 0.1, 2.85), 1.0, M["red"], 0.05)
+    ring((0, Y - 0.16, 2.85), 0.66, 0.035, M["gold"], facing=(0, 1, 0))
+    duke_sign(M, (0, Y - 0.16, 2.85), 0.5)
     long_hearth(M, 0, 3.3, 5.5)
     animal("dog_laika", "dog_laika", (-1.35, 3.75, 0), 60, 0.62, "idle", 20)
     animal("dog_laika", "dog_laika", (1.45, 4.35, 0), -70, 0.60, "idle", 70)
@@ -902,17 +940,18 @@ def hall_duke():
         long_table(M, *sorted((s * 2.85, s * 3.5)), 3.4, 6.6, 0.78)
         form(M, *sorted((s * 3.65, s * 3.95)), 3.4, 6.6, 0.45)
         for y in (3.9, 4.6, 5.4, 6.1):
-            mug(M, (s * 3.05, y, 0.78), 0.055, 0.14, "brass" if y > 5 else "board", 3.0)
-    draped("carpet", [(-0.62, 5.85, 0.02), (0.62, 5.85, 0.02), (0.62, 6.62, 0.02), (-0.62, 6.62, 0.02)], M["wool"], folds=0.004)
+            mug(M, (s * 3.05, y, 0.78), 0.055, 0.14, "brass", 3.0)
+    draped("carpet", [(-0.62, 5.85, 0.02), (0.62, 5.85, 0.02), (0.62, 6.62, 0.02), (-0.62, 6.62, 0.02)], M["cloth_red"], folds=0.004)
     for s in (-1, 1):
         candle_stand(M, (s * 1.12, 7.05, 0.2), 1.0, 5, "brass", 24)
-    chandelier(M, (0, 6.0, 2.55), 0.62, Z + 0.1, 10, "brass", 80)
+    chandelier(M, (0, 5.6, 3.3), 0.62, Z, 12, "brass", 80)
     fire_light((0, 2.7, 0.8), 60, 0.25)
     light("POINT", (0, 7.1, 2.1), 45, WARM, 0.25)
-    light("SPOT", (0.4, 4.0, 6.0), 4000, (0.80, 0.88, 1.0), 0.3, (0, 5.2, 0.2), 0.5)
-    fill(90, (-1.4, -1.4, 2.8), (0, 5.4, 1.2))
-    haze(0.014, (-6, -2.4, -0.1), (6, 9.5, 6.6))
-    camera((0.0, -0.75, 1.72), (0.0, 4.9, 1.48), 23.5)
+    for w in wins:
+        day(w, Y, 5000, 40, from_x=-0.4)
+    fill(120, (-1.4, -1.4, 2.8), (0, 5.4, 1.5))
+    haze(0.010, (-6, -2.4, -0.1), (6, 9.5, 6.6))
+    camera((0.0, -0.75, 1.72), (0.0, 4.9, 1.58), 23.5)
 
 
 def hall_chief():

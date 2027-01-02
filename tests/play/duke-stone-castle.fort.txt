@@ -1,0 +1,6 @@
+# Plan duke-stone-castle: Medvėgalis' timber fort, before its gate: as before.
+map medvegalis
+at 138 207
+face 298
+time 10:00
+weather clear

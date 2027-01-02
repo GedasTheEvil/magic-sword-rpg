@@ -942,32 +942,32 @@ decor tree_oak 443.68 194.24 yaw 287
 # end decor.py
 
 # decor.py place --set duke_castle --at 218,220 --turn 45
-decor castle_gate 227.9 229.9 yaw 45
-decor castle_tower 227.9 210.1 yaw 135
-decor castle_tower 208.1 210.1 yaw 225
-decor castle_tower 208.1 229.9 yaw 315
-decor palisade 230.83 225.61 yaw 66.4
-decor palisade 231.92 221.52 yaw 83.8
-decor palisade 231.74 217.29 yaw 101.2
-decor palisade 230.3 213.31 yaw 118.5
-decor palisade 224.55 207.63 yaw 152.1
-decor palisade 220.26 206.18 yaw 170.7
-decor palisade 215.74 206.18 yaw 189.3
-decor palisade 211.45 207.63 yaw 207.9
-decor palisade 205.63 213.45 yaw 242.1
-decor palisade 204.18 217.74 yaw 260.7
-decor palisade 204.18 222.26 yaw 279.3
-decor palisade 205.63 226.55 yaw 297.9
-decor palisade 211.31 232.3 yaw 331.5
-decor palisade 215.29 233.74 yaw 348.9
-decor palisade 219.52 233.92 yaw 6.2
-decor palisade 223.61 232.83 yaw 23.6
-decor duke_hall 215.88 217.88 yaw 45
-decor log_house_small_old_blue 216.94 228.84 yaw 135
-decor granary 226.84 218.94 yaw 315
-decor barrel_stack 221.82 228.91 yaw 45
-decor cart 227.9 224.24 yaw 345
-decor well_sweep 207.25 214.91 yaw 45
+decor duke_gate 227.9 229.9 yaw 45
+decor duke_tower 229.31 208.69 yaw 135
+decor duke_tower 206.69 208.69 yaw 225
+decor duke_tower 206.69 231.31 yaw 315
+decor palisade 231.51 225.33 yaw 63.1
+decor palisade 232.88 221.15 yaw 80.3
+decor palisade 232.95 216.63 yaw 97.6
+decor palisade 231.65 212.19 yaw 114.8
+decor palisade 225.62 206.06 yaw 151.3
+decor palisade 220.64 204.34 yaw 170.4
+decor palisade 215.36 204.34 yaw 189.6
+decor palisade 210.38 206.06 yaw 208.7
+decor palisade 204.06 212.38 yaw 241.3
+decor palisade 202.34 217.36 yaw 260.4
+decor palisade 202.34 222.64 yaw 279.6
+decor palisade 204.06 227.62 yaw 298.7
+decor palisade 210.19 233.65 yaw 335.2
+decor palisade 214.63 234.95 yaw 352.4
+decor palisade 219.15 234.88 yaw 9.7
+decor palisade 223.33 233.51 yaw 26.9
+decor duke_hall 215.28 217.28 yaw 45
+decor duke_house 216.59 229.9 yaw 135
+decor granary_new 227.9 218.59 yaw 315
+decor barrel_stack 221.54 230.04 yaw 45
+decor cart 229.1 223.32 yaw 345
+decor well_sweep 206.69 215.05 yaw 45
 # end decor.py
 
 # The duke's hall in the castle (plan kernave-duke): its door under the porch, to the hall's screen (the steward
@@ -976,10 +976,10 @@ door 219.1 221.1 screen duke_hall yaw 225
 
 # The duke's Leitis (plan leitis-guards): two before the castle gate, looking down the ramp, one along the palisade
 # outside, one in the yard.
-walker mantvydas 231.65 230.4 yaw 225
-walker tautginas 228.4 233.65 yaw 225
-walker vilgaudas 234 228.5 path 236,220;234,211;227.5,204.5
-walker jaugaila 221.5 225.5 path 211.5,227.5
+walker mantvydas 232.8 230.7 yaw 225
+walker tautginas 228.7 234.8 yaw 225
+walker vilgaudas 234.8 227.2 path 234.9,220;234.6,213;233,206.4;225.6,202.8
+walker jaugaila 221.5 225.5 path 222.8,218.6
 
 # The guard of the south gate (plan kernave-duke): Budvydas, just inside it, by the river road.
 walker budvydas 298 379 radius 2
@@ -1446,7 +1446,7 @@ door 346.22 336.88 screen slavic_house yaw 138
 door 340.38 343.32 screen zlata_house yaw 318
 door 352.98 354.72 screen miller_house yaw 318
 door 306.35 351.00 screen slavic_house yaw 90
-door 218.67 227.11 screen guards_house yaw 315
+door 218.42 228.06 screen guards_house yaw 315
 
 # Plan town-horses: the coach by the stable, ready to leave by the south gate, its horse in the shafts (3.15 m out of the
 # wagon's front, the wagon's yaw + 180); two horses at the stable's rail, the door and the road clear; the duke's three in

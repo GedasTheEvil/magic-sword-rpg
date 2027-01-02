@@ -189,7 +189,10 @@ TEST_CASE("village-npcs: the shipped people: every Pagirys door's building, its 
 	CHECK_FALSE(pagirys->text.walkers.empty()); // plan village-walkers: the street has people too
 }
 
-TEST_CASE("duke-castle, kernave-duke: Kernavė's castle on the duke's hill, its hall's door, the steward and the duke") {
+TEST_CASE(
+	"duke-castle, duke-stone-castle, kernave-duke: Kernavė's castle on the duke's hill, its hall's door, the steward "
+	"and the duke"
+) {
 	std::vector<std::string> errors;
 	const std::optional<Tables> tables = loadTables(TABLES_DIR, errors);
 	REQUIRE(tables.has_value());
@@ -198,10 +201,11 @@ TEST_CASE("duke-castle, kernave-duke: Kernavė's castle on the duke's hill, its 
 	CHECK(errors.empty());
 	std::map<std::string, int> castle;
 	for (const PlacedDecor& d : kernave->text.decor)
-		if ((d.x - 218.f) * (d.x - 218.f) + (d.z - 220.f) * (d.z - 220.f) < 17.f * 17.f) // on the duke's hill
+		if ((d.x - 218.f) * (d.x - 218.f) + (d.z - 220.f) * (d.z - 220.f) < 18.f * 18.f) // on the duke's hill
 			castle[d.id]++;
-	CHECK(castle["castle_gate"] == 1);
-	CHECK(castle["castle_tower"] == 3);
+	CHECK(castle["duke_gate"] == 1);
+	CHECK(castle["duke_tower"] == 3);
+	CHECK(castle["duke_house"] == 1);
 	CHECK(castle["duke_hall"] == 1);
 	CHECK(castle["palisade"] >= 12);
 	const auto hall = std::ranges::find(kernave->text.doors, std::string("duke_hall"), &RegionDoor::screen);
