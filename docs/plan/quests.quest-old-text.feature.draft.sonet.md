@@ -43,7 +43,8 @@ Not in this plan: the month's bounties (they have "Come back next month." alread
 
 ## Texts
 
-The agent's drafts, open to change. They must stay true for the rest of the game, so none speaks of "today" or of what comes next.
+The agent's drafts, open to change. They must stay true for the rest of the game, so none speaks of "today" or of what comes next, and none needs the duke to be there (he leaves: plan
+[duke-leaves](events.duke-leaves.feature.draft.opus.md)) or the church to be a church (on the Pagan path it is a temple). Nobody says what stood in the duke's letters.
 
 | Quest | `after` |
 |---|---|
@@ -54,13 +55,13 @@ The agent's drafts, open to change. They must stay true for the rest of the game
 | proof_bravery | You have shown me what you are, down in that bog. I do not need to see it twice. |
 | old_bear | The birds sing among those rocks again. I still go round them. Habit. |
 | broken_bell | You carried her a long way, and I remember it whenever I hear any other bell. |
-| fort_church | Your church stands, and I pray for the ones who built it. For the ones who held the ladder, too. |
+| fort_church | Four walls and a roof, and you raised them. I pray for the ones who built it, whoever is at home in there. For the ones who held the ladder, too. |
 | four_proofs | Four proofs, and I have told everyone who asked, and some who did not. Wipe your feet. |
 | spirit_alchemy | You have found her, the spirit in the kettle. I have nothing to add to that. Stir slowly. |
 | dukes_errand | Three answers, and you brought me all of them. Vilkakalnis is yours, and my seal is under it: east of Laumkiemis, by the road that the woodcutters cut free. |
-| letter_medvegalis | I have read his letter, and he has my answer. Your fire burns beside ours. That I do not forget. |
-| letter_ritterburg | The letter is answered, and the brothers have their beads. I remain obliged to you. |
-| letter_belozersk | The sable? My wife has it, what did I tell you! And Vytenis has his answer. Good work, good work. |
+| letter_medvegalis | I have read his letter, and what stands in it stays with me. Your fire burns beside ours. That I do not forget. |
+| letter_ritterburg | The brothers have their beads. The letter I have kept. It was a better one than I had expected. |
+| letter_belozersk | The sable? My wife has it, what did I tell you! And the letter I keep where she does not look. No, I do not say what is in it. |
 | favour_medvegalis | Our fire on Skirmantas' hill. My grandfather would not have believed it. A chip of oak in the evening, remember. |
 | steward_roof | The tent is in order, I have looked at the seams. To Vilkakalnis: over the ford at Laumkiemis, south round the bog, then east. |
 | fort_way | You cleared the way up, and it is written down, with the date. |

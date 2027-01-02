@@ -18,12 +18,15 @@ knows that everyone thinks so. He is the duke's direct vassal ([game-lore.md](..
 | 1. Justice | rebels hold a farmstead in Medvėgalis' region, an outdoor fight. The leader yields at low health and follows the party alive to Skirmantas. Killed, the quest goes on for half of this stage's experience | 10000 |
 | 2. Rescue | he tells where the hostage is, the child of the robbed village's elder: a small indoor hideout, the size of [bandit-camp](solved/bandit-camp.feature.md) | 14000 |
 | 3. Help | food and medicine for the robbed village before winter; goods, no fight | 10000 |
-| 4. Loyalty | the duke's seal lay in the hideout's last chest. Skirmantas asks to keep it "until the duke returns". The party brings it to Vilgaudas, who makes the Leitis | 17000 |
+| 4. Loyalty | the duke's seal lay in the hideout's last chest. Skirmantas asks to keep it "until the duke returns": he says already that he acts in the duke's name, and with the seal nobody could doubt it. The party brings it to Vilgaudas, who makes the Leitis | 17000 |
 
 The promoted class gets 27 000 more with the last stage.
 
 * **The test**: Skirmantas given the seal, Vilgaudas sends the party to ask for it back: a detour and a little reputation with the duke, never a lost promotion.
-* **Skirmantas' bias**: he wants his own name clean, and would rather blame the Order.
+* **The seal is no trace of the duke**, for the party never finds one ([game-lore.md](../game-lore.md#the-dukes-peace)): he left it in the castle, and the rebels' friends stole it from there (the agent's). Vilgaudas says so at the end; Daugirdas was too ashamed to
+  report it.
+* **Skirmantas' bias**: he wants his own name clean, and would rather blame the Order, which he suspects of the duke's end as all the Balts do. No proof.
+* **What the Order makes of it**: rebels who want Skirmantas as duke are the motive it was missing. On this path the party hears it from others only; nobody is proven right.
 * **The worshippers, lightly**: the rebels' silver is foreign, as the silver of Vilkakalnis' mine. Nobody explains it.
 
 ## Not confirmed yet

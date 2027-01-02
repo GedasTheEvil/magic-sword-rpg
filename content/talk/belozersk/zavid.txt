@@ -13,5 +13,8 @@ the mead.
 topic kernave The road west
 Seven days to Kernavė, and the duke there wants everything we have. He pays well, which worries me.
 
+Once the Order's carters and the Balts came to blows at the ford there. He sat them down at one table until they were
+bored with it. A trader likes that. I have seen roads held open by walls and by soldiers, and never before by one man.
+
 # design.md Party, Skills: a trader teaches identify item, never merchant.
 learn identify_item

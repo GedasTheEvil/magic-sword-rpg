@@ -15,7 +15,8 @@ Seven days west the sand begins, and past the sand stand the Order's stone house
 tongue, short words, count the coins twice.
 
 topic kernave Kernavė
-They have a duke who lets anyone in. Good for trade, people say here. They say it quietly.
+Our duke lets anyone in. Good for trade, people say here. They say it quietly. But since he talks to the commander, I have
+driven to the coast and back with no arrow in the cart, from one side or the other.
 
 # design.md Party, Skills: a trader teaches identify item, never merchant.
 learn identify_item

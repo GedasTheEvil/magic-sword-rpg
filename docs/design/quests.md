@@ -151,7 +151,8 @@ duke's one tile, "The errand", gives three letters and 300 gold for the road, an
 Skirmantas in Medvėgalis, to Konrad in Ritterburg and to Mstislav in Belozersk, in any order, and their answers to the
 duke. Each lord understands only his own tongue; he takes his letter, gives a sealed answer, 1500 experience each and
 +3 reputation with his people. The three answers bring 1500 more and the deed of Vilkakalnis (a quest item to read), no
-gold: the land is the reward. The way there opens with it: Laumkiemis' woodcutters have cut the old
+gold: the land is the reward. Each lord reads his letter and is pleased, and nobody, the duke included, ever says what stood in the letters or the answers
+(the user, 2027-01-02). The way there opens with it: Laumkiemis' woodcutters have cut the old
 road free (plan vilkakalnis-region). With each letter goes something the lord wants (plan [errand-gifts](../plan/solved/errand-gifts.feature.md)); without it he
 asks for it and answers nothing, and the letter stays with the party: Konrad a piece of amber (60 gold at Rimtautas', the trader
 of Medvėgalis), Mstislav a sable fur (Radko in Kernavė); the log and the duke say so before the party leaves. Skirmantas

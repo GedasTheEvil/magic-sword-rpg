@@ -45,7 +45,7 @@ Ludger and Sieghard (the commander's hall).
 | | dagger E | Tautvydas, smithy | new: an old comrade of Gedgaudas, the elder's house |
 | | air E | Audrius, guild | new: an old man who reads the lake's winds, `house_2` (Gaudrimas's) |
 | | alchemy E | Žieda, herb shop | new: an old woman, `house_3` (Vaiva's) |
-| Kernavė | sword E, light armour E, medium armour M | Kęstas, smithy | new: a Leitis, `guards_house` in the castle |
+| Kernavė | sword E, light armour E, medium armour M | Kęstas, smithy | new: a Leitis, `guards_house` in the castle (one of those who stay on either path: plan [duke-leaves](events.duke-leaves.feature.draft.opus.md)) |
 | | fire E, air E | Gintarė, Vėjas, guilds | new, a `baltic_house` |
 | | water E, meditation E | Rusnė, Morta, guilds | new, a `baltic_house` |
 | | identify item E, repair E | Saulius, Skaistė, shops | new, a `baltic_house` |

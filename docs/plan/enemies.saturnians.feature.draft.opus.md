@@ -34,7 +34,7 @@ their worshippers, who are people.
 * **Marks**: a column `kind` in monsters.tsv (`devil`, `worshipper`) in place of a `demon` column; Light, Ancient magic and the sword read it (plans
   [magic-light-dark](magic.magic-light-dark.feature.draft.opus.md), [magic-sword](items.magic-sword.feature.draft.opus.md)). Whichever plan comes first builds it.
 * **Fed by sacrifice**: a devil near an altar where captives still live has a bonus to health and damage; the captives freed or the altar broken, it is gone. The info box shows it.
-* Resistances: poison, mind and dark cold high; fire and light low. Their voice (the user, 2026-12-30): a hum through the slits, several tones at once, no human speech; the
+* Resistances: poison, mind and water (cold) high; fire and light low; dark none, for Ancient magic does additional damage to them. Their voice (the user, 2026-12-30): a hum through the slits, several tones at once, no human speech; the
   worshippers take it for holy song. Calm, alarmed, striking and dying each a hum of its own.
 * `tools/fight_sim.py` with parties of level 45 to 70, with the sword and without it as a weapon. Tests: `kind`, the bonus on and off. Docs: design.md (Monsters), glossary.md.
 

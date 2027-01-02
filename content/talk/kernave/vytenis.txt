@@ -30,10 +30,11 @@ which god he prays to.
 
 topic answers The answers
 needs quest:dukes_errand:done
-Skirmantas says that he has forgotten nothing. Konrad says that he has noted everything. Mstislav sends four pages, and
-three of them are prices.
+What I wrote and what they wrote is between lords, so I will not tell you, and you are too polite to ask twice. Only this: I
+have read all three of them, and I slept well afterwards.
 
-Nobody promised me anything, and nobody threatened me either. That is a good year, for a duke with three such neighbours.
+Our own people, the Order, the Slavs: they do not like to sit at one table. But they sit down at mine, and so far nobody
+has got up from it with a knife in his hand. It is a beginning. It wants years.
 
 topic steward Your steward
 needs quest:dukes_errand:done

@@ -2,7 +2,8 @@
 # speaks only Slavic. The duke's letter: quest letter_belozersk (plan dukes-errand); the sable or falcon with plan errand-gifts.
 greeting
 needs quest:letter_belozersk:done
-My letter-carriers! In, in, the stove is hot. Did he like the prices?
+My letter-carriers! In, in, the stove is hot. What a letter that was! No, no, not a word, Tverdislav is looking at me. Sit,
+eat!
 
 greeting
 Come in, come in, out of the wind! Guests who speak our tongue sit near the stove. Bread and salt first, then your
@@ -19,6 +20,9 @@ drink, and nobody in Belozersk will ask what you believe in.
 topic duke Duke Vytenis
 A good neighbour: he buys my wax and I buy his salt. He is no lord of mine and I am none of his, and so we have
 never had a quarrel worth a horse.
+
+And when the Latins and the Balts look at each other sideways, he sits down between them and asks for the salt. Somebody
+has to. I am glad that it is he.
 
 topic order The Order
 Their commander writes me long letters about my soul and short ones about the price of wax. I answer the short

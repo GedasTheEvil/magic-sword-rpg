@@ -5,7 +5,7 @@ Status: draft 2026-12-26, size L, needs [saturn-signs](solved/saturn-signs.featu
 ## Idea
 
 The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](../game-lore.md#vilkakalnis)): the one raid the party fights in person. What it saves stays, what falls burns. However well it does, it cannot hold the fort alone for ever:
-that is the push to find an ally (plan [path-envoys](events.path-envoys.feature.draft.opus.md)).
+that is the push to find an ally (plan [path-envoys](events.path-envoys.feature.draft.opus.md)). Nobody else comes to help: the duke is gone and Daugirdas may not send his men. That the ally is one side and not both comes from the distrust since then, not from the raid ([game-lore.md](../game-lore.md#the-dukes-peace)).
 
 ## Rule
 

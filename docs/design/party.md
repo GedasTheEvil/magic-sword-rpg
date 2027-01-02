@@ -41,7 +41,7 @@ shows on its Stats page; a portrait step draws a name of its sex and homeland.
 ## The path
 
 **The path** (the user, 2026-12-15; MM7's way): midgame the whole party makes one story choice, the Christian path or
-the Pagan path. It is made by an oath before one of two lords, after the raid on the party's fort (the user, 2026-12-26;
+the Pagan path. It is made by an oath before one of two lords, after the raid on the party's fort; one side and not both, for with the duke gone each suspects the other ([game-lore.md](../game-lore.md#the-dukes-peace)) (the user, 2026-12-26;
 [game-lore.md](../game-lore.md#vilkakalnis), plan [path-envoys](../plan/events.path-envoys.feature.draft.opus.md)), and cannot be changed. The Christian path leans on the self schools (spirit, mind, body) and Light. The
 Pagan path leans on the elemental schools (fire, air, water, earth) and Dark, the old gods' school (not Velnias's: the
 pagans worship Perkūnas). Light and Dark are MM's names here: Dark is **Ancient magic** in the game (the user, 2026-12-29), Light's placeholder is "holy", its real
@@ -81,8 +81,8 @@ promotion follows the party's path. The path gates:
   chooses its path"; each teacher has a topic that says whom they teach. The grandmasters of the weapon, armour and other
   skills are not there yet.
 * Light targets the undead and the demons above all (the user, 2026-12-20; [game-lore.md](../game-lore.md#creatures)):
-  its spells hit them hardest or work only on them. A demon is marked like an undead (a `demon` column beside
-  `undead` in monsters.tsv, when the first demon comes). Spirit's Turn Undead is the weak version; Light's are far
+  its spells hit them hardest or work only on them. A demon is marked like an undead (the column `kind` in
+  monsters.tsv, `devil` or `worshipper`, when the first demon comes: plan [saturnians](../plan/enemies.saturnians.feature.draft.opus.md)). Spirit's Turn Undead is the weak version; Light's are far
   stronger: massive damage to every undead in sight, or one undead destroyed outright. Weapon enchantments against
   undead or demons come too (later drafts).
 

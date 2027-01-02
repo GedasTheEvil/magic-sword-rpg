@@ -3,7 +3,8 @@
 # him: quest letter_ritterburg (plan dukes-errand).
 greeting
 needs quest:letter_ritterburg:done
-The duke's messengers. You kept the seal whole; it was noticed. What do you wish?
+The duke's messengers. You kept the seal whole; it was noticed. His letter still lies on my table, which is not my habit
+with letters. What do you wish?
 
 greeting
 You were announced. Konrad von Wolfsee, commander of this house. You may speak; I shall be brief, and I advise the same.
@@ -22,7 +23,8 @@ topic duke The duke
 Duke Vytenis is a courteous man and an able one. He invites the whole world to his city and lets every guest
 pray as he likes. I do not say he is wrong to be kind. I say that a house with four doors is hard to keep.
 
-He is not my lord, and I am not his. We write to each other with great care.
+He is not my lord, and I am not his. What holds between this house and the Balts, he and I have settled, the two of us, and
+nobody else. There are few men in this country whose word I take without a seal under it. I take his.
 
 topic villagers The villagers
 They were beaten in a fair war, before my time. They keep their houses and their tongue, and they pay a tithe as

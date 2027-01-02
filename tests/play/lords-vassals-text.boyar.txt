@@ -1,0 +1,13 @@
+# Plan lords-vassals-text: at Mstislav's door with the duke's letter and the sable.
+map belozersk
+quest answer_call done
+quest dukes_errand
+quest letter_belozersk
+give 1 duke_letter_belozersk
+give 1 sable_fur
+without invitation_letter
+know slavic
+at 303 188
+face 0
+time 10:00
+weather clear

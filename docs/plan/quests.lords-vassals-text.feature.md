@@ -1,6 +1,6 @@
 # The lords' words: the duke's letters please them, and nobody says what is in them
 
-Status: draft 2027-01-02, size S, needs nothing first.
+Status: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2027-01-02, size S, needs nothing first.
 
 ## Idea
 
@@ -36,4 +36,6 @@ closer: the beginning of a warm relation. **That is lore; the party gets one gli
 
 ## Play-test
 
-* The errand's three lords with the letters and gifts in the packs: each is pleased, and you would like to know why. Nobody tells you.
+* `tests/play/lords-vassals-text.txt` (Skirmantas), `.commander` (Konrad), `.boyar` (Mstislav): letter and gift in the packs, hand them over: each is pleased, and you would like to know why. Nobody tells you.
+* `.duke`: the three answers in the packs: he smiles and does not tell either. Then "The answers".
+* Skirmantas' "The duke": a vassal, and still proud?

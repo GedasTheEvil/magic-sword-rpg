@@ -1,17 +1,22 @@
-# Skirmantas, the bajoras of Medvėgalis (plan pagan-chief; game-lore.md The duke's errand): below the duke in rank, too proud to say so, wary
-# of his Christian guests. He speaks Baltic only. The duke's letter to him: quest
+# Skirmantas, the bajoras of Medvėgalis (plan pagan-chief; game-lore.md The duke's errand): the duke's direct vassal, proud and
+# loyal in his own way, wary of his Christian guests (plan lords-vassals-text). He speaks Baltic only. The duke's letter to him: quest
 # letter_medvegalis (plan dukes-errand); the favour he asks first, fire from Laumkiemis: favour_medvegalis (plan errand-gifts).
 greeting
 needs quest:letter_medvegalis:done
-The duke's messengers. Nobody asked for your hands this time, you notice.
+The duke's messengers. Come to the fire, and keep your hands where you like. I have read his letter again since you left.
+More than once. Do not ask.
 
 greeting
 So. You came up my road, through my gate, and nobody stopped you: I told them not to. Stand where I can see your
 hands, and say what you want.
 
 topic duke The duke
-Vytenis is a duke in Kernavė. Here he is a neighbour. His grandfather and mine held one shield wall, and neither
-of them knelt to the other. I have not forgotten it. I hope he has not.
+Vytenis is my duke, and I hold this hill from him. His grandfather and mine stood in one shield wall. When it was over,
+mine knelt to his, once, on the grass, and nobody had told him to. When the duke calls, I come. When he does not call, I
+rule here, and he knows better than to ask how.
+
+The Order has left my gate alone for years now. That is his work, with ink and patience. I would have done it with spears.
+His way costs fewer sons, I give him that.
 
 topic guests The duke's guests
 He asks the whole world to his table, and the whole world comes with crosses round its neck. First one priest and a

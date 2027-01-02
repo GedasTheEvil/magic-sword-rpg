@@ -36,7 +36,8 @@ Order's brick one (plan [order-castle](solved/order-castle.feature.md)). This re
 * **Inside**: the hall's picture `hall_duke` (`interior_halls.py`, oak logs now) gets stone walls, brick arches, a painted beam ceiling, hangings with the sign; the high seat, the
   hounds and the fire stay. The richest of the four lords' halls.
 * **Texts**: Daugirdas' topic "The castle" (`content/talk/kernave/daugirdas.txt`: "oak logs", "Not as big as the Order's brick castles"). New: the fathers built it of oak,
-  the duke built it again in stone and brick, and kept the palisade. Grep the other talk files for the castle too.
+  the duke built it again in stone and brick, and kept the palisade. Grep the other talk files for the castle too: a Leitis' line ("The Order builds in brick. Brick does not hold a hill. Men do.") and Skirmantas' "Medvėgalis" ("The Order builds in brick because it
+  is afraid") would mock the duke's own castle, and Skirmantas is his vassal. If the duke has left by then (plan [duke-leaves](events.duke-leaves.feature.draft.opus.md)), he built it before he went, and his seat in the hall's picture is empty.
 * **Docs**: glossary (duke's castle, duke's hall), where-is-x.md, modeling.md, design/setting.md (Buildings of the peoples).
 * **Tests**: `talk_test.cpp` counts `castle_gate` and `castle_tower` in Kernavė; `gate_ground_test.cpp` gets `duke_gate`. The scenarios `duke-castle*`, `kernave-duke*` and
   `kernave-castle-ramp` pass; `bin/mapcheck` clean.

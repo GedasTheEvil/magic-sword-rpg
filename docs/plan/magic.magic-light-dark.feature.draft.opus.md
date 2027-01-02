@@ -1,4 +1,4 @@
-# Magic: the Light and Dark schools
+# Magic: the schools of Light and Ancient magic (MM's Light and Dark)
 
 Status: draft 2026-12-15, size L, prio low, needs [path-choice](solved/path-choice.feature.md) first. On hold: learned only after the third promotion (path-choice); the spells below are a proposal, to be split in two plans of size M once off hold.
 
@@ -6,7 +6,7 @@ Status: draft 2026-12-15, size L, prio low, needs [path-choice](solved/path-choi
 
 The user, 2026-12-15: Light and Dark come late in the game. Learned only after the third promotion: Light on the Christian
 path, Dark on the Pagan path, never both (design.md The path). Dark is the old gods' school, not Velnias's (the user,
-2026-12-17); both names are placeholders. Light targets the undead and the demons above all (the user, 2026-12-20): massive
+2026-12-17). Dark's name is decided, Ancient magic (below); Light's is still a placeholder. Light targets the undead and the demons above all (the user, 2026-12-20): massive
 damage to every undead in sight, or one destroyed outright. The flat resistances are in: plan
 [light-path-resistances](solved/light-path-resistances.feature.md). Neither school has a spell, a teacher or a book today.
 
@@ -42,9 +42,11 @@ damage to every undead in sight, or one destroyed outright. The flat resistances
 | End of Summer | master | 55 | outdoors: 50 + 1 a level on every hostile monster of the map; once a day |
 | Nature's Wrath | grandmaster | 60 | a storm of purple lightning on every hostile monster in sight: 25 + 1d8 a level; each member pays a tenth of their health (never the last point) |
 
-* Dark's additional damage needs a mark for the worshippers too, who are people and no demons: a column of its own, or a kind (`devil`, `worshipper`)
+* Dark's additional damage needs a mark for the worshippers too, who are people and no demons: the column `kind` (`devil`, `worshipper`) of plan [saturnians](enemies.saturnians.feature.draft.opus.md)
   in place of `demon`. Half as much again on both (the agent's number).
-* A `demon` column beside `undead` in monsters.tsv with the first demon. Undead of today resist light 0: good.
+* Light reads `undead` and that `kind`; whichever plan comes first builds the column. Undead of today resist light 0: good.
+* The worshippers' priest resists dark by 50 % today and casts "Dark moon", of the type dark: the resistance would eat the additional damage. It goes to 0 here, and what the devils' side casts gets a type or a name that nobody
+  takes for Ancient magic (the agent's).
 * Characters have no light resistance; that stays.
 * Sources: teachers and books or stones by path, with the third promotion.
 * Grandmaster, cast once (the user, 2026-12-29): Last Judgement (Light) has a **scroll**, Nature's Wrath (Dark) a **rune stick**, value

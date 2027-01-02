@@ -135,8 +135,9 @@ collected from a steward at the fort.
 The duke: **Vytenis** (placeholder name, the user 2026-12-17).
 
 **The raids** (the user, 2026-12-17): in the midgame, after the fort is restored, the devil worshippers come back and
-attack it, and raids become a thing. The party cannot hold the fort alone: that is the push to find allies, and the
-path choice is the choice of ally, the Christians or the pagans. The side refused feels betrayed
+attack it, and raids become a thing. The party cannot hold the fort alone: that is the push to find allies. Why it must be
+one side and not both is [the duke's peace](#the-dukes-peace), gone with him: each side suspects the other. So the path
+choice is the choice of ally, the Christians or the pagans. The side refused feels betrayed
 ([The path and betrayal](#the-path-and-betrayal)).
 
 The user, 2026-12-17: the party fights one raid in person, the only one seen in the game. The raids after it are told
@@ -224,7 +225,7 @@ The user, 2026-12-26 (confirmed; the grill on the fort's arc). What the party's 
      itself, and more common ones found in the same place. This is not the only mine they can have, so losing
      here does not stop them.
   6. Envoys of the Order and of the Balts come to the tavern (not from a side whose reputation is below -8). The party visits the lord who
-     invited it; the oath before him is the path choice. The Slavs stay neutral: theirs is the weakest army.
+     invited it; the oath before him is the path choice. Neither lord shares an ally with the other ([the duke's peace](#the-dukes-peace)). The Slavs stay neutral: theirs is the weakest army.
      Neutral between the faiths, not against the devil worshippers: the way to the south-east leads through Belozersk, whose people have gone missing the most
      (the user, 2026-12-30).
   7. The oath brings a few soldiers, the taxes, and the path's own building quests.
@@ -272,7 +273,7 @@ What each makes of it once he is gone (the user, 2027-01-02):
 * **Skirmantas**, the duke's vassal, says he acts in the duke's name, and nobody can check it: the Pagan oath is sworn to him so.
 * **Kernavė** under Daugirdas is neutral ground on both paths, and weaker for it: he may not decide in the duke's name.
 
-Nobody is ever proven right: the party never finds a trace of him. What the texts still say otherwise: plan [lore-audit](plan/quests.lore-audit.feature.draft.opus.md).
+Nobody is ever proven right: the party never finds a trace of him. Texts and drafts were brought in line on 2027-01-02: plan [lore-audit](plan/quests.lore-audit.feature.md).
 
 ## The path and betrayal
 
@@ -404,7 +405,7 @@ The whole line as decided up to 2026-12-30; each step's section above has the de
 2. The fort is cleared and rebuilt; the mine shows that somebody bought sky-iron there.
 3. The basic fort stands. The duke leaves in secret and never returns: [duke-leaves](plan/events.duke-leaves.feature.draft.opus.md).
 4. Travellers vanish, a black cube lies at the fort: [saturn-signs](plan/solved/saturn-signs.feature.md). The raid comes for the black stone: [fort-raid](plan/events.fort-raid.feature.draft.opus.md).
-5. The oath, Pagan or Christian: [path-envoys](plan/events.path-envoys.feature.draft.opus.md). Then the nykštukai, peace or extermination: [nykstukai-city](plan/map.nykstukai-city.feature.draft.opus.md).
+5. The oath, Pagan or Christian, for with the duke gone nobody stands between the sides: [path-envoys](plan/events.path-envoys.feature.draft.opus.md). Then the nykštukai, peace or extermination: [nykstukai-city](plan/map.nykstukai-city.feature.draft.opus.md).
 6. The fort is complete; the workers look for worms and find the cave, then the broken sword: [sword-cave](plan/dungeon.sword-cave.feature.draft.opus.md).
 7. The sword is restored, with two elements at least: [magic-sword](plan/items.magic-sword.feature.draft.opus.md).
 8. Through Belozersk to [the south-east land](#the-south-east-land): [south-east-land](plan/map.south-east-land.feature.draft.opus.md), the mine and its captives:
