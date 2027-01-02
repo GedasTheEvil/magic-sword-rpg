@@ -201,6 +201,8 @@ class Exploration {
 	// The frame drawn (plan exploration-split): the view, the glare, the minimap, the party bar's frame.
 	float drawView(int w, int h, const Daylight& day, const Clouds& clouds);
 	void easeGlare(float glare);
+	void zoomMinimap(int by); // plan minimap-zoom: by steps, wider above 0; only for a party that reads maps
+	[[nodiscard]] int minimapStepShown() const;
 	void followMinimap();
 	[[nodiscard]] PartyHudFrame hudFrame(const Float3& sunColour, const ScreenContext& shown) const;
 
@@ -221,6 +223,7 @@ class Exploration {
 	EdgeWatch edgeWatch_;
 	const SacredForest* sacredNear_ = nullptr; // the one the party is in (plan reputation): its name shows on entering
 	NearThings near_; // what was in reach last frame, by kind: a hint shows once as its thing comes in reach
+	int minimapStep_ = 0; // the minimap's zoom (MINIMAP_STEPS), kept across the maps (plan minimap-zoom)
 	float washFade_ = 0.f; // 1 to 0: the view black, then clear, after the water washed the party ashore
 	int turnActor_ = -1; // the character whose turn waits, this frame
 	bool roundSeen_ = false; // this round's attack phase began (every character made ready)

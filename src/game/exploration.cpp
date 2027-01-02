@@ -664,6 +664,8 @@ void Exploration::leftClick(const SDL_Event& event) {
 		spellbook_.open();
 	} else if (layout.dial.contains(x, y) && p_.game.downFor < 0.f)
 		p_.rest.open(); // the sundial (plan calendar)
+	else if (layout.zoomIn.contains(x, y) || layout.zoomOut.contains(x, y))
+		zoomMinimap(layout.zoomOut.contains(x, y) ? 1 : -1);
 	else if (y > layout.bar.y + layout.bar.h) // the view: a monster, a corpse, else use what is there
 		clickView(event.button.x, event.button.y);
 }
@@ -699,7 +701,8 @@ void Exploration::rightClick(const SDL_Event& event) {
 				ui::message(who + " goes home");
 		});
 	} else if (screens_.top() != nullptr || ui::portraitAt(layout, x, y) >= 0 || layout.spellbook.contains(x, y) ||
-			   layout.dial.contains(x, y) || layout.food.contains(x, y) || layout.gold.contains(x, y))
+			   layout.dial.contains(x, y) || layout.food.contains(x, y) || layout.gold.contains(x, y) ||
+			   layout.zoomGlass.contains(x, y) || layout.zoomIn.contains(x, y) || layout.zoomOut.contains(x, y))
 		ui::holdInfo();
 	else if (y > layout.bar.y + layout.bar.h && holdMonsterInfo(event.button.x, event.button.y))
 		return; // the monster's info box while the button is held (plan monster-info)
@@ -845,6 +848,11 @@ void Exploration::act(Action action) {
 void Exploration::actMore(Action action, bool exploring) {
 	GameState& g = p_.game;
 	switch (action) {
+	case Action::MinimapIn:
+	case Action::MinimapOut:
+		if (exploring)
+			zoomMinimap(action == Action::MinimapOut ? 1 : -1);
+		break;
 	case Action::TurnMode:
 		if (exploring) // plan turn-mode
 			ui::message(p_.game.turn.toggle());
@@ -1563,14 +1571,25 @@ void Exploration::easeGlare(float glare) {
 	glareAt_ = now_;
 }
 
+void Exploration::zoomMinimap(int by) {
+	if (readsMaps(p_.game.party))
+		minimapStep_ = minimapStep(minimapStep_, by);
+}
+
+// The closest while nobody awake reads maps.
+int Exploration::minimapStepShown() const { return readsMaps(p_.game.party) ? minimapStep_ : 0; }
+
 // The minimap on the party's spot; the monsters' dots under Far Sight (plan magic-normal-spells).
 void Exploration::followMinimap() {
 	const GameState& g = p_.game;
 	MinimapView& minimap = p_.scene.minimap;
+	const int step = minimapStepShown();
+	const auto here = g.maps.find(mapName(g.mapDir));
+	const ExploredGrid* seen = here != g.maps.end() && here->second.explored ? &*here->second.explored : nullptr;
 	if (const Indoors* in = indoors(); in != nullptr)
-		minimap.follow(in->map, p_.tables, g.cam.body.x, g.cam.body.z, g.cam.body.feet);
+		minimap.follow(in->map, p_.tables, seen, step, g.cam.body.x, g.cam.body.z, g.cam.body.feet);
 	else
-		minimap.follow(outdoors()->region, g.cam.body.x, g.cam.body.z);
+		minimap.follow(outdoors()->region, seen, step, g.cam.body.x, g.cam.body.z);
 	minimap.monsters.clear();
 	minimap.corpses.clear();
 	minimap.peaceful.clear();
@@ -1590,6 +1609,8 @@ PartyHudFrame Exploration::hudFrame(const Float3& sunColour, const ScreenContext
 	const FightState& fight = p_.fight.state();
 	PartyHudFrame hud{&p_.partyTables, &g, &p_.scene.minimap};
 	hud.spellbook = spellbook_.isOpen();
+	hud.zooms = readsMaps(g.party); // plan minimap-zoom
+	hud.zoomStep = minimapStepShown();
 	hud.data = &p_.tables; // the buffs' icons (plan magic-normal-spells)
 	hud.screenInfo = screens_.ownsInfo();
 	for (int i = 0; i < PARTY_SIZE; i++) // plan monster-combat: recovering portraits grey, the acting one flashes

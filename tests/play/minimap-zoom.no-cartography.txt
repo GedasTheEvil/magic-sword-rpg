@@ -1,0 +1,5 @@
+# Play-test of plan minimap-zoom: a party without cartography, the zoom disabled.
+map pagirys
+forget cartography
+time 10:00
+weather clear

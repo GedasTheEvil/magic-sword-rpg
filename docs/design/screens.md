@@ -5,7 +5,8 @@ Part of the [design](../design.md): the game's screens and keys (their look and 
 Decided in a refine (2026-12-11; plan party-ui). The 3D view fills the window; one framed party bar across the bottom:
 four portraits (health and mana bars, the worst condition as the face and an icon, an info box with the numbers on a right-click), the
 selected character (keys 1 to 4 or a click), a message line above it, a compass and a north-up minimap with a party
-arrow in its right end, a spellbook button (key C). Every screen (the character's, the spellbook, a building's) takes the whole window above the bar, no world around it; only small prompts stay boxes over the view (plan [full-screen-screens](../plan/solved/full-screen-screens.feature.md)). The look: dark oak and iron (the user's pick at the play-test, 2026-12-11), with dark stained wood fields and light
+arrow in its right end (its zoom, for a party with cartography: a magnifying glass, [+] and [-], keys = and -: 48, 96 or 192 m across,
+land not seen blank on the wider two; plan minimap-zoom), a spellbook button (key C). Every screen (the character's, the spellbook, a building's) takes the whole window above the bar, no world around it; only small prompts stay boxes over the view (plan [full-screen-screens](../plan/solved/full-screen-screens.feature.md)). The look: dark oak and iron (the user's pick at the play-test, 2026-12-11), with dark stained wood fields and light
 bone text since plan [dark-character-screen](../plan/solved/dark-character-screen.feature.md) (the user, 2026-12-13: darker, like
 MM6-8); the inventory grid granite setts, a cut stone a cell (marble was rare in the Baltic lands; granite paved the old
 town streets). Granite, dark wood and iron is the UI's main design (the user, 2026-12-13): buttons are granite blocks,

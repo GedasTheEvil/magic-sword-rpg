@@ -32,4 +32,8 @@ TEST_CASE("key actions: a key's action, an action's first key, the debug keys be
 	CHECK(actionOf(SDL_SCANCODE_Q, false) == Action::Attack);
 	CHECK(memberOf(actionOf(SDL_SCANCODE_3)) == 2);
 	CHECK(memberOf(Action::Use) == -1);
+	CHECK(actionOf(SDL_SCANCODE_EQUALS, false) == Action::MinimapIn); // plan minimap-zoom
+	CHECK(actionOf(SDL_SCANCODE_KP_PLUS, false) == Action::MinimapIn);
+	CHECK(actionOf(SDL_SCANCODE_MINUS, false) == Action::MinimapOut);
+	CHECK(actionOf(SDL_SCANCODE_KP_MINUS, false) == Action::MinimapOut);
 }

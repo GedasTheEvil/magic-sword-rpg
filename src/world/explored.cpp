@@ -78,3 +78,16 @@ ExploredGrid exploredGrid(const IndoorMap& map) {
 		SIGHT_INDOORS
 	);
 }
+
+bool minimapShows(const MinimapArea& area, const ExploredGrid& seen, float x, float z) {
+	const float near = MINIMAP_STEPS.front().metres / 2.f;
+	return (std::abs(x - area.x) <= near && std::abs(z - area.z) <= near) || seen.seenAt(x, z);
+}
+
+void blankUnseen(std::vector<MapTone>& tones, const MinimapArea& area, const ExploredGrid& seen) {
+	for (size_t i = 0; i < tones.size(); i++) {
+		const int cell = static_cast<int>(i);
+		if (!minimapShows(area, seen, area.cellX(cell % area.cells), area.cellZ(cell / area.cells)))
+			tones[i] = MapTone::None;
+	}
+}

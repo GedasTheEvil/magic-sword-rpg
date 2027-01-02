@@ -33,6 +33,12 @@ struct ExploredGrid {
 	[[nodiscard]] int count() const;
 };
 
+// Whether the minimap shows the ground at a point (plan minimap-zoom): within its closest step's square, as it always
+// did, or a cell the party has seen: zooming out scouts nothing. Far Sight's dots do not ask.
+[[nodiscard]] bool minimapShows(const MinimapArea& area, const ExploredGrid& seen, float x, float z);
+// The minimap's tones without the ground it does not show (None).
+void blankUnseen(std::vector<MapTone>& tones, const MinimapArea& area, const ExploredGrid& seen);
+
 // Nothing seen yet: a region's grid from its north-west corner, an indoor map's centred on its sectors.
 [[nodiscard]] ExploredGrid exploredGrid(const Region& region);
 [[nodiscard]] ExploredGrid exploredGrid(const IndoorMap& map);

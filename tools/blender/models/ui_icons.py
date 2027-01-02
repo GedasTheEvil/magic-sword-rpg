@@ -1,5 +1,5 @@
 """The UI's icons as small models (plan talk-tile-icons): a gold coin and a sealed scroll, the party bar's
-food and gold (plan hud-icons-rendered), its spellbook button (plan hud-spellbook-rendered), rendered to pictures by tools/ui_icons.py. Not game models: nothing is exported (no .glb, no .md3).
+food and gold (plan hud-icons-rendered), its spellbook button (plan hud-spellbook-rendered), the minimap's zoom, the notes, rendered to pictures by tools/ui_icons.py. Not game models: nothing is exported (no .glb, no .md3).
 
     CLI:  blender -b --python tools/blender/models/ui_icons.py -- OUT_DIR [--only coin,quest] [--size 512]
           [--masks DIR]: the spellbook's book and stone (plan hud-spellbook-rendered), their masks painted by
@@ -290,6 +290,57 @@ def spellbook():
     stone.location = (0.8, -0.4, -0.4)
 
 
+def zoom():
+    """The minimap's zoom (plan minimap-zoom): a reading glass, an iron ring round a pale lens, a wooden handle lower
+    right. Thick: it is shown about 30 pixels high."""
+    iron = material("iron", (0.30, 0.31, 0.34), 0.35, 0.8)
+    wood = material("handle", (0.36, 0.15, 0.05), 0.6)
+    lens = material("lens", (0.50, 0.72, 0.86), 0.12)
+    n, r, thick = 32, 0.95, 0.17
+    ring = lathe("ring", [(r + thick * math.cos(2 * math.pi * i / n), thick * math.sin(2 * math.pi * i / n))
+                          for i in range(n + 1)], iron)
+    glass = lathe("glass", [(0, -0.04), (r, -0.04), (r, 0.04), (0.5, 0.10), (0, 0.12)], lens)
+    collar = lathe("collar", [(0, 0), (0.17, 0), (0.17, 0.35), (0, 0.35)], iron)
+    handle = lathe("grip", [(0, 0.3), (0.17, 0.3), (0.24, 0.5), (0.25, 1.25), (0.2, 1.4), (0, 1.43)], wood)
+    for part in (collar, handle):  # out of the ring, along -Y turned to the lower right
+        part.rotation_euler = (math.radians(90), 0, math.radians(42))
+        part.location = (1.05 * math.sin(math.radians(42)), -1.05 * math.cos(math.radians(42)), 0)
+    turned([ring, glass, collar, handle], (70, 0, 0))
+
+
+def notes():
+    """The party's notes (plan party-notes): a parchment sheet written over, a goose quill lying across it."""
+    paper = material("parchment", (0.80, 0.60, 0.33), 0.85)
+    ink = material("ink", (0.05, 0.03, 0.02), 0.8)
+    white = material("feather", (0.90, 0.89, 0.84), 0.7)
+    shaft = material("shaft", (0.62, 0.45, 0.22), 0.5)
+
+    def slab(name, outline, z0, z1, mat, bevel=0.0):
+        n = len(outline)
+        verts = [(x, y, z) for z in (z0, z1) for x, y in outline]
+        faces = [tuple(range(n))[::-1], tuple(range(n, 2 * n))]
+        faces += [(i, (i + 1) % n, n + (i + 1) % n, n + i) for i in range(n)]
+        return mesh_object(name, verts, faces, mat, bevel)
+
+    rng = random.Random(4)
+    edge = [(-0.95, y / 6 * 1.25) for y in range(-6, 7)][::-1] + [(0.95, y / 6 * 1.25) for y in range(-6, 7)]
+    sheet = slab("sheet", [(x + rng.uniform(-0.03, 0.03), y) for x, y in edge], 0, 0.06, paper, 0.01)
+    rows = []
+    for i, (left, right) in enumerate(((-0.7, 0.35), (-0.7, 0.7), (-0.7, 0.6), (-0.7, 0.7), (-0.7, 0.2))):
+        y = 0.88 - 0.42 * i
+        rows.append(slab("row", [(left, y - 0.06), (right, y - 0.06), (right, y + 0.06), (left, y + 0.06)], 0.05, 0.08,
+                         ink))
+    # The quill: the vane pointed at both ends, wider above, along its own X; the bare shaft runs on to the nib.
+    m = 20
+    vane = [(0.1 + 1.75 * i / m, 0.30 * math.sin(math.pi * (i / m) ** 0.7) ** 0.8) for i in range(m + 1)]
+    feather = slab("vane", [(x, -h) for x, h in vane] + [(x, 0.7 * h) for x, h in reversed(vane[1:-1])], 0.14, 0.18, white)
+    quill = slab("shaft", [(-1.0, 0), (-0.75, -0.05), (1.7, -0.03), (1.7, 0.03), (-0.75, 0.05)], 0.16, 0.24, shaft)
+    for part in (feather, quill):
+        part.rotation_euler = (0, 0, math.radians(52))
+        part.location = (0.25, -0.25, 0)
+    turned([sheet, *rows, feather, quill], (72, 0, 0))
+
+
 # ---------------------------------------------------------------- the gold in a chest (plan chest-screen)
 
 
@@ -314,7 +365,7 @@ HEAPS = {  # name: (what builds it, the camera's width, its look down in degrees
     "gold_hoard": (lambda: pile(7, [(64, 6.0), (48, 5.0), (34, 4.0), (22, 3.0), (12, 2.0), (5, 1.0)], 1.35, 30), 22.0, 50),
 }
 
-ICONS = {"coin": coin, "quest": quest, "food": food, "gold": gold, "spellbook": spellbook}
+ICONS = {"coin": coin, "quest": quest, "food": food, "gold": gold, "spellbook": spellbook, "zoom": zoom, "notes": notes}
 MASKS = ""  # --masks: the cover's and the face's masks of the spellbook's book and stone
 
 

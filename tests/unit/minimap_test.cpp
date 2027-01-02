@@ -1,10 +1,13 @@
 // The party bar's minimap (plan party-ui): the tones of the cells around the party, north up; outdoors the surface
 // and the water, indoors the floor the party could stand on.
 #include "../../external/doctest/doctest.h"
+#include "../../src/world/explored.h"
 #include "../../src/world/minimap.h"
 #include "../../src/world/decor_row.h"
 #include "../../src/world/map_lines.h"
 #include "../../src/world/tables.h"
+#include <algorithm>
+#include <cmath>
 #include <string>
 #include <vector>
 
@@ -76,4 +79,55 @@ TEST_CASE("minimap indoors: the floor under the party's storey, its texture's su
 	const std::vector<MapTone> up = minimapTones(map, tables, area, 5.f);
 	CHECK(at(up, 0, 3) == MapTone::Road); // standing in the gallery: its floor
 	CHECK(at(up, 3, 3) == MapTone::Rock); // the hall below it, past the gallery's edge
+}
+
+// Plan minimap-zoom.
+TEST_CASE("minimap-zoom: 48 m first, wider by steps, held at both ends; the square centred on a cell") {
+	CHECK(MINIMAP_STEPS.front().metres == 48.f);
+	CHECK(minimapStep(0, 1) == 1);
+	CHECK(minimapStep(1, 1) == 2);
+	CHECK(minimapStep(2, 1) == 2);
+	CHECK(minimapStep(1, -1) == 0);
+	CHECK(minimapStep(0, -1) == 0);
+	for (int step = 0; step < static_cast<int>(MINIMAP_STEPS.size()); step++) {
+		const MinimapArea area = minimapArea(step, 101.3f, 57.9f);
+		const float cell = area.metres / static_cast<float>(area.cells);
+		CHECK(area.metres == MINIMAP_STEPS[static_cast<size_t>(step)].metres);
+		CHECK(std::abs(area.x - 101.3f) <= cell / 2.f);
+		CHECK(std::abs(area.z - 57.9f) <= cell / 2.f);
+	}
+}
+
+TEST_CASE("minimap-zoom: land not seen stays blank on a wide step, never on the closest") {
+	ExploredGrid grid;
+	grid.area = {256.f, 256.f, 512.f, 128};
+	grid.seen.assign(static_cast<size_t>(128) * 128, 0);
+	grid.see(256.f, 256.f);
+	grid.see(320.f, 256.f); // it has been 64 m to the east
+	const auto shown = [&](int step) {
+		const MinimapArea area = minimapArea(step, 256.f, 256.f);
+		std::vector<MapTone> tones(static_cast<size_t>(area.cells) * static_cast<size_t>(area.cells), MapTone::Grass);
+		blankUnseen(tones, area, grid);
+		return tones;
+	};
+	CHECK_FALSE(std::ranges::contains(shown(0), MapTone::None));
+	const std::vector<MapTone> wide = shown(2);
+	const MinimapArea area = minimapArea(2, 256.f, 256.f);
+	const auto at = [&](float x, float z) {
+		const auto col = static_cast<size_t>(area.u(x) * static_cast<float>(area.cells));
+		const auto row = static_cast<size_t>((1.f - area.v(z)) * static_cast<float>(area.cells));
+		return wide[row * static_cast<size_t>(area.cells) + col];
+	};
+	CHECK(at(256.f, 256.f) == MapTone::Grass);
+	CHECK(at(320.f, 256.f) == MapTone::Grass);
+	CHECK(at(192.f, 256.f) == MapTone::None);
+	CHECK(minimapShows(area, grid, 320.f, 256.f)); // a tree there
+	CHECK_FALSE(minimapShows(area, grid, 192.f, 256.f));
+}
+
+TEST_CASE("minimap-zoom: a dot far off falls inside the wide step's square") {
+	const MinimapArea near = minimapArea(0, 256.f, 256.f), wide = minimapArea(2, 256.f, 256.f);
+	CHECK(near.u(336.f) > 1.f);
+	CHECK(wide.u(336.f) < 1.f);
+	CHECK(wide.u(336.f) > 0.5f);
 }

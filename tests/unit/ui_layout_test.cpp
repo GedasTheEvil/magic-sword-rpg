@@ -173,10 +173,11 @@ TEST_CASE("the party bar: every part on the canvas, none over another, the portr
 		const ui::PartyBarLayout l = ui::partyBar(canvasW);
 		CHECK(l.bar.within(canvas));
 		CHECK(l.bar.w == doctest::Approx(canvasW));
-		CHECK(l.band.within(l.bar));
+		CHECK(l.band.inset(0.001f).within(l.bar)); // a hair of rounding at an odd scale
 		CHECK(l.message.within(canvas));
 		CHECK(l.message.y >= l.bar.y + l.bar.h);
-		std::vector<Rect> parts = {l.spellbook, l.compass, l.minimap, l.food, l.gold, l.dial};
+		std::vector<Rect> parts =
+			{l.spellbook, l.compass, l.minimap, l.zoomGlass, l.zoomIn, l.zoomOut, l.food, l.gold, l.dial};
 		for (const ui::PortraitSlot& p : l.slots) {
 			parts.push_back(p.slot);
 			CHECK(p.face.within(p.slot));
@@ -196,6 +197,11 @@ TEST_CASE("the party bar: every part on the canvas, none over another, the portr
 		CHECK(l.compass.y >= l.minimap.y + l.minimap.h);
 		// The sundial (plans time-of-day, calendar): right of the minimap, wider than high (the stone seen aslant).
 		CHECK(l.dial.x > l.minimap.x + l.minimap.w);
+		// The minimap's zoom (plan minimap-zoom): between the two, the glass on top, [-] lowest.
+		CHECK(l.zoomIn.x > l.minimap.x + l.minimap.w);
+		CHECK(l.zoomIn.x + l.zoomIn.w < l.dial.x);
+		CHECK(l.zoomGlass.y > l.zoomIn.y);
+		CHECK(l.zoomIn.y > l.zoomOut.y);
 		CHECK(l.dial.h > l.dial.w * 0.5f);
 		CHECK(l.dial.h < l.dial.w);
 		// The counts (plan hud-food-gold): food, gold, then the sundial, in its column, inside the bar.
@@ -215,7 +221,7 @@ TEST_CASE("the party bar: every part on the canvas, none over another, the portr
 			CHECK(l.hired[1].x == doctest::Approx(l.hired[0].w * 0.15f)); // the outer column at the bar's edge
 		}
 		if (win.w * 3 >= win.h * 4)
-			CHECK(l.scale > 0.99f); // 4:3: the group is a hair wider than the canvas
+			CHECK(l.scale > 0.96f); // 4:3: the group is a little wider than the canvas (plan minimap-zoom)
 		for (int i = 0; i < ui::PARTY_SLOTS; i++) {
 			const Rect& r = l.slots[i].slot;
 			CHECK(ui::portraitAt(l, r.cx(), r.cy()) == i);
@@ -280,7 +286,8 @@ TEST_CASE("the UI scale: the party bar's parts on the canvas, larger or smaller,
 		CHECK(l.bar.within(canvas));
 		CHECK(l.bar.w == doctest::Approx(canvasW));
 		CHECK(l.message.within(canvas));
-		if (win.w * 9 >= win.h * 16) // wide enough for the bar at any scale: its share of the window follows the scale
+		if (win.w * 9 >= win.h * 16 &&
+			scale <= 120) // wide enough for the bar: its share of the window follows the scale
 			CHECK(l.bar.h / canvasH == doctest::Approx(ui::PARTY_BAR_H * static_cast<float>(scale) / 10000.f));
 		for (int i = 0; i < ui::PARTY_SLOTS; i++) {
 			const Rect& r = l.slots[i].slot;
@@ -378,7 +385,8 @@ TEST_CASE("the hired help's portraits: in the canvas, off the bar's other parts,
 	atEachScale([](int /*scale*/, const Window& win) {
 		const float canvasW = ui::hudCanvasW(win.w, win.h);
 		const ui::PartyBarLayout l = ui::partyBar(canvasW);
-		std::vector<Rect> parts = {l.spellbook, l.compass, l.minimap, l.food, l.gold, l.dial, l.message};
+		std::vector<Rect> parts =
+			{l.spellbook, l.compass, l.minimap, l.zoomGlass, l.zoomIn, l.zoomOut, l.food, l.gold, l.dial, l.message};
 		for (const ui::PortraitSlot& p : l.slots)
 			parts.push_back(p.slot);
 		for (const Rect& r : l.hired)

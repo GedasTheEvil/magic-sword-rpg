@@ -4,6 +4,7 @@
 #include "indoor.h"
 #include "region.h"
 #include "tables_fwd.h"
+#include <array>
 #include <cstdint>
 #include <vector>
 
@@ -31,6 +32,18 @@ struct MinimapArea {
 	[[nodiscard]] float u(float worldX) const { return (worldX - x) / metres + 0.5f; }
 	[[nodiscard]] float v(float worldZ) const { return 0.5f - (worldZ - z) / metres; }
 };
+
+// The minimap's zoom (plan minimap-zoom): the closest step first, where it starts; more cells on the wider ones so the
+// roads stay visible.
+struct MinimapStep {
+	float metres; // across
+	int cells; // a side
+};
+inline constexpr std::array<MinimapStep, 3> MINIMAP_STEPS = {{{48.f, 32}, {96.f, 64}, {192.f, 96}}};
+// The step `by` steps wider (below 0: closer), held at the ends.
+[[nodiscard]] int minimapStep(int step, int by);
+// The square of a step around (x, z), its centre on the cell grid so the picture does not shift between samples.
+[[nodiscard]] MinimapArea minimapArea(int step, float x, float z);
 
 // Outside the region: None.
 [[nodiscard]] std::vector<MapTone> minimapTones(const Region& region, const MinimapArea& area);

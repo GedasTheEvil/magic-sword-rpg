@@ -2,6 +2,7 @@
 #include "decor_row.h"
 #include "tables.h"
 #include <algorithm>
+#include <cmath>
 #include <optional>
 
 float MinimapArea::cellX(int col) const {
@@ -10,6 +11,14 @@ float MinimapArea::cellX(int col) const {
 
 float MinimapArea::cellZ(int row) const {
 	return z - metres / 2.f + (static_cast<float>(row) + 0.5f) * metres / static_cast<float>(cells);
+}
+
+int minimapStep(int step, int by) { return std::clamp(step + by, 0, static_cast<int>(MINIMAP_STEPS.size()) - 1); }
+
+MinimapArea minimapArea(int step, float x, float z) {
+	const MinimapStep& s = MINIMAP_STEPS[static_cast<size_t>(minimapStep(step, 0))];
+	const float cell = s.metres / static_cast<float>(s.cells);
+	return {std::round(x / cell) * cell, std::round(z / cell) * cell, s.metres, s.cells};
 }
 
 std::vector<MapTone> minimapTones(const Region& region, const MinimapArea& area) {

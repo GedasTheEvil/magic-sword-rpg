@@ -1,0 +1,7 @@
+# Play-test of plan minimap-zoom: a party with cartography and Far Sight by the village Laumkiemis.
+map pagirys
+know cartography
+quick 4 far_sight
+mana 4 50
+time 10:00
+weather clear

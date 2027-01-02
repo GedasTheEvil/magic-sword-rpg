@@ -22,6 +22,8 @@ enum class Action {
 	QuickSpell, // plan magic-normal-spells
 	Rest, // plan calendar
 	Map, // plans map-screen, cartography
+	MinimapIn, // plan minimap-zoom
+	MinimapOut,
 	TurnMode, // plan turn-mode: on and off
 	TurnPass, // plan turn-mode: the acting one waits, or the walk ends
 	Spellbook, // open and close
@@ -56,6 +58,10 @@ inline constexpr auto KEY_BINDINGS = std::to_array<KeyBinding>({
 	{SDL_SCANCODE_Z, Action::QuickSpell},
 	{SDL_SCANCODE_R, Action::Rest},
 	{SDL_SCANCODE_M, Action::Map},
+	{SDL_SCANCODE_EQUALS, Action::MinimapIn},
+	{SDL_SCANCODE_KP_PLUS, Action::MinimapIn},
+	{SDL_SCANCODE_MINUS, Action::MinimapOut},
+	{SDL_SCANCODE_KP_MINUS, Action::MinimapOut},
 	{SDL_SCANCODE_RETURN, Action::TurnMode},
 	{SDL_SCANCODE_KP_ENTER, Action::TurnMode},
 	{SDL_SCANCODE_B, Action::TurnPass},

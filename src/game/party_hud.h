@@ -18,6 +18,7 @@
 #include "../rules/game_state.h"
 #include "../rules/portrait.h"
 #include "../world/calendar.h"
+#include "../world/explored.h"
 #include "../world/game_time.h"
 #include "../world/minimap.h"
 #include "../world/monster_row.h"
@@ -36,11 +37,21 @@ struct MinimapView {
 	std::vector<ui::Point> peaceful, corpses; // Far Sight's (plan magic-normal-spells): from master, from expert
 	std::vector<ui::Point> traps, secrets; // a grandmaster's (plan traps-secret-doors)
 	// Samples the region (or the indoor map) again when (x, z) left the sampled square's middle cell.
-	void follow(const Region& region, float x, float z);
-	void follow(const IndoorMap& map, const Tables& tables, float x, float z, float feet);
+	// `step`: its zoom (MINIMAP_STEPS); what the party has not `seen` stays blank on a wide one (plan minimap-zoom).
+	void follow(const Region& region, const ExploredGrid* seen, int step, float x, float z);
+	void follow(
+		const IndoorMap& map,
+		const Tables& tables,
+		const ExploredGrid* seen,
+		int step,
+		float x,
+		float z,
+		float feet
+	);
 
   private:
-	[[nodiscard]] bool fresh(float x, float z) const;
+	[[nodiscard]] bool fresh(int step, float x, float z) const;
+	void dropUnseen(const ExploredGrid* seen);
 };
 
 // What the bar shows this frame.
@@ -53,6 +64,8 @@ struct PartyHudFrame {
 	bool pointer = false; // the mouse is a pointer (the fixed camera mode): pointerX, pointerY on the bar's canvas
 	float pointerX = 0.f, pointerY = 0.f;
 	bool spellbook = false; // the spellbook screen open
+	bool zooms = false; // the party reads maps: the minimap's zoom works (plan minimap-zoom)
+	int zoomStep = 0; // the step shown (MINIMAP_STEPS)
 	bool screenInfo = false; // a screen with its own info boxes open (the character's, the spellbook, the rest screen)
 	// The fight (plan monster-combat): per character the share of its recovery left (its portrait greys), the one
 	// who acted last and when (its frame flashes), the fade of the whole party down (0 to 1, black), the free look's
@@ -116,6 +129,7 @@ class PartyHud {
 	void spellbookButton(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void compass(const ui::Rect& r, float yawDeg);
 	void minimap(const ui::Rect& r, const PartyHudFrame& frame);
+	void zoom(const ui::PartyBarLayout& layout, const PartyHudFrame& frame); // plan minimap-zoom
 	void counts(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void sundial(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
 	void messageLine(const ui::Rect& r, int now);

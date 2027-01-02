@@ -1,0 +1,24 @@
+# Plan minimap-zoom: the steps by key and by click, Far Sight's dots on the wide one; disabled without cartography.
+map pagirys
+know cartography
+quick 4 far_sight
+skill 4 air grandmaster 10
+mana 4 90
+time 10:00
+weather clear
+wait 5
+shot near
+key 4
+wait 1
+key Z
+wait 5
+key -
+wait 2
+shot wide
+key -
+wait 2
+shot widest
+key =
+key =
+wait 2
+shot back

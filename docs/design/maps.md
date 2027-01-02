@@ -169,7 +169,7 @@ item). Enough or not: no roll. **Perception** is the party's best conscious memb
 * A secret door: `mover SECTOR ceil ... trigger use secret DIFFICULTY`, 1.6 m wide, 2.1 m high, no key, no `return`. Shut,
   the wall's texture runs on over it. Perceived: a thin crack round it (`secret_line`) and a hint. Space opens it seen or
   not; it never shuts again. The minimap and the map screen leave out what lies behind it while it is shut.
-* Far Sight at grandmaster: armed traps red, shut secret doors white on the minimap, in its radius, perceived or not.
+* Far Sight at grandmaster: armed traps red, shut secret doors white on the minimap, across its whole square at any zoom, perceived or not.
 * The save keeps what is seen and spent. The checker: a trap's sector and kind, what a secret door hides is reachable, and
   no monster, lying item, mark or exit (what a quest may need) only behind one.
 * Placed: the bat cave's chest (needle 2); the bog cave's nook (needle 4), peat bank (foul air 8), narrow way (stones 6),

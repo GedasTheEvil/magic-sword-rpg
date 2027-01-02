@@ -134,10 +134,11 @@ constexpr float ICON = 4.f;
 constexpr float BUTTON_W = 16.f;
 constexpr float MAP_SIDE = 13.f;
 constexpr float COMPASS_H = 3.f;
+constexpr float ZOOM_W = 4.f, ZOOM_GAP = 0.6f; // the minimap's zoom column, and the gap round it and between its parts
 constexpr float CLOCK_W = 14.f, DIAL_GAP = 0.5f; // the right column: the counts, the sundial
 constexpr float COUNT_H = 3.4f; // a count's row (plan hud-food-gold)
 constexpr float GROUP_W = BAR_PAD + PARTY_SLOTS * SLOT_W + (PARTY_SLOTS - 1) * SLOT_GAP + BAR_PAD + BUTTON_W + BAR_PAD +
-						  MAP_SIDE + BAR_PAD + CLOCK_W + BAR_PAD;
+						  MAP_SIDE + ZOOM_GAP + ZOOM_W + ZOOM_GAP + CLOCK_W + BAR_PAD;
 constexpr float HIRED = 10.f; // a hired helper's portrait (plan hirelings)
 constexpr float MESSAGE_H = 4.f;
 constexpr float MESSAGE_MAX_W = 110.f;
@@ -170,7 +171,12 @@ PartyBarLayout partyBar(float canvasW) {
 	x += BUTTON_W + BAR_PAD;
 	l.minimap = at(x, BAR_PAD, MAP_SIDE, MAP_SIDE);
 	l.compass = at(x, BAR_PAD + SLOT_H - COMPASS_H, MAP_SIDE, COMPASS_H);
-	x += MAP_SIDE + BAR_PAD;
+	x += MAP_SIDE + ZOOM_GAP;
+	const float zoomH = (SLOT_H - ZOOM_W - 2 * ZOOM_GAP) / 2;
+	l.zoomOut = at(x, BAR_PAD, ZOOM_W, zoomH);
+	l.zoomIn = at(x, BAR_PAD + zoomH + ZOOM_GAP, ZOOM_W, zoomH);
+	l.zoomGlass = at(x, BAR_PAD + SLOT_H - ZOOM_W, ZOOM_W, ZOOM_W);
+	x += ZOOM_W + ZOOM_GAP;
 	// From the bottom up (y grows up here): the sundial, the gold, the food on top.
 	const float colH = SLOT_H - 2 * (COUNT_H + DIAL_GAP);
 	l.dial = at(x, BAR_PAD, CLOCK_W, colH);

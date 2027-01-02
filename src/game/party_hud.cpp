@@ -28,9 +28,6 @@ using ui::Rect;
 constexpr float RECOVERING_TINT = 0.45f; // a recovering character's portrait (plan monster-combat)
 constexpr float ACTED_FLASH_MS = 400.f; // the acting one's frame flashes this long
 
-constexpr float MINIMAP_METRES = 48.f; // across: a few dozen metres around the party
-constexpr int MINIMAP_CELLS = 32;
-
 // The minimap's colour of a tone (MapTone's order).
 constexpr std::array<Color, 11> TONE_COLOURS = {{
 	{0.20f, 0.17f, 0.14f}, // none: off the map
@@ -95,35 +92,59 @@ std::string portraitText(const PartyTables& tables, const Tables* data, const Ch
 	return text;
 }
 
+// The zoom column's part under a point (plan minimap-zoom); null: none.
+const Rect* zoomPart(const ui::PartyBarLayout& layout, float x, float y) {
+	for (const Rect* r : {&layout.zoomGlass, &layout.zoomIn, &layout.zoomOut})
+		if (r->contains(x, y))
+			return r;
+	return nullptr;
+}
+
+std::string zoomText(const ui::PartyBarLayout& layout, const Rect& part, bool zooms) {
+	const std::string text = part == layout.zoomIn	  ? "Zoom in (+)"
+							 : part == layout.zoomOut ? "Zoom out (-)"
+													  : "The minimap's zoom (+ and -)";
+	return zooms ? text : text + "\nNeeds cartography";
+}
+
 } // namespace
 
 // ---- the minimap's picture ----
 
-bool MinimapView::fresh(float x, float z) const {
+bool MinimapView::fresh(int step, float x, float z) const {
 	const float cell = area.metres / static_cast<float>(area.cells);
-	return !tones.empty() && std::abs(x - area.x) < cell && std::abs(z - area.z) < cell;
+	return !tones.empty() && area.metres == MINIMAP_STEPS[static_cast<size_t>(step)].metres &&
+		   std::abs(x - area.x) < cell && std::abs(z - area.z) < cell;
 }
 
-namespace {
-// The square around (x, z), its centre on the cell grid so the picture does not shift between samples.
-MinimapArea areaAround(float x, float z) {
-	constexpr float CELL = MINIMAP_METRES / MINIMAP_CELLS;
-	return {std::round(x / CELL) * CELL, std::round(z / CELL) * CELL, MINIMAP_METRES, MINIMAP_CELLS};
-}
-} // namespace
-
-void MinimapView::follow(const Region& region, float x, float z) {
-	if (fresh(x, z))
+void MinimapView::dropUnseen(const ExploredGrid* seen) {
+	if (seen == nullptr)
 		return;
-	area = areaAround(x, z);
+	blankUnseen(tones, area, *seen);
+	std::erase_if(shownDecor, [&](const ui::Point& p) { return !minimapShows(area, *seen, p.x, p.y); });
+}
+
+void MinimapView::follow(const Region& region, const ExploredGrid* seen, int step, float x, float z) {
+	if (fresh(step, x, z))
+		return;
+	area = minimapArea(step, x, z);
 	tones = minimapTones(region, area);
 	shownDecor = decor;
+	dropUnseen(seen);
 }
 
-void MinimapView::follow(const IndoorMap& map, const Tables& tables, float x, float z, float feet) {
-	if (fresh(x, z))
+void MinimapView::follow(
+	const IndoorMap& map,
+	const Tables& tables,
+	const ExploredGrid* seen,
+	int step,
+	float x,
+	float z,
+	float feet
+) {
+	if (fresh(step, x, z))
 		return;
-	area = areaAround(x, z);
+	area = minimapArea(step, x, z);
 	tones = minimapTones(map, tables, area, feet);
 	const std::vector<bool> hidden = hiddenSectors(map);
 	shownDecor.clear();
@@ -134,6 +155,7 @@ void MinimapView::follow(const IndoorMap& map, const Tables& tables, float x, fl
 		if (shown)
 			shownDecor.push_back(p);
 	}
+	dropUnseen(seen);
 }
 
 // ---- the bar ----
@@ -199,6 +221,7 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	spellbookButton(layout, frame);
 	compass(layout.compass, frame.game->cam.yawDeg);
 	minimap(layout.minimap, frame);
+	zoom(layout, frame);
 	counts(layout, frame);
 	sundial(layout, frame);
 	messageLine(layout.message, now);
@@ -213,6 +236,8 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 			);
 		else if (layout.spellbook.contains(frame.pointerX, frame.pointerY))
 			ui::info(layout.spellbook, "Spellbook (C)");
+		else if (const Rect* part = zoomPart(layout, frame.pointerX, frame.pointerY); part != nullptr)
+			ui::info(*part, zoomText(layout, *part, frame.zooms));
 		else if (layout.food.contains(frame.pointerX, frame.pointerY)) {
 			const int days = frame.game->party.food;
 			ui::info(layout.food, std::format("Food: {} day{}", days, days == 1 ? "" : "s"));
@@ -382,6 +407,24 @@ void PartyHud::minimap(const Rect& r, const PartyHudFrame& frame) {
 		frame.game->cam.yawDeg
 	);
 	ui::strokeRect(r, ui::WOOD, 1.f, 1.5f);
+}
+
+// The minimap's zoom (plan minimap-zoom): greyed for a party that reads no maps, and a tile with no step left.
+void PartyHud::zoom(const ui::PartyBarLayout& layout, const PartyHudFrame& frame) {
+	const float light = frame.zooms ? 1.f : 0.45f;
+	ui::texturedRect(layout.zoomGlass, barIcons_.texture("zoom"), {light, light, light});
+	const auto button = [&](const Rect& r, int by, bool plus) {
+		const bool on = frame.zooms && minimapStep(frame.zoomStep, by) != frame.zoomStep;
+		const bool hovered = on && frame.pointer && r.contains(frame.pointerX, frame.pointerY);
+		const Rect t = ui::tile(r, on ? ui::TileStyle::Linen : ui::TileStyle::Disabled, hovered, false);
+		const Color c = on ? ui::palette().ink : ui::palette().inkDim;
+		const float alpha = on ? 1.f : 0.5f, arm = t.w * 0.25f, half = t.w * 0.06f;
+		ui::fillRect({t.cx() - arm, t.cy() - half, 2 * arm, 2 * half}, c, c, alpha);
+		if (plus)
+			ui::fillRect({t.cx() - half, t.cy() - arm, 2 * half, 2 * arm}, c, c, alpha);
+	};
+	button(layout.zoomIn, -1, true);
+	button(layout.zoomOut, 1, false);
 }
 
 ui::Color toneColour(MapTone tone) { return TONE_COLOURS[static_cast<size_t>(tone)]; }

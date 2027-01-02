@@ -163,7 +163,7 @@ renews, never stacks. The message line says when one ends.
 
 **As built** (plan magic-normal-spells, the implementer's choices, open to change):
 * Without See Life a monster's info hides its health ("? / max", an empty bar) and, below expert, its states.
-* The minimap shows monsters only under Far Sight: every living one as a red dot; the corpses (their loot) from
+* The minimap shows monsters only under Far Sight, across its whole square at any zoom, on land not seen too: every living one as a red dot; the corpses (their loot) from
   expert; the peaceful ones in yellow from master; at grandmaster armed traps (red) and shut secret doors (white) too.
 * Torchlight's radius by rank: 15, 20, 25, 30 m (the lantern of every night outdoors: 10 m, weaker; Time). Feather Fall prevents a fall's damage (Movement,
   Falling).
