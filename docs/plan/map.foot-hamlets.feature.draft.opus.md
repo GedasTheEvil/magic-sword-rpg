@@ -1,6 +1,6 @@
 # Small maps off the coach roads: a hamlet, a farm, a wood, reached only on foot
 
-Status: draft 2027-01-02, size L, needs nothing first. Open questions at the end (none blocks it).
+Status: draft 2027-01-02, size L, needs [shield-types](items.shield-types.feature.draft.opus.md) first. Open questions at the end (none blocks it).
 
 ## Idea
 
@@ -59,8 +59,8 @@ Each map is a stage of its own: built, checked and committed before the next.
   At least 5 days of it, or he waits ("You have less than I do."): else a party with 1 left pays nothing. Apples and fish in the packs are items and stay.
 * **What it costs**: no food for a rest or the way back until the party has bought bread in the hamlet, so he stands before it and the farmer there has always some.
 * **The reward**: 1000 experience each, and by even chance a sword or a shield, rolled as it is handed over: treasure level 3, always enchanted. `germanic:+1`. No gold.
-* **Only one shield can be found now** (`round_shield`, 40 gold; `leitis_shield` never), so until plan [shield-types](items.shield-types.feature.draft.opus.md) every shield is a round one
-  and only its enchantment differs. Not blocked by it: the roll reads the tables, new shields join by themselves.
+* **Shields**: today only `round_shield` can be found (`leitis_shield` never), so the user, 2027-01-02, put plan [shield-types](items.shield-types.feature.draft.opus.md) first. The roll reads
+  the tables: its shields join by themselves.
 * **Code**: a goal `food MIN` in quests.tsv (met with MIN days in the store, takes all); the `item` cell takes `random SKILL|SKILL LEVEL` (`random sword|shield 3`): one of the skills first, then
   an item of it at that level or the nearest lower one that has any, through `loot.*`, with an enchantment for sure. Never a row with treasure 0. No room in any pack: as every item reward.
 
