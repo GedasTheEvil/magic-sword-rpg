@@ -1,4 +1,4 @@
-# Master craftsmen: gold and a favour
+# Master craftsmen of any path: gold and a favour
 
 Status: draft 2026-12-26, size L, needs [fort-buildings](solved/fort-buildings.feature.md) first.
 
@@ -12,8 +12,7 @@ reading).
 * **One step a building**: the common craftsman, then the master. For the store and the smithy the craftsman decides **what quality of goods is
   sold**: whom the party brings, not materials it delivers.
 * **Any path, also before the oath**: the tavern, the stable, the training hall, the workshop and the store.
-* **By the path, after the oath** (agreed by the user, 2026-12-26): the herbalist, the smithy, the guardhouse.
-* **The magic shop has no common craftsman and no master**: it can be ordered only after the oath, and the ally sends its keeper.
+* The herbalist, the smithy and the guardhouse get theirs by the path, after the oath: plan [fort-masters-path](skills.fort-masters-path.feature.draft.opus.md) (split off 2027-01-02, the user). The magic shop has none.
 * The price (the agent's): as much again as the building, but for the chef, 1000 gold (the user's). Seven plots, the dwelling and every master
   come to about 210 000 gold at the most.
 
@@ -29,31 +28,16 @@ What each gives over the common one, and the favours: proposed by the agent, con
 | Workshop | a master builder in Ritterburg's or Belozersk's street | buildings in half the days, burnt ones for half | the measuring cord and drawings lost in the old mine (plan [vilkakalnis-mine](solved/vilkakalnis-mine.feature.md)) |
 | Store | a travelled merchant, stuck in a town by a debt | goods of the towns' best, enchanted pieces | a cart of wares lost on the road, to be brought back |
 
-* The training hall trains **levels, no skill's rank**, and teaches armsmaster and bodybuilding as new skills, as every training yard (the user, 2026-12-28) (plan [rank-teachers-at-home](skills.rank-teachers-at-home.feature.draft.opus.md)). After the
-  oath a Leitis or a knight stands in it as well: a look and a voice, no more.
+* The training hall trains **levels, no skill's rank**, and teaches armsmaster and bodybuilding as new skills, as every training yard (the user, 2026-12-28) (plan [rank-teachers-at-home](skills.rank-teachers-at-home.feature.draft.opus.md)).
 * The engineers live in the workshop; their master builder leads them, and none of them goes home.
-
-## The masters of a path
-
-| Building | Pagan | Christian |
-|---|---|---|
-| Herbalist | by a quest, up to **grandmaster potions** | none |
-| Smithy | sky-iron, from the nykštukai after the peace | the Order's armourer: heavy armour, plate |
-| Guardhouse | Leitis riders, those who left Kernavė (plan [duke-leaves](events.duke-leaves.feature.draft.opus.md)) | men-at-arms, crossbows |
-| Magic shop (its only keeper) | **rune sticks** and magic items of the Balts | **scrolls** and magic items of the Order |
-
-* The magic shop sells no books and no rune stones: those stay with the guilds and the towns.
 
 ## Plan
 
-* Each favour is a quest by the rules of [design/quests.md](../design/quests.md) (Stages); draft them one by one, the five of any path first.
+* Each favour is a quest by the rules of [design/quests.md](../design/quests.md) (Stages); draft them one by one.
 * A shop's row by its keeper (shops.tsv has a row a keeper already): the master brings a stock of his own.
-* Grandmaster potions do not exist yet: plan [alchemy-grandmaster](items.alchemy-grandmaster.feature.draft.opus.md). Sky-iron arms: plan
-  [nykstukai-city](map.nykstukai-city.feature.draft.opus.md).
-* Tests: replaced, the common one goes home; a master of the other path refuses; the magic shop cannot be ordered before the oath; the level caps;
-  the store's stock changes with its keeper.
+* Tests: replaced, the common one goes home; the level caps; the coach's price and days; the building days; the food; the store's stock changes with its keeper; an old save.
 
 ## Play-test
 
 * A fort with a tavern: find the chef, bring them home, buy food for twice the days.
-* A fort with a store: its goods before and after the master came. After the oath, a script a path: order the magic shop, look at its shelf.
+* A fort with a store: its goods before and after the master came.

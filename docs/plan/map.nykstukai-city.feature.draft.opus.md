@@ -17,6 +17,7 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
 
 * One indoor map with two uses: its people as persons with talk, or as monsters.
 * Both paths learn here what the black wire was for, so the main story stays whole (the agent's).
+* On the Pagan path the sky-iron smith can be won for the fort's smithy, as its master (split from plan [fort-masters-path](skills.fort-masters-path.feature.draft.opus.md)).
 * The nykštukai's tongue, their king and the texts: to refine with the user.
 
 ## Play-test

@@ -27,7 +27,7 @@ raid comes (plan [fort-raid](events.fort-raid.feature.draft.opus.md)).
 * **The others**: go through the talk files that name the duke (`grep -rlE 'duke|Vytenis' content/talk`), a line with `needs` only where the old one would be wrong: the gate guards, the Leitis,
   Mantrimas, Milena, Aldona, Skirmantas, Konrad, Mstislav. Each has a guess of their own, none is right.
 * **The Leitis after the oath**: on the Pagan path half of the castle's guards are gone (`until` on their walker lines) and serve at the fort's guardhouse (plan
-  [fort-masters](skills.fort-masters.feature.draft.opus.md)); one of them says why: the oath was to the duke and to Perkūnas, and one of the two is still here. On the Christian path all stay.
+  [fort-masters-path](skills.fort-masters-path.feature.draft.opus.md)); one of them says why: the oath was to the duke and to Perkūnas, and one of the two is still here. On the Christian path all stay.
   This part waits for the oath (plan [path-envoys](events.path-envoys.feature.draft.opus.md)); the rest can be built before.
 * The duke's reputation stays a faction's of its own, Kernavė neutral on both paths.
 * Tests: there before the basic fort, gone after it; every quest and `to` of his done by then; the guards by path; an old save past the point. Docs: design.md (People, Quests), game-lore.md.

@@ -14,7 +14,7 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
 * Both letters may be taken, both lords heard: Skirmantas in Medvėgalis, Konrad von Wolfsee in Ritterburg. Each says what he gives and what he wants.
 * The oath is final; the text warns before it. Then the other letter is worthless and the reputations move (`pathChosen`, +20 and -20).
 * **The oath brings** a few soldiers of the ally to the fort, the taxes back, and the building quests of the path (plan
-  [fort-masters](skills.fort-masters.feature.draft.opus.md), [fort-temple](looks.fort-temple.feature.draft.opus.md)).
+  [fort-masters-path](skills.fort-masters-path.feature.draft.opus.md), [fort-temple](looks.fort-temple.feature.draft.opus.md)).
 
 ## Plan
 

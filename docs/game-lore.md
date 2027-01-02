@@ -237,7 +237,7 @@ Plans, in order: [map-stages](plan/solved/map-stages.feature.md), [nykstukai](pl
 [vilkakalnis-mine](plan/solved/vilkakalnis-mine.feature.md), [fort-buildings](plan/solved/fort-buildings.feature.md),
 [fort-masters](plan/skills.fort-masters.feature.draft.opus.md), [saturn-signs](plan/solved/saturn-signs.feature.md),
 [fort-raid](plan/events.fort-raid.feature.draft.opus.md), [path-envoys](plan/events.path-envoys.feature.draft.opus.md),
-[nykstukai-city](plan/map.nykstukai-city.feature.draft.opus.md).
+[fort-masters-path](plan/skills.fort-masters-path.feature.draft.opus.md), [nykstukai-city](plan/map.nykstukai-city.feature.draft.opus.md).
 
 ## The world
 
