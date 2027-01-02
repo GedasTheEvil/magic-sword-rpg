@@ -16,7 +16,7 @@ Kuzma; Kuzma alone teaches the skill (with spear; Reinhold's three lessons fill 
 
 ## Items to use
 
-Apples, fish and lucky horseshoes (the user, 2026-12-28; plan [map-items](../plan/items.map-items.feature.md)): dropped on a member's figure, as a
+Apples, fish and lucky horseshoes (the user, 2026-12-28; plan [map-items](../plan/solved/items.map-items.feature.md)): dropped on a member's figure, as a
 potion is drunk, and used up; who may: as for a potion. `use` in misc.tsv: `food N`, `skill_points N`; the info box says it.
 
 * **Apple, dried, smoked and salted fish**: +1 day of food each, into the party's store, with no upper limit (past a tavern's fill too).

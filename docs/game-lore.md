@@ -273,7 +273,7 @@ What each makes of it once he is gone (the user, 2027-01-02):
 * **Skirmantas**, the duke's vassal, says he acts in the duke's name, and nobody can check it: the Pagan oath is sworn to him so.
 * **Kernavė** under Daugirdas is neutral ground on both paths, and weaker for it: he may not decide in the duke's name.
 
-Nobody is ever proven right: the party never finds a trace of him. Texts and drafts were brought in line on 2027-01-02: plan [lore-audit](plan/quests.lore-audit.feature.md).
+Nobody is ever proven right: the party never finds a trace of him. Texts and drafts were brought in line on 2027-01-02: plan [lore-audit](plan/solved/quests.lore-audit.feature.md).
 
 ## The path and betrayal
 

@@ -1,6 +1,6 @@
 # Map items: apples from the trees, a fisherman's fish, lucky horseshoes by the coach
 
-Status: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs [region-monster-reset](solved/region-monster-reset.feature.md) first.
+Status: solved 2027-01-02 (play-tested by the user). Was: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs [region-monster-reset](region-monster-reset.feature.md) first.
 
 ## Idea
 
@@ -25,7 +25,7 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
 
 * **The fish's price** (the user, 2026-12-28): worth 3 gold in the inventory, but the fishermen have debts to pay: base 25, a grandmaster of Merchant pays 15,
   some Merchant skill and a good reputation something in between. The rest is the agent's: lowest 15, base 25, highest 30, the same for all three fish,
-  by the formula of plan [lesson-prices](solved/lesson-prices.feature.md) (its `s`, no region tax, rounded down), not the shops' `askingPrice`:
+  by the formula of plan [lesson-prices](lesson-prices.feature.md) (its `s`, no region tax, rounded down), not the shops' `askingPrice`:
 
   | Buyer and reputation | Price |
   |---|---|
@@ -47,7 +47,7 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
 * **Where**: 2 to 4 trees a region, by yards and farmsteads in Pagirys, Kernavė, Medvėgalis, Ritterburg and Belozersk; one wild tree in Vilkakalnis.
 * **Horseshoe**: one at each of the five stables' coaches (Laumkiemis, Kernavė, Medvėgalis, Ritterburg, Belozersk), on the ground. Taken, it
   comes back with the region's reset, every 2 years (the user, 2026-12-28; plan
-  [region-monster-reset](solved/region-monster-reset.feature.md)): 10 skill points a round. "Darius feels lucky: 2 skill points". Not sold in shops, not in loot; value 25 gold.
+  [region-monster-reset](region-monster-reset.feature.md)): 10 skill points a round. "Darius feels lucky: 2 skill points". Not sold in shops, not in loot; value 25 gold.
 
 ## Plan
 

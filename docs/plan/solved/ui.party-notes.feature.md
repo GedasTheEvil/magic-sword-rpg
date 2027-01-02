@@ -1,6 +1,6 @@
 # Notes: the quest log, the mixes that worked, the trainers met
 
-Status: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2026-12-30, size M, needs nothing first.
+Status: solved 2027-01-02 (play-tested by the user). Was: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2026-12-30, size M, needs nothing first.
 
 ## Idea
 
@@ -18,7 +18,7 @@ Decided with the user (2026-12-30):
 * **A trainer is noted** when the party talks to them and they understand each other: every rank they teach, also those no
   member can learn.
 * **Mixes**: the ones that worked, by anyone in the party. Explosions are not noted: the grandmaster's memory of failures stays with
-  [alchemy-grandmaster](items.alchemy-grandmaster.feature.draft.opus.md).
+  [alchemy-grandmaster](../items.alchemy-grandmaster.feature.draft.opus.md).
 
 The rest below is the agent's choice, open to change.
 
@@ -36,7 +36,7 @@ The rest below is the agent's choice, open to change.
 * Key N in `KEY_BINDINGS` (free in the exploration; `link_screens.cpp` uses N only inside its own question), a new
   `Action::Notes`, and a button beside the spellbook's in the party bar. N or Escape closes. The world stands still.
 * One for the whole party, not a page of a character. Three tabs: Quests, Potions, Trainers; it opens on the last one used.
-  Look: [ui.md](../ui.md). Long lines wrap, a long list scrolls with the wheel, as on the Awards page (`AwardSplit`, `awardsPage`):
+  Look: [ui.md](../../ui.md). Long lines wrap, a long list scrolls with the wheel, as on the Awards page (`AwardSplit`, `awardsPage`):
   move that code to be shared, no second copy.
 * Layout and lines GL-free in `src/rules/notes_screen.*`, drawn by `src/game/notes_view.*`.
 
@@ -74,7 +74,7 @@ The rest below is the agent's choice, open to change.
 
 * `Party::notes`: the mixes, the trainers (npc id, region, part). New tags `note-mix` and `note-trainer`; missing in an older save: empty, no
   warning. An id no longer in the tables is dropped with a warning, as `quest` does. A fixture only if the format version moves
-  ([development.md](../development.md#save-games)).
+  ([development.md](../../development.md#save-games)).
 * An old save shows its quests at once (they are saved already); mixes and trainers fill up from then on.
 
 ### Tests and docs

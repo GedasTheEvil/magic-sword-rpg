@@ -1,6 +1,6 @@
 # The duke leaves: Daugirdas rules until he returns
 
-Status: draft 2026-12-30, size M, needs [fort-buildings](solved/fort-buildings.feature.md), [lore-audit](quests.lore-audit.feature.md) first.
+Status: draft 2026-12-30, size M, needs [fort-buildings](solved/fort-buildings.feature.md), [lore-audit](solved/quests.lore-audit.feature.md) first.
 
 ## Idea
 
@@ -35,7 +35,7 @@ raid comes (plan [fort-raid](events.fort-raid.feature.draft.opus.md)).
   * **Skirmantas**: he says that he acts in the duke's name; nobody can check it. He and his people think that the Order had a hand in it, and have no proof.
   * **Mstislav**: relieved and afraid at once. He says nothing of an offer, only that a letter of his will now get no answer. Nobody in Belozersk blames anyone aloud.
   * **Kernavė**: the districts still live side by side, but the quarrels that went up the hill to him stay down in the square. Milena has more work than she likes.
-* **Lines that turn wrong the day he is gone** (found by plan [lore-audit](quests.lore-audit.feature.md); each tells of his peace as a thing of today): Gedgaudas "The raiders", Milena "The districts",
+* **Lines that turn wrong the day he is gone** (found by plan [lore-audit](solved/quests.lore-audit.feature.md); each tells of his peace as a thing of today): Gedgaudas "The raiders", Milena "The districts",
   Ludger "Letters", Rimtautas "Kernavė", Zavid "The road west", Skirmantas "The duke", Konrad "The duke", Mstislav "Duke Vytenis", and the three lords' greetings after the letter; Daugirdas' greetings ("go in") and
   "The duke's letter", the Leitis' "where he puts me", the gate guards' "four gates, one duke", Saulius "The duke", Kęstas "The guard's order". A `needs` only adds: a greeting is replaced by the first that holds, a topic is not,
   so a topic (and a `line`) needs a way to fall away from a turn on.

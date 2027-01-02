@@ -64,6 +64,6 @@ whole party; Aldona in Kernavė 8.
 
 ## The fishermen's prices
 
-The user, 2026-12-28 (plan [map-items](../plan/items.map-items.feature.md)): a fish is worth 3 gold in the pack, but the fishermen have debts to pay (their talk
+The user, 2026-12-28 (plan [map-items](../plan/solved/items.map-items.feature.md)): a fish is worth 3 gold in the pack, but the fishermen have debts to pay (their talk
 says so). They ask 25, a grandmaster of Merchant pays 15, the hated 30: the formula of the lessons ([skills.md](skills.md)), shops.tsv `asks`
 (`ITEM LOWEST BASE HIGHEST`). Without a shared tongue 30 % more, never above the highest. They buy nothing; a purchase is one fish.

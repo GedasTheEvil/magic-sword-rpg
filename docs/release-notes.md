@@ -650,3 +650,15 @@ Features:
 * `spear-types`: Spear types: ten spears, pitchforks and tridents among them
 * `spell-scroll-looks`: Spell scroll looks: rendered scrolls, richer the higher the rank
 * `staff-types`: Staff types: six staves, from the hazel branch to the amber staff
+
+## 0.68.0 (2027-01-02)
+
+Features:
+
+* `family-easter-egg`: Easter egg: a father and two sons by the lake
+* `lords-vassals-text`: The lords' words: the duke's letters please them, and nobody says what is in them
+* `lore-audit`: Lore audit: the duke's peace, his vassals, Ancient magic
+* `map-items`: Map items: apples from the trees, a fisherman's fish, lucky horseshoes by the coach
+* `minimap-zoom`: Minimap zoom: a magnifying glass with + and -, for a party with cartography
+* `party-notes`: Notes: the quest log, the mixes that worked, the trainers met
+* `spellbook-button-wider`: The spellbook button twice as wide

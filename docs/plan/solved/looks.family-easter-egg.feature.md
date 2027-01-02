@@ -1,6 +1,6 @@
 # Easter egg: a father and two sons by the lake
 
-Status: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs nothing first.
+Status: solved 2027-01-02 (play-tested by the user). Was: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs nothing first.
 
 ## Idea
 
@@ -35,7 +35,7 @@ model: a shared one would lose the likeness. Starting values, then tune by eye a
 | `arnas` | left | 0.21 | a boy, a head shorter | round, soft cheeks, a smile | light brown to dark blond, short, fringe to one side; no beard |
 
 * Eyes: light, blue-grey; check on the pictures (Gediminas: `profile-2018-2.JPG`).
-* Clothes: the game's, not the photo's: white linen shirts with the red trim ([design/setting.md](../design/setting.md), Clothing).
+* Clothes: the game's, not the photo's: white linen shirts with the red trim ([design/setting.md](../../design/setting.md), Clothing).
 * Heights: Gediminas about 1.80, Laurynas about 1.86, Arnas about 1.52 (guesses from the photo).
 * Portraits: `tools/portraits.py --npcs`. Walkers: `tools/blender/models/villager.py`; model names are generic by its
   rule (`boy_1` is taken).
@@ -104,9 +104,9 @@ Warm and light, a wink at the maker without breaking the world. Proposal:
 * A third child was tried and dropped again: the user liked none of the renders.
 * Camp at (139, 427); the boat floats at (146.5, 420.5). Portraits with the lake behind them (`media/textures/scenes/lake.png`, a game shot).
 * New: strand hair (`doll_strands.py`), face options and `pose`, `soft`, `scene`, `baked` in `villagers.py`, the fit tool `tools/face_fit.py`; how and
-  what failed: [modeling.md](../modeling.md#a-real-persons-face).
-* Decisions for every new NPC (the user, 2027-01-02): turned heads, a place behind them; written into [people.md](../design/people.md#portraits) and
-  [modeling.md](../modeling.md#a-new-npcs-portrait), tried on Vaidotas, Zieda and Rimgailė too. The blind critic stays out: a new NPC has no photo to be held to.
+  what failed: [modeling.md](../../modeling.md#a-real-persons-face).
+* Decisions for every new NPC (the user, 2027-01-02): turned heads, a place behind them; written into [people.md](../../design/people.md#portraits) and
+  [modeling.md](../../modeling.md#a-new-npcs-portrait), tried on Vaidotas, Zieda and Rimgailė too. The blind critic stays out: a new NPC has no photo to be held to.
 * Likeness by a face recogniser (below 0.6 the same person): Gediminas 0.54, Laurynas 0.72, Arnas 0.70. Blind critics gave at most 3 of 10.
 * The walkers keep hair, beard and build; at their size the face is only hinted at. The talk is the agent's.
 

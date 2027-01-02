@@ -1,6 +1,6 @@
 # Minimap zoom: a magnifying glass with + and -, for a party with cartography
 
-Status: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2026-12-31, size S, needs nothing first.
+Status: solved 2027-01-02 (play-tested by the user). Was: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2026-12-31, size S, needs nothing first.
 
 ## Idea
 

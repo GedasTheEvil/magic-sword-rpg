@@ -1,7 +1,0 @@
-# Play-test of plan map-items: the same apple tree in June: no apples and no hint.
-map pagirys
-at 241.4 310
-face 0
-date 1 6 1250
-time 10:00
-weather clear
