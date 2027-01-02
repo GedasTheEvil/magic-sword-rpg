@@ -78,7 +78,7 @@ The user, 2026-12-28: items found on the map. They go into the inventory and giv
 2027-01-02.
 
 * Gaudrimas sells at home, not in a shop of his own (the one keeper in a `home_` interior); Nezhdana sells in the street.
-* Four horseshoes a map round the stable, not one by the coach (the user, 2027-01-02, play-testing): 40 skill points a round of the five regions.
+* Four horseshoes a map round the stable, not one by the coach (the user, 2027-01-02, play-testing): 40 skill points a round of the five regions, as intended (the user).
 * The horseshoe is half larger than life, to be seen in the grass. Eating sounds as drinking, luck as putting down.
 * `decor.py scatter --kind tree` leaves fruit trees out: a `fruit_tree` line places them.
 
