@@ -67,14 +67,6 @@ class Fight {
 	[[nodiscard]] const FightState& state() const { return state_; }
 	[[nodiscard]] FightState& state() { return state_; }
 
-	// The minimap's dots under Far Sight (plan magic-normal-spells) cast at `rank`: the living monsters; from expert
-	// the unlooted corpses too; from master the peaceful ones apart (their own colour).
-	void minimapDots(
-		Rank rank,
-		std::vector<ui::Point>& monsters,
-		std::vector<ui::Point>& peaceful,
-		std::vector<ui::Point>& corpses
-	) const;
 	// The monsters' clips a frame on: each frame, drawn or not (plan scenario-skip-view), before draw.
 	void pose();
 	// Draws the monsters and the arrows (between the opaque world and its water), as pose left them.

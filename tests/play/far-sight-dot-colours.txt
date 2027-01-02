@@ -1,0 +1,11 @@
+# Play-test of plan far-sight-dot-colours: west of Laumkiemis' yard, the village, the granary and its rats round the
+# party. Eglė's quick spell is Far Sight (press 4, then Z; - zooms the minimap out). Villagers and hens light green, the giant
+# rats red, the small ones green until attacked; a killed rat yellow till looted (Space); a cow
+# attacked (the pen to the north-west) turns red.
+map pagirys
+at 200 272
+face 90
+know cartography
+quick 4 far_sight
+time 10:00
+weather clear

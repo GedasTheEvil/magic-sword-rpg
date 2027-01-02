@@ -15,6 +15,7 @@
 #include "../render/textures.h"
 #include "../render/ui_draw.h"
 #include "../rules/character.h"
+#include "../rules/far_sight.h"
 #include "../rules/game_state.h"
 #include "../rules/portrait.h"
 #include "../world/calendar.h"
@@ -27,15 +28,14 @@
 #include <string>
 #include <vector>
 
-// The minimap's picture: the tones around the party, sampled again once it moved a cell; the decor and monsters as
-// dots where they stand.
+// The minimap's picture: the tones around the party, sampled again once it moved a cell; the decor and, under Far
+// Sight, monsters and the rest as dots where they stand.
 struct MinimapView {
 	MinimapArea area;
 	std::vector<MapTone> tones;
-	std::vector<ui::Point> decor, monsters; // world x, z
+	std::vector<ui::Point> decor; // world x, z
 	std::vector<ui::Point> shownDecor; // of decor, not what stands behind a shut secret door (plan traps-secret-doors)
-	std::vector<ui::Point> peaceful, corpses; // Far Sight's (plan magic-normal-spells): from master, from expert
-	std::vector<ui::Point> traps, secrets; // a grandmaster's (plan traps-secret-doors)
+	FarSightDots sight; // Far Sight's (plan far-sight-dot-colours)
 	// Samples the region (or the indoor map) again when (x, z) left the sampled square's middle cell.
 	// `step`: its zoom (MINIMAP_STEPS); what the party has not `seen` stays blank on a wide one (plan minimap-zoom).
 	void follow(const Region& region, const ExploredGrid* seen, int step, float x, float z);

@@ -43,9 +43,13 @@ constexpr std::array<Color, 11> TONE_COLOURS = {{
 	{0.24f, 0.44f, 0.68f}, // water
 }};
 constexpr Color DECOR_DOT = {0.16f, 0.30f, 0.12f};
+// Far Sight's (plan far-sight-dot-colours): enemies, friends, the dead; from expert items; from master traps and
+// chests.
 constexpr Color MONSTER_DOT = {0.85f, 0.08f, 0.05f};
-constexpr Color PEACEFUL_DOT = {0.95f, 0.85f, 0.2f}; // Far Sight at master (plan magic-normal-spells)
-constexpr Color CORPSE_DOT = {0.55f, 0.5f, 0.45f}; // Far Sight from expert: the loot
+constexpr Color PEACEFUL_DOT = {0.55f, 0.95f, 0.45f};
+constexpr Color CORPSE_DOT = {0.95f, 0.85f, 0.2f};
+constexpr Color ITEM_DOT = {0.1f, 0.2f, 0.9f}; // deep: it must read on the water
+constexpr Color TRAP_DOT = {0.55f, 0.85f, 1.f};
 constexpr float BUFF_ICON = 5.f; // a party buff's icon over the view, canvas units
 // The clock's dial (plan time-of-day).
 constexpr Color SUN_DOT = {1.f, 0.86f, 0.42f}, MOON_DOT = {0.86f, 0.88f, 0.95f};
@@ -384,10 +388,10 @@ void PartyHud::minimap(const Rect& r, const PartyHudFrame& frame) {
 	ui::cellGrid(r, area.cells, area.cells, colours, 1.f);
 	// The dots inside the square, a dot's size in from its edges.
 	const float dot = r.w * 0.03f;
-	auto inside = [&](const std::vector<ui::Point>& world) {
+	auto inside = [&](const auto& world) { // ui::Point or PlanPoint: (x, z)
 		std::vector<ui::Point> out;
-		for (const ui::Point& p : world) {
-			const float u = area.u(p.x), v = area.v(p.y);
+		for (const auto& [worldX, worldZ] : world) {
+			const float u = area.u(worldX), v = area.v(worldZ);
 			const float x = r.x + u * r.w, y = r.y + v * r.h;
 			if (x > r.x + dot && x < r.x + r.w - dot && y > r.y + dot && y < r.y + r.h - dot)
 				out.push_back({x, y});
@@ -395,11 +399,13 @@ void PartyHud::minimap(const Rect& r, const PartyHudFrame& frame) {
 		return out;
 	};
 	ui::diamonds(inside(view.shownDecor), dot, DECOR_DOT, 1.f);
-	ui::diamonds(inside(view.corpses), dot, CORPSE_DOT, 1.f);
-	ui::diamonds(inside(view.peaceful), dot * 1.2f, PEACEFUL_DOT, 1.f);
-	ui::diamonds(inside(view.monsters), dot * 1.2f, MONSTER_DOT, 1.f);
-	ui::diamonds(inside(view.traps), dot * 0.9f, MONSTER_DOT, 1.f); // plan traps-secret-doors
-	ui::diamonds(inside(view.secrets), dot * 1.2f, ui::ORNAMENT_WHITE, 1.f);
+	// The last on top.
+	ui::diamonds(inside(view.sight.items), dot, ITEM_DOT, 1.f);
+	ui::diamonds(inside(view.sight.corpses), dot, CORPSE_DOT, 1.f);
+	ui::diamonds(inside(view.sight.traps), dot, TRAP_DOT, 1.f);
+	ui::diamonds(inside(view.sight.secrets), dot * 1.2f, ui::ORNAMENT_WHITE, 1.f);
+	ui::diamonds(inside(view.sight.friends), dot * 1.2f, PEACEFUL_DOT, 1.f);
+	ui::diamonds(inside(view.sight.enemies), dot * 1.2f, MONSTER_DOT, 1.f);
 	// The party: an arrow turned to its heading, north up.
 	drawPartyArrow(
 		r.x + area.u(frame.game->cam.body.x) * r.w,

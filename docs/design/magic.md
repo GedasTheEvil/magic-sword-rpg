@@ -163,8 +163,11 @@ renews, never stacks. The message line says when one ends.
 
 **As built** (plan magic-normal-spells, the implementer's choices, open to change):
 * Without See Life a monster's info hides its health ("? / max", an empty bar) and, below expert, its states.
-* The minimap shows monsters only under Far Sight, across its whole square at any zoom, on land not seen too: every living one as a red dot; the corpses (their loot) from
-  expert; the peaceful ones in yellow from master; at grandmaster armed traps (red) and shut secret doors (white) too.
+* The minimap shows monsters only under Far Sight, across its whole square at any zoom, on land not seen too (plan far-sight-dot-colours): red the living ones that threaten
+  the party (hostile, or on it just now); light green the other living ones and the walkers; yellow the unlooted corpses;
+  from expert blue the items on the ground (lying ones, and plants while the party can forage); from master light blue the
+  armed traps and the chests with something in them (a trapped chest one dot); at grandmaster white the shut secret
+  doors. Traps, chests and doors show whether perceived or not, behind a shut secret door too.
 * Torchlight's radius by rank: 15, 20, 25, 30 m (the lantern of every night outdoors: 10 m, weaker; Time). Feather Fall prevents a fall's damage (Movement,
   Falling).
 * Turn Undead (the `undead` column of monsters.tsv): the undead in sight within 30 m flee for its length; at normal

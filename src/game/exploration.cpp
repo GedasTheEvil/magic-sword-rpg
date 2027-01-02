@@ -15,6 +15,7 @@
 #include "../rules/fort.h"
 #include "../rules/character_stats.h"
 #include "../rules/combat.h"
+#include "../rules/far_sight.h"
 #include "../rules/hirelings.h"
 #include "../rules/inventory.h"
 #include "../rules/knowledge.h"
@@ -1611,7 +1612,7 @@ void Exploration::zoomMinimap(int by) {
 // The closest while nobody awake reads maps.
 int Exploration::minimapStepShown() const { return readsMaps(p_.game.party) ? minimapStep_ : 0; }
 
-// The minimap on the party's spot; the monsters' dots under Far Sight (plan magic-normal-spells).
+// The minimap on the party's spot; the dots under Far Sight (plans magic-normal-spells, far-sight-dot-colours).
 void Exploration::followMinimap() {
 	const GameState& g = p_.game;
 	MinimapView& minimap = p_.scene.minimap;
@@ -1622,17 +1623,17 @@ void Exploration::followMinimap() {
 		minimap.follow(in->map, p_.tables, seen, step, g.cam.body.x, g.cam.body.z, g.cam.body.feet);
 	else
 		minimap.follow(outdoors()->region, seen, step, g.cam.body.x, g.cam.body.z);
-	minimap.monsters.clear();
-	minimap.corpses.clear();
-	minimap.peaceful.clear();
-	if (const Buff* sight = partyBuff(g.party, SpellEffect::FarSight))
-		p_.fight.minimapDots(sight->rank, minimap.monsters, minimap.peaceful, minimap.corpses);
-	minimap.traps.clear();
-	minimap.secrets.clear();
-	if (const Buff* sight = partyBuff(g.party, SpellEffect::FarSight); sight && sight->rank == Rank::Grandmaster)
-		for (size_t i = 0; i < g.traps.all().size(); i++) // plan traps-secret-doors
-			if (const TrapState::Thing& t = g.traps.all()[i]; !g.traps.spent(i))
-				(t.kind == TrapState::Kind::Door ? minimap.secrets : minimap.traps).push_back({t.x, t.z});
+	minimap.sight = {};
+	const Buff* sight = partyBuff(g.party, SpellEffect::FarSight);
+	if (sight == nullptr)
+		return;
+	const FightState& fight = p_.fight.state(); // plan far-sight-dot-colours
+	for (size_t i = 0; i < fight.monsters().size(); i++)
+		addMonsterDot(minimap.sight, fight.monsters()[i], fight.gone(i));
+	for (int i = 0; i < p_.villagers.count(); i++) // walkers are no monsters until attacked
+		minimap.sight.friends.push_back({p_.villagers.walker(i).x, p_.villagers.walker(i).z});
+	addItemDots(minimap.sight, g.forage, canForage(g.party), sight->rank);
+	addChestAndTrapDots(minimap.sight, g.chests, g.traps, sight->rank);
 }
 
 // What the party bar shows this frame (`sunColour`: the day's, for the glare; `shown`: the window and the pointer).

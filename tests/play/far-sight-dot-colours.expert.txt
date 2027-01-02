@@ -1,0 +1,10 @@
+# Play-test of plan far-sight-dot-colours at expert: in the eastern forest by its pools, the herbs round about. Press 4, then Z (Far Sight),
+# - to zoom the minimap out: the plants (Rūta can forage) and lying things are blue, gone once picked (Space).
+map pagirys
+at 380 220
+face 0
+know cartography
+skill 4 air expert 4
+quick 4 far_sight
+time 10:00
+weather clear

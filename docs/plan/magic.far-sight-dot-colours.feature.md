@@ -1,6 +1,6 @@
 # Far Sight: dots by colour for friends, enemies, the dead, items, traps and chests
 
-Status: draft 2026-12-31, size S, needs nothing first.
+Status: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2026-12-31, size S, needs nothing first.
 
 ## Idea
 

@@ -422,18 +422,3 @@ void Fight::drawSpells() const {
 		Fire::glow(f.x, f.y, f.z, 0.9f, c.r, c.g, c.b, seed++);
 	}
 }
-
-void Fight::minimapDots(
-	Rank rank,
-	std::vector<ui::Point>& monsters,
-	std::vector<ui::Point>& peaceful,
-	std::vector<ui::Point>& corpses
-) const {
-	for (size_t i = 0; i < state_.monsters().size(); i++) {
-		const Monster& m = state_.monsters()[i];
-		if (m.alive())
-			(rank >= Rank::Master && !m.hostile ? peaceful : monsters).push_back({m.x, m.z});
-		else if (rank >= Rank::Expert && !state_.gone(i) && m.corpse())
-			corpses.push_back({m.x, m.z});
-	}
-}
