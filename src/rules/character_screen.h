@@ -11,6 +11,7 @@
 #include "../world/item_row.h"
 #include "../world/rule_names.h"
 #include "award_row.h"
+#include "text_lines.h"
 #include <array>
 #include <cstdint>
 #include <functional>
@@ -118,39 +119,28 @@ skillsPage(const CharacterScreenLayout& layout, const PartyTables& tables, const
 [[nodiscard]] std::string clickSkill(Character& c, Skill skill);
 
 // The Awards page in the grid's place (plan awards-page, MM's): the header (name and class) and one field panel of
-// lines: first the quest log (plan village-quests: "Current quests", the quests given and not done, their log lines),
-// then a heading per kind that has awards (Knowledge, Guilds, Promotions, Quests; awardsOf's order), then its rows;
-// the party's path, once chosen, is the first row of Promotions on every member's page (plan path-choice).
-// The bounties taken stand in the log (`bounties`: bountyLog), the collected ones' sum last under Quests, on every
-// member's page (plan monthly-bounties).
-// More lines than fit scroll: `scroll` lines down from the top, clamped to what there is.
-constexpr std::array<const char*, 4> AWARD_KIND_TITLES =
-	{"Knowledge", "Guilds", "Promotions", "Quests"}; // by AwardKind
-constexpr const char* CURRENT_QUESTS_TITLE = "Current quests";
+// lines: a heading per kind that has awards (Knowledge, Guilds, Promotions; awardsOf's order), then its rows; the
+// party's path, once chosen, is the first row of Promotions on every member's page (plan path-choice). The quests are
+// in the party's notes (plan party-notes, notes_screen.h). More lines than fit scroll: `scroll` lines down from the
+// top, clamped to what there is.
+constexpr std::array<const char*, 3> AWARD_KIND_TITLES = {"Knowledge", "Guilds", "Promotions"}; // by AwardKind
 struct AwardLine {
-	const AwardRow* award = nullptr; // none: the heading of `kind`, or a current quest's line
-	AwardKind kind = AwardKind::Quest;
+	const AwardRow* award = nullptr; // none: the heading of `kind`, or the path
+	AwardKind kind = AwardKind::Knowledge;
 	ui::Rect rect;
-	const QuestRow* quest = nullptr; // a current quest (plan village-quests)
-	bool following = false; // the quest followers' line (plan hirelings; followersText)
-	bool current = false; // in the quest log: its heading (no quest) or a quest's line
-	std::string text; // what it says (an award's or a quest's), or its part of a text too long for one line
+	std::string text; // what it says, or its part of a text too long for one line
 	bool more = false; // the text goes on from the line above (plan errand-gifts)
 	Path path = Path::None; // the party's path, first under Promotions (plan path-choice; pathTitle)
-	bool bounty = false; // a bounty to hunt (in the log), or the sum of the collected ones (plan monthly-bounties)
-	// A row with a right-click text, not a heading nor the followers' or a bounty's line.
-	[[nodiscard]] bool isRow() const { return award != nullptr || quest != nullptr || path != Path::None; }
+	// A row with a right-click text, not a heading.
+	[[nodiscard]] bool isRow() const { return award != nullptr || path != Path::None; }
 };
-// A text's parts no wider than a width (canvas units), a line each: the font's ui::wrap; none: never cut.
-using AwardSplit = std::function<std::vector<std::string>(const std::string&, float)>;
-constexpr float AWARD_INDENT = 2.f, AWARD_MORE_INDENT = 2.f; // a text under its heading; what goes on, further in
 struct AwardsPageLayout {
 	ui::Rect header;
 	ui::Rect panel;
 	std::vector<AwardLine> lines; // the ones shown, top down
 	int scroll = 0; // clamped: 0 to maxScroll
 	int maxScroll = 0; // 0: everything fits
-	bool empty = true; // no awards and no current quests: the panel says "No awards yet"
+	bool empty = true; // no awards: the panel says "No awards yet"
 };
 [[nodiscard]] AwardsPageLayout awardsPage(
 	const CharacterScreenLayout& layout,
@@ -158,12 +148,11 @@ struct AwardsPageLayout {
 	const Party& party,
 	int member,
 	int scroll = 0,
-	const AwardSplit& split = {},
-	const std::vector<std::string>& bounties = {}
+	const TextSplit& split = {}
 );
-// The award of the row under a canvas point; none off them (and on a heading, and on a current quest).
+// The award of the row under a canvas point; none off them (and on a heading).
 [[nodiscard]] const AwardRow* awardAt(const AwardsPageLayout& page, float x, float y);
-// The line with a right-click text (an award, a current quest or the path) under a canvas point; none off them.
+// The line with a right-click text (an award or the path) under a canvas point; none off them.
 [[nodiscard]] const AwardLine* awardLineAt(const AwardsPageLayout& page, float x, float y);
 
 // --- The item pictures ---

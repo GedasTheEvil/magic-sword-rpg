@@ -429,6 +429,7 @@ Play(const Session& s, GameState& game, std::unique_ptr<World> world, int& statu
 		scene,
 		models,
 		errors,
+		s.talk,
 		*fight,
 		*villagers,
 		*links,

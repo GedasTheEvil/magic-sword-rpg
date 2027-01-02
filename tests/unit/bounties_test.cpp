@@ -2,6 +2,7 @@
 // every shipped region, the kill and the gold, what the map's reset and the quests make of it.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
+#include "../../src/rules/notes_screen.h"
 #include "../../src/rules/bounties.h"
 #include "../../src/rules/character_screen.h"
 #include "../../src/rules/fight_state.h"
@@ -479,30 +480,20 @@ TEST_CASE("monthly-bounties: a chase lost, it goes back to its place, however fa
 	}
 }
 
-TEST_CASE("monthly-bounties: the Awards page: the taken one in the log, the sum last under Quests on every page") {
+TEST_CASE("monthly-bounties: the notes: the taken one among the current quests, the sum last under the completed") {
 	Party party = partyOf(1);
 	for (Character& c : party.members)
 		c.awards.clear();
-	const CharacterScreenLayout l = characterScreen(CharacterPage::Awards);
-	const auto page = [&](int member) {
-		return awardsPage(l, shipped().party, party, member, 0, {}, bountyLog(shipped().tables, party));
-	};
-	CHECK(page(0).lines.empty());
+	const auto notes = [&] { return notesLines(shipped().tables, shipped().party, {}, party, NotesTab::Quests); };
+	CHECK(notes().empty());
 	ask(party, dayOf(2, 6));
-	REQUIRE(page(0).lines.size() == 2);
-	CHECK(page(0).lines[1].text.starts_with("Bounty in Pagirys: "));
-	CHECK(page(0).lines[1].bounty);
+	REQUIRE(notes().size() == 2);
+	CHECK(notes()[0].text == "Current quests");
+	CHECK(notes()[1].text.starts_with("Bounty in Pagirys: "));
 	party.bounties.regions.clear();
 	party.bounties.collected = 7;
 	party.bounties.gold = 3450;
-	for (int member = 0; member < 4; member++) {
-		const AwardsPageLayout p = page(member);
-		REQUIRE(p.lines.size() == 2);
-		CHECK(p.lines[0].award == nullptr);
-		CHECK(p.lines[0].kind == AwardKind::Quest);
-		CHECK_FALSE(p.lines[0].current);
-		CHECK_FALSE(p.lines[1].isRow());
-		CHECK_FALSE(p.empty);
-		CHECK(p.lines[1].text == "Bounties collected: 7, 3450 gold");
-	}
+	REQUIRE(notes().size() == 2);
+	CHECK(notes()[0].text == "Completed quests");
+	CHECK(notes()[1].text == "Bounties collected: 7, 3450 gold");
 }

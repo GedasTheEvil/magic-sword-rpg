@@ -42,7 +42,8 @@ dark oak panels framed in iron with rivets, dark stained wood fields with light 
   again); its `FACES` (the looks) and the bust script's `LOOKS` (the expressions) are the faces. The bar shows them without a tint; the character's screen has its face left of the title.
 * The bars: `healthColour` (green, yellow, red as it drops), `MANA`.
 
-The party bar (`src/game/party_hud.*`, layout `ui::partyBar`) is a HUD on the square canvas; right of the minimap a
+The party bar (`src/game/party_hud.*`, layout `ui::partyBar`) is a HUD on the square canvas; beside the
+spellbook button the notes' (`PartyHud::barButton` draws both); right of the minimap a
 narrow column: the magnifying glass, [+], [-] (plan minimap-zoom), disabled without cartography and where no step is left; the spellbook screen
 (`ui::SPELLBOOK_PAGE`) a 160 x 100 one, above the bar.
 The spellbook (plan magic-normal-spells, design.md Magic; `rules/spellbook_page.*` its layout,
@@ -80,6 +81,10 @@ floor), right of it Exit under a label with what Space does. The items, the cell
 `src/game/item_grid_view.*`, shared with the character's screen. The floor stays a middling brown on every skin: the darkest items (oils,
 crossbows, the black iron) must stand out on it, and the pale ones too. The gold's pictures:
 `media/textures/inventory/misc/gold_{few,heap,hoard}.png`, `python3 tools/ui_icons.py gold_few gold_heap gold_hoard`.
+
+The notes (plan party-notes; `src/game/notes_view.*`, lines and layout `src/rules/notes_screen.h`, tests `tests/unit/notes_test.cpp`) are a 160 x 100
+one on the full screen's ground: the title on a field label, three tab tiles (the open one red), Close; under them one field panel of lines, headings in
+`inkDim` over a rule, scrolled by the wheel. Its lines and the Awards page's wrap and scroll by `src/rules/text_lines.h`, `ui::scrollMarks`.
 
 The map screen (plans [map-screen](plan/solved/map-screen.feature.md), [cartography](plan/solved/cartography.feature.md); `src/game/map_view.*`,
 layout and rules `src/rules/map_screen.h`, tests `tests/unit/map_screen_test.cpp`) is a 160 x 100 one on the full

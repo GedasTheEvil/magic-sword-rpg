@@ -300,13 +300,11 @@ TEST_CASE("path-choice: the Awards page shows the path first under Promotions, f
 
 	p.members[0].awards = {"quest_bat_cave", "promotion_fighter_champion", "baltic"};
 	const AwardsPageLayout all = awardsPage(layout, shipped().party, p, 0);
-	// Knowledge, Baltic; Promotions, the path, Champion; Quests, the bat cave
-	REQUIRE(all.lines.size() == 7);
+	// Knowledge, Baltic; Promotions, the path, Champion (the bat cave is in the notes)
+	REQUIRE(all.lines.size() == 5);
 	CHECK(all.lines[2].kind == AwardKind::Promotion);
 	CHECK(all.lines[3].path == Path::Dark);
 	CHECK(all.lines[4].award->id == "promotion_fighter_champion");
-	CHECK_FALSE(all.lines[5].isRow());
-	CHECK(all.lines[5].kind == AwardKind::Quest);
 }
 
 TEST_CASE("path-choice: the path saves and loads; an older save has none") {

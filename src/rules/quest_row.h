@@ -80,7 +80,7 @@ struct QuestRow {
 	std::string offer, waiting, done; // said when it is given, asked about before the goal is met, rewarded
 	std::string part; // said when a piece is taken and more are missing
 	std::string joins; // the npcs.tsv person who follows the party from its reward on (plan fort-steward); empty: none
-	std::string log; // its line in the quest log (the Awards page's Current quests)
+	std::string log; // its line in the quest log (the notes' Current quests, plan party-notes)
 	int line = 0;
 };
 

@@ -129,13 +129,12 @@ TEST_CASE("the Awards page: a heading per kind, the rows under it, hit tests; em
 	grant(t, party, 0, "promotion_fighter_champion");
 	p = awardsPage(l, t, party, 0);
 	CHECK_FALSE(p.empty);
-	REQUIRE(p.lines.size() == 6);
+	REQUIRE(p.lines.size() == 4); // the quest is in the notes (plan party-notes)
 	CHECK(p.lines[0].award == nullptr);
 	CHECK(p.lines[0].kind == AwardKind::Knowledge);
 	CHECK(p.lines[1].award->id == "baltic");
 	CHECK(p.lines[2].kind == AwardKind::Promotion);
-	CHECK(p.lines[4].kind == AwardKind::Quest);
-	CHECK(p.lines[5].award->id == "quest_bat_cave");
+	CHECK(p.lines[3].award->id == "promotion_fighter_champion");
 	CHECK(p.maxScroll == 0);
 	CHECK(p.header.within(l.page));
 	CHECK(p.panel.within(l.page));
@@ -153,17 +152,18 @@ TEST_CASE("the Awards page: a heading per kind, the rows under it, hit tests; em
 	for (const auto& [w, h] : {std::pair{1024, 768}, {1280, 720}, {2560, 1080}})
 		CHECK(p.panel.within(ui::screenArea(w, h)));
 
-	// More awards than lines (20 more quests): scrolled, clamped, the rest shown from the scroll on.
+	// More awards than lines (20 more promotions): scrolled, clamped, the rest shown from the scroll on.
 	PartyTables many = t;
 	for (int i = 0; i < 20; i++)
 		many.awards.push_back(
-			{"quest_" + std::to_string(i), AwardKind::Quest, "Quest " + std::to_string(i), "", "", 0}
+			{"rise_" + std::to_string(i), AwardKind::Promotion, "Rise " + std::to_string(i), "", "", 0}
 		);
 	for (const AwardRow& row : many.awards)
 		grant(many, party, 0, row.id);
 	const PartyTables& t2 = many;
 	const AwardsPageLayout top = awardsPage(l, t2, party, 0);
-	const int total = static_cast<int>(many.awards.size() + AWARD_KIND_NAMES.size()); // the rows, a heading per kind
+	const auto rows = std::ranges::count_if(many.awards, [](const AwardRow& r) { return r.kind != AwardKind::Quest; });
+	const int total = static_cast<int>(rows) + static_cast<int>(AWARD_KIND_TITLES.size()); // a heading per kind
 	CHECK(top.maxScroll == total - static_cast<int>(top.lines.size()));
 	REQUIRE(top.maxScroll > 0);
 	const AwardsPageLayout down = awardsPage(l, t2, party, 0, 2);

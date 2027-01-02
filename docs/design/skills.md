@@ -155,7 +155,7 @@ of the merchant skill's haggle, a grandmaster's too), the shop's heading says wh
 Brother Anselm, a Germanic missionary in a lone house on the river road north of Laumkiemis (Olden, Baltic and
 Germanic; teaches Baltic and Germanic, and letters and Latin: plan letters-runes): a party without a Balt learns Baltic
 there, nothing forces it. Kernavė's teacher of tongues (plan kernave-districts; the agent's choice): Milena the
-interpreter, in the Slavic district (Slavic, Germanic and Olden; teaches Germanic and Slavic). Rune lore: Audrius, the wind reader of Laumkiemis's Guild of Air (a seer; guild or not). Letters gate books and spell books (sold only in Christian towns and in Kernavė, which serves both faiths: the user, 2026-12-20), rune lore the
+interpreter, in the Slavic district (Slavic, Germanic and Olden; teaches Germanic and Slavic). Rune lore: Audrius, the wind reader of Laumkiemis's Guild of Air (a seer; guild or not). Letters keep the party's [notes](screens.md#notes) (plan party-notes) and gate books and spell books (sold only in Christian towns and in Kernavė, which serves both faiths: the user, 2026-12-20), rune lore the
 Baltic signs and rune stones (plan [letters-runes](../plan/solved/letters-runes.feature.md)), cartography the map screen (M: the area the party is in, only what it has seen; plans
 [cartography](../plan/solved/cartography.feature.md), [map-screen](../plan/solved/map-screen.feature.md); without it M shows only the world map, the minimap and compass stay for
 everyone). The world map (the user, 2026-12-22; plan [world-map](../plan/solved/world-map.feature.md)): a fixed picture of the

@@ -64,6 +64,7 @@ struct PartyHudFrame {
 	bool pointer = false; // the mouse is a pointer (the fixed camera mode): pointerX, pointerY on the bar's canvas
 	float pointerX = 0.f, pointerY = 0.f;
 	bool spellbook = false; // the spellbook screen open
+	bool notes = false; // the notes' screen open (plan party-notes)
 	bool zooms = false; // the party reads maps: the minimap's zoom works (plan minimap-zoom)
 	int zoomStep = 0; // the step shown (MINIMAP_STEPS)
 	bool screenInfo = false; // a screen with its own info boxes open (the character's, the spellbook, the rest screen)
@@ -126,7 +127,8 @@ class PartyHud {
 	void updateIdle(const PartyHudFrame& frame, int now);
 	void portrait(const PartyHudFrame& frame, const ui::PortraitSlot& slot, int member, int now);
 	void hirelings(const ui::PartyBarLayout& layout, const PartyHudFrame& frame); // plan hirelings
-	void spellbookButton(const ui::PartyBarLayout& layout, const PartyHudFrame& frame);
+	// A button of the bar: its picture over its key, red while its screen is open.
+	void barButton(const ui::Rect& at, const char* icon, const char* key, bool open, const PartyHudFrame& frame);
 	void compass(const ui::Rect& r, float yawDeg);
 	void minimap(const ui::Rect& r, const PartyHudFrame& frame);
 	void zoom(const ui::PartyBarLayout& layout, const PartyHudFrame& frame); // plan minimap-zoom

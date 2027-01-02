@@ -132,13 +132,14 @@ constexpr float FACE = 15.5f; // the portrait's side
 constexpr float BAR_W = 1.4f; // a health or mana bar's width
 constexpr float ICON = 4.f;
 constexpr float BUTTON_W = 16.f;
+constexpr float NOTES_W = 8.f, NOTES_GAP = 0.8f; // plan party-notes
 constexpr float MAP_SIDE = 13.f;
 constexpr float COMPASS_H = 3.f;
 constexpr float ZOOM_W = 4.f, ZOOM_GAP = 0.6f; // the minimap's zoom column, and the gap round it and between its parts
 constexpr float CLOCK_W = 14.f, DIAL_GAP = 0.5f; // the right column: the counts, the sundial
 constexpr float COUNT_H = 3.4f; // a count's row (plan hud-food-gold)
-constexpr float GROUP_W = BAR_PAD + PARTY_SLOTS * SLOT_W + (PARTY_SLOTS - 1) * SLOT_GAP + BAR_PAD + BUTTON_W + BAR_PAD +
-						  MAP_SIDE + ZOOM_GAP + ZOOM_W + ZOOM_GAP + CLOCK_W + BAR_PAD;
+constexpr float GROUP_W = BAR_PAD + PARTY_SLOTS * SLOT_W + (PARTY_SLOTS - 1) * SLOT_GAP + BAR_PAD + BUTTON_W +
+						  NOTES_GAP + NOTES_W + BAR_PAD + MAP_SIDE + ZOOM_GAP + ZOOM_W + ZOOM_GAP + CLOCK_W + BAR_PAD;
 constexpr float HIRED = 10.f; // a hired helper's portrait (plan hirelings)
 constexpr float MESSAGE_H = 4.f;
 constexpr float MESSAGE_MAX_W = 110.f;
@@ -168,7 +169,9 @@ PartyBarLayout partyBar(float canvasW) {
 	}
 	x += BAR_PAD - SLOT_GAP;
 	l.spellbook = at(x, BAR_PAD, BUTTON_W, SLOT_H);
-	x += BUTTON_W + BAR_PAD;
+	x += BUTTON_W + NOTES_GAP;
+	l.notes = at(x, BAR_PAD, NOTES_W, SLOT_H);
+	x += NOTES_W + BAR_PAD;
 	l.minimap = at(x, BAR_PAD, MAP_SIDE, MAP_SIDE);
 	l.compass = at(x, BAR_PAD + SLOT_H - COMPASS_H, MAP_SIDE, COMPASS_H);
 	x += MAP_SIDE + ZOOM_GAP;

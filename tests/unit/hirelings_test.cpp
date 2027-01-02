@@ -4,6 +4,7 @@
 // files; the cut of a real corpse's gold: fight_state_test.cpp; the portraits' places: ui_layout_test.cpp.
 #include "../../external/doctest/doctest.h"
 #include "../../src/core/paths.h"
+#include "../../src/rules/notes_screen.h"
 #include "../../src/rules/character_screen.h"
 #include "../../src/rules/hirelings.h"
 #include "../../src/rules/new_game.h"
@@ -261,8 +262,8 @@ TEST_CASE("hirelings: a topic makes a person follow, another leaves them; `follo
 	CHECK(p.followers == std::vector<std::string>{"linas"});
 	CHECK(hirelingsCut(s.party, p, 100) == 0);
 	CHECK(followersText(s.tables, p) == "Following: " + s.tables.npc("linas")->name);
-	const AwardsPageLayout page = awardsPage(characterScreen(CharacterPage::Awards), s.party, p, 0);
-	CHECK(std::ranges::contains(page.lines, true, &AwardLine::following));
+	const std::vector<NotesLine> notes = notesLines(s.tables, s.party, {}, p, NotesTab::Quests);
+	CHECK(std::ranges::contains(notes, followersText(s.tables, p), &NotesLine::text));
 
 	options = talkOptions(who, p, s.tables, s.party);
 	const auto stays = std::ranges::find(options, "here", &TalkOption::id);

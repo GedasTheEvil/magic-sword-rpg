@@ -6,7 +6,7 @@
 # MAP [MONSTER]...` (every monster of those ids on that map dead, none named: every one; met once the party sees it
 # done there, and it stays met). The reward: gold to the purse, experience to each member not dead, item (an items/
 # row) to the selected one's grid or the next one's with room. offer: said when the tile gives it; waiting: asked
-# about before the goal is met; done: said at the reward and after it; log: its line among the Awards page's Current
+# about before the goal is met; done: said at the reward and after it; log: its line among the notes' Current
 # quests (the offer is its right-click text).
 # needs (plan quest-deliver): the quests done before the giver offers it, apart by spaces; advance: gold to the purse when it
 # is taken. A delivery: `bring ITEM N` with a `to`.

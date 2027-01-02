@@ -18,6 +18,7 @@
 #include "map_view.h"
 #include "main_menu_view.h"
 #include "monster_info_view.h"
+#include "notes_view.h"
 #include "options.h"
 #include "party_hud.h"
 #include "party_move.h"
@@ -79,6 +80,7 @@ class Exploration {
 		Scene& scene;
 		std::map<std::string, std::unique_ptr<Shared>>& models;
 		std::vector<std::string>& errors;
+		const std::map<std::string, Talk>& talk; // the notes' trainers (plan party-notes)
 		Fight& fight;
 		Villagers& villagers;
 		LinkScreens& links;
@@ -214,6 +216,7 @@ class Exploration {
 	SpellbookScreen spellbook_;
 	ChestScreen chest_; // plan chest-screen
 	StorageScreen storage_; // plan fort-buildings
+	NotesScreen notes_; // plan party-notes
 	MapScreen map_; // plans map-screen, cartography
 	MainMenuScreen menu_; // plan main-menu: over the paused game
 	ScreenStack screens_;

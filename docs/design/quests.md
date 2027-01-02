@@ -21,8 +21,8 @@ Plan bandit-lair adds: `escort NPC`, that person following the party to who aske
 `pays GOLD` takes gold from the purse with the items; with less in it the giver waits. Reputation `none` moves nobody's. A quest whose `joins` person is
 along already, or whose `during` quest is done, is asked for no more and leaves the log (freed by the sword: nothing to pay). Rewards: gold to the purse, experience to each member not dead (MM's, no split), an item to the selected
 one's grid or the next one's with room (none anywhere: refused, nothing taken: "No room for the Bow: make room
-first"), the award to all four. The log: "Current quests" on top of the Awards page, the quests given and not done,
-their log line; a right-click its offer. Done ones move to the page's Quests group (their award).
+first"), the award to all four. The log is in the party's [notes](screens.md#notes) (plan party-notes; only a party with letters reads it): "Current
+quests", the quests given and not done, their log line, a right-click its offer; the done ones under "Completed quests" (their award).
 
 Quest rules for a longer errand (plan [quest-deliver](../plan/solved/quest-deliver.feature.md); the agent's choices): a
 delivery is `bring ITEM N` with a `to` person, no goal kind of its own: the item is handed to `to`, who shows the
@@ -65,7 +65,7 @@ bajoras' steward, in Medvėgalis, Brother Ludger in Ritterburg, Tverdislav in Be
 * The gold: twice the monster's experience, to the nearest 50, 200 to 2000. No more experience than the kill's, no
   reputation. Asked again after it: "Come back next month."
 * No quest counts it, and the region's monster reset leaves it alone. The info box marks it "Bounty".
-* The Awards page: the taken ones among the current quests; "Bounties collected: 7, 3450 gold" last under Quests, for all four.
+* The notes: the taken ones among the current quests; "Bounties collected: 7, 3450 gold" last under the completed ones.
 
 ## Stages
 

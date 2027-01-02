@@ -177,7 +177,7 @@ TEST_CASE("the party bar: every part on the canvas, none over another, the portr
 		CHECK(l.message.within(canvas));
 		CHECK(l.message.y >= l.bar.y + l.bar.h);
 		std::vector<Rect> parts =
-			{l.spellbook, l.compass, l.minimap, l.zoomGlass, l.zoomIn, l.zoomOut, l.food, l.gold, l.dial};
+			{l.spellbook, l.notes, l.compass, l.minimap, l.zoomGlass, l.zoomIn, l.zoomOut, l.food, l.gold, l.dial};
 		for (const ui::PortraitSlot& p : l.slots) {
 			parts.push_back(p.slot);
 			CHECK(p.face.within(p.slot));
@@ -221,7 +221,7 @@ TEST_CASE("the party bar: every part on the canvas, none over another, the portr
 			CHECK(l.hired[1].x == doctest::Approx(l.hired[0].w * 0.15f)); // the outer column at the bar's edge
 		}
 		if (win.w * 3 >= win.h * 4)
-			CHECK(l.scale > 0.96f); // 4:3: the group is a little wider than the canvas (plan minimap-zoom)
+			CHECK(l.scale > 0.9f); // 4:3: the group is wider than the canvas (plans minimap-zoom, party-notes)
 		for (int i = 0; i < ui::PARTY_SLOTS; i++) {
 			const Rect& r = l.slots[i].slot;
 			CHECK(ui::portraitAt(l, r.cx(), r.cy()) == i);
@@ -385,8 +385,19 @@ TEST_CASE("the hired help's portraits: in the canvas, off the bar's other parts,
 	atEachScale([](int /*scale*/, const Window& win) {
 		const float canvasW = ui::hudCanvasW(win.w, win.h);
 		const ui::PartyBarLayout l = ui::partyBar(canvasW);
-		std::vector<Rect> parts =
-			{l.spellbook, l.compass, l.minimap, l.zoomGlass, l.zoomIn, l.zoomOut, l.food, l.gold, l.dial, l.message};
+		std::vector<Rect> parts = {
+			l.spellbook,
+			l.notes,
+			l.compass,
+			l.minimap,
+			l.zoomGlass,
+			l.zoomIn,
+			l.zoomOut,
+			l.food,
+			l.gold,
+			l.dial,
+			l.message
+		};
 		for (const ui::PortraitSlot& p : l.slots)
 			parts.push_back(p.slot);
 		for (const Rect& r : l.hired)

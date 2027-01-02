@@ -34,8 +34,13 @@ Points marked (assumed) are the agent's reading, not the user's word.
 * The glass's picture: a new icon in `tools/blender/models/ui_icons.py`, rendered by `tools/ui_icons.py`.
 * Docs: `design/maps.md` ("in its radius": now the shown square), ui.md (party bar), the Where is X row of the party bar, glossary if a term is new.
 
+## Added
+
+* The user, 2027-01-02: a click on the minimap itself opens the map screen, as M (its info box: "Map (M)").
+
 ## Play-test
 
+* A click on the minimap: the map screen, as with M (the world map without cartography).
 * A party with cartography: [-] (click and key) shows more land, [+] brings it back; land not yet seen is blank.
 * A party without it: the buttons are disabled, the right button on them says why.
 * With Far Sight on, zoomed out: the dots of monsters far off show, on land not yet seen too.

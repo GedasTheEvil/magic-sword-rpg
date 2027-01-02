@@ -138,6 +138,59 @@ struct FortBook {
 	InventoryGrid storage; // the dwelling's chest (storage.h)
 };
 
+// Where a trainer was met (plan party-notes, notes.h): the region's title, the part of its town, or which way out of
+// it.
+enum class TownPart : std::uint8_t {
+	None,
+	Middle,
+	North, // clockwise, an eighth each
+	NorthEast,
+	East,
+	SouthEast,
+	South,
+	SouthWest,
+	West,
+	NorthWest,
+	OffNorth, // the same, outside the town
+	OffNorthEast,
+	OffEast,
+	OffSouthEast,
+	OffSouth,
+	OffSouthWest,
+	OffWest,
+	OffNorthWest
+};
+constexpr std::array<const char*, 18> TOWN_PART_NAMES = {
+	"none",
+	"middle",
+	"north",
+	"north_east",
+	"east",
+	"south_east",
+	"south",
+	"south_west",
+	"west",
+	"north_west",
+	"off_north",
+	"off_north_east",
+	"off_east",
+	"off_south_east",
+	"off_south",
+	"off_south_west",
+	"off_west",
+	"off_north_west"
+};
+struct TrainerNote {
+	std::string region;
+	TownPart part = TownPart::None;
+	[[nodiscard]] bool operator==(const TrainerNote&) const = default;
+};
+// What the party's notes hold besides its quests (plan party-notes): noted for every party, read by one with letters.
+struct NoteBook {
+	std::set<std::pair<std::string, std::string>> mixes; // the ones that worked: alchemy.tsv's input1, input2
+	std::map<std::string, TrainerNote> trainers; // by npcs.tsv id: who teaches ranks, where last talked to
+};
+
 struct Party {
 	std::array<Character, PARTY_SIZE> members;
 	int gold = 0; // the purse, one for the party (a new one: START_GOLD)
@@ -157,6 +210,7 @@ struct Party {
 	HiredHelp help; // set by applyHelp, not saved
 	std::vector<Buff> buffs; // the whole party's (plan magic-normal-spells): light, far sight, feather fall, see life
 	FortBook fort; // plan fort-buildings
+	NoteBook notes; // plan party-notes
 	BountyBook bounties; // plan monthly-bounties: each region's bounty now, what they brought
 };
 

@@ -1,6 +1,6 @@
 # Notes: the quest log, the mixes that worked, the trainers met
 
-Status: draft 2026-12-30, size M, needs nothing first.
+Status: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2026-12-30, size M, needs nothing first.
 
 ## Idea
 

@@ -218,7 +218,8 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 	for (int i = 0; i < ui::PARTY_SLOTS; i++)
 		portrait(frame, layout.slots[i], i, now);
 	hirelings(layout, frame);
-	spellbookButton(layout, frame);
+	barButton(layout.spellbook, "spellbook", "C", frame.spellbook, frame);
+	barButton(layout.notes, "notes", "N", frame.notes, frame); // plan party-notes
 	compass(layout.compass, frame.game->cam.yawDeg);
 	minimap(layout.minimap, frame);
 	zoom(layout, frame);
@@ -236,6 +237,10 @@ void PartyHud::draw(const PartyHudFrame& frame, int resX, int resY, int now) {
 			);
 		else if (layout.spellbook.contains(frame.pointerX, frame.pointerY))
 			ui::info(layout.spellbook, "Spellbook (C)");
+		else if (layout.notes.contains(frame.pointerX, frame.pointerY))
+			ui::info(layout.notes, "Notes (N)");
+		else if (layout.minimap.contains(frame.pointerX, frame.pointerY))
+			ui::info(layout.minimap, "Map (M)");
 		else if (const Rect* part = zoomPart(layout, frame.pointerX, frame.pointerY); part != nullptr)
 			ui::info(*part, zoomText(layout, *part, frame.zooms));
 		else if (layout.food.contains(frame.pointerX, frame.pointerY)) {
@@ -331,18 +336,14 @@ void PartyHud::hirelings(const ui::PartyBarLayout& layout, const PartyHudFrame& 
 	ui::beginShapes();
 }
 
-void PartyHud::spellbookButton(const ui::PartyBarLayout& layout, const PartyHudFrame& frame) {
-	const bool hovered = frame.pointer && layout.spellbook.contains(frame.pointerX, frame.pointerY);
-	const Rect r =
-		ui::tile(layout.spellbook, frame.spellbook ? ui::TileStyle::Red : ui::TileStyle::Linen, hovered, false);
+void PartyHud::barButton(const Rect& at, const char* icon, const char* key, bool open, const PartyHudFrame& frame) {
+	const bool hovered = frame.pointer && at.contains(frame.pointerX, frame.pointerY);
+	const Rect r = ui::tile(at, open ? ui::TileStyle::Red : ui::TileStyle::Linen, hovered, false);
 	const float side = std::min(r.w * 0.85f, r.h * 0.6f);
-	ui::texturedRect(
-		{r.cx() - side / 2, r.y + r.h * 0.32f, side, side},
-		barIcons_.texture("spellbook"),
-		{1.f, 1.f, 1.f}
-	);
+	const float y = r.y + r.h * 0.32f + (r.h * 0.6f - side) / 2;
+	ui::texturedRect({r.cx() - side / 2, y, side, side}, barIcons_.texture(icon), {1.f, 1.f, 1.f});
 	ui::beginText();
-	ui::textCentered(body_, r.cx(), r.y + r.h * 0.08f, "C", frame.spellbook ? ui::ORNAMENT_WHITE : ui::palette().ink);
+	ui::textCentered(body_, r.cx(), r.y + r.h * 0.08f, key, open ? ui::ORNAMENT_WHITE : ui::palette().ink);
 	ui::beginShapes();
 }
 

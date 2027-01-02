@@ -5,6 +5,7 @@
 #include "magic.h"
 #include "quests.h"
 #include "awards.h"
+#include "notes.h"
 #include "bounties.h"
 #include "../world/png_grid.h"
 #include "../core/paths.h"
@@ -141,7 +142,7 @@ constexpr std::array<std::pair<StatRow, StatRow>, STAT_PANELS> PANEL_ROWS = {{
 	{StatRow::Attack, StatRow::ShootDamage},
 	{StatRow::Fire, StatRow::Body},
 }};
-constexpr float STAT_HEADER_H = 5.f, STAT_GAP = 1.4f, STAT_LINE = 3.15f, STAT_PAD = 0.9f;
+constexpr float STAT_HEADER_H = 5.f, STAT_GAP = 1.4f, STAT_LINE = TEXT_LINE_H, STAT_PAD = TEXT_PAD;
 constexpr float STAT_LINE_FLAT = 2.94f; // one line more in the right column (plan light-path-resistances)
 constexpr int FLAT_ROWS = STAT_ROWS - static_cast<int>(FIRST_FLAT);
 
@@ -282,73 +283,36 @@ AwardsPageLayout awardsPage(
 	const Party& party,
 	int member,
 	int scroll,
-	const AwardSplit& split,
-	const std::vector<std::string>& bounties
+	const TextSplit& split
 ) {
 	AwardsPageLayout p;
 	const Rect& area = layout.grid;
 	const float top = area.y + area.h;
 	p.header = {area.x, top - STAT_HEADER_H, area.w, STAT_HEADER_H};
 	p.panel = {area.x, area.y, area.w, p.header.y - STAT_GAP - area.y};
-	// Every line: the quest log, then a heading where the kind changes, then the rows.
+	// Every line: a heading where the kind changes, then the rows.
 	std::vector<AwardLine> all;
-	// The line, with one more for each part its text does not fit in; the right edge is the scroll marks'.
-	const float width = p.panel.w - 2 * STAT_PAD - AWARD_INDENT - AWARD_MORE_INDENT - 3.f;
-	const auto add = [&](AwardLine line, const std::string& text) {
-		std::vector<std::string> parts = split ? split(text, width) : std::vector{text};
-		if (parts.empty())
-			parts.push_back(text);
-		for (std::string& part : parts) {
-			line.text = std::move(part);
-			all.push_back(line);
-			line.more = true;
-		}
-	};
-	for (const QuestRow* q : currentQuests(tables, party)) {
-		if (all.empty())
-			all.push_back({.current = true});
-		add({.quest = q, .current = true}, questLogLine(party, *q));
-	}
-	for (const std::string& bounty : bounties) { // plan monthly-bounties
-		if (all.empty())
-			all.push_back({.current = true});
-		add({.current = true, .bounty = true}, bounty);
-	}
-	if (!party.followers.empty()) { // plan hirelings
-		if (all.empty())
-			all.push_back({.current = true});
-		all.push_back({.following = true, .current = true});
-	}
+	const float width = textWidth(p.panel);
 	auto addPath = [&, added = false](AwardKind before) mutable { // plan path-choice
 		if (added || party.path == Path::None || before < AwardKind::Promotion)
 			return;
 		added = true;
 		all.push_back({.kind = AwardKind::Promotion});
-		add({.kind = AwardKind::Promotion, .path = party.path}, pathTitle(party.path));
+		addText(all, {.kind = AwardKind::Promotion, .path = party.path}, pathTitle(party.path), width, split);
 	};
 	for (const AwardRow* row : awardsOf(tables, party, member)) {
+		if (row->kind == AwardKind::Quest) // in the notes (plan party-notes)
+			continue;
 		addPath(row->kind);
-		if (all.empty() || all.back().current || all.back().kind != row->kind)
-			all.push_back({nullptr, row->kind, {}});
-		add({row, row->kind, {}}, awardText(tables, party.members[static_cast<size_t>(member)], *row));
+		if (all.empty() || all.back().kind != row->kind)
+			all.push_back({.kind = row->kind});
+		const std::string text = awardText(tables, party.members[static_cast<size_t>(member)], *row);
+		addText(all, {.award = row, .kind = row->kind}, text, width, split);
 	}
-	addPath(AwardKind::Quest);
-	if (const std::string sum = bountiesCollected(party); !sum.empty()) {
-		if (all.empty() || all.back().current || all.back().kind != AwardKind::Quest)
-			all.push_back({.kind = AwardKind::Quest});
-		add({.bounty = true}, sum);
-	}
+	addPath(AwardKind::Promotion);
 	p.empty = all.empty();
-	const int fits = std::max(1, static_cast<int>((p.panel.h - 2 * STAT_PAD) / STAT_LINE));
-	p.maxScroll = std::max(0, static_cast<int>(all.size()) - fits);
-	p.scroll = std::clamp(scroll, 0, p.maxScroll);
-	float y = p.panel.y + p.panel.h - STAT_PAD; // the next line's top
-	for (size_t i = static_cast<size_t>(p.scroll); i < all.size() && static_cast<int>(i) < p.scroll + fits; i++) {
-		AwardLine line = all[i];
-		line.rect = {p.panel.x + STAT_PAD, y - STAT_LINE, p.panel.w - 2 * STAT_PAD, STAT_LINE};
-		p.lines.push_back(line);
-		y -= STAT_LINE;
-	}
+	p.scroll = scroll;
+	p.lines = shownLines(all, p.panel, p.scroll, p.maxScroll);
 	return p;
 }
 
@@ -696,10 +660,12 @@ Dropped drop(
 			break;
 		}
 		const std::pair<int, int> cell{under->x, under->y};
+		const std::string other = under->item.id;
 		c.inventory.take(target.x, target.y);
 		if (b.outcome == BrewOutcome::Exploded)
 			return {std::move(b.text), {Sounds::Explode, b.tier ? 1 + static_cast<int>(*b.tier) : 0}};
 		putNear(c, b.result, pictures.cells(*tables.item(b.result.id)), cell);
+		noteMix(tables, party, held.item.id, other); // plan party-notes
 		return {std::move(b.text), {Sounds::Brew}};
 	}
 	case DropOn::Oil: { // plan weapon-oils

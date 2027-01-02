@@ -125,9 +125,9 @@ class InfoHold {
 // The HUD over the 3D view, on the square canvas (hudCanvasW x hudCanvasH, beginSquareCanvas) whose width follows the
 // window: one framed bar across the bottom; in it, kept together and centred (moved right where the hired help needs
 // the room, plan spellbook-button-wider), the four portraits (each with its health and mana bars and its condition
-// icon), the spellbook button, the compass over the minimap, its zoom, then the clock (plan time-of-day: its dial over
-// the time, the food and gold counts above, plan hud-food-gold). A window too narrow for them shrinks the bar as a
-// whole. The message line sits above the bar.
+// icon), the spellbook and the notes button, the compass over the minimap, its zoom, then the clock (plan time-of-day:
+// its dial over the time, the food and gold counts above, plan hud-food-gold). A window too narrow for them shrinks the
+// bar as a whole. The message line sits above the bar.
 constexpr float PARTY_BAR_H = 21.f; // at scale 1
 constexpr float PARTY_BAR_BAND = 2.f; // the ornament band along its top edge
 constexpr int PARTY_SLOTS = 4;
@@ -149,6 +149,7 @@ struct PartyBarLayout {
 	Rect band; // the ornament band along the bar's top
 	PortraitSlot slots[PARTY_SLOTS];
 	Rect spellbook; // the button
+	Rect notes; // the notes' button right of it (plan party-notes), half as wide
 	Rect compass, minimap;
 	// The minimap's zoom (plan minimap-zoom), a narrow column right of it: the magnifying glass, [+], [-] under it.
 	Rect zoomGlass, zoomIn, zoomOut;

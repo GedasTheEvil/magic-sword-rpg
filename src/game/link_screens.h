@@ -63,6 +63,8 @@ class LinkScreens : public Screen {
 		std::function<FortDesk()> fortDesk;
 		std::function<void(const std::string&)> plotChanged;
 		std::function<void()> openStorage;
+		// Notes a person talked to, understood, who may teach ranks (plan party-notes): where they stand.
+		std::function<void(const NpcRow&, const Talk&)> noteTrainer;
 	};
 	// The people and what they say (the game's tables, its talk files), read when a screen opens; the game state: the
 	// party who learns from a teacher (plan knowledge: the selected one learns, plan knowledge-per-person) and takes

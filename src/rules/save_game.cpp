@@ -604,6 +604,26 @@ class Reader {
 			party.stockWeeks[std::string(at(1))] = week;
 			return true;
 		}
+		if (tag == "note-mix") { // plan party-notes: missing in an older save, nothing noted
+			if (const AlchemyRow* mix = t_.tables.mix(at(1), at(2)))
+				party.notes.mixes.emplace(mix->input1, mix->input2);
+			else
+				warn(std::format("unknown mix '{}' and '{}' dropped", at(1), at(2)));
+			return true;
+		}
+		if (tag == "note-trainer") { // the same
+			const auto* part = std::ranges::find(TOWN_PART_NAMES, at(3));
+			if (part == TOWN_PART_NAMES.end())
+				return bad();
+			if (t_.tables.npc(at(1)) == nullptr)
+				warn(std::format("unknown trainer '{}' dropped", at(1)));
+			else
+				party.notes.trainers[std::string(at(1))] = {
+					std::string(at(2)),
+					static_cast<TownPart>(part - TOWN_PART_NAMES.begin())
+				};
+			return true;
+		}
 		if (tag == "bounty") // plan monthly-bounties: missing in an older save, none drawn
 			return bounty();
 		if (tag == "bounties") { // the same: none collected
@@ -969,6 +989,10 @@ std::string writeSave(const GameState& g, const SaveHead& head) {
 			b.place
 		);
 	out.put("bounties", g.party.bounties.collected, g.party.bounties.gold, g.party.bounties.rng.raw());
+	for (const auto& [a, b] : g.party.notes.mixes) // plan party-notes
+		out.put("note-mix", a, b);
+	for (const auto& [npc, place] : g.party.notes.trainers)
+		out.put("note-trainer", npc, place.region, TOWN_PART_NAMES[static_cast<size_t>(place.part)]);
 	for (const Hireling& h : g.party.hirelings)
 		out.put("hireling", h.npc, h.profession, h.castDay);
 	for (const std::string& npc : g.party.followers)

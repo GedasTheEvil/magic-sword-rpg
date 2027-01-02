@@ -229,6 +229,8 @@ void textCentered(Font& font, float cx, float y, const char* str, Color c, float
 float textMiddleY(const Font& font, float cy);
 void textMiddle(Font& font, float x, float cy, const char* str, Color c, float alpha = 1.f);
 void textCenteredIn(Font& font, const Rect& r, const char* str, Color c, float alpha = 1.f);
+// A scrolled panel's marks at its right edge (plan awards-page): more lines above, more below.
+void scrollMarks(Font& font, const Rect& panel, bool above, bool below);
 // Words of `text` in lines no wider than `width`; a single longer word gets a line of its own.
 std::vector<std::string> wrap(const Font& font, const std::string& text, float width);
 

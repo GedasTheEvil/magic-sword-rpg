@@ -332,7 +332,7 @@ void CharacterView::skills(const CharacterViewFrame& frame, const CharacterScree
 	ui::beginShapes();
 }
 
-AwardSplit CharacterView::awardSplit() const {
+TextSplit CharacterView::awardSplit() const {
 	return [this](const std::string& text, float width) { return ui::wrap(body_, text, width); };
 }
 
@@ -340,25 +340,17 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 	const ui::Palette& ink = ui::palette();
 	const PartyTables& partyTables = *frame.partyTables;
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
-	const AwardsPageLayout page = awardsPage(
-		layout,
-		partyTables,
-		*frame.party,
-		frame.shown,
-		frame.awardsScroll,
-		awardSplit(),
-		bountyLog(*frame.tables, *frame.party)
-	);
+	const AwardsPageLayout page =
+		awardsPage(layout, partyTables, *frame.party, frame.shown, frame.awardsScroll, awardSplit());
 	ui::field(page.header, 1.f);
 	ui::strokeRect(page.header, ui::WOOD, 1.f, 1.5f);
 	ui::field(page.panel, 1.f);
 	ui::strokeRect(page.panel, ui::WOOD, 1.f, 1.5f);
 	const AwardLine* pointed = frame.pointer && frame.held == nullptr ? awardLineAt(page, frame.x, frame.y) : nullptr;
 	for (const AwardLine& line : page.lines) {
-		if (!line.isRow() && !line.following && !line.bounty) // a rule under each heading
+		if (!line.isRow()) // a rule under each heading
 			ui::line(line.rect.x, line.rect.y, line.rect.x + line.rect.w, line.rect.y, ink.rule, 1.f, 1.f);
-		else if (pointed != nullptr && line.award == pointed->award && line.quest == pointed->quest &&
-				 line.path == pointed->path)
+		else if (pointed != nullptr && line.award == pointed->award && line.path == pointed->path)
 			ui::hoverFill(line.rect); // every line of the text
 	}
 	ui::beginText();
@@ -372,30 +364,18 @@ void CharacterView::awards(const CharacterViewFrame& frame, const CharacterScree
 		ui::textCenteredIn(heading_, page.panel, "No awards yet", ink.inkDim);
 	for (const AwardLine& line : page.lines) {
 		const Rect& r = line.rect;
-		if (line.isRow() || line.bounty)
+		if (line.isRow())
 			ui::textMiddle(
 				body_,
-				r.x + AWARD_INDENT + (line.more ? AWARD_MORE_INDENT : 0.f),
+				r.x + TEXT_INDENT + (line.more ? TEXT_MORE_INDENT : 0.f),
 				r.cy(),
 				line.text.c_str(),
 				ink.ink
 			);
-		else if (line.following) // plan hirelings
-			ui::textMiddle(body_, r.x + 2.f, r.cy(), followersText(*frame.tables, *frame.party).c_str(), ink.ink);
 		else
-			ui::textMiddle(
-				body_,
-				r.x,
-				r.cy(),
-				line.current ? CURRENT_QUESTS_TITLE : AWARD_KIND_TITLES[std::to_underlying(line.kind)],
-				ink.inkDim
-			);
+			ui::textMiddle(body_, r.x, r.cy(), AWARD_KIND_TITLES[std::to_underlying(line.kind)], ink.inkDim);
 	}
-	// More lines above or below: a mark at the panel's right edge (the wheel scrolls).
-	if (page.scroll > 0)
-		ui::textMiddle(body_, page.panel.x + page.panel.w - 4.f, page.lines.front().rect.cy(), "^", ink.inkDim);
-	if (page.scroll < page.maxScroll)
-		ui::textMiddle(body_, page.panel.x + page.panel.w - 4.f, page.lines.back().rect.cy(), "v", ink.inkDim);
+	ui::scrollMarks(body_, page.panel, page.scroll > 0, page.scroll < page.maxScroll);
 	ui::beginShapes();
 }
 
@@ -418,18 +398,10 @@ void CharacterView::pointedInfo(const CharacterViewFrame& frame, const Character
 	const Tables& tables = *frame.tables;
 	const Character& c = frame.party->members[static_cast<size_t>(frame.shown)];
 	if (frame.page == CharacterPage::Awards) {
-		const AwardsPageLayout page = awardsPage(
-			layout,
-			*frame.partyTables,
-			*frame.party,
-			frame.shown,
-			frame.awardsScroll,
-			awardSplit(),
-			bountyLog(*frame.tables, *frame.party)
-		);
+		const AwardsPageLayout page =
+			awardsPage(layout, *frame.partyTables, *frame.party, frame.shown, frame.awardsScroll, awardSplit());
 		if (const AwardLine* line = awardLineAt(page, frame.x, frame.y)) {
-			// Its row, then the longer text (a current quest: what its giver asked) wrapped to a readable width.
-			const bool quest = line->quest != nullptr;
+			// Its row, then the longer text wrapped to a readable width.
 			if (line->path != Path::None) { // plan path-choice
 				std::string text = pathTitle(line->path);
 				for (const std::string& part : ui::wrap(small_, pathInfo(line->path), 60.f))
@@ -437,17 +409,9 @@ void CharacterView::pointedInfo(const CharacterViewFrame& frame, const Character
 				ui::info(line->rect, text);
 				return;
 			}
-			std::string text = quest ? questLogLine(*frame.party, *line->quest)
-									 : awardText(*frame.partyTables, c, *line->award);
-			for (const std::string& part : ui::wrap(
-					 small_,
-					 quest ? line->quest->offer : awardText(*frame.partyTables, c, *line->award, true),
-					 60.f
-				 ))
+			std::string text = awardText(*frame.partyTables, c, *line->award);
+			for (const std::string& part : ui::wrap(small_, awardText(*frame.partyTables, c, *line->award, true), 60.f))
 				text += "\n" + part;
-			if (quest) // plan promotion-quests: a quest in pieces, what is brought and missing
-				for (const std::string& part : ui::wrap(small_, piecesText(*frame.party, *line->quest), 60.f))
-					text += "\n" + part;
 			ui::info(line->rect, text);
 			return;
 		}

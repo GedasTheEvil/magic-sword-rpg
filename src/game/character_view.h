@@ -39,7 +39,7 @@ class CharacterView {
 	// with it: destroy it before the GL context.
 	void draw(const CharacterViewFrame& frame, int resX, int resY);
 	// How the Awards page cuts a long line (plan errand-gifts), in the font of the last draw.
-	[[nodiscard]] AwardSplit awardSplit() const;
+	[[nodiscard]] TextSplit awardSplit() const;
 
   private:
 	Font title_, heading_, body_, small_;

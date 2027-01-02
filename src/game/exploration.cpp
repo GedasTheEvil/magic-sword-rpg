@@ -21,6 +21,7 @@
 #include "../rules/magic.h"
 #include "../rules/scrolls.h"
 #include "../rules/monster_info.h"
+#include "../rules/notes.h"
 #include "../rules/portrait.h"
 #include "../rules/quests.h"
 #include "../rules/reputation.h"
@@ -163,14 +164,15 @@ Exploration::Exploration(const Parts& parts)
 		  [this] { p_.fight.playCoins(); }
 	  ),
 	  storage_(parts.tables, parts.partyTables, parts.game, actions_, [this](int wanted) { select(wanted); }),
-	  map_(parts.tables, parts.game, parts.world), menu_(parts.window, parts.settings),
+	  notes_(parts.tables, parts.partyTables, parts.talk, parts.game), map_(parts.tables, parts.game, parts.world),
+	  menu_(parts.window, parts.settings),
 	  sunOpen_(!Bench::running() && (Scenario::running() || !parts.options.shotPath.empty())),
 	  animals_(parts.options.sound, parts.tables, Scenario::running() ? 1U : SDL_GetTicksNS()),
 	  soundscape_(parts.music),
 	  savedPlay_(parts.game.played) { // a new game: nothing saved; a loaded one: nothing since
 	// The screens over the game, the topmost first: the main menu (plan main-menu); a building's screen, a talk or the
-	// travel prompt; the rest screen; the map screen (plan map-screen); the character's screen (plan inventory-screen);
-	// the spellbook; an open chest (plan chest-screen).
+	// travel prompt; the rest screen; the notes (plan party-notes); the map screen (plan map-screen); the character's
+	// screen (plan inventory-screen); the spellbook; an open chest (plan chest-screen).
 	p_.links.setHost({
 		.select = [this](int wanted) { select(wanted); }, // who trades (plan village-shops)
 		.passTime =
@@ -187,10 +189,22 @@ Exploration::Exploration(const Parts& parts)
 				plots_.plotChanged(plot);
 			},
 		.openStorage = [this] { storage_.open(); },
+		.noteTrainer = [this](const NpcRow& who, const Talk& talk) { // plan party-notes: the party stands by them
+			const Outdoors* out = outdoors();
+			const Body& body = p_.game.cam.body;
+			const std::string title = mapTitle(common(*p_.world).header, p_.game.mapDir);
+			noteTrainer(
+				p_.game.party,
+				who,
+				talk,
+				out != nullptr ? townPlace(out->region, title, body.x, body.z) : TrainerNote{title, TownPart::None}
+			);
+		},
 	});
 	screens_.add(menu_);
 	screens_.add(p_.links);
 	screens_.add(p_.rest);
+	screens_.add(notes_);
 	screens_.add(map_);
 	screens_.add(character_);
 	screens_.add(spellbook_);
@@ -662,7 +676,11 @@ void Exploration::leftClick(const SDL_Event& event) {
 	else if (layout.spellbook.contains(x, y)) {
 		casting_.dropAim();
 		spellbook_.open();
-	} else if (layout.dial.contains(x, y) && p_.game.downFor < 0.f)
+	} else if (layout.notes.contains(x, y) && p_.game.downFor < 0.f)
+		notes_.open(); // plan party-notes
+	else if (layout.minimap.contains(x, y) && p_.game.downFor < 0.f)
+		map_.open(); // as M (the user, 2027-01-02)
+	else if (layout.dial.contains(x, y) && p_.game.downFor < 0.f)
 		p_.rest.open(); // the sundial (plan calendar)
 	else if (layout.zoomIn.contains(x, y) || layout.zoomOut.contains(x, y))
 		zoomMinimap(layout.zoomOut.contains(x, y) ? 1 : -1);
@@ -701,8 +719,9 @@ void Exploration::rightClick(const SDL_Event& event) {
 				ui::message(who + " goes home");
 		});
 	} else if (screens_.top() != nullptr || ui::portraitAt(layout, x, y) >= 0 || layout.spellbook.contains(x, y) ||
-			   layout.dial.contains(x, y) || layout.food.contains(x, y) || layout.gold.contains(x, y) ||
-			   layout.zoomGlass.contains(x, y) || layout.zoomIn.contains(x, y) || layout.zoomOut.contains(x, y))
+			   layout.notes.contains(x, y) || layout.minimap.contains(x, y) || layout.dial.contains(x, y) ||
+			   layout.food.contains(x, y) || layout.gold.contains(x, y) || layout.zoomGlass.contains(x, y) ||
+			   layout.zoomIn.contains(x, y) || layout.zoomOut.contains(x, y))
 		ui::holdInfo();
 	else if (y > layout.bar.y + layout.bar.h && holdMonsterInfo(event.button.x, event.button.y))
 		return; // the monster's info box while the button is held (plan monster-info)
@@ -835,6 +854,10 @@ void Exploration::act(Action action) {
 	case Action::Map:
 		if (exploring && up)
 			map_.open(); // plans map-screen, cartography, world-map
+		break;
+	case Action::Notes:
+		if (exploring && up)
+			notes_.open(); // plan party-notes
 		break;
 	case Action::Use:
 		if (exploring)
@@ -1609,6 +1632,7 @@ PartyHudFrame Exploration::hudFrame(const Float3& sunColour, const ScreenContext
 	const FightState& fight = p_.fight.state();
 	PartyHudFrame hud{&p_.partyTables, &g, &p_.scene.minimap};
 	hud.spellbook = spellbook_.isOpen();
+	hud.notes = notes_.isOpen();
 	hud.zooms = readsMaps(g.party); // plan minimap-zoom
 	hud.zoomStep = minimapStepShown();
 	hud.data = &p_.tables; // the buffs' icons (plan magic-normal-spells)

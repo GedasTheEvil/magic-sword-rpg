@@ -27,6 +27,7 @@ enum class Action {
 	TurnMode, // plan turn-mode: on and off
 	TurnPass, // plan turn-mode: the acting one waits, or the walk ends
 	Spellbook, // open and close
+	Notes, // plan party-notes
 	Character, // the selected one's screen (plan inventory-screen)
 	FreeLook, // plan monster-combat: the mouse turns the view
 	QuickSave, // F5 (plan save-load)
@@ -66,6 +67,7 @@ inline constexpr auto KEY_BINDINGS = std::to_array<KeyBinding>({
 	{SDL_SCANCODE_KP_ENTER, Action::TurnMode},
 	{SDL_SCANCODE_B, Action::TurnPass},
 	{SDL_SCANCODE_C, Action::Spellbook},
+	{SDL_SCANCODE_N, Action::Notes},
 	{SDL_SCANCODE_I, Action::Character},
 	{SDL_SCANCODE_TAB, Action::FreeLook},
 	{SDL_SCANCODE_F3, Action::FpsOverlay},

@@ -56,8 +56,7 @@ bool CharacterScreen::handle(const SDL_Event& event, ScreenContext& c) {
 							game_.party,
 							member_,
 							awardsScroll_ - static_cast<int>(event.wheel.y),
-							view_.awardSplit(),
-							bountyLog(tables_, game_.party)
+							view_.awardSplit()
 		)
 							.scroll;
 	else if (event.type == SDL_EVENT_MOUSE_BUTTON_DOWN && left)

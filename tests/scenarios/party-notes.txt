@@ -1,0 +1,52 @@
+# Plan party-notes: the four tabs of the notes, a trainer noted by a talk, and a click on the minimap opens the map.
+map pagirys
+at 210.2 271.9
+face 63
+know letters
+know cartography
+quest granary_rats
+award 1 quest_bat_cave
+award 2 quest_bat_cave
+award 3 quest_bat_cave
+award 4 quest_bat_cave
+skill 2 alchemy normal 3
+give 2 empty_bottle
+give 2 snowdrop
+give 2 lingonberry
+time 10:00
+weather clear
+wait 3
+shot game
+key N
+wait 1
+expect screen == notes
+shot quests
+key N
+wait 1
+expect screen == game
+key space
+wait 2
+expect screen == building
+key escape
+wait 1
+key N
+wait 1
+click 68.3 5.5
+wait 1
+shot trainers
+click 54 5.5
+wait 1
+shot potions
+key escape
+wait 1
+expect screen == game
+click 73 90
+wait 1
+expect screen == notes
+click 81.5 5.5
+wait 1
+expect screen == game
+click 79.5 92
+wait 1
+shot map
+expect screen == map

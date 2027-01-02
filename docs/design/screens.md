@@ -6,7 +6,7 @@ Decided in a refine (2026-12-11; plan party-ui). The 3D view fills the window; o
 four portraits (health and mana bars, the worst condition as the face and an icon, an info box with the numbers on a right-click), the
 selected character (keys 1 to 4 or a click), a message line above it, a compass and a north-up minimap with a party
 arrow in its right end (its zoom, for a party with cartography: a magnifying glass, [+] and [-], keys = and -: 48, 96 or 192 m across,
-land not seen blank on the wider two; plan minimap-zoom), a spellbook button (key C). Every screen (the character's, the spellbook, a building's) takes the whole window above the bar, no world around it; only small prompts stay boxes over the view (plan [full-screen-screens](../plan/solved/full-screen-screens.feature.md)). The look: dark oak and iron (the user's pick at the play-test, 2026-12-11), with dark stained wood fields and light
+land not seen blank on the wider two; plan minimap-zoom; a click on the minimap opens the map screen, as M: the user, 2027-01-02), a spellbook button (key C). Every screen (the character's, the spellbook, a building's) takes the whole window above the bar, no world around it; only small prompts stay boxes over the view (plan [full-screen-screens](../plan/solved/full-screen-screens.feature.md)). The look: dark oak and iron (the user's pick at the play-test, 2026-12-11), with dark stained wood fields and light
 bone text since plan [dark-character-screen](../plan/solved/dark-character-screen.feature.md) (the user, 2026-12-13: darker, like
 MM6-8); the inventory grid granite setts, a cut stone a cell (marble was rare in the Baltic lands; granite paved the old
 town streets). Granite, dark wood and iron is the UI's main design (the user, 2026-12-13): buttons are granite blocks,
@@ -72,8 +72,8 @@ refused, nothing changes. A potion dropped on the doll is drunk by that characte
 `effect` and `amount`: heal, cure_poison; might and resist for a time, [Alchemy](alchemy.md)), even when it does nothing now (MM's way); on
 a portrait it goes into that character's pack. The dead cannot drink. Stats and Skills show their page in the grid's place (plans
 character-stats-page, character-skills-page). A portrait shows that character. An Awards page (plan [awards-page](../plan/solved/awards-page.feature.md), MM's; the fourth button, key A): the character's
-own knowledge (plan knowledge-per-person), the party's path (plan path-choice), promotions and quests done, a heading per kind, each in the order earned; a
-right-click on a row its longer text; a long list scrolls with the wheel. A quest done is awarded to all four, a
+own knowledge (plan knowledge-per-person), the party's path (plan path-choice) and promotions, a heading per kind, each in the order earned; a
+right-click on a row its longer text; a long list scrolls with the wheel. A quest done is awarded to all four (it shows in the [notes](#notes)), a
 promotion to the one promoted (`content/tables/awards.tsv`; granted by the quest and promotion code; `honorary_*` to all four of a party without the class).
 
 The Skills page (plan character-skills-page, MM6's look; user 2026-12-13): "Skills for Name" and the skill points in
@@ -98,3 +98,15 @@ to leave.) The chest's wooden inside takes the whole view, the bar stays; the wo
 * The right button: the info box as in the inventory, an unidentified item identified by the selected one if they can.
 * Nothing can be put in. The storage chest at home (plan [fort-buildings](../plan/solved/fort-buildings.feature.md)) is to use this screen with putting in allowed.
 * Corpses keep the old way: gold and one item at once.
+
+## Notes
+
+The party's notes (the user, 2026-12-30; plan party-notes): one screen for the whole party, key N or the button beside the spellbook's, three tabs.
+
+* **Who reads them**: a party with a conscious member who knows letters. Without: "Nobody here can read or write." Everything is noted all the same
+  and shows once somebody learns letters. A quest given, met or done still says so once on the message line.
+* **Quests**: the current ones, the bounties taken, the followers; the completed ones, the bounties' sum. They are not on the Awards page.
+* **Potions**: each mix that worked, by anyone, a heading a rank. Explosions are not noted.
+* **Trainers**: who teaches a rank (expert, master, grandmaster), noted when the party talks to them and they understand each other, also ranks no member
+  can learn: "Ieva: expert Earth magic, in south-east Kernavė". The part of the town is worked out from its houses' doors. No knowledge, no `learn`, no
+  guild memberships, no training halls.

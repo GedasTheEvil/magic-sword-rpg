@@ -623,6 +623,14 @@ void textCenteredIn(Font& font, const Rect& r, const char* str, Color c, float a
 	textCentered(font, r.cx(), textMiddleY(font, r.cy()), str, c, alpha);
 }
 
+void scrollMarks(Font& font, const Rect& panel, bool above, bool below) {
+	const float x = panel.x + panel.w - 4.f;
+	if (above)
+		textMiddle(font, x, panel.y + panel.h - 2.5f, "^", palette().inkDim);
+	if (below)
+		textMiddle(font, x, panel.y + 2.5f, "v", palette().inkDim);
+}
+
 std::vector<std::string> wrap(const Font& font, const std::string& text, float width) {
 	std::vector<std::string> lines;
 	std::string line;

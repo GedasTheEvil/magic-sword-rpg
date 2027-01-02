@@ -163,6 +163,8 @@ void LinkScreens::setOptions() {
 	if (picked_ >= 0) {
 		const Talker who = talker();
 		Party& party = game_.party;
+		if (who.talk != nullptr && talkAccess(who, party) == TalkAccess::Open) // plan party-notes
+			host_.noteTrainer(*who.person, *who.talk);
 		greeting_ = talkGreeting(who, party, partyTables_, greetingPick_, member());
 		if (who.talk != nullptr && !who.talk->bounty.region.empty()) // plan monthly-bounties
 			offerBounty(partyTables_, party, who.talk->bounty.region, game_.time.day());
