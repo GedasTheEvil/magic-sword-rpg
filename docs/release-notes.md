@@ -668,3 +668,10 @@ Features:
 Features:
 
 * `villager-hands`: Villagers' and guards' hands with fingers, a knife in an attacking villager's
+
+## 0.70.0 (2027-01-02)
+
+Features:
+
+* `far-sight-dot-colours`: Far Sight: dots by colour for friends, enemies, the dead, items, traps and chests
+* `travel-training-heal`: Travel and training heal the party; a fed journey cures weakness

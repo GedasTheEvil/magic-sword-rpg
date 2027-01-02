@@ -2,7 +2,7 @@
 
 Status: draft 2027-01-02, size S, needs nothing first.
 
-Found while implementing [travel-training-heal](mechanics.travel-training-heal.feature.md), which has the same trap and
+Found while implementing [travel-training-heal](solved/mechanics.travel-training-heal.feature.md), which has the same trap and
 its solution.
 
 ## Repro

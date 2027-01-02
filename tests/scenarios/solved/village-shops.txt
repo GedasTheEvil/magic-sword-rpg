@@ -14,9 +14,9 @@ tile trade
 wait 2
 expect topic == buy
 shot shelf
-click 10.7 15.9
+click 67 57
 wait 2
-expect gold == 75
+expect gold == 60
 shot bought
 tile sell
 wait 2
@@ -24,7 +24,7 @@ expect topic == sell
 shot pack
 click 44.6 16.3
 wait 2
-expect gold > 75
+expect gold > 60
 # Three starting items and the duke's letter (plan invitation-letter).
 expect items 1 == 4
 shot sold
