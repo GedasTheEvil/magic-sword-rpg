@@ -168,6 +168,10 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   others: a scenario that stands next to it and takes a `shot` ([testing.md](testing.md#scenario-tests)).
 
 ## Format and engine conventions
+* **Main rule: even detail** (the user, 2027-01-02): the parts of a model have their detail in the same ballpark, never a very
+  fine part beside a crude one (a card beard of thousands of triangles over a hand of 20). Hair may have about 3 times the
+  triangles of the rest of the body, not more. Out of balance: make the crude part finer. Look at the whole model and close
+  up at each part before the export.
 * **Polygon budget of a person** (walkers, guards; the user, 2027-01-02): a soft target of about 12,000 triangles for the
   whole model as exported, with the hair cards, hands, gear and props; go over it where the look needs it. Above 50,000:
   a warning, ask the user. No hard limit. Never thin an existing model to meet it: girl_1 has 45,700 and the user sees no

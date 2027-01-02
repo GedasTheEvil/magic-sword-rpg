@@ -24,12 +24,15 @@ All in `tools/blender/models/villager.py`:
 * **Budget** (the user, 2027-01-02): a soft target of about 12,000 triangles a person, the whole model; a warning above
   50,000, then ask the user; no hard limit ([modeling.md](../modeling.md#format-and-engine-conventions)). It replaces
   `TARGET_VERTS` (2400 vertices, an early guess that the hair cards never counted towards).
-* **Only more polygons, never fewer** (the user): no model is thinned, hair included. The body, clothes and shoes get finer
-  with the hands, so they do not look crude beside them. Today (triangles in the `.glb`): 4,400 to 5,600 with little
-  hair (woman_basket_1, order_guard_1, boy_1): up to about 12,000. Those at or over it by their hair (farmer_1 12,000,
-  young_woman_1 25,800, girl_1 45,700) get a finer body too, on top: about the same body for everyone, whatever the hair.
-* **Warning**: `villager.py --export` prints the triangles of the whole model, and a WARNING above 50,000. girl_1 is the
-  one that may reach it: then ask the user, do not thin it.
+* **Even detail, the main rule** (the user; [modeling.md](../modeling.md#format-and-engine-conventions)): hands, face, body,
+  clothes and shoes in the same ballpark; the hair at most about 3 times the rest of the body.
+* **Only more polygons, never fewer** (the user): no model is thinned, hair included; the balance comes from a finer body.
+  Today (triangles in the `.glb`, the body without hair about 4,500): 4,400 to 5,600 in all with little hair
+  (woman_basket_1, order_guard_1, boy_1): up to about 12,000. With more hair the body is at least a third of it:
+  young_woman_1 (25,800 in all, hair about 21,000) a body of about 7,000 or more, girl_1 (45,700, hair about 41,000)
+  about 14,000. Count each model's hair and body apart first: these are estimates.
+* **Warning**: `villager.py --export` prints the triangles of the whole model, and a WARNING above 50,000. girl_1 will
+  likely pass it (about 55,000): then ask the user, do not thin it.
 * **Hands.** Spare the hands in the decimation, in a way that takes nothing from the face and the body: split them off
   before it and give them a budget of their own, or a group beside `face_detail` and the higher budget. Goal: five
   fingers that read as fingers at talking distance; try about 250 vertices a hand first. No gap at the wrist or the
@@ -56,7 +59,7 @@ All in `tools/blender/models/villager.py`:
 ## Check
 
 * `bin/model-viewer ... --clip idle|att --shot` close on the hands, before and after, for the models above.
-* Vertices per hand and triangles per model counted again from the `.glb`; file sizes and the frame time in Ritterburg (many walkers) against
+* Vertices per hand, and triangles per model with hair and body apart, counted again from the `.glb`; file sizes and the frame time in Ritterburg (many walkers) against
   `tools/baseline.sh`.
 
 ## Play-test
