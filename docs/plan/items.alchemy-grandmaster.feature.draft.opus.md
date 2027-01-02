@@ -1,6 +1,6 @@
 # Alchemy: the grandmaster's permanent potions and the memory of failures
 
-Status: draft 2026-12-20, size M, prio low, needs [alchemy-base](solved/alchemy-base.feature.md) first. On hold: only a third tier Herbalist reaches grandmaster (skills.tsv), so nobody can use it before [third-promotions](mechanics.third-promotions.feature.draft.opus.md); the limit of the permanent potions waits for the user.
+Status: draft 2026-12-20, size M, prio low, needs [alchemy-base](solved/alchemy-base.feature.md), [third-promotions](mechanics.third-promotions.feature.draft.opus.md) first. the limit of the permanent potions waits for the user.
 
 ## Idea
 
@@ -26,6 +26,7 @@ Not one-time potions, as Might and Magic's are. Six, one an attribute, mixed at 
 
 * Drunk, the attribute rises **for good by 4, + 1 per 10 of the potion's power**.
 * Each member can drink each kind **once a month**. Each attribute has its own wait: might and endurance on the same day is fine, might again only a month later.
+* **No limit** on how much an attribute can gain: the bonus table gives less and less for it anyway. That a party can sleep months away for more drinks is fine.
 
 The agent's, open to change:
 
@@ -47,11 +48,6 @@ The agent's, open to change:
   so many drinks are worth less and less.
 * The teacher: Milda, as she is, once the Herbalist's third promotion exists.
 * Tests: the gain by power; the wait a member and an attribute; another attribute the same day; refused and kept; the save.
-
-## Open questions (to refine with the user)
-
-* **A limit?** Time costs the party almost nothing (a rest in the fort's dwelling is free), so a year slept away is 12 drinks an attribute, + 108 at power 50.
-  The agent's pick: at most + 50 an attribute and member from potions, in all. Or none: whoever wants to sleep for years may.
 
 ## Play-test
 
