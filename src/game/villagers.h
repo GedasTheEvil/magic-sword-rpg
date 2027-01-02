@@ -82,6 +82,7 @@ class Villagers {
 	struct Shown {
 		ModelState state = ModelState::Idle;
 		ClipPlayback playback{};
+		float pace = 1.f; // of its idle clip
 		Look* look = nullptr;
 	};
 	const Region* region_ = nullptr;

@@ -3,6 +3,7 @@
 #include "../render/gl/matrix_stack.h"
 #include "../core/logger.h"
 #include "../core/paths.h"
+#include "../core/rng.h"
 #include "../rules/combat.h"
 #include "../rules/hirelings.h"
 #include "../world/monster_row.h"
@@ -11,6 +12,12 @@
 #include <algorithm>
 #include <cmath>
 #include <limits>
+
+namespace {
+
+constexpr int IDLE_PACE_PERCENT = 12; // one villager's idle clip plays up to so much faster or slower than its speed
+
+} // namespace
 
 Villagers::~Villagers() = default;
 
@@ -31,12 +38,18 @@ void Villagers::enter(
 
 void Villagers::dress(std::vector<std::string>& errors) {
 	shown_.clear();
+	Rng rng; // for the eye alone: the same each time, so that a scenario's picture stays as it was
+	const auto show = [&](Shown s) { // each at its own frame and pace: no two breathe and sway in step
+		s.playback = s.look->info.SpawnPlayback(rng);
+		s.pace = 1.f + static_cast<float>(rng.range(-IDLE_PACE_PERCENT, IDLE_PACE_PERCENT)) / 100.f;
+		shown_.push_back(s);
+	};
 	for (const Walker& w : walkers_.all) {
 		const std::string key = w.row->model + "/" + w.row->texture;
 		Shown s;
 		if (const auto it = looks_.find(key); it != looks_.end()) {
 			s.look = it->second.get();
-			shown_.push_back(s);
+			show(s);
 			continue;
 		}
 		auto look = std::make_unique<Look>();
@@ -51,7 +64,7 @@ void Villagers::dress(std::vector<std::string>& errors) {
 		look->texture.LoadPNG(Paths::find(MEDIA_DIR "textures/villagers", w.row->texture + ".png").c_str());
 		s.look = look.get();
 		looks_[key] = std::move(look);
-		shown_.push_back(s);
+		show(s);
 	}
 }
 
@@ -189,7 +202,7 @@ void Villagers::pose() {
 		const Walker& w = walkers_.all[i];
 		const ModelState stands = w.shot > 0.f ? ModelState::AttackRanged : ModelState::Idle;
 		s.look->info.Enter(s.state, w.state == WalkerState::Walk ? ModelState::Move : stands, s.playback);
-		s.look->info.Advance(s.state, s.playback);
+		s.look->info.Advance(s.state, s.playback, s.state == ModelState::Idle ? s.pace : 1.f);
 	}
 }
 

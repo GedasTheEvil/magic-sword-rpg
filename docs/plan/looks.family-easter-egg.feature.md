@@ -110,8 +110,14 @@ Warm and light, a wink at the maker without breaking the world. Proposal:
 * Likeness by a face recogniser (below 0.6 the same person): Gediminas 0.54, Laurynas 0.72, Arnas 0.70. Blind critics gave at most 3 of 10.
 * The walkers keep hair, beard and build; at their size the face is only hinted at. The talk is the agent's.
 
+## Added
+
+* The user, 2027-01-02: the three idled in step, as if dancing. Every villager now starts its clips at a frame of its own and idles up to 12 % faster or slower
+  than the next (`Villagers::dress`, `IDLE_PACE_PERCENT`), so no two fall in step again.
+
 ## Play-test
 
 * Start by the camp on the lake's far shore: three people stand together, the father in the middle.
 * Talk to each: does the portrait look like him? Does the walker?
+* Watch them for a while: does each stand and look about in his own time?
 * Read the topics: anything that does not sound right?
