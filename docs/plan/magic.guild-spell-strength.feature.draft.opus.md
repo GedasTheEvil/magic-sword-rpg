@@ -13,7 +13,7 @@ The user, 2027-01-02: each town's magic guilds have their own kind of ware and h
 | Belozersk | see below | see below |
 | Ritterburg | none | fire to expert; air, water, earth to master; spirit, mind, body to grandmaster |
 
-Belozersk: a random selection of guilds up to expert, and mind to master.
+Belozersk: a random mix of guilds up to expert, and mind to master; some sell rune stones, some books.
 
 It replaces older rules: Kernavė's Earth, Spirit and Mind guilds at normal (the user, 2026-12-20), Kernavė's guilds selling
 stones and books of every school, and the selling places in the three plans under Wares not there yet.
@@ -35,9 +35,10 @@ The points below are the agent's proposals.
   Each needs a house on the map (`decor guild_<school>`, the models are there), a door, a buildings.tsv, shops.tsv and npcs.tsv row,
   a keeper with a talk file and a portrait, and a membership seller among the villagers (never the keeper, never a walker).
   The memberships are the ones there are: one bought in Kernavė counts here.
-* **Belozersk**: "random" read as a fixed pick made once, not a new roll in each game. The pick: water and spirit to expert
-  (the water proving grounds are in this region), mind to master. Books, as in the Christian towns. Three houses, keepers and
-  membership sellers as above; the keepers speak Slavic, one of them the Olden tongue too.
+* **Belozersk**: a mix of guilds, picked once, the same in every game; each sells one kind. The pick: water to expert, books
+  (the water proving grounds are in this region); spirit to expert, books; mind to master, rune stones (no other town sells
+  mind stones). Three houses, keepers and membership sellers as above; the keepers speak Slavic, one of them the Olden
+  tongue too.
 * **Ritterburg**: no guild houses; the ranks are Ambrosius' stock. Falling Fire, Sea of Flames and Burning Cloak go out of it, the
   rest stays. `rank` is for guilds only (`checkShops`), so a unit test holds his limits.
 * **Ranks taught do not change**: `rank` only caps what a keeper may train; no `trains` line is added. Who teaches ranks:
@@ -63,16 +64,12 @@ The points below are the agent's proposals.
 * `bin/mapcheck` clean on Medvėgalis and Belozersk.
 * Docs: design/skills.md (Magic guilds), magic.md (Where spells come from, the shops), places.md, trade.md; where-is-x.md.
 
-## Open questions (the user's)
+## Decided (the user, 2027-01-02)
 
-* Kernavė's spirit and mind stones go, by the table. Mind stones would then be sold nowhere, and spirit's only in
-  Medvėgalis. Meant so?
-* Kernavė's elemental books go too: before Ritterburg, a party with letters but no rune lore could buy no elemental normal spell.
-  Meant so?
-* Wendel, the merchant in Kernavė, sells the master books of every school, fire and body too. He is no guild: left as he is?
-  Without him the fire master books are sold nowhere.
-* Ritterburg: Ambrosius alone, or real guilds after all?
-* Belozersk: is a fixed pick right, and are books?
+* Kernavė's guilds sell no spirit or mind stones and no elemental books any more, though a party with letters and no rune lore
+  then buys no elemental normal spell before Ritterburg.
+* Wendel, the merchant in Kernavė, is no guild: he keeps the master books of every school, the only seller of fire's.
+* Ritterburg: Ambrosius alone, no guild houses.
 
 ## Play-test
 
