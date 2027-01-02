@@ -21,8 +21,15 @@ All in `tools/blender/models/villager.py`:
 
 ## Plan
 
+* **Budget** (the user, 2027-01-02): about 12,000 triangles a person, the whole model, a recommendation and not a hard cap
+  ([modeling.md](../modeling.md#format-and-engine-conventions)). It replaces `TARGET_VERTS` (2400 vertices, an early guess
+  that the hair cards never counted towards): the body gets what the hair, gear and hands leave of it, in triangles, and never
+  less than it has now. Today (triangles in the `.glb`): 4,400 to 5,600 with little hair (woman_basket_1, order_guard_1,
+  boy_1), so there the body, clothes and shoes get finer too; about 12,000 already with a full beard (farmer_1,
+  townsman_1), which may go over by the hands; over it by the hair alone: about 25,800 (young_woman_1, townswoman_1,
+  vaidilute_1, german_woman_2, slav_woman_1), girl_1 45,700. Thinning that hair is not part of this plan.
 * **Hands.** Spare the hands in the decimation, in a way that takes nothing from the face and the body: split them off
-  before it and give them a budget of their own, or a group beside `face_detail` and a higher `verts`. Goal: five
+  before it and give them a budget of their own, or a group beside `face_detail` and the higher budget. Goal: five
   fingers that read as fingers at talking distance; try about 250 vertices a hand first. No gap at the wrist or the
   sleeve. More of the texture for them too, as `HEAD_UV` does for the head, if the bake looks smeared.
 * **Grip.** Keep the right hand's finger bones as joints, so it is relaxed in walk and idle and closed in `att`.
@@ -47,7 +54,7 @@ All in `tools/blender/models/villager.py`:
 ## Check
 
 * `bin/model-viewer ... --clip idle|att --shot` close on the hands, before and after, for the models above.
-* Vertices per hand counted again from the `.glb`; file sizes and the frame time in Ritterburg (many walkers) against
+* Vertices per hand and triangles per model counted again from the `.glb`; file sizes and the frame time in Ritterburg (many walkers) against
   `tools/baseline.sh`.
 
 ## Play-test
