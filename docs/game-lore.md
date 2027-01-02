@@ -145,7 +145,7 @@ invaders off-screen. Once the party has an ally (the path chosen), the taxes com
 holds the fort). The duke Vytenis is away in a far land, so he sends no help: he went abroad to
 investigate something in secret and never came back; no one knows what became of him, and the party never finds a trace. He leaves
 between the basic fort and the raid. His steward Daugirdas rules Kernavė "until the duke returns". The Leitis split: some go with a Pagan party, some stay and
-guard the city (all the user, 2026-12-30). The city stays neutral ground on both paths (proposal).
+guard the city (all the user, 2026-12-30). The city stays neutral ground on both paths (the user, 2027-01-02).
 
 **The duke's city** (the user, 2026-12-19): **Kernavė**, north of Pagirys along the river road (plan
 [kernave-city](plan/solved/kernave-city.feature.md)). The letter's text: plan
@@ -256,7 +256,23 @@ fort, a dungeon) and skips the land between them.
 
 The user, 2027-01-02 (confirmed). Three peoples live side by side, the Balts, the Order and the Slavs, and Duke Vytenis is the glue that holds them together: he mediates between them. When he is gone
 ([The invitation](#the-invitation)) nobody does, the tensions go up, and each side grows suspicious of the others. This is also why the path choice comes: the party has to stand with one of them.
-The Slavs are the least important of the three, so they are no choice. What the texts still say otherwise: plan [lore-audit](plan/quests.lore-audit.feature.draft.opus.md).
+The Slavs are the least important of the three, so they are no choice.
+
+**How it began to warm** (the user, 2027-01-02): he had invited every people into Kernavė already, so the relations were lukewarm at least. The three letters of his errand promised each lord something
+and honoured him more than he expected: the beginning of a warm relation. The party sees only that each lord is pleased and sends a sealed reply; what was promised is never told. He is gone before
+it can grow.
+
+What each makes of it once he is gone (the user, 2027-01-02):
+
+* **The Order**: the commander Konrad liked the duke, and made his treaties with him in person, not with the Balts; they end with him. He suspects that the Baltic tribes killed the duke and hid
+  it, to take over his power. He has no proof.
+* **The Balts** suspect in the same way that the Order had a hand in it. No proof either.
+* **The Slavs** stay neutral: they do not want to be blamed nor to get their hands dirty, and could not do much about it anyway. The offer to Mstislav to come under the duke's wing lapses; he is
+  relieved and afraid at once.
+* **Skirmantas**, the duke's vassal, says he acts in the duke's name, and nobody can check it: the Pagan oath is sworn to him so.
+* **Kernavė** under Daugirdas is neutral ground on both paths, and weaker for it: he may not decide in the duke's name.
+
+Nobody is ever proven right: the party never finds a trace of him. What the texts still say otherwise: plan [lore-audit](plan/quests.lore-audit.feature.draft.opus.md).
 
 ## The path and betrayal
 

@@ -8,7 +8,7 @@ The user, 2026-12-26 (the grill on Vilkakalnis; the whole arc: [game-lore.md](..
 
 ## Rule
 
-* **Why one side and not both** (the user, 2027-01-02): with the duke gone nobody mediates, and each side is suspicious of the other ([game-lore.md](../game-lore.md#the-dukes-peace)).
+* **Why one side and not both** (the user, 2027-01-02): with the duke gone nobody mediates, and each side suspects the other of the duke's death, without proof; each lord and envoy says so ([game-lore.md](../game-lore.md#the-dukes-peace)).
 * The envoy of the Order and the envoy of the Balts (Medvėgalis). The Slavs send none: they stay neutral, their army is the weakest of all.
 * An envoy does not come while the reputation with their side is **below -8**. Once it is back at -8 or above they come after all, and the steward says so (the
   agent's: else one animal killed in a sacred forest, -10, ends the Pagan path, and with both sides angry the story).

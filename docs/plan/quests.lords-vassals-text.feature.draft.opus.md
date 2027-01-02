@@ -1,4 +1,4 @@
-# The lords' words: Skirmantas is the duke's vassal, Mstislav is offered to be
+# The lords' words: the duke's letters please them, and nobody says what is in them
 
 Status: draft 2027-01-02, size S, needs nothing first.
 
@@ -6,17 +6,34 @@ Status: draft 2027-01-02, size S, needs nothing first.
 
 The user, 2027-01-02: the bajoras of Medvėgalis is a **direct vassal** of the duke of Kernavė. The boyar of Belozersk is **offered** to come under the duke's wing. The game's texts say otherwise.
 
+The user, the same day, on the duke's errand: he has invited every people into Kernavė already, so the relations are lukewarm at least. His three letters promise each lord something and bring them
+closer: the beginning of a warm relation. **That is lore; the party gets one glimpse of it.**
+
+## Rule: the letters (the user, 2027-01-02)
+
+* What each lord wants first stays as it is: the embers, the amber, the sable.
+* Then he reads, and is **pleased**: he did not expect the duke to hold him so high. He **does not say what the letter says**. In short: "Very well. This is my reply. Keep it sealed."
+* Nobody else tells it either: not the duke when he gets the answers, not the stewards and scribes.
+* Each in his own voice; proposals (the agent's):
+  * Skirmantas: "Hm. ... I did not think that he would write this. Not to me. Very well. Here is my reply. It is sealed, and it stays sealed."
+  * Konrad: "I had expected courtesy. This is more than courtesy. Very well: my reply. You will keep it sealed, and I shall not ask twice."
+  * Mstislav: "He writes this? To me? Tverdislav, close the door. No, no, friends, not for you! Very well, here is my reply. Keep it sealed, and then we eat."
+
 ## Plan
 
 * `content/talk/medvegalis/skirmantas.txt`: the header, "The duke" ("Here he is a neighbour", "neither of them knelt"). Still proud, but a vassal: he holds the hill from the duke.
 * `npcs.tsv`, `skirmantas`: "He calls the duke of Kernavė his equal".
 * `quests.tsv`, `dukes_errand`: "three lords, my neighbours and not my men"; `letter_medvegalis`: why a vassal gets a sealed letter and may ask for a favour first.
 * `content/talk/kernave/vytenis.txt`, "The answers": "three such neighbours".
-* `content/talk/belozersk/mstislav.txt`, "Duke Vytenis": "He is no lord of mine and I am none of his". The duke's letter carried the offer, and his answer, friendship and prices, steps
-  round it (the agent's). He has not said no.
+* `content/talk/belozersk/mstislav.txt`, "Duke Vytenis": "He is no lord of mine and I am none of his". That may stay true as far as the party knows: the offer was in the
+  letter, and nobody tells the party. He is pleased by it and has not said yes or no in their hearing.
+* `quests.tsv`, the done texts of `letter_medvegalis` ("I count the crosses on his road"), `letter_ritterburg` ("it says about as much"), `letter_belozersk` ("friendship on the first page and
+  prices on the other three") and `dukes_errand`: by the rule above.
+* The texts after it that tell the answers or are too cool: `vytenis.txt`, "The answers" ("Nobody promised me anything"): the duke is content and says that the rest is between lords; the
+  greetings of the three once the letter is done ("Did he like the prices?"): warmer than before.
 * Look for more: `grep -rlE 'duke|Vytenis' content/talk content/texts`. Konrad stays the duke's peer.
 * No rule changes. Docs: game-lore.md and the glossary have it already.
 
 ## Play-test
 
-* The errand's three lords: is it plain who is whose man?
+* The errand's three lords with the letters and gifts in the packs: each is pleased, and you would like to know why. Nobody tells you.
