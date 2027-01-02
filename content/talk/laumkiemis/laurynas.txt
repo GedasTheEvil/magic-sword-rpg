@@ -1,0 +1,9 @@
+# Laurynas, the elder son (plan family-easter-egg).
+greeting
+Hello. If you are looking for my father, he is right here. Today. Use the day.
+
+topic father Your father
+He says "one more small thing" and sits down to it. That is in the morning. At night we bring him his supper.
+
+topic lake The lake
+Quiet, no neighbours, no monsters. I asked him how he knew there would be none here. He only smiled.

@@ -10,6 +10,12 @@ Per id:
   face    the look, as tools/portraits.py's FACES entries (skin, eyes, hair and its style, beard, brows, clothes
           `cloth` and `trim`, the portrait's backdrop `bg`, female, headgear and its colour).
           `tie` "chin": a headscarf tied under the chin (Slavic), else at the nape (paper_doll.head_cloth).
+  baked   face values of the walking figure alone: lighter skin and hair, for the bake's shade (between a strand haircut's
+          blades above all) darkens them.
+  pose    the portrait's head (degrees; none: straight at the viewer, as the party's always are): `yaw` above 0 to the
+          picture's right, `pitch` above 0 down, `tilt` sideways, `gaze` how far the eyes come back to the viewer (0 to 1).
+  soft    True: the soft light; room: the frame's height (1.1: some air above the hair). Every new person gets a pose, soft,
+          room, and in the face `scene` and `pupil`: docs/modeling.md, A new NPC's portrait, lists them all.
   height  the person's real height in metres (a walker's model).
   walker  whether a model walks the village (village-walkers); the others are only portraits (village-npcs).
   basket  a woven basket on the left forearm (the model only).
@@ -32,6 +38,9 @@ MADDER = "#7a3a2a"
 MOSS = "#5a6a48"
 UNDYED = "#c8b88a"
 BROWN_WOOL = "#7a5a3c"
+
+# A face fitted whole to its own measures (plan family-easter-egg): the Balts' race mix without their face targets.
+BALTIC_RACE = dict(caucasian=0.9, asian=0.05, african=0.05)
 
 ROSTER = {
     # ---- inside the buildings (portraits only)
@@ -970,6 +979,115 @@ ROSTER = {
         face=dict(skin="#d6a27e", eye="#4a6a5a", hair="#6e4c30", hair_style="short", hair_asset="short04", beard="stubble", brow=1.15,
                   cloth=UNDYED, trim=MOSS, bg="#5e6a5c", female=False),
         height=1.8, walker=False, guard="fur"),
+    # ---- a father and two sons by the lake (plan family-easter-egg): each face its own, so each walker its own model
+    "gediminas": dict(  # the father: broad, heavy, a round full face, short dark brown hair, a goatee and stubble
+        macros=dict(race=BALTIC_RACE, gender=1, age=0.6, muscle=0.66, weight=0.8,
+                    targets={"head/head-fat-incr": 0.42, "head/head-oval": 0.08, "head/head-rectangular": 0.11,
+                             "head/head-scale-depth-incr": 0.06, "head/head-scale-horiz-incr": 0.85,
+                             "head/head-scale-vert-decr": 0.78, "head/head-square": 0.18, "head/head-triangular": 0.14,
+                             "forehead/forehead-nubian-incr": 0.06, "forehead/forehead-scale-vert-incr": 0.7,
+                             "forehead/forehead-trans-forward": 0.27, "eyebrows/eyebrows-angle-up": 0.75,
+                             "eyebrows/eyebrows-trans-down": 0.35, "eyes/l-eye-corner1-up": 0.26,
+                             "eyes/r-eye-corner1-up": 0.26, "eyes/l-eye-corner2-down": 0.2, "eyes/r-eye-corner2-down":
+                             0.2, "eyes/l-eye-scale-incr": 0.15, "eyes/r-eye-scale-incr": 0.15, "eyes/l-eye-trans-in":
+                             0.35, "eyes/r-eye-trans-in": 0.35, "nose/nose-base-up": 0.24, "nose/nose-flaring-incr":
+                             0.09, "nose/nose-nostrils-width-incr": 0.23, "nose/nose-point-up": 0.83,
+                             "nose/nose-width3-incr": 0.22, "mouth/mouth-angles-up": 0.15,
+                             "mouth/mouth-lowerlip-height-decr": 0.06, "mouth/mouth-lowerlip-middle-down": 0.05,
+                             "mouth/mouth-upperlip-middle-up": 0.36, "ears/l-ear-flap-decr": 0.14,
+                             "ears/r-ear-flap-decr": 0.14, "ears/l-ear-lobe-incr": 0.25, "ears/r-ear-lobe-incr": 0.25,
+                             "ears/l-ear-rot-forward": 0.2, "ears/r-ear-rot-forward": 0.2, "ears/l-ear-scale-incr": 0.14,
+                             "ears/r-ear-scale-incr": 0.14, "ears/l-ear-scale-vert-incr": 0.86,
+                             "ears/r-ear-scale-vert-incr": 0.86, "ears/l-ear-trans-up": 0.32, "ears/r-ear-trans-up":
+                             0.32, "chin/chin-bones-decr": 0.11, "chin/chin-height-incr": 0.4, "chin/chin-jaw-drop-decr":
+                             0.06, "chin/chin-prognathism-decr": 0.05, "cheek/l-cheek-bones-decr": 0.39,
+                             "cheek/r-cheek-bones-decr": 0.39, "cheek/l-cheek-trans-up": 0.08, "cheek/r-cheek-trans-up":
+                             0.08, "cheek/l-cheek-volume-incr": 0.3, "cheek/r-cheek-volume-incr": 0.3,
+                             "neck/neck-double-incr": 0.9, "neck/neck-scale-horiz-incr": 0.6, "ears/l-ear-wing-incr":
+                             0.15, "ears/r-ear-wing-incr": 0.15, "nose/nose-scale-vert-decr": 0.6,
+                             "mouth/mouth-scale-horiz-decr": 0.5, "mouth/mouth-trans-up": 0.2,
+                             "mouth/mouth-upperlip-volume-incr": 0.3, "mouth/mouth-lowerlip-volume-incr": 0.3,
+                             "eyes/l-eye-height2-incr": 0.15, "eyes/r-eye-height2-incr": 0.15}),
+        face=dict(skin="#c9977a", eye="#54503a", hair="#6a5642", brow_hair="#9a7e5e", lip=(0.86, 0.5, 0.46), hair_style="cropped", beard=None, brow=1.0, pupil=True, skin_asset="young_caucasian_male", philtrum=0.3, folds=0.05,
+                  strands=dict(line=[(-180, -0.065), (-135, -0.055), (-116, -0.03), (-98, 0.014), (-88, -0.008), (-78, 0), (-62, 0.036),
+                                   (-48, 0.058), (-34, 0.068), (-8, 0.072), (6, 0.08), (24, 0.092), (40, 0.09), (52, 0.064), (64,
+                                   0.036), (78, 0), (88, -0.008), (98, 0.014), (116, -0.03), (135, -0.055), (180, -0.065)],
+                               top=0.022, side=0.01, sweep=-0.4, lift=0.45, goatee=0.7, jaw=0.03, beard="#584434", clump=0.45, tufts=1400, count=30000, beard_count=60000, thin=0.4),
+                  cloth=LINEN, trim=RED_TRIM, bg="#5e6e6a", scene=dict(name="scenes/lake", at=(0.5, 0.52), size=0.85, light=0.42), female=False),
+        pose=dict(yaw=-12, gaze=1), soft=True, room=1.1, height=1.8, walker=True, model="father_1",
+        baked=dict(skin="#e0aa88", hair="#8c7258")),
+    "laurynas": dict(  # the elder son: tall, slim, a long face, ears that stand out, short dark brown hair, a broken fringe
+        macros=dict(race=BALTIC_RACE, gender=1, age=0.36, muscle=0.5, weight=0.4,
+                    targets={"head/head-back-scale-depth-decr": 0.05, "head/head-diamond": 0.1, "head/head-fat-decr":
+                             0.05, "head/head-scale-depth-decr": 0.04, "head/head-scale-horiz-decr": 0.14,
+                             "forehead/forehead-nubian-decr": 0.04, "forehead/forehead-scale-vert-incr": 0.27,
+                             "eyes/l-eye-bag-height-decr": 0.49, "eyes/r-eye-bag-height-decr": 0.49,
+                             "eyes/l-eye-corner2-down": 0.2, "eyes/r-eye-corner2-down": 0.2, "eyes/l-eye-height2-decr":
+                             0.75, "eyes/r-eye-height2-decr": 0.75, "eyes/l-eye-height3-decr": 0.15,
+                             "eyes/r-eye-height3-decr": 0.15, "eyes/l-eye-scale-incr": 0.55, "eyes/r-eye-scale-incr":
+                             0.55, "eyes/l-eye-trans-up": 0.12, "eyes/r-eye-trans-up": 0.12, "nose/nose-base-down": 0.3,
+                             "nose/nose-nostrils-width-incr": 0.14, "nose/nose-point-up": 0.33,
+                             "nose/nose-scale-depth-incr": 0.16, "nose/nose-scale-vert-decr": 0.45,
+                             "nose/nose-volume-decr": 0.1, "mouth/mouth-angles-up": 0.7, "mouth/mouth-cupidsbow-incr":
+                             0.5, "mouth/mouth-lowerlip-height-decr": 0.13, "mouth/mouth-lowerlip-volume-decr": 0.05,
+                             "mouth/mouth-scale-horiz-incr": 0.95, "mouth/mouth-upperlip-height-decr": 0.5,
+                             "mouth/mouth-upperlip-middle-down": 0.54, "mouth/mouth-upperlip-volume-incr": 0.12,
+                             "ears/l-ear-lobe-decr": 0.11, "ears/r-ear-lobe-decr": 0.11, "ears/l-ear-scale-incr": 0.25,
+                             "ears/r-ear-scale-incr": 0.25, "ears/l-ear-trans-up": 0.11, "ears/r-ear-trans-up": 0.11,
+                             "chin/chin-width-incr": 0.25, "cheek/l-cheek-bones-incr": 0.35, "cheek/r-cheek-bones-incr":
+                             0.35, "cheek/l-cheek-inner-incr": 0.06, "cheek/r-cheek-inner-incr": 0.06,
+                             "eyebrows/eyebrows-trans-down": 0.35, "ears/l-ear-wing-incr": 1, "ears/r-ear-wing-incr": 1,
+                             "nose/nose-scale-horiz-decr": 0.2, "mouth/mouth-trans-up": 0.2,
+                             "eyebrows/eyebrows-angle-down": 0.1, "eyes/l-eye-trans-in": 0.2, "eyes/r-eye-trans-in": 0.2,
+                             "chin/chin-prominent-incr": 0.25, "head/head-scale-vert-decr": 0.2,
+                             "neck/neck-scale-horiz-incr": 0.35}),
+        face=dict(skin="#c99672", eye="#4a2c18", hair="#5a4738", brow_hair="#54412f", lip=(0.86, 0.5, 0.46), hair_style="cropped", beard=None, brow=1.0, pupil=True, skin_asset="young_caucasian_male", philtrum=0.55, folds=0,
+                  strands=dict(line=[(-180, -0.07), (-135, -0.055), (-116, -0.03), (-98, 0.014), (-88, -0.01), (-78, -0.002), (-64,
+                                   0.034), (-50, 0.056), (-34, 0.066), (-16, 0.064), (0, 0.068), (18, 0.073), (34, 0.073), (50, 0.06),
+                                   (64, 0.036), (78, -0.002), (88, -0.01), (98, 0.014), (116, -0.03), (135, -0.055), (180, -0.07)],
+                               top=0.03, side=0.009, sweep=-0.3, lift=0.5, clump=0.6, tufts=1600, count=32000),
+                  cloth=LINEN, trim=RED_TRIM, bg="#66788a", scene=dict(name="scenes/lake", at=(0.3, 0.52), size=0.85, light=0.42), female=False),
+        pose=dict(yaw=-10, tilt=6, gaze=1), soft=True, room=1.1, height=1.86, walker=True, model="youth_1",
+        baked=dict(skin="#e0a982", hair="#765d49")),
+    "arnas": dict(  # the younger son: a round face with soft cheeks, dark blond hair, the fringe to one side
+        macros=dict(race=BALTIC_RACE, gender=1, age=0.23, muscle=0.5, weight=0.5,
+                    targets={"chin/chin-width-incr": 0.72, "nose/nose-scale-depth-decr": 0.8, "mouth/mouth-angles-up":
+                             0.17, "nose/nose-point-width-incr": 0.6, "eyes/l-eye-trans-down": 0.8,
+                             "nose/nose-nostrils-angle-up": 0.14, "ears/l-ear-wing-incr": 0.7,
+                             "expression/units/caucasian/eye-left-slit": 0.42, "eyes/r-eye-corner1-down": 0.15,
+                             "mouth/mouth-lowerlip-height-incr": 0.1, "head/head-fat-incr": 0.12,
+                             "expression/units/caucasian/eyebrows-right-down": 0.35, "eyebrows/eyebrows-angle-down":
+                             0.18, "neck/neck-scale-vert-decr": 0.7, "mouth/mouth-scale-vert-decr": 0.33,
+                             "eyes/l-eye-corner1-down": 0.15, "cheek/r-cheek-bones-incr": 0.32,
+                             "cheek/r-cheek-volume-incr": 0.25, "eyes/l-eye-height3-decr": 0.1,
+                             "head/head-scale-horiz-decr": 0.07, "eyes/l-eye-height3-incr": 0.04, "ears/r-ear-wing-incr":
+                             0.7, "eyes/r-eye-height3-decr": 0.1, "nose/nose-trans-down": 0.45, "nose/nose-width3-incr":
+                             0.08, "cheek/l-cheek-volume-incr": 0.25, "expression/units/caucasian/eyebrows-left-down":
+                             0.35, "cheek/r-cheek-trans-down": 0.32, "mouth/mouth-lowerlip-width-incr": 0.11,
+                             "nose/nose-point-down": 0.12, "eyes/l-eye-height1-decr": 0.03,
+                             "mouth/mouth-upperlip-width-incr": 0.49, "nose/nose-base-down": 0.11,
+                             "mouth/mouth-upperlip-middle-down": 0.03, "nose/nose-volume-incr": 0.1,
+                             "nose/nose-point-up": 0.42, "nose/nose-scale-vert-decr": 0.5, "eyes/r-eye-trans-down": 0.8,
+                             "eyebrows/eyebrows-trans-down": 0.23, "eyes/r-eye-height1-decr": 0.03,
+                             "mouth/mouth-lowerlip-volume-incr": 0.15, "expression/units/caucasian/mouth-corner-puller":
+                             0.35, "mouth/mouth-upperlip-height-decr": 0.13, "cheek/l-cheek-trans-down": 0.32,
+                             "eyebrows/eyebrows-trans-up": 0.14, "nose/nose-base-up": 0.12, "eyes/r-eye-height3-incr":
+                             0.04, "mouth/mouth-scale-horiz-incr": 0.35, "expression/units/caucasian/eye-right-slit":
+                             0.42, "mouth/mouth-cupidsbow-incr": 0.5, "nose/nose-scale-vert-incr": 0.16,
+                             "neck/neck-scale-horiz-decr": 0.3, "chin/chin-bones-decr": 0.12, "eyes/r-eye-corner2-down":
+                             0.06, "chin/chin-height-decr": 0.3, "chin/chin-width-decr": 0.47, "eyes/l-eye-scale-decr":
+                             0.08, "nose/nose-scale-horiz-incr": 0.15, "head/head-scale-vert-incr": 0.12,
+                             "cheek/l-cheek-bones-incr": 0.32, "mouth/mouth-trans-up": 0.36,
+                             "mouth/mouth-lowerlip-middle-down": 0.07, "eyes/l-eye-corner2-down": 0.06,
+                             "eyes/r-eye-scale-decr": 0.08, "nose/nose-nostrils-width-incr": 0.12}),
+        face=dict(skin="#cb9a78", eye="#625c50", hair="#9c8764", brow_hair="#9a8361", lip=(0.86, 0.45, 0.44), hair_style="cropped", beard=None, brow=0.7, pupil=True, skin_asset="young_caucasian_female", philtrum=0.5, folds=0, lashes=False, skin_mix=0.5, iris=0.9, glint=0.8, dabs=1, part=4, lip_tint=0.3, blush=0.35,
+                  strands=dict(line=[(-180, -0.07), (-135, -0.055), (-116, -0.03), (-98, 0.014), (-88, -0.01), (-78, -0.004), (-64,
+                                   0.018), (-50, 0.038), (-30, 0.05), (0, 0.058), (30, 0.05), (50, 0.038), (64, 0.018), (78, -0.004),
+                                   (88, -0.01), (98, 0.014), (116, -0.03), (135, -0.055), (180, -0.07)],
+                               top=0.042, side=0.014, sweep=0.1, lift=0.28, clump=0.4, tufts=1100, count=50000, wild=0.4, thin=0.3),
+                  cloth=LINEN, trim=RED_TRIM, bg="#7a8a66", scene=dict(name="scenes/lake", at=(0.72, 0.52), size=0.85, light=0.42), female=False),
+        pose=dict(yaw=3, gaze=1), soft=True, room=1.12, height=1.52, walker=True, model="boy_2",
+        baked=dict(skin="#ecb894", hair="#f4c684")),
 }
 
 WALKERS = [k for k, v in ROSTER.items() if v["walker"]]

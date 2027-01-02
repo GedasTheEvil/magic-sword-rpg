@@ -240,6 +240,7 @@ Start from the one closest to the new model. Details per model: its docstring an
 | `doll_body.py` | the paper doll's human bodies (MPFB2): a reference rig in the doll's pose, each portrait's MPFB human (`MACROS`) posed by it, the envelope | MPFB from script (below), shared limbs lerped to the reference, `region` (a body part by its vertex groups, grown, its edges smoothed) |
 | `portrait_bust.py` | the party's portraits (plan portraits): each doll figure's head and shoulders with an expression or as an idle frame (plan living-portraits: `--looks idle`, a blink, a turned head, a yawn; the camera stays where the neutral face put it); `tools/portraits.py` runs it and finishes the pictures; `--npcs` the village's people (`villagers.py`), neutral only (`python3 tools/portraits.py --npcs [--only id,...]`: `media/textures/npcs/<id>.png`, plan village-npcs) | MPFB expression targets (`LOOKS`, `IDLE`), the head tilted and turned by the rig's neck (`tilt_head`; MPFB has no gaze units, so a glance turns the head; its garments cut by the neutral head: `CUT_BY`), one framing |
 | `villagers.py` | the village's people (plans village-npcs, village-walkers): per id the MPFB macros, the look (as `FACES`), the real height, walker or not | plain data, no Blender: the one source of the NPC portraits and the walkers' models |
+| `doll_strands.py` | short hair and beards hair by hair (plan family-easter-egg): a face's `strands` | the portrait shows the blades; a walker has them baked onto a shell (`villager.strand_caps`) |
 | `villager.py` | the walkers (plan village-walkers): `media/models/villagers/<model>.glb` (named for the look, `villagers.py`'s `model`: `old_man_1`, so people can share one; skinned, plan skeletal-models: clips `base` the walk, the reference, `idle`, and the fight's `att` and `die`, a guard's also `att_ranged` (plan village-guards: `guard="fur"` in the ROSTER gives him the fur, the bow and an axe on its own bone, `AXE_BONE`: at the belt, in the hand in `att`; `"leitis"` and `"order"`: mail, a surcoat with a sign, a shield, a spear on that bone; a metal part is baked with Metallic 0, else it comes out black); 36 of MPFB's 163 bones as joints, `KEEP_BONES`, the rest folded), one 1024 texture; `--all --export` (`--export-glb`: no bake, but the UVs come out new: bake with it) | an MPFB human with its own default rig at rest dressed by `paper_doll.py`'s parts (`WalkerBody` stands in for `doll_body.Bodies`), skinned by the regions' MPFB vertices (else the nearest), decimated (the face less), baked selected-to-active; clips keyed in Python: a two-bone leg solve, feet pivoting on heel and toe, pelvis bob and sway |
 | `bog_dead.py` | the bog's dead (plan bog-dead): drowned man, bog walker, bog ghost | `villager.py`'s MPFB body, weights and bake with torn rags (a region dropped by noise), moss, weed ribbons and roots added after the decimate; clips from pose dicts mixed by `blend`; the `rise` clip; review with `BOG=<id>` and `render_sheet.py` |
 | `nykstukai.py` | the nykštukai (plan nykstukai): digger, fighter, wire-smith, one `.glb` with three textures | an MPFB body bent into another build before its rig is fitted (`warped`: short legs, broad trunk, big head); the gear of every tier in the mesh, each set in its own rectangle of the UVs, cut away by a texture that leaves it clear; tools held along the fist (`Poser.grip`, `wr`, `wl`); caps laid on the skull by rays (`cap`); each part decimated on its own; review with `NYK=<tier>` and `render_sheet.py` |
@@ -284,6 +285,46 @@ condition icons; plan party-ui), `spells.py` (spell icons, school pictures, the 
 `letters.py` (readable letters and the prayer book; plans invitation-letter, letters-runes), `runes.py` (the rune
 signs' atlas, the rune staff and painted cloth; plan letters-runes) and `title.sh` (the main menu's still, a headless shot; plan
 main-menu). Once written, their PNGs are the source (repainted by hand); run one again only to start a picture over.
+
+## A new NPC's portrait
+The rules: [design/people.md](design/people.md#portraits). In the person's `villagers.py` row, beside the macros and the look:
+
+| Key | Use |
+|---|---|
+| `pose=dict(yaw=, pitch=, tilt=, gaze=1)` | the head's turn, other values than the neighbours' |
+| `soft=True, room=1.1` | soft light, air above the hair |
+| face `scene` | `"tavern_baltic"` (an interior), `"doll/room"`, `"scenes/lake"`; or `dict(name=, at=(x, y), size=, light=, blur=)` for another crop; `light` 0.3 to 0.42 |
+| face `pupil=True` | a pupil and no grey gleam on the iris; `iris`, `glint`, `part` finer |
+| face `skin_asset`, `skin_mix` | MPFB's photo skin over the painted tone: pores, lids, nostrils |
+| face `philtrum`, `folds` | the groove under the nose (0.3 to 0.55), the smile folds (they age: 0 to 0.05) |
+| face `brow_hair`, `lip`, `lip_tint`, `blush`, `lashes` | brows of another colour than the hair, lips, a child's cheeks, no lashes for a child |
+| face `strands` | a short haircut or beard no MPFB asset has (`doll_strands.py`) |
+| `baked=dict(skin=, hair=)` | the walker's lighter colours with `strands`: the bake darkens them |
+
+Try: `python3 tools/portraits.py --npcs --only ID --samples 8 --no-write --sheet tmp/npc.png`; done: without `--samples`, `--no-write`. A new
+outdoor scene: a scenario script with `shot` at the place, the party bar cut off (the upper 566 of 720 rows), saved to `media/textures/scenes/`.
+
+## A real person's face
+How the family by the lake was made (plan family-easter-egg). A face reads as "the same kind of person", close relatives may
+know it; nobody else names it unprompted. Settle that with the user first.
+
+Setup, once (a venv, git-ignored; the system has none of these packages): `python3 -m venv tmp/facetools/venv`, its `pip install mediapipe dlib
+scipy pillow`, and into `tmp/facetools/models/`: mediapipe's `face_landmarker.task`, dlib's
+`shape_predictor_5_face_landmarks.dat` and `dlib_face_recognition_resnet_model_v1.dat`.
+
+1. **Photos.** Three or more, the face 300 pixels or larger, level, calm, near to frontal, of the same age, taken from 1.5 m or more: a selfie
+   swells the nose and the lower face. They stay out of git and on this machine, and are never a texture.
+2. **Row.** In `villagers.py`, the macros first. MPFB's age is not linear: 0.1875 is 10 to 11 years, 0.5 is 25; 12 years are
+   0.23. A wrong age spoils a face more than any slider.
+3. **Fit.** `tools/face_fit.py sheet FACE.json` (the crops right?), then `fit` (about 40 s a round, 2 or 3 rounds), then `score`. Look at
+   `tmp/faces/ID/sheet.png`; copy the targets into the row only if the face is better to the eye.
+4. **Skin, hair, eyes.** As [above](#a-new-npcs-portrait). Without the philtrum a face looks too long. A child: `young_caucasian_female` at
+   `skin_mix` 0.5 (a man's skin ages it), `lashes=False`, `blush`, `iris` 0.9.
+5. **Judge.** The user decides; the recogniser's number only tells two tries apart.
+6. **Walker.** `villager.py --export`, then look at it in the game in daylight.
+
+What failed: freeing the vertices beyond the sliders (lumps), pushing sliders by hand until the feature "shows" (a caricature), fitting a
+turned photo directly (depth and width trade places), smile folds (they age), `ModeFilter` on a child (`dabs=1` turns it off).
 
 ## Skeletal models
 

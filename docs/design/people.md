@@ -91,6 +91,16 @@ Milena speak the Olden tongue too. The church has its priest, Father Dietmar
 
 **Portraits** of the people: `media/textures/npcs/<id>.png`, the party portraits' look (MPFB busts from
 `tools/blender/models/villagers.py`, `tools/portraits.py --npcs`), villagers' clothes: the men in white linen shirts.
+Every new NPC's portrait (the user, 2027-01-02, plan family-easter-egg; the older ones stay until redone; how: [modeling.md](../modeling.md#a-new-npcs-portrait)):
+
+* **The head turned a little**, each another way: up to about 14 degrees aside, 6 tilted or nodding. Only the party's portraits must look straight
+  at the viewer. The eyes stay on the viewer.
+* **A place behind them**, not one flat colour: the inside of their building (`media/textures/interiors/`), the doll's room, outdoors a picture
+  from the game (`media/textures/scenes/`). A little blurred, darker than the face.
+* **Eyes with a pupil**, a soft light, room above the hair.
+* **Age by the face**: a child's has no grown man's skin, no painted lashes and no smile folds.
+* A walker looks like its portrait: same head, hair and beard.
+* A real person as a model: their photos stay out of the game and the repository, no surname, no age; they (for a child, a parent) have the last word on the face.
 
 Only essential people (quest givers) need a face of their own (the user, 2026-12-28). Anyone else can reuse somebody
 else's (`npcs.tsv`, `portrait`): the same people, sex and about the same age, if possible not from the same town.

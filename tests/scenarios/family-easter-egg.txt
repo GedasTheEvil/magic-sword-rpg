@@ -1,0 +1,14 @@
+# family-easter-egg: the father and his two sons by the lake, each talked to.
+map pagirys
+at 141.4 424.6
+face 135
+size 1280x720
+time 10:00
+weather clear
+wait 3
+shot camp
+go 139.9 426.1
+use
+wait 5
+expect npc == gediminas
+shot father

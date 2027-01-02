@@ -1,0 +1,12 @@
+# Gediminas, a father (plan family-easter-egg).
+greeting
+Oh, guests! Few find the way round the lake. Sit down, the boys are good company, when they are not hungry.
+
+topic land This land
+I know it as if I had laid every stone and planted every tree of it myself. Some of them twice, the first time they stood in the air.
+
+topic holes Holes in the world
+If you find a hole in the world, tell me. I will mend it in the evening.
+
+topic sons Your sons
+Laurynas and Arnas. Of all I ever had a hand in, these two came out best.

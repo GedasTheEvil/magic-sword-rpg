@@ -1,6 +1,6 @@
 # Easter egg: a father and two sons by the lake
 
-Status: draft 2026-12-28, size M, needs nothing first.
+Status: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2026-12-28, size M, needs nothing first.
 
 ## Idea
 
@@ -101,10 +101,12 @@ Warm and light, a wink at the maker without breaking the world. Proposal:
 
 2027-01-02. The user judged the portraits in rounds: Laurynas and Arnas accepted ("last picture of round 5 is OK"), Gediminas without an objection.
 
-* The youngest son was asked for and tried as well, then dropped (the user: "Do not make Azuolas an npc").
+* A third child was tried and dropped again: the user liked none of the renders.
 * Camp at (139, 427); the boat floats at (146.5, 420.5). Portraits with the lake behind them (`media/textures/scenes/lake.png`, a game shot).
 * New: strand hair (`doll_strands.py`), face options and `pose`, `soft`, `scene`, `baked` in `villagers.py`, the fit tool `tools/face_fit.py`; how and
   what failed: [modeling.md](../modeling.md#a-real-persons-face).
+* Decisions for every new NPC (the user, 2027-01-02): turned heads, a place behind them; written into [people.md](../design/people.md#portraits) and
+  [modeling.md](../modeling.md#a-new-npcs-portrait), tried on Vaidotas, Zieda and Rimgailė too. The blind critic stays out: a new NPC has no photo to be held to.
 * Likeness by a face recogniser (below 0.6 the same person): Gediminas 0.54, Laurynas 0.72, Arnas 0.70. Blind critics gave at most 3 of 10.
 * The walkers keep hair, beard and build; at their size the face is only hinted at. The talk is the agent's.
 

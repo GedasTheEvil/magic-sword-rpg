@@ -178,8 +178,10 @@ TEST_CASE("laumkiemis-yard: the boats float, the coach's horse stands between it
 	for (const PlacedDecor& d : r.text.decor) {
 		if (d.id != "boat")
 			continue;
+		CHECK(r.heightAt(d.x, d.z) < -0.25f); // the family's too (plan family-easter-egg)
+		if (apart(d.x, d.z, 139.f, 427.f) < 15.f)
+			continue; // on the far shore, not the pier's
 		boats++;
-		CHECK(r.heightAt(d.x, d.z) < -0.25f);
 		CHECK(apart(d.x, d.z, 205.9f, 360.89f) < 12.f);
 	}
 	CHECK(boats == 2);

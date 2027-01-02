@@ -41,6 +41,7 @@ sys.path.insert(0, os.path.join(REPO, "tools", "textures"))
 import doll_body  # noqa: E402
 import doll_cloth  # noqa: E402
 import doll_hair  # noqa: E402
+import doll_strands  # noqa: E402
 import duke_sign  # noqa: E402
 
 # The doll's picture: DOLL_W x DOLL_H pixels (DOLL_PICTURE_W, _H in src/rules/character_screen.h), PX_PER_M at the
@@ -517,6 +518,9 @@ class Head:
 # The neutral head an idle frame's garments and headgear are cut by (plan living-portraits; none: the figure's own):
 # a turned head's then have the neutral one's edges, no faces more or less at the neck.
 CUT_BY = None
+# Where the eyes look (a direction in the body's frame, before YAW; none: ahead, as the head): a person's turned head
+# with the eyes on the viewer (villagers.py's `pose`, plan family-easter-egg).
+GAZE = None
 
 
 def cut_region(src, keep, name, grow):
@@ -682,10 +686,96 @@ def skin_material(name, face, lines=0.0):
     nt.links.new(attr.outputs["Color"], mix.inputs["A"])
     nt.links.new(ramp.outputs["Result"], mix.inputs["B"])
     out = mix.outputs["Result"]
+    if face.get("skin_asset"):
+        out = photo_skin(nt, out, face["skin_asset"], face.get("skin_mix", 1.0))
+        bsdf.inputs["Roughness"].default_value = 0.62
+        bsdf.inputs["Specular IOR Level"].default_value = 0.3
+    if face.get("philtrum") or face.get("folds"):
+        out = lip_grooves(nt, bsdf, out, face)
     if lines:
         out = lined(nt, bsdf, out, face)
     nt.links.new(out, bsdf.inputs["Base Color"])
     return m
+
+
+def lip_grooves(nt, bsdf, colour, face):
+    """The groove between the nose and the upper lip (`philtrum`, 0 to 1) and the folds from the nostrils to the mouth's
+    corners (`folds`), which MPFB's targets barely make: a bump and a shade, finer than the mesh, placed by paint_skin's
+    "lip_at" (millimetres from the middle of the upper lip's edge; its third the mouth's half width)."""
+    def op(kind, a, b=None):
+        n = nt.nodes.new("ShaderNodeMath")
+        n.operation = kind
+        for socket, x in zip(n.inputs, (a, b)):
+            if isinstance(x, (int, float)):
+                socket.default_value = x
+            elif x is not None:
+                nt.links.new(x, socket)
+        return n.outputs[0]
+
+    def bell(x, width):
+        q = op("DIVIDE", x, width)
+        return op("EXPONENT", op("MULTIPLY", op("MULTIPLY", q, q), -1.0))
+
+    def step(x, e0, e1):
+        n = nt.nodes.new("ShaderNodeMapRange")
+        n.interpolation_type = "SMOOTHSTEP"
+        nt.links.new(x, n.inputs["Value"])
+        n.inputs["From Min"].default_value, n.inputs["From Max"].default_value = e0, e1
+        return n.outputs["Result"]
+
+    at = nt.nodes.new("ShaderNodeAttribute")
+    at.attribute_name = "lip_at"
+    axes = nt.nodes.new("ShaderNodeSeparateXYZ")
+    nt.links.new(at.outputs["Vector"], axes.inputs[0])
+    x, z = op("ABSOLUTE", axes.outputs[0]), axes.outputs[1]
+    window = op("MULTIPLY", step(z, 0.0, 2.0), op("SUBTRACT", 1.0, step(z, 9.0, 13.0)))
+    groove = op("MULTIPLY", bell(x, 2.4), op("MULTIPLY", window, face.get("philtrum", 0.0)))
+    ridge = op("MULTIPLY", bell(op("SUBTRACT", x, 4.6), 1.7), op("MULTIPLY", window, 0.6 * face.get("philtrum", 0.0)))
+    corner = op("ADD", axes.outputs[2], 6.0)  # the fold: from past the mouth's corner up to the nostril's wing
+    line = op("SUBTRACT", corner, op("MULTIPLY", op("DIVIDE", op("ADD", z, 3.0), 22.0), op("SUBTRACT", corner, 18.0)))
+    reach = op("MULTIPLY", step(z, -8.0, 2.0), op("SUBTRACT", 1.0, step(z, 14.0, 20.0)))
+    fold = op("MULTIPLY", bell(op("SUBTRACT", x, line), 2.2), op("MULTIPLY", reach, face.get("folds", 0.0)))
+    dark = op("ADD", groove, fold)
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 1.0
+    bump.inputs["Distance"].default_value = 0.0016
+    nt.links.new(op("SUBTRACT", ridge, dark), bump.inputs["Height"])
+    nt.links.new(bump.outputs["Normal"], bsdf.inputs["Normal"])
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.blend_type = "MULTIPLY"
+    nt.links.new(op("MULTIPLY", dark, 0.55), mix.inputs["Factor"])
+    nt.links.new(colour, mix.inputs["A"])
+    mix.inputs["B"].default_value = (0.62, 0.42, 0.36, 1.0)
+    return mix.outputs["Result"]
+
+
+def photo_skin(nt, colour, name, strength=1.0):
+    """A skin texture of MPFB's packs (`skin_asset`, a folder of its data/skins; plan family-easter-egg) over the painted
+    `colour`: its pores, lids, nostrils and lips, relative to its own mean skin, so the face keeps its own tone; `strength`
+    (`skin_mix`) how much of it shows."""
+    folder = os.path.join(doll_hair.DATA, "skins", name)
+    img = bpy.data.images.load(os.path.join(folder, next(f for f in os.listdir(folder) if f.endswith(".png"))), check_existing=True)
+    uv = nt.nodes.new("ShaderNodeUVMap")
+    uv.uv_map = SKIN_UV
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    nt.links.new(uv.outputs["UV"], tex.inputs["Vector"])
+    mean = doll_hair._mean_colour(img)
+    over = nt.nodes.new("ShaderNodeMix")
+    over.data_type = "RGBA"
+    over.blend_type = "MULTIPLY"
+    over.clamp_result = False
+    over.inputs["Factor"].default_value = 1.0
+    over.inputs["B"].default_value = tuple(float(1.0 / c) for c in mean) + (1.0,)
+    nt.links.new(tex.outputs["Color"], over.inputs["A"])
+    mul = nt.nodes.new("ShaderNodeMix")
+    mul.data_type = "RGBA"
+    mul.blend_type = "MULTIPLY"
+    mul.inputs["Factor"].default_value = strength
+    nt.links.new(colour, mul.inputs["A"])
+    nt.links.new(over.outputs["Result"], mul.inputs["B"])
+    return mul.outputs["Result"]
 
 
 def smoothstep(e0, e1, x):
@@ -704,7 +794,7 @@ def paint_skin(ob, head, face, people=None, lines=0.0):
     an old skin's, none on the scalp, where the texture has its stubble."""
     skin = V(tuple(c ** SKIN_GAMMA * SKIN_GAIN for c in hexc(face["skin"])[:3]))
     look = doll_body.PEOPLES[people].get("lips") if people else None
-    lip = V(tuple(c * f for c, f in zip(skin, look["tint"] if look else (0.8, 0.52, 0.5))))
+    lip = V(tuple(c * f for c, f in zip(skin, face.get("lip") or (look["tint"] if look else (0.8, 0.52, 0.5)))))
     attr = ob.data.color_attributes.new("paint", "FLOAT_COLOR", "POINT")
     orig = ob.data.attributes["orig"].data
     lips = W["lips"]
@@ -713,14 +803,38 @@ def paint_skin(ob, head, face, people=None, lines=0.0):
     style = face["hair_style"]
     edge = hairline(head, "short" if style in ("short", "tonsure", "cropped") else "long") \
         if style in ("short", "tonsure", "cropped", "braids", "bun", "long") else None  # cropped: these roots alone
+    if face.get("strands"):
+        edge = hairline(head, face["strands"]["line"])
+        inv = head.frame.inverted()
+        mc, mw, _ = mouth(head)
+        shade = doll_strands.beard_growth(face["strands"], mouth(head))  # the skin darker under the strands' beard
+        root = V(hexc(face["strands"].get("beard", face["hair"]))[:3])
+    if face.get("philtrum") or face.get("folds"):  # lip_grooves
+        at, inv, (mc, mw, mh) = ob.data.attributes.new("lip_at", "FLOAT_VECTOR", "POINT"), head.frame.inverted(), mouth(head)
+        for v in ob.data.vertices:
+            q = inv @ v.co
+            at.data[v.index].vector = (1000 * (q.x - mc.x), 1000 * (q.z - mc.z - mh), 1000 * mw) if W["body"][orig[v.index].value] > 0.5 and q.y < 0.05 \
+                else (999, 999, 30)
     crown = tonsure(head) if style == "tonsure" else None
     for v in ob.data.vertices:
         i = orig[v.index].value
-        c = skin.lerp(lip, look["strength"] * smoothstep(look["core"], 1.0, lips[i]) if look else min(1.0, lips[i] * 0.9))
+        c = skin.lerp(lip, face.get("lip_tint", 0.0) * smoothstep(0.6, 1.0, lips[i])) if face.get("skin_asset") else skin.lerp(lip, look["strength"] * smoothstep(look["core"], 1.0, lips[i]) if look else min(1.0, lips[i] * 0.9))
         if stubble and stubble(i, v.co):
             c = c.lerp(hair, 0.32)
+        if face.get("blush") and W["body"][i] > 0.5:  # a child's red cheeks
+            q = inv @ v.co
+            warm = face["blush"] * math.exp(-((abs(q.x) - 0.036) / 0.016) ** 2 - ((q.z + 0.036) / 0.015) ** 2) * smoothstep(0.06, 0.02, q.y)
+            c = V((c[0], c[1] * (1 - 0.35 * warm), c[2] * (1 - 0.35 * warm)))
+        if face.get("skin_asset") and W["body"][i] > 0.5:  # inside the mouth: dark, not lit between the lips
+            q = inv @ v.co
+            a = abs(q.x - mc.x) / mw
+            if a < 1.0 and abs(q.z - mc.z) < 0.02 and q.y > mc.y + 0.004 + 0.016 * a * a:
+                c = c * 0.08
+        if face.get("strands") and W["body"][i] > 0.5:
+            c = c.lerp(root, 0.9 * shade(inv @ v.co)[0])
         if edge:  # the hair's roots under its edge (not on a tonsure's shaven crown)
-            c = c.lerp(hair, 0.7 * smoothstep(-0.008, 0.0, edge(v.co)) * (1.0 - crown(v.co) if crown else 1.0))
+            soft = 0.008 if (face.get("strands") or {}).get("thin") else 0.0  # fine hair: no hard edge
+            c = c.lerp(hair, 0.7 * smoothstep(-0.008, soft, edge(v.co)) * (1.0 - crown(v.co) if crown else 1.0))
         attr.data[v.index].color = tuple(c) + (1.0,)
     if lines:
         inv = head.frame.inverted()
@@ -742,25 +856,42 @@ def brow_objects(head, face, objs, rest=None):
     rest = BODY.last_rest if rest is None else rest
     for name, gain in ((doll_hair.brows_of(face), doll_hair.BROW_GAIN), (doll_hair.lashes_of(face),
                                                                           doll_hair.LASH_GAIN)):
-        objs.append(doll_hair.fitted(name, rest, posed, turn, hexc(face["hair"], gain)[:3], name))
+        brows = gain == doll_hair.BROW_GAIN
+        if not brows and face.get("lashes") is False:  # a child's: too fine to see, else they read as eyeliner
+            continue
+        colour = face.get("brow_hair", face["hair"]) if brows else face["hair"]
+        objs.append(doll_hair.fitted(name, rest, posed, turn, hexc(colour, gain)[:3], name))
 
 
 def eye_objects(head, face, objs):
     """The eyeballs (on MPFB's eye helpers), their irises and pupils, looking ahead."""
     white = material("eye_white", (0.72, 0.7, 0.66, 1), rough=0.25)
     iris = material("iris_" + face["eye"], hexc(face["eye"]), rough=0.25)
+    if face.get("pupil"):  # the lights' gleam would wash a dark iris grey
+        iris.node_tree.nodes["Principled BSDF"].inputs["Specular IOR Level"].default_value = 0.12
     black = material("pupil", (0.01, 0.01, 0.01, 1), rough=0.2)
     rot = head.frame.to_3x3()
-    fwd = rot @ V((0, -1, 0))
-    orient = V((0, 0, 1)).rotation_difference(fwd).to_matrix().to_4x4()
-    for mat, build in (
-        (white, lambda p, c, r: p.sphere(c, r, seg=20)),
-        (iris, lambda p, c, r: p.ellipsoid(c + fwd * r * 0.8, (r * 0.52, r * 0.52, r * 0.26), rot=orient, seg=20)),
-        (black, lambda p, c, r: p.ellipsoid(c + fwd * r * 0.88, (r * 0.24, r * 0.24, r * 0.16), rot=orient, seg=12)),
-    ):
+    fwd = GAZE or rot @ V((0, -1, 0))
+    wide = face.get("iris", 1.0)  # the iris' size: a child's big eyeballs else show hardly any white
+    parts = [
+        (white, lambda p, c, r, fwd, orient: p.sphere(c, r, seg=20)),
+        (iris, lambda p, c, r, fwd, orient: p.ellipsoid(c + fwd * r * 0.8, (r * 0.52 * wide, r * 0.52 * wide, r * 0.26), rot=orient, seg=20)),
+        (black, lambda p, c, r, fwd, orient: p.ellipsoid(c + fwd * r * (0.95 if face.get("pupil") else 0.88), (r * 0.24 * wide, r * 0.24 * wide, r * 0.16), rot=orient, seg=12)),
+    ]
+    if face.get("pupil"):  # a dark rim round the iris, as real eyes have
+        rim = material("iris_rim_" + face["eye"], hexc(face["eye"], 0.25), rough=0.25)
+        parts.append((rim, lambda p, c, r, fwd, orient: p.ellipsoid(c + fwd * r * 0.78, (r * 0.57 * wide, r * 0.57 * wide, r * 0.24), rot=orient, seg=20)))
+    if face.get("glint"):  # the light in the eye, on the same side in both
+        gleam = material("eye_glint", (1, 1, 1, 1), rough=0.4)
+        gleam.node_tree.nodes["Principled BSDF"].inputs["Emission Color"].default_value = (1, 1, 1, 1)
+        gleam.node_tree.nodes["Principled BSDF"].inputs["Emission Strength"].default_value = face["glint"]
+        right, up = rot @ V((1, 0, 0)), V((0, 0, 1))
+        parts.append((gleam, lambda p, c, r, fwd, orient: p.sphere(c + (fwd - right * 0.16 + up * 0.14).normalized() * r * 1.07, r * 0.06, seg=10)))
+    for mat, build in parts:
         p = Parts()
-        for c, r in BODY.eyes(head.src):
-            build(p, c, r * 0.97)
+        for side, (c, r) in zip((-1, 1), BODY.eyes(head.src)):  # `part`: each eye so many degrees outwards, centred in its lids
+            look = Matrix.Rotation(math.radians(side * face.get("part", 0.0)), 3, "Z") @ fwd
+            build(p, c, r * 0.97, look, V((0, 0, 1)).rotation_difference(look).to_matrix().to_4x4())
         objs.append(p.obj("eye_part", mat))
 
 
@@ -794,11 +925,12 @@ def hairline(head, kind):
     """A function of a point (the body's frame): how far (metres) it is above the hair's edge (`kind` HAIRLINES)."""
     inv = head.frame.inverted()
     cy = 0.075  # the skull's axis behind the eyes
-    line = HAIRLINES[kind]
+    line = HAIRLINES[kind] if isinstance(kind, str) else kind  # a line of its own (doll_strands)
+    both = line[0][0] >= 0  # the two sides alike
 
     def above(co):
         q = inv @ co
-        a = math.degrees(math.atan2(abs(q.x), -(q.y - cy)))
+        a = math.degrees(math.atan2(abs(q.x) if both else q.x, -(q.y - cy)))
         for (a0, z0), (a1, z1) in zip(line, line[1:]):
             if a <= a1:
                 return q.z - (z0 + (z1 - z0) * (a - a0) / (a1 - a0))
@@ -867,6 +999,8 @@ def hair_parts(face, head, objs, cards=None):
     if style == "bald":
         objs.append(shell(head, "fringe", hair, 0.005, [((0, 0, 1.635), (0, 0, 1)), ((0, 0, 1.70), (0, 0, -1)),
                                                          ((0, -0.03, 0), (0, 1, 0))]))
+    if face.get("strands"):
+        strand_hair(face, head, objs)
     beard = None if face.get("beard_asset") else face.get("beard")
     if beard in ("long", "full"):
         objs += beard_objects(head, hair, beard)
@@ -1069,6 +1203,16 @@ def asset_hair(face, head, objs):
         drop = bare if key == "hair_asset" else None
         for name in [names] if isinstance(names, str) else names:
             objs.append(doll_hair.fitted(name, BODY.last_rest, posed, turn, colour, name, drop))
+
+
+def strand_hair(face, head, objs):
+    """The face's `strands` (doll_strands, plan family-easter-egg): a cropped haircut and a short beard, hair by hair."""
+    spec = face["strands"]
+    def on_body(i):
+        return W["body"][i] > 0.5 and W["ears"][i] < 0.02
+    objs.append(doll_strands.hair(head, spec, hairline(head, spec["line"]), on_body, hexc(face["hair"])[:3]))
+    if spec.get("goatee") or spec.get("jaw"):
+        objs.append(doll_strands.beard(head, spec, mouth(head), on_body, hexc(spec.get("beard", face["hair"]))[:3]))
 
 
 def mouth(head):

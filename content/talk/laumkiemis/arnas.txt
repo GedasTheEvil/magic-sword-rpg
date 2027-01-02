@@ -1,0 +1,9 @@
+# Arnas, the younger son (plan family-easter-egg).
+greeting
+Are you real adventurers? Then you have seen monsters! Which one was the biggest?
+
+topic monsters Monsters
+Bigger than a house? Did it have teeth? How many? And you hit it first, right? I would have hit it first.
+
+topic brother Your brother
+Laurynas says I am too small for a sword. I say he is too tall to hide from a dragon.

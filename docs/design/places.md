@@ -26,7 +26,8 @@ vaidila heals the party for 40 gold, takes donations of 20 and teaches what a te
 The village's yard (plan [laumkiemis-yard](../plan/solved/laumkiemis-yard.feature.md); the agent's choices): the road of the start runs on to the
 pier, where Gaudrimas has two log boats and a net rack; five kitchen gardens of split rails behind the houses, one way into each; the
 stable with horses at its rail and the coach beside it, behind the start's back; signs at the stable, the tavern and the smithy; Linas has a
-little sister, Eivilė. The hill fort's sides are turf, rock shows at the bat cave and in small patches.
+little sister, Eivilė. On the far, south-west shore of the lake Laumežeris stands an easter egg (plan family-easter-egg): a father and two sons by a cold
+fire. Nothing in the game points there; build nothing over the spot (139, 427). The hill fort's sides are turf, rock shows at the bat cave and in small patches.
 
 ## The bandit camp
 

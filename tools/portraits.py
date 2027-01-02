@@ -60,7 +60,7 @@ def c(hexcode):
 # colour), an embroidered `collar` in the trim's colour, a `belt` (its colour). The walkers' robes (villagers.py;
 # plans monk-walker, orthodox-priest-walker, vaidila-walker): `hem` its height, `hem_band` its band's, `sleeve` where the
 # fitted sleeve ends, `sleeves` (paper_doll.SLEEVES) loose ones over it, `undersleeve`, `cowl`, `rope`, `neck_band`,
-# `cross`, `front_band`, `tassels`, `barefoot`, `mark_z`, `mark_size`, headgear `cap` and `straw_wreath`. The bodies' build (sex, age, race, head
+# `cross`, `front_band`, `tassels`, `barefoot`, `mark_z`, `mark_size`, headgear `cap` and `straw_wreath`; `scene`: a picture instead of the plain backdrop `bg` (`scene`; NPCs). The bodies' build (sex, age, race, head
 # shape): tools/blender/models/doll_body.py's MACROS, the same order. (age, width, jaw, scar, freckles: the painted
 # faces' before the rendered ones, plan portraits; unused.) `female` is added below from portraits.tsv.
 FACES = [
@@ -231,7 +231,28 @@ class Canvas:
         self.img = np.zeros((S, S, 3), np.float32)
 
 
+SCENE_BLUR, SCENE_LIGHT = 0.006, 0.3  # a scene behind a face: its blur (canvas fractions) and its mean brightness
+
+
+def scene(p, spec):
+    """A picture behind an NPC (`scene`, the user 2027-01-02) instead of the plain backdrop: a name in media/textures/
+    interiors/ or a path in media/textures/ ("doll/room"); or dict(name=, at=(x, y) the crop's middle, size= its side as
+    a share of the picture's height). Blurred a little, every scene brought to one mean brightness (`light`): the face stays in front."""
+    spec = {"name": spec} if isinstance(spec, str) else spec
+    name = spec["name"] if "/" in spec["name"] else "interiors/" + spec["name"]
+    img = Image.open(os.path.join(ROOT, "media", "textures", name + ".png")).convert("RGB")
+    side = min(spec.get("size", 0.8) * img.height, img.width, img.height)
+    x, y = (min(max(c_ * full - side / 2, 0), full - side) for c_, full in zip(spec.get("at", (0.5, 0.45)), img.size))
+    img = img.crop((round(x), round(y), round(x + side), round(y + side))).resize((S, S), Image.LANCZOS)
+    img = img.filter(ImageFilter.GaussianBlur(spec.get("blur", SCENE_BLUR) * S))
+    a = np.asarray(img, np.float32) / 255
+    p.img = np.clip(a ** (np.log(spec.get("light", SCENE_LIGHT)) / np.log(np.clip(a.mean(), 0.02, 0.9))), 0, 1)
+
+
 def backdrop(p, face, look, seed):
+    if face.get("scene"):
+        scene(p, face["scene"])
+        return
     bg = c(face["bg"])
     if look == "dead":
         bg = bg * 0.45 + np.array([0.1, 0.1, 0.12])
@@ -317,7 +338,7 @@ def compose(n, look, face=None, renders=RENDERS, seed=None):
     p = Canvas()
     backdrop(p, face, look, seed)
     bust = Image.open(os.path.join(renders, str(n), look + ".png")).convert("RGBA")
-    bust = bust.filter(ImageFilter.ModeFilter(5))  # flat dabs of colour: a brushed look
+    bust = bust.filter(ImageFilter.ModeFilter(face.get("dabs", 5)))  # flat dabs of colour: a brushed look
     a = np.asarray(bust, np.float32) / 255
     p.img = p.img * (1 - a[..., 3:]) + a[..., :3] * a[..., 3:]
     finish(p, face, look, seed)

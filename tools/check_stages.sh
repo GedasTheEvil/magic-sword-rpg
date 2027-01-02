@@ -74,6 +74,7 @@ plan_checks+=(
 	'./tools/plan.py lint'
 	'python3 -I tools/plan_test.py'
 	'python3 -I tools/portraits_test.py'
+	'cd tools && python3 face_fit_test.py'
 	'python3 -I tools/quest_graph_test.py'
 	tools/release_scenarios_test.sh
 	tools/run_checks_test.sh

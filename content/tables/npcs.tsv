@@ -35,6 +35,9 @@ gintaras	Gintaras	a guard	Gintaras, the oldest of the guards. He walks the stree
 skomantas	Skomantas	a guard	Skomantas walks from the hill fort down to the village well and back up, whatever the weather. His boots last one winter.				baltic_guard_2		1.79		1.1		baltic_guard
 vykintas	Vykintas	an archer	Vykintas keeps the watch in the hill fort Ąžuolkalnis. From its wall he sees the whole village, the lake and half the road.				baltic_guard_3		1.82		0.9		baltic_guard
 villager	Villager	a villager	A woman of Laumkiemis.			villagers	young_woman_1		1.66		1.0		
+gediminas	Gediminas	a father	Gediminas, a father of two, by his fire on the far shore of the lake.				father_1		1.81		0.9		
+laurynas	Laurynas	the elder son	Laurynas, the elder son. He is taller than his father and does not let him forget it.				youth_1		1.89		1.0		
+arnas	Arnas	the younger son	Arnas, the younger son. He would like to see a monster, from not too near.				boy_2		1.52		1.0		
 ugne	Ugnė	the fire keeper	Ugnė keeps the Guild of Fire's flame. She sells its rune stones to its members, and to no one else.		fire_guild								
 audrius	Audrius	the wind reader	Audrius reads the winds and keeps the Guild of Air. Its rune stones are for its members only.		air_guild								
 anselm	Anselm	a missionary	Brother Anselm, a monk of the Order who left its walls to live among the tribes. He speaks their tongue, and teaches it and his own, and the letters and Latin of the church.		missionary_house							olden baltic germanic latin	

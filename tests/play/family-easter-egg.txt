@@ -1,0 +1,6 @@
+# Play-test of plan family-easter-egg: a father and his two sons on the far shore of the lake Laumežeris.
+map pagirys
+at 144.5 422.5
+face 135
+time 10:00
+weather clear

@@ -1764,3 +1764,12 @@ monster bandit 370.5 361 yaw 90 id camp_watch once
 # Plan saturn-signs: once the basic fort stands, a band of devil worshippers in the forest by the road north, away from Laumkiemis.
 monster worshipper 232 60 count 2 radius 3 wander 6 id saturn_band from basic_fort
 monster worshipper_archer 241 67 wander 4 id saturn_band_archer from basic_fort
+
+# The family by the lake (plan family-easter-egg): a father and his two sons on the far shore of Laumežeris, across the water from the
+# pier, off every road; a cold fire, a bench, their boat. Nothing in the game points here: leave the spot free.
+walker gediminas 139 427 yaw 315
+walker laurynas 137.6 425.9 yaw 305
+walker arnas 140.4 428.3 yaw 325
+decor camp_fire_old 140.9 425.1
+decor bench 136.6 429.4 yaw 45
+decor boat 146.5 420.5 yaw 50

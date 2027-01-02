@@ -39,6 +39,8 @@ its pitch, pivoting on the heel or the ball; the toes stay flat on the floor.
 Low-poly: the hidden skin under the clothes is left out, the whole is decimated to about TARGET_VERTS (the face
 decimated less), and the high-poly figure's materials are baked onto it (selected to active: albedo times AO), the
 brows and lashes too (strand meshes, only baked).
+A strand haircut and beard (doll_strands, plan family-easter-egg) are only baked too: the hair onto a shell of the scalp
+(strand_caps), the beard onto the skin.
 Hair and beards (plan mpfb-brows-walkers): the face's MPFB assets as cards, as on the portraits, kept whole (a
 collapse folds a beard's thin cards away; 1000 to 10000 vertices an asset) and out of the bake: an asset's texture,
 tinted, is a tile in the texture's top strip (CARD_STRIP, the baked body below it) with its alpha, and the .glb's
@@ -859,6 +861,19 @@ def decimate(ob, verts, face_group):
         print("DECIMATE", len(ob.data.vertices))
 
 
+def strand_caps(face, head):
+    """The shells that carry a strand haircut (doll_strands) in the model: the blades themselves, tens of thousands, are
+    only baked. One with some body for the model (its edge must not stand out as a cap's); a thin one to bake under the blades, for a
+    thick one would bury them."""
+    spec = face["strands"]
+    thick = max(0.003, 0.25 * spec.get("lift", 0.35) * spec["top"])
+    mat = pd.material("hair_" + face["hair"], pd.hexc(face["hair"]), rough=0.85, stripes=("X", 160.0, 0.22), bump=0.2)
+    caps = [pd.scalp(head, "hair", mat, spec["line"], grow=0.001, thick=t) for t in (thick, 0.0005)]
+    caps[0]["unbaked"] = True
+    caps[1]["high_only"] = True
+    return caps
+
+
 def bake(high, low, path, size, samples, tiles=()):
     """The high figure's albedo times AO onto the low one's UVs (selected to active), saved RGB; with `tiles` (the hair
     cards', doll_hair.tile) RGBA, the tiles side by side in the top strip (CARD_STRIP), the body opaque."""
@@ -918,7 +933,7 @@ KEEP_BONES = ["root", "spine01", "spine02", "spine03", "spine04", "spine05", "ne
 
 def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=True):
     v = villagers.ROSTER[vid]
-    face = v["face"]
+    face = {**v["face"], **v.get("baked", {})}
     robe = face.get("hem", 1.0) < 0.3
     pd.setup_scene(samples)
     pd._MATS.clear()  # the last villager's materials went with the scene
@@ -934,6 +949,9 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     pd.brow_objects(head, face, marks)
     cards = []  # the asset hair: cards with their own tiles of the texture
     pd.hair_parts(face, head, objs, cards)
+    blades = [o for o in objs if o.name.startswith("strand_")]
+    if blades:
+        objs += strand_caps(face, head)
     cloths = []
     if face.get("headgear") in pd.HEAD_CLOTHS:  # plan women-headdress: no skin under it, a coarse sheet of its own
         bare_under(skin, head.covered)
@@ -943,7 +961,7 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
         trim(objs, "trousers", lambda co: co.z > (0.28 if "hem" in face else 0.36))
         trim(objs, "tunic", lambda co: co.z < 0.9)
     # thin things: the fine ones only baked, coarse ones in the model (collapsing them tears them)
-    fine = [o for o in objs if o.name.startswith(("cross", "straw_wreath", "placket")) or (cloths and o.name.startswith(("scarf", "veil", "wimple")))]
+    fine = [o for o in objs if o.name.startswith(("cross", "straw_wreath", "placket")) or (cloths and o.name.startswith(("scarf", "veil", "wimple")))] + blades
     coarse = cloths + (pd.neck_cross(face, objs, coarse=True) if face.get("cross") else [])
     if face.get("headgear") == "straw_wreath":
         coarse.append(pd.straw_wreath(face, head, coarse=True))
@@ -1006,6 +1024,9 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
             c.data = o.data.copy()
             bpy.context.scene.collection.objects.link(c)
             parts.append(c)
+    for o in [o for o in objs if o.get("unbaked")]:
+        objs.remove(o)
+        bpy.data.objects.remove(o)
     high = join_all(objs, "high")
     low = join_all(parts, "villager")
     spent = sum(len(o.data.vertices) for o in cloths)  # the coarse headdress's come out of the walker's share
