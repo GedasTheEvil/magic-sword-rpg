@@ -1,0 +1,19 @@
+# Plan villager-hands: a farmer and a guard of Laumkiemis near by, then attacked: the knife and the axe in their hands.
+map pagirys
+at 208.5 283
+face 270
+time 12:00
+size 1280x720
+weather clear
+wait 1
+shot street
+key Q
+wait 1
+expect walkers == 0
+shot attacked
+wait 400ms
+shot fight
+wait 400ms
+shot fight2
+wait 400ms
+shot fight3

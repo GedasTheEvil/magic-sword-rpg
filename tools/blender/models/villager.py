@@ -11,8 +11,8 @@ keyed in Python.
 Writes media/models/villagers/<model>.glb (<model>: villagers.py's, named for the look; plan skeletal-models: the
 skinned mesh with its clips, "base" the walk, the reference clip, Move; "idle" Idle; "att", "die") and
 media/textures/villagers/<model>.png (1024 square, RGB). Of MPFB's 163 bones
-the KEEP_BONES the clips move are its joints; the fingers (curled), toes, face, eyes and breasts are folded into them
-(gltf_export.fold_bones).
+the KEEP_BONES the clips move and the right hand's (`right_hand`) are its joints; the left fingers (as the walk curls them), toes, face, eyes
+and breasts are folded into them (gltf_export.fold_bones).
 
 Blender space: Z up, metres. Built like the doll (facing -Y, its right at -X, at doll_body.HEIGHT so the doll's
 clothes fit), then the rig is turned 180 degrees and scaled to the person's real height: the exported model faces
@@ -27,8 +27,9 @@ Clips (the engine plays about 14 frames a second; a loop's key N is key 0, frame
         foot's mid-stance, so the model's box is centred on the body.
   idle  IDLE_FRAMES: the feet planted, the weight shifting slowly from foot to foot, breathing, the head looking
         about.
-  att   ATT_FRAMES (a loop; plan village-walkers: a villager attacked fights back): the left foot forward, the right
-        arm raised up and back, then struck down in front, the body turned and leaning into it.
+  att   ATT_FRAMES (a loop; plan village-walkers: a villager attacked fights back), the left foot forward (plan
+        villager-hands): a grown villager draws the knife at the belt and thrusts it (`stab_pose`), a child or a cleric
+        (`unarmed`) strikes with the fist (`punch_pose`), a fur guard brings the axe down (`att_pose`), the others thrust the spear.
   att_ranged  SHOT_FRAMES (once; a guard's alone, plan village-guards): the left arm brings the bow up, the right draws
         to the cheek, holds, and lets go at SHOT_LOOSE of the clip (world/monsters.h: SHOT_SECONDS, SHOT_AFTER).
         A guard's axe hangs on a bone of its own (AXE_BONE): at the belt, in the right hand in "att".
@@ -36,8 +37,8 @@ Clips (the engine plays about 14 frames a second; a loop's key N is key 0, frame
 The legs are posed by a two-bone solve (hip, knee forward, ankle) on MPFB's upperleg / lowerleg chains; the foot by
 its pitch, pivoting on the heel or the ball; the toes stay flat on the floor.
 
-Low-poly: the hidden skin under the clothes is left out, the whole is decimated to about TARGET_VERTS (the face
-decimated less), and the high-poly figure's materials are baked onto it (selected to active: albedo times AO), the
+Low-poly: the hidden skin under the clothes is left out, the whole is decimated part by part (PART_TRIS: hands,
+head, gear, clothes; the face less), so that no part is crude beside another (docs/modeling.md, even detail), and the high-poly figure's materials are baked onto it (selected to active: albedo times AO), the
 brows and lashes too (strand meshes, only baked).
 A strand haircut and beard (doll_strands, plan family-easter-egg) are only baked too: the hair onto a shell of the scalp
 (strand_caps), the beard onto the skin.
@@ -73,7 +74,13 @@ from bl_ext.blender_org.mpfb.services.humanservice import HumanService  # noqa: 
 HEIGHT = doll_body.HEIGHT
 MODELS = os.path.join(REPO, "media", "models", "villagers")
 TEXTURES = os.path.join(REPO, "media", "textures", "villagers")
-TARGET_VERTS = 2400
+BODY_TRIS = 11000  # a person without the hair cards (docs/modeling.md: about 12,000 in all, no hard limit)
+HAIR_SHARE = 3.0  # the hair at most so many times the body (the main rule there, even detail): more hair, a finer body
+WARN_TRIS = 50000  # above it: ask the user
+# The body's share of each part (`decimate_person`), so that none is crude beside another: one common collapse left the
+# head 6300 and the trunk, arms and legs 600 together.
+PART_TRIS = {"hand": 1400, "head": 4300, "gear": 1800, "cloth": 5000}  # both hands; the clothes with the feet and bare limbs
+KNIFE_TRIS = 360
 WALK_FRAMES = 14
 IDLE_FRAMES = 32
 ATT_FRAMES = 14
@@ -90,6 +97,7 @@ LIFT = 0.06  # the ankle's lift in the swing, over the straight line
 FEET_IN = 0.62  # the feet's x of their rest x (A pose apart; nearer in a walk)
 ARM_SWING = math.radians(17)
 HEAD_UV = 2.2
+HAND_UV = 1.5
 FACE_KEEP = 0.6  # the face decimated less: its weight in the inverted decimate group
 CARD_STRIP = 0.25  # the texture's top share: the hair cards' tiles; the baked body's UVs below it
 CARD_TILES = 4  # tiles across the strip (square: CARD_STRIP of the texture each)
@@ -165,6 +173,8 @@ def skin_part(face, vid, src, people, lines=0.0):
     W, J = pd.W, pd.J
     hands = [a + b for a, b in zip(W["handR"], W["handL"])]
 
+    under = 0.34 if face.get("female") else 0.12  # how far up the sleeve: a stretched slim arm came out of it
+
     def keep(i, co):
         if W["body"][i] < 0.5:
             return False
@@ -175,7 +185,7 @@ def skin_part(face, vid, src, people, lines=0.0):
         if face.get("barefoot") and co.z < face["hem"] + 0.05:
             return True
         for side in "RL":
-            if W["fore" + side][i] > 0.2 and pd.forearm_t(i, co, side.lower()) > face.get("sleeve", pd.SLEEVE) - 0.12:
+            if W["fore" + side][i] > 0.2 and pd.forearm_t(i, co, side.lower()) > face.get("sleeve", pd.SLEEVE) - under:
                 return True
         return False
     head = pd.Head(src)
@@ -204,8 +214,8 @@ SKIRT_OTHER = 0.35  # a skirt's share of a leg's weight that goes to the other l
 LONG_SKIRT = (0.6, 0.15)
 
 
-def shared_legs(pairs, long=0.0):
-    """A skirt vertex's weights with SKIRT_OTHER of each leg bone's moved to the other side's bone; `long` of each
+def shared_legs(pairs, long=0.0, other=SKIRT_OTHER):
+    """A skirt vertex's weights with `other` of each leg bone's moved to the other side's bone; `long` of each
     shin's to its thigh (LONG_SKIRT)."""
     if long:
         pairs = [q for name, w in pairs for q in (((name, w * (1 - long)), ("upperleg02" + name[-2:], w * long))
@@ -213,9 +223,9 @@ def shared_legs(pairs, long=0.0):
     out = {}
     for name, w in pairs:
         if name.startswith(("upperleg", "lowerleg")):
-            other = name[:-1] + ("R" if name.endswith("L") else "L")
-            out[name] = out.get(name, 0.0) + w * (1 - SKIRT_OTHER)
-            out[other] = out.get(other, 0.0) + w * SKIRT_OTHER
+            mirror = name[:-1] + ("R" if name.endswith("L") else "L")
+            out[name] = out.get(name, 0.0) + w * (1 - other)
+            out[mirror] = out.get(mirror, 0.0) + w * other
         else:
             out[name] = out.get(name, 0.0) + w
     return list(out.items())
@@ -234,6 +244,8 @@ def skin_to_rig(objs, body, rigid=None, long=False):
                 tree.insert(co, i)
         tree.balance()
         return tree
+    hems = [v.co.z for o in objs if o.name.startswith("tunic_skirt") for v in o.data.vertices]
+    hem = min(hems) if hems and not long else None
     trees = {False: tree_of(pd.W["body"]), True: tree_of(pd.W["skirt"])}
     for ob in objs:
         me = ob.data
@@ -273,6 +285,8 @@ def skin_to_rig(objs, body, rigid=None, long=False):
             if skirt:
                 pairs = shared_legs(pairs, LONG_SKIRT[0] + (LONG_SKIRT[1] - LONG_SKIRT[0])
                                     * pd.smoothstep(-0.06, 0.1, v.co.y - pd.J["l_hip"].y) if long else 0.0)
+            elif hem is not None and ob.name.startswith("trousers"):  # under the skirt they move as it does: no thigh through it
+                pairs = shared_legs(pairs, other=SKIRT_OTHER * pd.smoothstep(hem - 0.12, hem + 0.02, v.co.z))
             for name, w in pairs:
                 group(name).add([v.index], w, "ADD")
 
@@ -388,7 +402,7 @@ def turn_bone(rig, name, axis, angle):
     doll_body.turn(rig, name, Matrix.Rotation(angle, 4, V(axis)))
 
 
-def arm(rig, s, swing, bend, held=False):
+def arm(rig, s, swing, bend, held=False, curl=0.45):
     """The arm down by the side swung forward by `swing` (radians), the elbow bent `bend` more; `held`: the
     forearm forward under a basket, "bowl": the open hand before the chest, its palm up."""
     sx = 1 if s == "L" else -1
@@ -413,7 +427,7 @@ def arm(rig, s, swing, bend, held=False):
         doll_body.curl(rig, s, 0.3)
         return
     doll_body.twist_for(rig, "lowerarm02." + s, (lambda: thumb.head.z) if held else (lambda: -thumb.head.y))
-    doll_body.curl(rig, s, 0.45)
+    close_hand(rig, s, curl)
 
 
 def key_all(rig, frame):
@@ -470,8 +484,49 @@ def att_pose(rig, gait, t, basket):
     leg(rig, gait, "L", gait.ankle_flat("L", -0.16), 0.0)
     leg(rig, gait, "R", gait.ankle_flat("R", 0.14), 0.0)
     swing = math.radians(8) + math.radians(150) * up + math.radians(45) * down
-    arm(rig, "R", swing, math.radians(70) * up)
+    arm(rig, "R", swing, math.radians(70) * up, curl=FIST)
     arm(rig, "L", math.radians(20) * (up + down), math.radians(40), held=basket)
+
+
+def lunge(rig, gait, back, out):
+    """The stance of a thrust of the right hand: the body turned away (`back`), then into it (`out`), the left foot ahead."""
+    place_root(rig, gait, V((0, 0.03 * back - 0.07 * out, -0.045)), -math.radians(14) * back + math.radians(16) * out)
+    turn_bone(rig, "spine03", (0, 0, 1), -math.radians(10) * back + math.radians(14) * out)
+    turn_bone(rig, "spine03", (1, 0, 0), math.radians(4) * back + math.radians(10) * out)
+    turn_bone(rig, "neck01", (0, 0, 1), math.radians(18) * back - math.radians(22) * out)  # the eyes stay on the enemy
+    leg(rig, gait, "L", gait.ankle_flat("L", -0.2), 0.0)
+    leg(rig, gait, "R", gait.ankle_flat("R", 0.16), 0.0)
+
+
+def thrust_times(t):
+    """How far the arm is drawn back and thrust out (0 to 1 each): out at the axe's blow."""
+    out = ease(0.42, 0.56, t) * (1 - ease(0.64, 0.95, t))
+    return ease(0.0, 0.34, t) * (1 - ease(0.42, 0.56, t)), out
+
+
+def stab_pose(rig, gait, t, basket):
+    """A short thrust of the knife from the hip, at the belly (plan villager-hands)."""
+    reset(rig)
+    back, out = thrust_times(t)
+    lunge(rig, gait, back, out)
+    upper = V((-0.25, 0.1, -1.0)).lerp(V((-0.3, 0.8, -0.75)), back).lerp(V((-0.02, -1.0, -0.6)), out)
+    fore = V((-0.05, -1.0, -0.15)).lerp(V((0.0, -1.0, -0.3)), back).lerp(V((0.12, -1.0, 0.12)), out)
+    aim_arm(rig, "R", upper, fore, curl=FIST)
+    arm(rig, "L", math.radians(25), math.radians(45), held=basket)
+
+
+def punch_pose(rig, gait, t, basket):
+    """A blow with the bare right fist, the left one before the chest (plan villager-hands)."""
+    reset(rig)
+    back, out = thrust_times(t)
+    lunge(rig, gait, back, out)
+    upper = V((-0.3, 0.1, -1.0)).lerp(V((-0.45, 0.75, -0.7)), back).lerp(V((0.05, -1.0, -0.08)), out)
+    fore = V((0.1, -1.0, 0.7)).lerp(V((0.1, -1.0, 0.45)), back).lerp(V((0.2, -1.0, 0.1)), out)
+    aim_arm(rig, "R", upper, fore, curl=CLENCH)
+    if basket:
+        arm(rig, "L", 0.0, 0.0, held=basket)
+    else:
+        aim_arm(rig, "L", V((0.25, -0.35, -1.0)), V((-0.35, -1.0, 0.75)), curl=CLENCH)
 
 
 def die_pose(rig, gait, t, basket):
@@ -495,14 +550,41 @@ def die_pose(rig, gait, t, basket):
         arm(rig, s, math.radians(25) * knees + math.radians(70) * fall, math.radians(25), held=s == "L" and basket)
 
 
-def aim_arm(rig, s, upper, fore):
+def close_hand(rig, s, amount):
+    """doll_body.curl, and from a fist on the thumb laid over the fingers: its root turned the way that brings its tip
+    nearest the middle finger."""
+    doll_body.curl(rig, s, amount)
+    if amount < 0.8:
+        return
+    b = rig.pose.bones
+
+    def off():
+        return (b["finger1-3." + s].tail - b["finger3-2." + s].head.lerp(b["finger2-2." + s].tail, 0.5)).length
+    for name, step in (("finger1-1.", 0.15), ("finger1-2.", 0.15), ("finger1-1.", 0.1)):
+        for _ in range(4):
+            tries = []
+            for axis in (b[name + s].x_axis.normalized(), b[name + s].z_axis.normalized()):
+                for sign in (1, -1):
+                    doll_body.turn(rig, name + s, Matrix.Rotation(sign * step, 4, axis))
+                    tries.append((off(), sign, axis))
+                    doll_body.turn(rig, name + s, Matrix.Rotation(-sign * step, 4, axis))
+            best = min(tries, key=lambda q: q[0])
+            if best[0] >= off() or off() < 0.022:  # the thumb's and the finger's own thickness
+                break
+            doll_body.turn(rig, name + s, Matrix.Rotation(best[1] * step, 4, best[2]))
+
+
+FIST, CLENCH = 1.05, 1.35  # the fingers' curl (radians a joint) round a haft, and on nothing
+
+
+def aim_arm(rig, s, upper, fore, curl=0.9):
     for b in ("upperarm01.", "upperarm02."):
         doll_body.aim(rig, b + s, upper)
     for b in ("lowerarm01.", "lowerarm02.", "wrist."):
         doll_body.aim(rig, b + s, fore)
     thumb = rig.pose.bones["finger1-2." + s]
     doll_body.twist_for(rig, "lowerarm02." + s, lambda: thumb.head.z)  # a fist round something upright
-    doll_body.curl(rig, s, 0.9)
+    close_hand(rig, s, curl)
 
 
 BOW_UP = V((0.1, -1.0, 0.03))  # the left arm with the bow up, at the target
@@ -552,16 +634,22 @@ def guard_gear(rig, gait):
     rigid = {}
     reset(rig)
     shot_pose(rig, gait, 0.55, False)
-    fist = rig.pose.bones["finger3-1.L"].head.lerp(rig.pose.bones["finger3-2.L"].tail, 0.5)
+    fist = fist_of(rig, "L")
     model, length, _ = pd.RANGED["bow"]
     length *= 1.3
     bow = pd.weapon_objects(model, length, "bow")
     turn = Matrix.Rotation(math.radians(float(os.environ.get("BOW_TURN", "0"))), 4, "Z")
+    # the stave's middle in the fist, not the string: at half height the side farther from where the tips are
+    pts = [v.co for o in bow for v in o.data.vertices]
+    tips = [p.x for p in pts if min(p.z, length - p.z) < 0.05]
+    tip = sum(tips) / len(tips)
+    middle = max((p.x for p in pts if abs(p.z - length / 2) < 0.06), key=lambda x: abs(x - tip))
+    middle -= math.copysign(0.012, middle - tip)  # half the stave's depth
     for o in bow:
-        o.data.transform(Matrix.Translation(fist - V((0, 0, length / 2))) @ turn)
+        o.data.transform(Matrix.Translation(fist - V((0, 0, length / 2))) @ turn @ Matrix.Translation(V((-middle, 0, 0))))
         rigid[o] = "wrist.L"
     to_rest(rig, "wrist.L", bow)
-    axe = pd.built_weapon("axe", 0.6)
+    axe = pd.weapon_objects("axe", 0.6, "axe")
     # the belt: the haft down the right hip, the head at the belt, its edge back
     belt = (Matrix.Translation(V((-0.215, 0.0, 0.5))) @ Matrix.Rotation(math.radians(-8), 4, "Y")
             @ Matrix.Rotation(math.radians(-90), 4, "Z"))
@@ -570,7 +658,7 @@ def guard_gear(rig, gait):
         rigid[o] = AXE_BONE
     reset(rig)
     aim_arm(rig, "R", V((-0.1, -0.5, -0.8)), V((0.0, -1.0, 0.0)))
-    fist = rig.pose.bones["finger3-1.R"].head.lerp(rig.pose.bones["finger3-2.R"].tail, 0.5)
+    fist = fist_of(rig, "R")
     hand = Matrix.Translation(fist) @ Matrix.Rotation(math.radians(90), 4, "Z") @ Matrix.Translation(V((0, 0, -0.12)))
     rest = rig.data.bones[AXE_BONE].matrix_local
     grip = rig.pose.bones["wrist.R"].matrix.inverted() @ hand @ belt.inverted() @ rest
@@ -582,11 +670,94 @@ def with_axe(pose_fn, grip, in_hand):
     """pose_fn, then the axe: in the right hand, or at the belt (it goes with the hips)."""
     def posed(rig, gait, t, basket):
         pose_fn(rig, gait, t, basket)
+        if pose_fn is not shot_pose:
+            doll_body.curl(rig, "L", 0.45)  # closed on the bow: the left fingers are folded as the walk has them
         pb = rig.pose.bones[AXE_BONE]
         if in_hand:
             pb.matrix = rig.pose.bones["wrist.R"].matrix @ grip
         doll_body._update()
     return posed
+
+
+# ---------------------------------------------------------------- a villager's knife (plan villager-hands)
+
+KNIFE, KNIFE_GRIP = 0.27, 0.05  # metres: its length, the fist's middle from the handle's end
+GEAR = "gear_apart"  # the vertex group of what is baked apart from the body, or its picture lands on the clothes too
+
+
+def knife_part(rig, gait, objs):
+    """The knife in its sheath at the right hip: the objects by their bone, and where AXE_BONE goes (relative to the
+    wrist's pose) for the knife to lie in the right hand."""
+    def hip(z):  # the clothes' surface beside the hip at height z
+        near = [v.co.x for o in objs for v in o.data.vertices
+                if abs(v.co.z - z) < 0.025 and abs(v.co.y - y) < 0.05 and -0.34 < v.co.x < -0.05]
+        return min(near) if near else -0.19
+    y = 0.02
+    mouth, low = V((0, y, 0.96)), V((0, y, 0.80))
+    mouth.x, low.x = hip(0.96) - 0.012, hip(0.80) - 0.012
+    low.x = min(low.x, mouth.x + 0.03)
+    up = (mouth - low).normalized()
+    belt = Matrix.Translation(mouth) @ UP.rotation_difference(up).to_matrix().to_4x4() @ Matrix.Rotation(
+        math.radians(90), 4, "Z") @ Matrix.Rotation(math.pi, 4, "X") @ Matrix.Translation(V((0, 0, -0.095 * KNIFE / 0.3)))
+    knife = pd.weapon_objects("kitchen_knife", KNIFE, "kitchen_knife")
+    for o in knife:
+        o.data.transform(belt)
+    # the sheath: a flat leather tube a little wider than the blade, a loop up to the belt
+    leather = pd.leather_dark()
+    bm = bmesh.new()
+    n, rows = 10, []
+    for z, w, d in ((0.004, 0.019, 0.0085), (-0.01, 0.018, 0.008), (-0.09, 0.015, 0.007), (-0.15, 0.011, 0.006), (-0.178, 0.004, 0.004)):
+        rows.append([bm.verts.new(V((d * math.cos(2 * math.pi * k / n), w * math.sin(2 * math.pi * k / n), z))) for k in range(n)])
+    for r0, r1 in zip(rows, rows[1:]):
+        for k in range(n):
+            bm.faces.new((r0[k], r1[k], r1[(k + 1) % n], r0[(k + 1) % n]))
+    bm.faces.new(rows[0])
+    bm.faces.new(rows[-1][::-1])
+    bmesh.ops.create_cube(bm, size=1.0, matrix=Matrix.Translation(V((0.007, 0.0, 0.025))) @ Matrix.Diagonal(V((0.004, 0.014, 0.07, 1))))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    me = bpy.data.meshes.new("sheath")
+    bm.to_mesh(me)
+    bm.free()
+    sheath = bpy.data.objects.new("sheath", me)
+    bpy.context.scene.collection.objects.link(sheath)
+    me.materials.append(leather)
+    me.transform(Matrix.Translation(mouth) @ UP.rotation_difference(up).to_matrix().to_4x4())
+    for poly in me.polygons:
+        poly.use_smooth = True
+    rigid = {o: AXE_BONE for o in knife}
+    rigid[sheath] = "root"
+    # in the fist: along the line from the little finger to the forefinger, tipped towards where the forearm points
+    reset(rig)
+    aim_arm(rig, "R", V((-0.1, -0.5, -0.8)), V((0.0, -1.0, 0.0)), curl=FIST)
+    b = rig.pose.bones
+    across = (b["finger2-1.R"].head - b["finger5-1.R"].head).normalized()
+    ahead = (b["lowerarm02.R"].tail - b["lowerarm02.R"].head).normalized()
+    way = (across + ahead * 1.3).normalized()
+    edge = (ahead - way * ahead.dot(way)).normalized()
+    turn = Matrix((edge, way.cross(edge), way)).transposed().to_4x4()
+    hand = Matrix.Translation(fist_of(rig, "R")) @ turn @ Matrix.Translation(V((0, 0, -KNIFE_GRIP)))
+    grip = b["wrist.R"].matrix.inverted() @ hand @ belt.inverted() @ rig.data.bones[AXE_BONE].matrix_local
+    reset(rig)
+    return rigid, grip
+
+
+def with_knife(pose_fn, grip, in_hand):
+    """pose_fn, the knife in its sheath or in the right hand."""
+    def posed(rig, gait, t, basket):
+        pose_fn(rig, gait, t, basket)
+        if in_hand:
+            rig.pose.bones[AXE_BONE].matrix = rig.pose.bones["wrist.R"].matrix @ grip
+        doll_body._update()
+    return posed
+
+
+def shift_apart(ob, k):
+    """Moves the vertices of each group GEAR* up by its own distance, `k` (1 or -1) times."""
+    names = sorted(g.name for g in ob.vertex_groups if g.name.startswith(GEAR))
+    far = {ob.vertex_groups[n].index: k * 3.0 * (1 + i) for i, n in enumerate(names)}
+    for v in ob.data.vertices:
+        v.co.z += sum(far[e.group] for e in v.groups if e.group in far and e.weight > 0.5)
+    ob.data.update()
 
 
 # ---------------------------------------------------------------- a spearman's gear: a Leitis' (plan leitis-guards), the
@@ -607,8 +778,9 @@ def spear_arm(rig, back=0.0, out=0.0):
 
 
 def fist_of(rig, s):
+    """The middle of what the closed hand holds: between the knuckles and the fingers' last joints."""
     b = rig.pose.bones
-    return b["finger3-1." + s].head.lerp(b["finger3-2." + s].tail, 0.5)
+    return sum((b["finger%d-%d.%s" % (f, j, s)].head for f in (2, 3, 4, 5) for j in (1, 3)), V()) / 8
 
 
 def place_spear(rig, way, lift=0.0, floor=None):
@@ -811,6 +983,52 @@ def trim(objs, name, drop):
     bm.free()
 
 
+def belt_over(objs):
+    """The guard's belt as one band round the coat at its height: paper_doll's follows the body, and the coat's sides cover
+    it."""
+    old = next((o for o in objs if o.name.startswith("guard_belt")), None)
+    if not old:
+        return
+    z0, z1, n = 0.965, 1.035, 48
+    coat = [v.co for o in objs if o is not old and not o.name.startswith(("skin", "trousers", "shoes"))
+            for v in o.data.vertices if z0 - 0.02 < v.co.z < z1 + 0.02 and abs(v.co.x) < 0.32]
+    cy = (min(c.y for c in coat) + max(c.y for c in coat)) / 2
+    far = [0.0] * n
+    for c in coat:
+        k = int(math.atan2(c.y - cy, c.x) / (2 * math.pi) * n) % n
+        for j in (k, (k + 1) % n):
+            far[j] = max(far[j], math.hypot(c.x, c.y - cy))
+    far = [f or max(far[k - 1], far[(k + 1) % n]) for k, f in enumerate(far)]
+    far = [max(f, (far[k - 1] + f + far[(k + 1) % n]) / 3) for k, f in enumerate(far)]
+    bm = bmesh.new()
+    rows = []
+    for z, out in ((z0, 0.0), (z0 + 0.004, 0.012), (z1 - 0.004, 0.012), (z1, 0.0)):  # its edges on the coat
+        rows.append([bm.verts.new(V(((r + out) * math.cos(2 * math.pi * k / n), cy + (r + out) * math.sin(2 * math.pi * k / n), z)))
+                     for k, r in enumerate(far)])
+    for r0, r1 in zip(rows, rows[1:]):
+        for k in range(n):
+            bm.faces.new((r0[k], r0[(k + 1) % n], r1[(k + 1) % n], r1[k])).smooth = True
+    me = bpy.data.meshes.new("guard_belt")
+    bm.to_mesh(me)
+    bm.free()
+    for m in old.data.materials:
+        me.materials.append(m)
+    objs.remove(old)
+    bpy.data.objects.remove(old)
+    ob = bpy.data.objects.new("guard_belt", me)
+    bpy.context.scene.collection.objects.link(ob)
+    objs.append(ob)
+
+
+def tuck_trousers(objs):
+    """The trousers drawn in a little under a tunic's hem: collapsed, the two would cut through each other there."""
+    hems = [v.co.z for o in objs if o.name.startswith("tunic_skirt") for v in o.data.vertices]
+    for o in objs:
+        if hems and o.name.startswith("trousers"):
+            for v, n in [(v, v.normal.copy()) for v in o.data.vertices]:
+                v.co -= n * 0.014 * pd.smoothstep(min(hems) - 0.03, min(hems) + 0.05, v.co.z)
+
+
 def bare_under(skin, covered):
     """Deletes the skin's faces whose vertices all lie under the headdress (doll_cloth.tuck's `covered`)."""
     bm = bmesh.new()
@@ -859,6 +1077,94 @@ def decimate(ob, verts, face_group):
         m.use_collapse_triangulate = True
         pd.apply_mods(ob)
         print("DECIMATE", len(ob.data.vertices))
+
+
+def tris_of(ob):
+    return sum(len(p.vertices) - 2 for p in ob.data.polygons)
+
+
+def hand_share(ob):
+    """Per vertex how much of it a hand's bones move (the rig's, by its vertex groups)."""
+    of = {g.index for g in ob.vertex_groups if g.name.startswith(("wrist.", "finger", "metacarpal"))}
+    return [sum(e.weight for e in v.groups if e.group in of) for v in ob.data.vertices]
+
+
+def collapse_to(ob, tris, group, invert):
+    """Collapses the mesh to about `tris` triangles; a vertex with the group's weight 0 (`invert`: 1) is left alone, one
+    between gives way later than the others."""
+    for _ in range(8):
+        now = tris_of(ob)
+        if now <= tris * 1.02:
+            break
+        m = ob.modifiers.new("decimate", "DECIMATE")
+        m.decimate_type = "COLLAPSE"
+        m.ratio = tris / now
+        m.vertex_group = group
+        m.vertex_group_factor = 4.0
+        m.invert_vertex_group = invert
+        m.use_collapse_triangulate = True
+        pd.apply_mods(ob)
+        print("COLLAPSE", group, now, "->", tris_of(ob))
+        if tris_of(ob) > now * 0.995:
+            break
+
+
+def group_weights(ob, name):
+    g = ob.vertex_groups[name].index
+    return [sum(e.weight for e in v.groups if e.group == g) for v in ob.data.vertices]
+
+
+def part_tris(ob, part):
+    on = [w > 0.0 for w in group_weights(ob, "part_" + part)]
+    return sum(len(p.vertices) - 2 for p in ob.data.polygons if any(on[i] for i in p.vertices))
+
+
+def mark_parts(ob, eyes, neck, prop):
+    """The groups part_* (PART_TRIS) on one object, before the join: the vertices a part's collapse may take, the face
+    later than the rest of the head (FACE_KEEP)."""
+    groups = {p: ob.vertex_groups.new(name="part_" + p) for p in PART_TRIS}
+    hands = hand_share(ob) if ob.name.startswith("skin") else None
+    if ob.name.startswith("guard_belt"):  # in no group, kept whole: collapsed it would sink into the coat
+        return
+    for v in ob.data.vertices:
+        if prop:
+            part, w = "gear", 1.0
+        elif hands and hands[v.index] > 0.5:
+            part, w = "hand", 1.0
+        elif v.co.z > neck:
+            face = (v.co - eyes).length < 0.12 and v.co.y < eyes.y + 0.04
+            part, w = "head", 1.0 - FACE_KEEP if face else 1.0
+        else:
+            part, w = "cloth", 1.0
+        groups[part].add([v.index], w, "REPLACE")
+
+
+def collapse_to(ob, tris, group):
+    """Collapses the mesh to about `tris` triangles; a vertex outside the group is left alone, one of a low weight gives
+    way later than the others."""
+    for _ in range(8):
+        now = tris_of(ob)
+        if now <= tris * 1.01:
+            break
+        m = ob.modifiers.new("decimate", "DECIMATE")
+        m.decimate_type = "COLLAPSE"
+        m.ratio = tris / now
+        m.vertex_group = group
+        m.vertex_group_factor = 4.0
+        m.use_collapse_triangulate = True
+        pd.apply_mods(ob)
+        if tris_of(ob) > now * 0.995:
+            break
+
+
+def decimate_person(ob, budget):
+    """The joined figure part by part to `budget` ({part: triangles}), each with the others left alone: even detail. A part
+    with fewer stays as it is."""
+    for part, tris in budget.items():
+        now = part_tris(ob, part)
+        if now > tris:
+            collapse_to(ob, tris_of(ob) - now + tris, "part_" + part)
+        print("PART %s %d -> %d" % (part, now, part_tris(ob, part)))
 
 
 def strand_caps(face, head):
@@ -931,6 +1237,22 @@ KEEP_BONES = ["root", "spine01", "spine02", "spine03", "spine04", "spine05", "ne
                                           "lowerleg02", "foot")]
 
 
+def right_hand(rig):
+    """The right hand's bones under the wrist: joints too (plan villager-hands), for it opens and closes; the left
+    hand's stay folded as the walk holds them (both do not fit SkinnedMesh::MAX_JOINTS)."""
+    return [b.name for b in rig.data.bones["wrist.R"].children_recursive]
+
+
+def matte(mats):
+    """No metal in the materials: a metal has no diffuse colour, it is baked black."""
+    for m in {m for m in mats if m and m.node_tree}:
+        for n in m.node_tree.nodes:
+            if n.type == "BSDF_PRINCIPLED":
+                for link in list(n.inputs["Metallic"].links):
+                    m.node_tree.links.remove(link)
+                n.inputs["Metallic"].default_value = 0.0
+
+
 def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=True):
     v = villagers.ROSTER[vid]
     face = {**v["face"], **v.get("baked", {})}
@@ -984,15 +1306,11 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
         if guard == "fur":
             trim(objs, "tunic", lambda co: 0.92 < co.z < 1.42 and abs(co.x) < 0.15)
         pd.GUARD_DRESS[guard](src, head, objs)
+        belt_over(objs)
         add_axe_bone(rig)
         rigid, grip = GUARD_GEAR[guard](rig, Gait(rig))
         objs += rigid
-        for m in {m for o in objs for m in o.data.materials if m and m.node_tree}:  # a metal has no diffuse colour: baked black
-            for n in m.node_tree.nodes:
-                if n.type == "BSDF_PRINCIPLED":
-                    for link in list(n.inputs["Metallic"].links):
-                        m.node_tree.links.remove(link)
-                    n.inputs["Metallic"].default_value = 0.0
+        matte([m for o in objs for m in o.data.materials])
     if v.get("basket"):
         reset(rig)
         arm(rig, "L", 0.0, 0.0, held=True)
@@ -1007,14 +1325,30 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
                 o[key] = True
                 objs.append(o)
                 rigid[o] = AXE_BONE
+    tuck_trousers(objs)
+    armed = not (guard or v.get("bowl") or v.get("unarmed"))
+    gear = []
+    if armed:
+        add_axe_bone(rig)
+        for key in ("high_only", "low_only"):  # as it is: few faces
+            part, grip = knife_part(rig, Gait(rig), [o for o in objs if not o.name.startswith("skin")])
+            for o in part:
+                o[key] = True
+                gear.append(o)
+                if key == "low_only" and part[o] == AXE_BONE:
+                    o.vertex_groups.new(name="part_gear").add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
+                    collapse_to(o, KNIFE_TRIS, "part_gear")
+            rigid |= part
+        objs += gear
+        matte([m for o in gear for m in o.data.materials])
     bpy.data.objects.remove(src)
     skin_to_rig(objs + cards, body, rigid, long=robe)
     # the face decimated less: a group on the head's front
     eyes = head.frame.translation
     for o in objs:
-        g = o.vertex_groups.new(name="face_detail")
-        ids = [vv.index for vv in o.data.vertices if (vv.co - eyes).length < 0.12 and vv.co.y < eyes.y + 0.04]
-        g.add(ids, FACE_KEEP, "REPLACE")
+        mark_parts(o, eyes, pd.J["neck"].z - 0.04, o in rigid)
+        if o in rigid:
+            o.vertex_groups.new(name=GEAR + rigid[o]).add(list(range(len(o.data.vertices))), 1.0, "REPLACE")
     ready = [o for o in objs if o.get("low_only")]  # few faces already: joined after the decimation
     objs = [o for o in objs if o not in ready]
     parts = []
@@ -1029,8 +1363,13 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
         bpy.data.objects.remove(o)
     high = join_all(objs, "high")
     low = join_all(parts, "villager")
-    spent = sum(len(o.data.vertices) for o in cloths)  # the coarse headdress's come out of the walker's share
-    decimate(low, v.get("verts", TARGET_VERTS) - spent, os.environ.get("FACE_GROUP", "face_detail"))
+    hair = sum(tris_of(c) for c in cards)
+    k = max(1.0, hair / HAIR_SHARE / BODY_TRIS)  # much hair: a finer body under it
+    budget = {part: tris * k for part, tris in PART_TRIS.items()}
+    on_head = sum(tris_of(o) for o in cloths)  # the coarse parts come out of their part's share
+    budget["head"] = max(0.6 * budget["head"], budget["head"] - on_head)
+    budget["cloth"] = max(0.8 * budget["cloth"], budget["cloth"] - sum(tris_of(o) for o in ready if o not in gear) + on_head)
+    decimate_person(low, budget)
     if ready:
         low = join_all([low] + ready, "villager")
     if marks:
@@ -1044,19 +1383,24 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
 
         # the head gets more of the texture: grown HEAD_UV times while the UVs are laid out
         neck = pd.J["neck"].z - 0.04
-        tags = [1 if v.co.z > neck else 0 for v in low.data.vertices]
-        common.uv_unwrap(low, tags, boost={1: (head.frame.translation, HEAD_UV)})
+        tags = [1 if v.co.z > neck else 0 if h < 0.5 else 2 if v.co.x < 0 else 3
+                for v, h in zip(low.data.vertices, [e > 0.5 for e in group_weights(low, "part_hand")])]
+        common.uv_unwrap(low, tags, boost={1: (head.frame.translation, HEAD_UV), 2: (pd.J["r_wr"], HAND_UV),
+                                           3: (pd.J["l_wr"], HAND_UV)})
         if cards:
             uv_into(low, 0.0, 0.0, 1.0, 1.0 - CARD_STRIP)
             for k, c in enumerate(cards):
                 uv_into(c, k * CARD_STRIP, 1.0 - CARD_STRIP, CARD_STRIP, CARD_STRIP, low.data.uv_layers.active.name)
         if bake_texture:
             tiles = [doll_hair.tile(c, int(size * CARD_STRIP), CARD_ALPHA) for c in cards]
+            for o in (high, low):
+                shift_apart(o, 1)
             bake(high, low, os.path.join(TEXTURES, v["model"] + ".png"), size, samples, tiles)
+            shift_apart(low, -1)
     if cards:
         low = join_all([low] + cards, "villager")
     for g in list(low.vertex_groups):
-        if g.name == "face_detail":
+        if g.name.startswith(("part_", GEAR)):
             low.vertex_groups.remove(g)
     high.hide_render = True
     high.hide_viewport = True
@@ -1070,10 +1414,13 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
             return leitis_pose(pose_fn)
         if v.get("bowl"):
             return with_bowl(pose_fn)
+        if armed:
+            return with_knife(pose_fn, grip, in_hand)
         return with_axe(pose_fn, grip, in_hand) if guard else pose_fn
+    strike = att_pose if guard else stab_pose if armed else punch_pose
     walk = make_clip(rig, gait, "walk", WALK_FRAMES, of(walk_pose), basket)
     idle = make_clip(rig, gait, "idle", IDLE_FRAMES, of(idle_pose), basket)
-    att = make_clip(rig, gait, "att", ATT_FRAMES, of(att_pose, True), basket)
+    att = make_clip(rig, gait, "att", ATT_FRAMES, of(strike, True), basket)
     die = make_clip(rig, gait, "die", DIE_FRAMES, of(die_pose), basket, loop=False)
     shot = make_clip(rig, gait, "att_ranged", SHOT_FRAMES, of(shot_pose), basket, loop=False) if guard == "fur" else None
     # facing +Y (the game's north), at the person's height
@@ -1082,6 +1429,10 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
     rig.scale = (k, k, k)
     doll_body._update()
     report(low, rig, walk, vid, k, 2 * gait.reach / STANCE)
+    total = tris_of(low)
+    print("TRIS %s %d: body %d, hair %d" % (vid, total, total - hair, hair))
+    if total > WARN_TRIS:
+        print("WARNING: %s has over %d triangles: ask the user (docs/modeling.md)" % (vid, WARN_TRIS))
     if export:
         import common  # noqa: PLC0415
 
@@ -1090,7 +1441,7 @@ def build(vid, export=False, samples=32, size=1024, check=False, bake_texture=Tr
         if shot:
             clips.append((shot.name, "_att_ranged", SHOT_FRAMES))
         common.export_glb(low, rig, v["model"], clips, "villagers",
-                          keep=KEEP_BONES + ([AXE_BONE] if guard or v.get("bowl") else []),
+                          keep=KEEP_BONES + right_hand(rig) + ([AXE_BONE] if guard or armed or v.get("bowl") else []),
                           alpha_cutoff=CARD_ALPHA if cards else None)
     return low, rig
 

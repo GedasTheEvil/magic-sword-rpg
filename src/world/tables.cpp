@@ -783,8 +783,8 @@ std::vector<MonsterRow> parseMonsters(std::string_view text, MapErrors& errors) 
 		m.shouts = readShouts(r);
 		if (r.has("verb"))
 			m.verb = r.cell("verb");
-		if (m.verb.empty())
-			m.verb = m.clips == ClipSet::Villager ? "hits" : "bites"; // a person strikes
+		else if (m.clips == ClipSet::Villager)
+			m.verb = "hits"; // a person strikes
 		if (r.rowOk() && ids.add(r, m.id))
 			rows.push_back(std::move(m));
 	}

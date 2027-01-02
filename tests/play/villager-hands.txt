@@ -1,0 +1,6 @@
+# Play-test of plan villager-hands: Laumkiemis' street: a farmer, a woman with a basket, a boy and a guard.
+map pagirys
+at 207 283
+face 270
+time 10:00
+weather clear

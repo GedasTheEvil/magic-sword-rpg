@@ -20,7 +20,7 @@ Per id:
   walker  whether a model walks the village (village-walkers); the others are only portraits (village-npcs).
   basket  a woven basket on the left forearm (the model only).
   bowl    a wooden bowl carried level in the left hand (the model only; plan vaidila-walker).
-  verts   the model's vertices after the decimate (none: villager.TARGET_VERTS); more for bare legs and feet.
+  unarmed no knife at the belt (children, clerics): strikes with the fist (the model only; plan villager-hands).
   guard   a Baltic guard (plan village-guards): a fur vest and cap, a bow in the left hand, an axe at the belt; the
           clip "att_ranged", and the axe in hand in "att" (the model only; the portrait takes the headgear).
           "leitis", "order", "knight", "druzhina": plans leitis-guards, order-commander, belozersk-town-life (paper_doll.GUARD_DRESS; villager.py's gear).
@@ -104,7 +104,7 @@ ROSTER = {
                     targets={"head/head-round": 0.3}),
         face=dict(skin="#e6b892", eye="#4a7a9a", hair="#d0b070", hair_style="short", hair_asset="short04", beard=None, brow=0.7,
                   cloth=LINEN, trim=RED_TRIM, bg="#8a9a6a", female=False),
-        height=1.35, walker=True, model="boy_1"),
+        height=1.35, walker=True, model="boy_1", unarmed=True),
     "eivile": dict(  # Linas' sister, about 8: fair braids as his hair, a round face (Eglė's model; plan laumkiemis-yard)
         macros=dict(gender=0.0, age=0.15, muscle=0.45, weight=0.52, cupsize=0.0, firmness=0.5,
                     targets={"head/head-round": 0.55}),
@@ -539,7 +539,7 @@ ROSTER = {
                     targets={"head/head-invertedtriangular": 0.3}),
         face=dict(skin="#ecc09e", eye="#4e82a0", hair="#c4a060", hair_style="braids", hair_asset="elvs_braid_bun", beard=None, brow=0.7,
                   cloth=LINEN, trim="#d8b048", bg="#6c7c54", female=True, headgear="wreath", wreath="#4c6a34"),
-        height=1.66, walker=True, model="vaidilute_1"),
+        height=1.66, walker=True, model="vaidilute_1", unarmed=True),
     # ---- Laumkiemis' guards (plan village-guards): hunters in fur
     "norbutas": dict(  # about 40: a brown full beard, broad
         macros=dict(gender=1.0, age=0.62, muscle=0.8, weight=0.6,
@@ -783,7 +783,7 @@ ROSTER = {
                     targets={"head/head-round": 0.3}),
         face=dict(skin="#ecc0a0", eye="#4a7a9a", hair="#d8bc80", hair_style="braids", hair_asset="elvs_braided_rows", beard=None, brow=0.65,
                   cloth=MADDER, trim=UNDYED, bg="#8a9a7a", female=True),
-        height=1.32, walker=True, model="girl_1"),
+        height=1.32, walker=True, model="girl_1", unarmed=True),
     # ---- the givers of the second promotions (plan promotion-quests)
     "tarvydas": dict(  # the sorcerer apart from Medvėgalis, about 65: long face, wild grey hair, a dark violet coat
         macros=dict(gender=1.0, age=0.82, muscle=0.35, weight=0.38,
@@ -857,14 +857,14 @@ ROSTER = {
         face=dict(skin="#e0ae90", eye="#6a7a88", hair="#633c2a", hair_style="tonsure", hair_asset="short02", beard=None, brow=1.1,
                   cloth="#63584c", trim="#63584c", bg="#6c6456", female=False, habit=True, cowl=True, hem=0.13, sleeve=0.9,
                   sleeves="wide", mark="#e8e4da", mark_z=1.29, mark_size=1.35, rope="#c2ad82"),
-        height=1.8, walker=True, model="monk_1"),
+        height=1.8, walker=True, model="monk_1", unarmed=True),
     "kuno": dict(  # a novice, about 20: blonde, not tonsured; the same habit without the mark
         macros=dict(people="germanic", gender=1.0, age=0.34, muscle=0.44, weight=0.48,
                     targets={"head/head-round": 0.4}),
         face=dict(skin="#ecc0a2", eye="#5a8ab0", hair="#cfa85e", hair_style="short", hair_asset="short01", beard=None, brow=0.8,
                   cloth="#6e6354", trim="#6e6354", bg="#7a7058", female=False, habit=True, cowl=True, hem=0.13, sleeve=0.9,
                   sleeves="wide", rope="#c2ad82"),
-        height=1.72, walker=True, model="monk_2"),
+        height=1.72, walker=True, model="monk_2", unarmed=True),
     "iona": dict(  # an Orthodox priest in the streets, about 55: long dark hair and beard going grey, a soft cap; a dark
         # blue-grey robe over linen, a wooden cross
         macros=dict(people="slavic", gender=1.0, age=0.85, lines=0.5, muscle=0.45, weight=0.56,
@@ -873,7 +873,7 @@ ROSTER = {
                   beard_asset=["rehmanpolanski_beard_viking", "rehmanpolanski_moustache_viking"], beard="long", brow=1.3,
                   cloth="#3a4252", trim="#3a4252", bg="#7a5a40", female=False, robe=True, hem=0.13, sleeve=0.55, sleeves="wide",
                   undersleeve=LINEN, neck_band=RED_TRIM, cross="#9a6a3c", belt="#6a4a34", headgear="cap", cap="#22242c"),
-        height=1.78, walker=True, model="slav_priest_1"),
+        height=1.78, walker=True, model="slav_priest_1", unarmed=True),
     "mintautas": dict(  # a vaidila, about 40, after docs/plan/references/baltic-priest.png: brown hair and beard, a straw
         # wreath, a white tunic with blue woven bands and tassels, bare legs, a bowl
         macros=dict(gender=1.0, age=0.62, muscle=0.58, weight=0.5,
@@ -883,7 +883,7 @@ ROSTER = {
                   cloth=LINEN, trim="#34589a", bg="#5e6e58", female=False, hem=0.52, hem_band=0.05, sleeve=0.92, sleeves="full",
                   neck_band="#34589a", front_band=0.07, belt="#2e2824", tassels=True, barefoot=True,
                   headgear="straw_wreath", wreath="#d2b060"),
-        height=1.77, walker=True, model="vaidila_1", bowl=True, verts=3000),
+        height=1.77, walker=True, model="vaidila_1", unarmed=True, bowl=True),
     # ---- Belozersk's guards and more of its people (plan belozersk-town-life)
     "vyshata": dict(  # the boyar's druzhina, at the kremlin's gate, about 40: a brown beard; mail over a red kaftan
         macros=dict(people="slavic", gender=1.0, age=0.62, muscle=0.82, weight=0.56,
@@ -1086,7 +1086,7 @@ ROSTER = {
                                    (88, -0.01), (98, 0.014), (116, -0.03), (135, -0.055), (180, -0.07)],
                                top=0.042, side=0.014, sweep=0.1, lift=0.28, clump=0.4, tufts=1100, count=50000, wild=0.4, thin=0.3),
                   cloth=LINEN, trim=RED_TRIM, bg="#7a8a66", scene=dict(name="scenes/lake", at=(0.72, 0.52), size=0.85, light=0.42), female=False),
-        pose=dict(yaw=3, gaze=1), soft=True, room=1.12, height=1.52, walker=True, model="boy_2",
+        pose=dict(yaw=3, gaze=1), soft=True, room=1.12, height=1.52, walker=True, model="boy_2", unarmed=True,
         baked=dict(skin="#ecb894", hair="#f4c684")),
 }
 

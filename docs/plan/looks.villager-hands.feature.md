@@ -1,6 +1,6 @@
 # Villagers' and guards' hands with fingers, a knife in an attacking villager's
 
-Status: draft 2027-01-02, size M, needs nothing first.
+Status: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2027-01-02, size M, needs nothing first.
 
 ## Idea
 
@@ -62,9 +62,31 @@ All in `tools/blender/models/villager.py`:
 * Vertices per hand, and triangles per model with hair and body apart, counted again from the `.glb`; file sizes and the frame time in Ritterburg (many walkers) against
   `tools/baseline.sh`.
 
+## As built (2027-01-02)
+
+* One common collapse was the real fault: with more triangles the head took 6300 and the trunk, arms and legs had 590
+  together. `villager.py` now collapses part by part (`PART_TRIS`: both hands 1400, head 4300, gear 1800, clothes 5000), all
+  more under much hair (`HAIR_SHARE`). A person has 10,500 to 20,300 triangles, 32,000 with long hair.
+* girl_1 has 54,000 (41,000 of hair): over the 50,000 of the warning; the user is asked, nothing thinned.
+* The right hand's 19 bones are joints (56 in all, of 64); the left hand keeps the walk's curl, the fur guards' closed on
+  the bow. The fist holds the haft in its middle, not at the fingertips; the bow is held by the stave, not the string.
+* `att`: `stab_pose` with the knife, `punch_pose` for `unarmed` (children, monks, priest, vaidila, vaidilutė), guards as before.
+* Seen close up now and fixed with it: thighs through the tunic's hem, gaps in the guards' belts, the axe's picture baked
+  onto the leg. `villager.py` could not build a fur guard any more (`pd.built_weapon`, gone since staff-types).
+* The message line said "Rimvydas bites Rūta": a person hits again (`MonsterRow::verb`, never reached since
+  animals-fight-back).
+* The bandits, the nykštukai and the bog's dead have 440 or more triangles a hand already: no draft.
+* Ritterburg's benchmark: 3.92 to 4.27 million triangles a frame (+9 %), the same draws; the models 32 to 53 MB. In software
+  10 % slower; the user's GPU decides.
+* Left: the vest's fur baked on the sleeve below the guard's armpit, seen with the arm raised (it was so before).
+
 ## Play-test
 
-* Talk to a farmer, a woman and a guard: the hands have fingers, no gap at the wrist.
-* The farmer walks with the knife at the belt. Attack them: the knife is in the closed hand and they stab with it.
-* Attack a guard: the hand closes round the axe (Laumkiemis) or the spear (Ritterburg).
-* A child and a monk fight with bare hands, and it looks like a punch or a shove.
+* `tests/play/villager-hands.txt`: the farmer before you, a guard behind: hands with fingers, no gap at the wrist, the knife
+  in its sheath at the farmer's right hip.
+* Attack the farmer: the knife is in the closed hand, they stab with it, and the line says "hits". The guard draws the
+  bow, and close by the axe.
+* Attack the boy further up the street: a punch with the bare fist.
+* `tests/play/villager-hands.ritterburg.txt`: a monk walks by the church with empty hands; a man-at-arms' fist closes
+  round the spear.
+* No slower than before with many people in sight?
