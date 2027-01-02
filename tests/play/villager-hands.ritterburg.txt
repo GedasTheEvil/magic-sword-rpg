@@ -1,7 +1,0 @@
-# Play-test of plan villager-hands: Ritterburg by the church: a monk and men-at-arms.
-map ritterburg
-know germanic
-at 310 249
-face 135
-time 10:00
-weather clear

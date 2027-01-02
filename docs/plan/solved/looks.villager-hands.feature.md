@@ -1,6 +1,6 @@
 # Villagers' and guards' hands with fingers, a knife in an attacking villager's
 
-Status: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2027-01-02, size M, needs nothing first.
+Status: solved 2027-01-02 (play-tested by the user). Was: implemented 2027-01-02, waiting for the user's play-test. Was: draft 2027-01-02, size M, needs nothing first.
 
 ## Idea
 
@@ -22,9 +22,9 @@ All in `tools/blender/models/villager.py`:
 ## Plan
 
 * **Budget** (the user, 2027-01-02): a soft target of about 12,000 triangles a person, the whole model; a warning above
-  50,000, then ask the user; no hard limit ([modeling.md](../modeling.md#format-and-engine-conventions)). It replaces
+  50,000, then ask the user; no hard limit ([modeling.md](../../modeling.md#format-and-engine-conventions)). It replaces
   `TARGET_VERTS` (2400 vertices, an early guess that the hair cards never counted towards).
-* **Even detail, the main rule** (the user; [modeling.md](../modeling.md#format-and-engine-conventions)): hands, face, body,
+* **Even detail, the main rule** (the user; [modeling.md](../../modeling.md#format-and-engine-conventions)): hands, face, body,
   clothes and shoes in the same ballpark; the hair at most about 3 times the rest of the body.
 * **Only more polygons, never fewer** (the user): no model is thinned, hair included; the balance comes from a finer body.
   Today (triangles in the `.glb`, the body without hair about 4,500): 4,400 to 5,600 in all with little hair

@@ -662,3 +662,9 @@ Features:
 * `minimap-zoom`: Minimap zoom: a magnifying glass with + and -, for a party with cartography
 * `party-notes`: Notes: the quest log, the mixes that worked, the trainers met
 * `spellbook-button-wider`: The spellbook button twice as wide
+
+## 0.69.0 (2027-01-02)
+
+Features:
+
+* `villager-hands`: Villagers' and guards' hands with fingers, a knife in an attacking villager's
