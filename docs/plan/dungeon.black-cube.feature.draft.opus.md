@@ -27,7 +27,7 @@ The user, 2026-12-30; lore: [game-lore.md](../game-lore.md#the-devil-worshippers
   drawn he knows it: the only time a devil is afraid.
 * His mouth is not made for human speech (plan [saturnians](enemies.saturnians.feature.draft.opus.md)): what he says is a hum bent into words, and sounds terribly wrong.
 * He has the Olden tongue from the lost people's side of the war (the agent's). What he says shows his rank: he fears those at home more than the party.
-* **Balance** by `tools/fight_sim.py`: level 24 to 26, won with other weapons than the sword too; the sword with 0, 2 and 5 elements in mind. A lost fight: the usual, back to the last rest.
+* **Balance** by `tools/fight_sim.py`: level 60 to 70, won with other weapons than the sword too; the sword with 0, 2 and 5 elements in mind. A lost fight: the usual, back to the last rest.
 * The end: plan [endings](events.endings.feature.draft.opus.md).
 * Tests: the door with 0, 1, 2 elements and without the sword; the stages; the save inside. Docs: design.md (Places, Monsters, Quests), game-lore.md, glossary.md.
 

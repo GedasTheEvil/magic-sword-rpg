@@ -30,7 +30,7 @@ In it the party reads of the lost people and wins the broken sword. This plan en
   spoil heap and planks before the dig, a cave mouth after it (`from QUEST`).
 * **The dungeon** `content/maps/dungeons/sword-cave/`: peat and roots first, then dressed stone of a people nobody knows. Flooded passages, a secret door to the room of texts (found
   by Perception, or by a plain sign for a party without it: never shut).
-* **Its dwellers**: the bog's dead of a stronger tier, vermin. No devils, no worshippers. For a party of about level 18 to 20.
+* **Its dwellers**: the bog's dead of a stronger tier, vermin. No devils, no worshippers. For a party of about level 35 to 40.
 * **The texts** (`content/texts/quest/`), 4 or 5 short ones, readable by every member without letters or rune lore: the enemy from the ringed star, each time in another part of the
   world; three hundred years between; the key that was made a blade; few children in the good years; where the thing lies.
 * The members say their surprise once. Nobody explains it.

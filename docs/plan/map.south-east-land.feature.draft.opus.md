@@ -26,7 +26,7 @@ mine, the old base and the cube stand (plans [saturn-mine](dungeon.saturn-mine.f
   tent, a well. They tell what they see, never what the order thinks.
 * `faction` none: no reputation there. The desert animals wander by day; the worshippers' bands (plan [saturn-signs](solved/saturn-signs.feature.md)) on the roads.
 * New: sand and dry grass surfaces, palms, mud-brick houses, tents, camels as decor or timid animals; a climate without snow or rain (weather by region).
-* For a party of level 20 and above. The animals' rows are to be tuned for it.
+* For a party of level 45 and above. The animals' rows are to be tuned for it.
 * `bin/mapcheck` clean. Tests: the road shut and open, the region loads, the weather. Docs: design.md (Setting, Places, Monsters), game-lore.md, glossary.md.
 
 ## Open questions (to refine with the user)

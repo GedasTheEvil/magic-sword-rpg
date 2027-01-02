@@ -102,6 +102,22 @@ skills (skills.tsv's `start_item`; plan skill-starting-items): a staff for the s
 in the grid, never worn: the player puts them on (the user 2026-12-16). Nothing else: party_default.tsv's
 `items` (a place's extras, kept whatever class is made there) are empty (the user 2026-12-16).
 
+## The level curve
+
+The user, 2027-01-02 (the second and the third promotion's levels and the end's; the steps between are the agent's, confirmed). What is built today is not all on it yet: plan
+[level-curve](../plan/balance.level-curve.feature.draft.opus.md).
+
+| Story step | Level |
+|---|---|
+| The first region, the duke's errand | 1 to 10 |
+| The second promotion | 15 |
+| The fort built, its mine, the signs | 15 to 20 |
+| The raid, the oath | 20 to 24 |
+| The third promotions (one: three levels; all five: about 34) | 25 to 34 |
+| The nykštukai's city, the sword's cave, its restoring | 35 to 45 |
+| The south-east: the land, the mine, the gate | 45 to 60 |
+| The cube and the great one | 60 to 70 |
+
 ## Levels at a training hall
 
 **Levels at a training hall** (MM's way): experience piles up, a hall in a town trains the next level for gold (a hall

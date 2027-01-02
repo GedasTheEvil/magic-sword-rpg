@@ -6,7 +6,8 @@ Status: draft 2026-12-20, size L, needs [fort-church](solved/fort-church.feature
 
 The user, 2026-12-20, 2026-12-23 and 2026-12-28 (refined). After the oath the bare church at the party's fort (plan
 [fort-church](solved/fort-church.feature.md)) is completed by the path: one stone building, two looks. It is the quest of the Missionary's third
-promotion. Three pieces on either path, brought in any order (goal `pieces`), each paying its share of the experience, the promotion with the last.
+promotion. Three pieces on either path, brought in any order (goal `pieces`), each paying its share of the experience, the promotion with the last:
+17 000 each for everyone, 27 000 more for the Missionary with the last (the user, 2027-01-02; plan [third-promotions](mechanics.third-promotions.feature.draft.opus.md)).
 
 ## Rule
 

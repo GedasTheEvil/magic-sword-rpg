@@ -35,4 +35,4 @@ quest.
 
 ## Play-test
 
-* Two scripts: the outer yard at level 22, and the gate with one anchor left. Is it plain what the "gifts" really are?
+* Two scripts: the outer yard at level 55 or so, and the gate with one anchor left. Is it plain what the "gifts" really are?

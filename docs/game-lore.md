@@ -156,9 +156,10 @@ other; the interpreter Milena, of a Slavic mother and a Germanic father, settles
 
 **The duke's errand** (the user, 2026-12-19; plan [dukes-errand](plan/solved/dukes-errand.feature.md)): the
 quest that wins the fort's land (step 2) is no great deed but an errand across every faction. The duke sends the party
-with his letters, some with a gift fetched first, to three lords who are not his vassals: a pagan bajoras, the
+with his letters, some with a gift fetched first, to three lords: a pagan bajoras, the
 Order's commander and a Slavic boyar. The bajoras and the boyar hold the same rank, below the duke's (the user,
-2027-01-01); Skirmantas calls himself the duke's equal all the same, out of pride. The commander is the duke's peer.
+2027-01-01). **What they are to the duke** (the user, 2027-01-02; before: none of them his vassal): the bajoras of Medvėgalis is the
+duke's **direct vassal**; the boyar of Belozersk is no vassal, but is **offered** to come under the duke's wing. The commander is the duke's peer.
 A party of mixed homelands speaking the Olden tongue is no side's man: the
 right messenger. The lords speak only their own tongue, so the party needs it, or learns it (plan languages). Their
 places and people (the user, 2026-12-19): the pagan hill-fort town Medvėgalis west of Kernavė, bajoras Skirmantas (plans
@@ -439,7 +440,7 @@ Foraged things the alchemy uses ([design/alchemy.md](design/alchemy.md)); every 
 | wormwood | field edges | cures, against poison |
 | linden blossom | village trees | calm, mind |
 | fly agaric | forest | poison, or visions in skilled hands |
-| fern flower | deep forest, Midsummer night only | legendary: blooms one night a year (Joninės); a late quest |
+| fern flower | deep forest, Midsummer night only | legendary: blooms one night a year (Joninės), and in a cave the sun never reaches; for the magic essence, far stronger than any other (the user, 2027-01-02) |
 
 ## The first village
 

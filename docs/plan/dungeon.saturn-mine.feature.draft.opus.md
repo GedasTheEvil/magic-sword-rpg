@@ -33,4 +33,4 @@ rescued**.
 
 ## Play-test
 
-* The pit's edge, level 21. Do you want to save them all? Did you know a name before you met the face?
+* The pit's edge, level 50 or so. Do you want to save them all? Did you know a name before you met the face?

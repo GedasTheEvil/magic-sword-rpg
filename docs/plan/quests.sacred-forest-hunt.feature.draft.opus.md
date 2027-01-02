@@ -38,7 +38,9 @@ Order) is a hunt in one of them. The Balts' hostility grows with it. The quest i
 * Tests: the warning near, once, not at the grove; entering is free; the stag's kill costs the Balts' penalty and promotes the Tracker. Docs:
   design.md (Reputation), game-lore.md (Sacred forests), glossary.md.
 
-The Pagan path's counterpart (Girinis) is plan [third-promotions](mechanics.third-promotions.feature.draft.opus.md)'s, not this one's.
+The Pagan path's counterpart (Girinis) is plan [promotion-girinis](quests.promotion-girinis.feature.draft.opus.md)'s, not this one's.
+
+The pay and the level (the user, 2027-01-02): 78 000 experience for the Hunter, 51 000 for the others, a party of level 25; plan [third-promotions](mechanics.third-promotions.feature.draft.opus.md).
 
 ## Play-test
 

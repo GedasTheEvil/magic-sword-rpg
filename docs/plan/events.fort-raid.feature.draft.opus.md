@@ -27,4 +27,4 @@ that is the push to find an ally (plan [path-envoys](events.path-envoys.feature.
 
 ## Play-test
 
-* A fort of five buildings, level 12, the raid at its start. Can you save them all? Is it plain why some fell?
+* A fort of five buildings, level 20 to 24, the raid at its start. Can you save them all? Is it plain why some fell?

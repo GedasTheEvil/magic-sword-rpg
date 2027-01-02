@@ -113,7 +113,8 @@ A whole quest pays 8000 experience each, about what a party of level 10 needs fo
 ## Promotions to the third tier
 
 **Promotions** to the third tier: the reward `promote CLASS path` (a tier 2 class; plan path-choice) moves its members on
-to the tier 3 row of the party's path, with that row's awards; it is offered only once the party has a path. The
+to the tier 3 row of the party's path, with that row's awards; it is offered only once the party has a path. Each proves the class's own ideal by several
+deeds, for a biased giver; base level 25, three levels' experience for the promoted, two for the others (the user, 2027-01-02). The
 quests and their givers: plan [third-promotions](../plan/mechanics.third-promotions.feature.draft.opus.md).
 
 ## The first map's quests

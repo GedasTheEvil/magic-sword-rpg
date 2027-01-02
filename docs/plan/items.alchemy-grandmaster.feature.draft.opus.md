@@ -1,6 +1,6 @@
 # Alchemy: the grandmaster's permanent potions and the memory of failures
 
-Status: draft 2026-12-20, size M, prio low, needs [alchemy-base](solved/alchemy-base.feature.md), [third-promotions](mechanics.third-promotions.feature.draft.opus.md) first.
+Status: draft 2026-12-20, size M, prio low, needs [alchemy-base](solved/alchemy-base.feature.md), [promotion-ziniuonis](quests.promotion-ziniuonis.feature.draft.opus.md), [promotion-master-alchemist](quests.promotion-master-alchemist.feature.draft.opus.md) first.
 
 ## Idea
 
