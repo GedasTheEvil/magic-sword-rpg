@@ -252,6 +252,12 @@ the party reaches only later in the game, not at the beginning (the user, 2026-1
 Travel between areas takes days, MM's way: the game builds only the notable places (a city, a town, a village, a hill
 fort, a dungeon) and skips the land between them.
 
+## The duke's peace
+
+The user, 2027-01-02 (confirmed). Three peoples live side by side, the Balts, the Order and the Slavs, and Duke Vytenis is the glue that holds them together: he mediates between them. When he is gone
+([The invitation](#the-invitation)) nobody does, the tensions go up, and each side grows suspicious of the others. This is also why the path choice comes: the party has to stand with one of them.
+The Slavs are the least important of the three, so they are no choice. What the texts still say otherwise: plan [lore-audit](plan/quests.lore-audit.feature.draft.opus.md).
+
 ## The path and betrayal
 
 The user, 2026-12-17 (confirmed). Choosing a path is choosing a side, and the side not chosen feels betrayed. A

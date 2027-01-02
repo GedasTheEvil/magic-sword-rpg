@@ -12,6 +12,7 @@ raid comes (plan [fort-raid](events.fort-raid.feature.draft.opus.md)).
 * He leaves **between the basic fort and the raid**.
 * His steward **Daugirdas** rules Kernavė "until the duke returns".
 * **Nobody knows** what became of him, and the party **never** finds a trace: not in the south-east, not in the endings.
+* **The tensions go up** (2027-01-02): he was the glue between Balts, Order and Slavs; nobody mediates now, each side suspects the others ([game-lore.md](../game-lore.md#the-dukes-peace)).
 * **The Leitis split**: some go with a Pagan party, some stay and guard the city.
 
 ## Plan (the agent's, open to change)
