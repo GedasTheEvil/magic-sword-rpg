@@ -21,13 +21,15 @@ All in `tools/blender/models/villager.py`:
 
 ## Plan
 
-* **Budget** (the user, 2027-01-02): about 12,000 triangles a person, the whole model, a recommendation and not a hard cap
-  ([modeling.md](../modeling.md#format-and-engine-conventions)). It replaces `TARGET_VERTS` (2400 vertices, an early guess
-  that the hair cards never counted towards): the body gets what the hair, gear and hands leave of it, in triangles, and never
-  less than it has now. Today (triangles in the `.glb`): 4,400 to 5,600 with little hair (woman_basket_1, order_guard_1,
-  boy_1), so there the body, clothes and shoes get finer too; about 12,000 already with a full beard (farmer_1,
-  townsman_1), which may go over by the hands; over it by the hair alone: about 25,800 (young_woman_1, townswoman_1,
-  vaidilute_1, german_woman_2, slav_woman_1), girl_1 45,700. Thinning that hair is not part of this plan.
+* **Budget** (the user, 2027-01-02): a soft target of about 12,000 triangles a person, the whole model; a warning above
+  50,000, then ask the user; no hard limit ([modeling.md](../modeling.md#format-and-engine-conventions)). It replaces
+  `TARGET_VERTS` (2400 vertices, an early guess that the hair cards never counted towards).
+* **Only more polygons, never fewer** (the user): no model is thinned, hair included. The body, clothes and shoes get finer
+  with the hands, so they do not look crude beside them. Today (triangles in the `.glb`): 4,400 to 5,600 with little
+  hair (woman_basket_1, order_guard_1, boy_1): up to about 12,000. Those at or over it by their hair (farmer_1 12,000,
+  young_woman_1 25,800, girl_1 45,700) get a finer body too, on top: about the same body for everyone, whatever the hair.
+* **Warning**: `villager.py --export` prints the triangles of the whole model, and a WARNING above 50,000. girl_1 is the
+  one that may reach it: then ask the user, do not thin it.
 * **Hands.** Spare the hands in the decimation, in a way that takes nothing from the face and the body: split them off
   before it and give them a budget of their own, or a group beside `face_detail` and the higher budget. Goal: five
   fingers that read as fingers at talking distance; try about 250 vertices a hand first. No gap at the wrist or the

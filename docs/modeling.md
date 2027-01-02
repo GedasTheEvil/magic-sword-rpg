@@ -168,9 +168,10 @@ there (`exec` the script, `build(bake=False)`, its screenshots), headless only w
   others: a scenario that stands next to it and takes a `shot` ([testing.md](testing.md#scenario-tests)).
 
 ## Format and engine conventions
-* **Polygon budget of a person** (walkers, guards): about 12,000 triangles for the whole model as exported, with the hair
-  cards, hands, gear and props (the user, 2027-01-02). A recommendation, not a cap: go over it where the look needs it, and
-  say so in the plan. Neither the format nor the engine sets it (`.glb`, 32-bit indices); the frame time with many walkers does.
+* **Polygon budget of a person** (walkers, guards; the user, 2027-01-02): a soft target of about 12,000 triangles for the
+  whole model as exported, with the hair cards, hands, gear and props; go over it where the look needs it. Above 50,000:
+  a warning, ask the user. No hard limit. Never thin an existing model to meet it: girl_1 has 45,700 and the user sees no
+  lag. Neither the format nor the engine sets a number (`.glb`, 32-bit indices).
 * Models are Quake 3 MD3 (binary, int16 positions, 16-bit normals in every frame, <= 4096 verts per surface,
   exporter splits surfaces). Game space Y-up, counter-clockwise triangles, each file scaled to fill the int16 range
   (header name holds `;unit=`, which the loader applies so all files of a model share real units). Loader: `Md3Mesh::Load` in `src/model/md3_mesh.cpp`.
