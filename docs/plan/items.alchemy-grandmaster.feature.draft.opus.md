@@ -1,6 +1,6 @@
 # Alchemy: the grandmaster's permanent potions and the memory of failures
 
-Status: draft 2026-12-20, size M, prio low, needs [alchemy-base](solved/alchemy-base.feature.md), [third-promotions](mechanics.third-promotions.feature.draft.opus.md) first. the limit of the permanent potions waits for the user.
+Status: draft 2026-12-20, size M, prio low, needs [alchemy-base](solved/alchemy-base.feature.md), [third-promotions](mechanics.third-promotions.feature.draft.opus.md) first.
 
 ## Idea
 
