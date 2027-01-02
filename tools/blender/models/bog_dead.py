@@ -756,7 +756,7 @@ def build(bake=True, vid=None, export=False, samples=24, size=1024):
     rig.scale = (k, k, k)
     rig.animation_data.action = bpy.data.actions["walk"]
     doll_body._update()
-    vg.report(low, rig, bpy.data.actions["walk"], vid, k)
+    vg.report(low, rig, bpy.data.actions["walk"], vid, k, 2 * spec["reach"] / vg.STANCE)
     print("SPEED %s %.2f m/s at 12.5 frames a second" % (vid, 2 * spec["reach"] / vg.STANCE * k * 12.5 / LOOP_WALK))
     if export:
         common.export_glb(low, rig, vid, clips, CATEGORY, keep=vg.KEEP_BONES, alpha_cutoff=vg.CARD_ALPHA)
